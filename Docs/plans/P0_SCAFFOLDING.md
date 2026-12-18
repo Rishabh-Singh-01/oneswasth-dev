@@ -1,6 +1,6 @@
 # OneSwasth — P0 scaffolding plan
 
-> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** 🟡 in progress (WP1–WP5 done; WP5 web unit tests deferred to WP6)
+> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** 🟡 in progress (WP1–WP6 done)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR), `DATA_MODEL.md`, `PROJECT_SUMMARY.md` §4 (frozen invariants), `Designs/wireframe_mvp_v1/oneswasth_design_system.md`.
 > **Exit (from ROADMAP):** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into the ADR.
 
