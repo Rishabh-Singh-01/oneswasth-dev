@@ -1,0 +1,262 @@
+# OneSwasth — Architecture & Tech Stack Decisions
+
+**Status:** finalised in the architecture review on 18 Dec 2026. Treat everything here as decided unless the user reopens it.
+**Context:** a solo developer, with Claude Code writing most of the code. The goals are simple managed hosting and minimal devops.
+Product context is in `PROJECT_SUMMARY.md`, the build order is in `ROADMAP.md`, and tables and constraints are in `DATA_MODEL.md`.
+
+---
+
+## 1. Decisions at a glance
+
+| Area                           | Decision                                                                                                                                                                                                                                                          | Why                                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Language                       | **TypeScript end to end** (strict), Node 24 LTS                                                                                                                                                                                                                   | One language, with shared types and validation                                                                         |
+| Shape                          | **React SPA (Vite)** + **Fastify API as a modular monolith** + a separate **worker** process. No microservices and no SSR                                                                                                                                         | A login-gated, interactive realtime app needs no SSR, and one codebase is easiest for a solo developer                 |
+| API framework                  | **Fastify** + `fastify-type-provider-zod` + `@fastify/swagger` (OpenAPI). One Fastify plugin per domain module                                                                                                                                                    | Light and fast. Types come straight from the shared Zod schemas, and plugin encapsulation gives the module boundaries  |
+| API style                      | **REST** (`/v1`, JSON). The web app uses a typed **`openapi-fetch`** client generated from the OpenAPI spec                                                                                                                                                       | Conventional HTTP semantics (409 on conflicts), easy to call with curl, ready for future mobile or integration clients |
+| ORM / validation               | **Drizzle ORM** (postgres.js driver) + **Zod**, with schemas in `packages/shared`                                                                                                                                                                                 | Typed SQL with committed SQL migrations, and validation shared with the web app                                        |
+| API modules                    | auth/tenancy, clinic-settings, staff, patients, appointments, queue/visits, consultation-notes, follow-ups, documents, notifications, audit                                                                                                                       | Mirrors the domain                                                                                                     |
+| Database                       | **Supabase Postgres (Singapore, `ap-southeast-1`)**. App tables live in a **private `app` schema**, with `clinic_id` on every clinic-owned row. **RLS is the backstop and backend authorization is authoritative**                                                | Managed and cheap. Isolation is enforced twice                                                                         |
+| Auth                           | **Supabase Auth**, with the **mobile number as the login ID** and a password (see §4). Membership, role, status and the must-change-password flag live in our own tables                                                                                          | Delegates hashing, sessions and refresh. No SMS or SMTP is needed                                                      |
+| Accounts                       | No invitations and no reset emails in the MVP. The platform admin creates accounts with a one-time temporary password, which must be changed at first login. Forgot password goes to support                                                                      | The simplest path that still means the owner never knows another user's password                                       |
+| Platform admin                 | No UI. **Admin CLI scripts** (`apps/api/src/cli`) create clinics and users, set subscription Active/Inactive, suspend or reinstate, and reset passwords. Each one writes an audit entry                                                                           | The PRD has no admin console in the MVP                                                                                |
+| Real-time                      | **Supabase Realtime private broadcast channels** (`clinic:<id>`) as a **PHI-free change signal**. Clients refetch through the API. A live/reconnecting indicator, refetch on reconnect and on focus, and a stale-data banner. **No polling**                      | The backend stays authoritative and the client is honest about stale data                                              |
+| Background jobs                | **pg-boss** (Postgres-backed) run by the worker                                                                                                                                                                                                                   | No Redis. Jobs survive restarts and cron is built in                                                                   |
+| WhatsApp                       | Appointment and follow-up reminders, sent by the worker **behind a provider interface** (a stub/log provider for dev and staging). A failure never fails or rolls back the originating workflow                                                                   | Fire-and-forget, and the provider stays swappable                                                                      |
+| Documents                      | **Supabase Storage private bucket**, direct upload with a signed URL, then a confirm call. Metadata lives in Postgres. Reads use 60s signed URLs. **Images are compressed in the browser** and PDFs go up as-is                                                   | Secure. Fast uploads on clinic 4G, and storage lasts                                                                   |
+| API hosting                    | **Railway (Singapore)**: two services from one repo, the API and the worker                                                                                                                                                                                       | Same region as the DB, usage-based pricing, PR environments, a pre-deploy command for migrations                       |
+| SPA hosting                    | **Cloudflare Pages**, from root `apps/web`                                                                                                                                                                                                                        | Free for commercial use, CDN edges in India, PR previews                                                               |
+| Supabase plan                  | **Free during build.** **Prod moves to Pro before the first pilot clinic**                                                                                                                                                                                        | Free has no backups, a 1 GB storage cap and pausing. Pro brings daily backups                                          |
+| Frontend                       | React 19, **React Router v7** (library mode), **TanStack Query**, **React Hook Form** + zodResolver, **Tailwind v4 + shadcn/ui** (Radix) themed with the OneSwasth tokens, **date-fns + @date-fns/tz**, self-hosted Material Symbols                              | Mainstream, well-documented choices. shadcn components live in the repo, so the tokens map cleanly                     |
+| Client                         | Responsive web app (desktop and tablet first), **PWA-installable** (`vite-plugin-pwa`, which caches **static assets only, never API responses**). No native app. Phone camera upload goes through the browser                                                     | Matches the PRD. Shared reception PCs keep no cached PHI                                                               |
+| i18n                           | **i18next, English + Hindi**, with every string externalised from day one. **Noto Sans Devanagari** as the fallback font (Red Hat Display and Commissioner have no Devanagari)                                                                                    | Required by the pre-reqs                                                                                               |
+| Repo                           | **pnpm workspaces**: `apps/web`, `apps/api` (API + worker + CLI entrypoints), `packages/shared` (Zod schemas, enums, types, i18n keys). **Biome** for lint and format                                                                                             | Shared contracts, one fast toolchain                                                                                   |
+| CI/CD                          | **GitHub Actions**: typecheck, lint, unit and integration tests, migration check. Railway and Cloudflare deploy from `main` (prod) and `staging`                                                                                                                  | A lightweight pipeline                                                                                                 |
+| Guardrails for AI-written code | A root **`CLAUDE.md`** with the module template and rules, a hand-polished **reference module (patients)** to copy, **`withClinicTx()` as the only DB entry point for routes** (enforced by `dependency-cruiser` boundary rules), and the cross-tenant test suite | Consistency comes from written conventions and tests, not from framework ceremony                                      |
+
+---
+
+## 2. Request pipeline, tenancy & RLS
+
+Every protected request runs these steps in Fastify hooks, in the frozen order:
+
+1. **Authenticate.** Verify the Supabase access token **locally** against the project JWKS (`jose`, with the key set cached). Reject with `401`.
+2. **Clinic membership.** **One query** loads the user's active membership (role, user status, `must_change_password`) joined with the clinic's subscription and suspension status. If the user is deactivated or has no membership, return `401/403`. If `must_change_password` is set, only the change-password endpoint is allowed.
+3. **Subscription / suspension.** If the subscription is Inactive or the clinic is Suspended, return `403` with code `clinic_inactive` (the SPA then shows the inactive-clinic screen). No data is touched.
+4. **Clinic-scoped resource.** Every query runs inside `withClinicTx(ctx, fn)`. It:
+   - opens a transaction,
+   - runs `select set_config('app.clinic_id', $1, true), set_config('app.user_id', $2, true)`,
+   - runs `fn` with a Drizzle `tx`.
+
+   Repositories always filter on `clinic_id` explicitly. **RLS** policies (`clinic_id = current_setting('app.clinic_id', true)::uuid`) are the backstop. A missing ID gives `404`, never `403`, so no other clinic's ID is leaked.
+5. **Role.** A per-route `requireRole(...)` and permission helpers follow the matrix in PROJECT_SUMMARY §7.
+
+Because step 2 checks the user's status on every request, **a deactivated user is blocked immediately**, even with a valid JWT. On deactivation the CLI or owner action also **bans the user in Supabase Auth**, so refresh tokens stop working.
+
+**Supabase lockdown**
+
+- App tables live in the `app` schema, which is **not exposed** by the Supabase Data API. All privileges are revoked from `anon` and `authenticated`.
+- The browser uses `supabase-js` **only** for sign-in, refresh and sign-out, and for the realtime subscription. All data goes through the API.
+
+**DB connections**
+
+| Client           | Connection                                                                        | Role                                         |
+| ---------------- | --------------------------------------------------------------------------------- | -------------------------------------------- |
+| API              | Supavisor **transaction pooler** (port 6543), postgres.js with `prepare: false`   | `app_api`: no BYPASSRLS, DML only on `app.*` |
+| Worker (pg-boss) | Supavisor **session pooler** (port 5432). pg-boss needs LISTEN and advisory locks | `app_worker`                                 |
+| Migrations       | Session pooler                                                                    | `app_owner` (DDL)                            |
+
+The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we always go through the pooler.
+
+---
+
+## 3. Concurrency & data integrity (queue and visits)
+
+- **Every queue mutation goes through one transaction.** That covers add to queue, reorder, reassign, Mark Consulting, complete, cancel and corrections. The transaction:
+  1. runs `SELECT … FOR UPDATE` on the `doctor_queue_days` row (doctor + clinic date),
+  2. checks preconditions,
+  3. writes,
+  4. writes the status event and the audit event,
+  5. emits the realtime signal.
+
+  A reassign locks both doctors' rows, in ID order, to avoid deadlocks.
+- **Optimistic versioning:** `visits.version` (and `appointments.version`). The client sends `expectedVersion`. A mismatch returns `409 stale_version`, and the client refetches and shows the latest state.
+- **DB-enforced invariants (partial unique indexes):**
+  - one active visit (Waiting or Consulting) per patient per clinic
+  - one Consulting visit per doctor (Mark Consulting auto-completes the previous one in the same transaction)
+- **Queue order** is an integer `position` per `doctor_queue_days`. An up/down move swaps neighbours under the lock. New entries go to `max + 1` (FCFS).
+- **Idempotent creates:** the client generates a **UUIDv7** for every create. A retried request hits `ON CONFLICT (id) DO NOTHING` and returns the existing row, so a double-click never registers a patient twice.
+- **Nothing automatic.** State machines live in `packages/shared` (allowed transitions per role). The API rejects any other transition with `409 invalid_transition`.
+
+---
+
+## 4. Auth & accounts (MVP)
+
+- **Login ID = the mobile number** (E.164, `+91…`), together with a password.
+  - Behind the scenes, each user is a Supabase Auth email/password user with a derived internal address `<e164-digits>@users.oneswasth.internal`. Email confirmation is off and the address is never shown or mailed.
+  - The login form asks for "Mobile number" and "Password". The SPA normalises the number and derives the address before calling `signInWithPassword`.
+  - Mobile numbers are **unique per user** across the platform.
+- **Account creation:**
+  - The platform admin CLI creates the auth user with a random one-time **temporary password** and creates the `users` and `clinic_memberships` rows with `must_change_password = true`.
+  - The admin hands the temporary password **directly to that user** (in person or by phone). The owner never sees it.
+- **First login** forces a password change before anything else can be used.
+- **Change password** is available in Profile/Account and asks for the current password.
+- **Forgot password:** the user contacts support. The admin CLI issues a new temporary password, sets `must_change_password` and writes an audit entry. **Email/SMS reset is post-MVP.**
+- **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut`. Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit`.
+- **Multi-clinic:** the schema allows many memberships per user. **MVP provisioning allows one active membership per user**, and there is no clinic switcher.
+- The email field on the profile is optional and stored only as contact data.
+
+---
+
+## 5. Real-time
+
+- **One private channel per clinic,** `clinic:<clinic_id>`, using **Realtime Authorization**. An RLS policy on `realtime.messages` lets a user subscribe only to the channel of a clinic where they have an active membership.
+- The API emits the signal **inside the business transaction** via `realtime.send(payload, event, topic, private => true)`, so it is delivered **only if the transaction commits**.
+- **The payload carries no PHI:** `{ entity: 'visit' | 'queue' | 'availability' | 'appointment', id, doctorId }`. The client invalidates the matching TanStack Query keys and refetches through the API.
+- **Client behaviour:**
+  - a live/reconnecting indicator,
+  - a refetch on reconnect and on window focus,
+  - a stale-data banner with Refresh when disconnected for more than a few seconds,
+  - no polling.
+- Free-tier limits (about 200 concurrent connections) are well above pilot needs.
+
+---
+
+## 6. Background jobs & notifications
+
+- **The worker is a second entrypoint in `apps/api`** (`src/worker.ts`) that shares the module code, deployed as its own Railway service.
+- **Reminder scheduling uses a scan, not a per-appointment delayed job.**
+  - A pg-boss **cron (every ~10 min)** finds reminders that are due (appointment or follow-up, using clinic-local time and the configured offset).
+  - When sending, it **re-checks eligibility** (status still Scheduled or Active, a WhatsApp-eligible mobile, consent given and no opt-out).
+  - It then enqueues one `send-whatsapp` job per message, with a singleton key, so the same reminder is never queued twice.
+
+  Edits and cancellations therefore never leave stale jobs behind.
+- **`communication_events`** records every attempt: `queued → submitted | failed | skipped(reason)`, with the provider message id. **The UI may say "Reminder scheduled" or "Sent to WhatsApp", never "Delivered".**
+- **Failures are logged** server-side. (Error tracking in Sentry is post-MVP.) There is no retry engine beyond pg-boss's small built-in retry with backoff, and no dashboard.
+- **Provider interface:** `WhatsAppProvider.sendTemplate({ to, template, lang, params })`. It has a `LogProvider` (dev and staging) and a real provider later. The leaning is the **Meta Cloud API directly, with a single OneSwasth sender number** and the clinic name in the template variables. This is to be confirmed on the launch track.
+- **Other jobs:** a nightly orphan-object sweep for documents (objects with no confirmed record that are older than 24h).
+
+---
+
+## 7. Documents
+
+1. The client compresses images to about 2000px on the long edge at JPEG ~80% (`browser-image-compression`). PDFs are uploaded unchanged. The uploaded file is what gets stored, and it is never modified afterwards.
+2. The client calls `POST /v1/documents/upload-url` with the patient, an optional visit, the type, the document date, the MIME type and the size. The API checks authorization, validates them (JPEG/PNG/WebP/PDF, ≤ 10 MB) and returns a signed upload URL for the path `clinic/<clinic_id>/patient/<patient_id>/<document_id>`.
+3. The client uploads directly to Storage.
+4. The client calls `POST /v1/documents/:id/confirm`. The API checks that the object exists and that its size and MIME match, then **inserts the DB record** and an audit entry. If the upload failed there is no record, and orphans are swept nightly.
+5. Viewing goes through `GET /v1/documents/:id/url`, which checks authorization and returns a **60s signed URL**.
+
+- The bucket is private and has MIME and size limits configured.
+- Visit-link corrections write to `document_visit_link_history`. The file, the document date and the upload date never change.
+
+---
+
+## 8. API conventions
+
+- **Base and versioning:** base `/v1`, JSON only, camelCase in JSON, snake_case in the DB.
+- **Errors:** RFC 9457 `application/problem+json` with a stable `code`, for example `validation_failed`, `not_found`, `forbidden`, `clinic_inactive`, `stale_version`, `invalid_transition`, `doctor_unavailable` and `duplicate_active_visit`. The web app maps each `code` to an i18n message.
+- **Pagination:** `?page=&pageSize=` (default 20, max 100), and the response has the shape `{ items, page, pageSize, total }`.
+- **Request IDs:** an `x-request-id` is accepted or generated, echoed back, and logged and stored on audit events.
+- **Dates:** `timestamptz`, sent as ISO 8601 UTC. Calendar days are a `clinic_date` (`YYYY-MM-DD`) computed in the clinic's timezone (default `Asia/Kolkata`) on the server.
+- **Contracts:** Zod schemas for every request and response live in `packages/shared`. The OpenAPI spec is generated from the routes, and the web client types are generated from the spec in CI. A spec drift check fails CI.
+
+---
+
+## 9. Audit
+
+- **`audit_events` is append-only** and written **in the same transaction** as the change (application-level, not triggers). It records the actor user, the role, the clinic, the action (e.g. `visit.reassigned`), the entity type and ID, a `before` and `after` JSON diff with no document contents, the request ID and the time.
+- `UPDATE` and `DELETE` are revoked from all app roles.
+- Domain history tables keep their own detail:
+  - `visit_status_events`
+  - `appointment_status_events`
+  - `consultation_note_amendments`
+  - `document_visit_link_history`
+- Admin CLI actions are audited with actor `platform_admin`.
+
+---
+
+## 10. Environments, CI/CD & secrets
+
+| Env     | DB / Auth / Storage                                                                                 | API + worker                  | SPA                                         |
+| ------- | --------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------- |
+| local   | Supabase CLI (`supabase start`, Docker)                                                             | `pnpm dev`                    | Vite dev server                             |
+| staging | Supabase **Free** project (Singapore). It pauses after a week idle, so resume it from the dashboard | Railway `staging` environment | Cloudflare Pages preview / `staging` branch |
+| prod    | Supabase project (Singapore). **Free until the first pilot clinic, then Pro**                       | Railway `production`          | Cloudflare Pages `main`                     |
+
+- **Domains:** `app.<domain>` points to Cloudflare Pages and `api.<domain>` to Railway. The CORS allowlist covers prod, staging and the Pages preview pattern. **PR previews call the staging API and staging DB.**
+- **Migrations:**
+  - Drizzle Kit generates SQL, which is committed. Supabase-specific SQL (schema grants, roles, RLS, realtime policies, buckets) lives in custom migrations.
+  - Migrations are applied by Railway's **pre-deploy command** (`pnpm --filter api db:migrate`).
+  - The Supabase CLI is used only for the local stack.
+- **CI (GitHub Actions)**, on every PR:
+  - install, typecheck, Biome
+  - unit tests
+  - integration tests against `supabase start`
+  - an OpenAPI drift check
+  - migrations applied to a fresh DB
+- **Secrets:**
+  - Railway variables: DB URLs, the Supabase service key (used by the CLI and admin operations only), provider keys.
+  - Cloudflare variables: only the public Supabase URL and anon key, and the API URL.
+  - GitHub secrets for CI.
+  - Nothing is committed, and `.env.example` documents the keys.
+
+---
+
+## 11. Testing strategy
+
+- **Unit (Vitest):** state machines, permission helpers, reminder eligibility, time/clinic-date logic.
+- **Integration (Vitest + local Supabase):** routes tested against a real Postgres with RLS on. This includes:
+  - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404/403.
+  - **A role matrix suite** that checks PROJECT_SUMMARY §7.
+  - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
+- **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic.
+
+---
+
+## 12. Observability & security
+
+- **Error tracking (Sentry) is post-MVP.** Until then, errors are logged server-side. **Pino** logs (Fastify's default) **redact PHI**: patient name, mobile, notes and request bodies on patient routes. Logs carry IDs and the request ID only.
+- **Health and uptime:** `/health` (DB ping) on the API and a heartbeat for the worker, watched by a free uptime monitor (e.g. Better Stack or UptimeRobot).
+- **API security:** `@fastify/helmet`, a strict CSP on the SPA (Cloudflare `_headers`), HTTPS only, the CORS allowlist and `@fastify/rate-limit`.
+- **Dependencies:** `pnpm audit` and Dependabot.
+- **Shared reception PCs:** the PWA never caches API data, and logout clears the TanStack Query cache and storage.
+
+---
+
+## 13. Cost snapshot (build → pilot)
+
+- **Build phase:** Supabase Free ×2 ($0) + Railway Hobby (~$5–10, usage-based) + Cloudflare Pages ($0). Total is about **$5–10/mo**.
+- **Pilot:** prod Supabase Pro (+$25) plus Railway usage (~$10–20) plus WhatsApp per-message charges from Meta. Total is about **$40–50/mo** plus messaging.
+
+---
+
+## 14. Scope changes from these decisions
+
+- **All invitations are post-MVP** (WhatsApp and email). This overrides the Platform Pre-Req doc and IA §6.9:
+  - There are no Invitation Pending/Expired states and no "resend invitation".
+  - The `auth_invitation_account_activation` wireframe is not built.
+  - User status is **Active / Deactivated** only.
+- **Self-service password reset by email or SMS is post-MVP.** The MVP offers a forced first-login change, a self-service change in Profile and support-led reset via the CLI.
+- **Login is the mobile number + password**, not email.
+- **Backups:** none during build (Free tier). **Prod moves to Pro, with daily backups, before the first pilot clinic.** PITR, off-site dumps and a restore drill are post-MVP.
+- Owners can still deactivate and reactivate the receptionist and doctors per the IA.
+
+## 15. Rejected alternatives (don't reopen without a new reason)
+
+| Option                                | Why not                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NestJS                                | Its structure doesn't enforce our real guardrails (tenancy, audit in the same transaction, versioning). It adds DI and decorator indirection and Zod friction. Consistency comes from `CLAUDE.md`, the reference module and lint rules instead          |
+| Next.js / SSR                         | The app is login-gated with no SEO and is a realtime SPA, and a separate API and worker already exist. SSR would add a second server holding PHI. A future marketing site can be its own small site. React Router v7 framework mode is the escape hatch |
+| tRPC / ts-rest                        | REST + OpenAPI keeps standard HTTP semantics and stays open to non-TS clients                                                                                                                                                                           |
+| Render                                | No India region (Singapore only), like Railway but pricier per instance. Previews and pre-deploy need paid plans                                                                                                                                        |
+| Fly.io Mumbai                         | Keeps data in India, but there are reported capacity and routing issues in `bom` and more hands-on ops                                                                                                                                                  |
+| Vercel Hobby                          | Non-commercial use only. Pro costs $20/seat. Cloudflare Pages is free for commercial use                                                                                                                                                                |
+| Supabase Data API from the browser    | Would make RLS the only line of defence. All data goes through the API instead                                                                                                                                                                          |
+| Per-appointment delayed reminder jobs | Go stale when appointments are edited or cancelled. A periodic scan re-checks eligibility instead                                                                                                                                                       |
+| Polling for queue updates             | We use a realtime signal + refetch with an honest stale-data state                                                                                                                                                                                      |
+
+## 16. Still open (to decide later)
+
+1. **WhatsApp provider and sender model.** The leaning is the Meta Cloud API with a single OneSwasth number, pending business verification and template approval. Reminder timing and templates also need deciding (launch track, before P8).
+2. **Revisit India data residency** if pilot clinics or legal review require it (moving Supabase and Railway to Mumbai-capable hosting is a migration).
+3. Product items that don't block the architecture are tracked in the ROADMAP open-decisions register: doctor-requested priority changes, QR check-in, unassigned follow-up ownership, document correction/deletion permissions, and sensitive-document visibility.

@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments — Receptionist — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Receptionist Navigation Sidebar -->
+    <aside class="w-full lg:w-60 shrink-0 lg:min-h-[1024px] bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Reception</span>
+        </div>
+
+        <nav aria-label="Receptionist navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="../receptionist-dashboard/ReceptionistDashboard.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </span>
+          </a>
+          <a href="../receptionist-queue/ReceptionistQueue.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">format_list_numbered</span>
+              <span data-design-text-token="label-lg">Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+          </a>
+          <a href="../receptionist-patients/ReceptionistPatients.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Patients</span>
+            </span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-info-container text-on-info-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Appointments</span>
+            </span>
+          </a>
+          <a href="../receptionist-followups/ReceptionistFollowups.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+              <span data-design-text-token="label-lg">Follow-ups</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg">Clinic Settings</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_clock</span>
+          <span data-design-text-token="label-lg">Close Clinic Day</span>
+        </button>
+        <div class="px-gutter-xs">
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Priya Nair</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Front Desk • Active</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Appointments</h1>
+          <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+            Friday, 18 Dec 2026 • Arrival confirmation is separate from Queue
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById(&#39;new-appt-modal&#39;).hidden = false" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg">New Appointment</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl max-w-[1200px] w-full">
+
+        <!-- Date Navigation & Doctor Filter -->
+        <section aria-label="Appointment filters" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container" aria-label="Previous day">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <div class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-low">
+              <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Today • 18 Dec 2026</span>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container" aria-label="Next day">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <label class="inline-flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Doctor</span>
+              <select onchange="filterDoctor(this.value)" class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs font-body text-body-sm text-on-surface">
+                <option value="all">All Doctors</option>
+                <option value="kulkarni">Dr. Rajesh Kulkarni</option>
+                <option value="deshmukh">Dr. Sneha Deshmukh</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Status Tabs -->
+        <div class="border-b border-outline-variant flex items-center gap-gutter-lg overflow-x-auto">
+          <button type="button" onclick="filterStatus(&#39;upcoming&#39;, this)" class="status-tab py-gutter-sm border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap inline-flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg">Upcoming</span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-info-container text-on-info-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </button>
+          <button type="button" onclick="filterStatus(&#39;arrived&#39;, this)" class="status-tab py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap inline-flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg">Arrived</span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </button>
+          <button type="button" onclick="filterStatus(&#39;completed&#39;, this)" class="status-tab py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap inline-flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg">Completed</span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </button>
+          <button type="button" onclick="filterStatus(&#39;cancelled&#39;, this)" class="status-tab py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">
+            Cancelled / No-show
+          </button>
+        </div>
+
+        <!-- Arrival Info Note -->
+        <div id="arrival-banner" hidden class="bg-info-container text-on-info-container rounded-lg px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+            <span id="arrival-banner-text" class="font-body text-body-sm" data-design-text-token="body-sm">Patient marked Arrived. Add to Queue when ready to call.</span>
+          </div>
+          <a href="../receptionist-queue/ReceptionistQueue.html" class="font-label text-label-sm underline" data-design-text-token="label-sm">Go to Queue</a>
+        </div>
+
+        <!-- Appointments Table -->
+        <section aria-labelledby="appt-table-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <h2 id="appt-table-heading" class="sr-only">Appointments List</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Time</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Patient</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Doctor</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Reason</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Status</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant text-right" data-design-text-token="label-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="appt-row hover:bg-surface-container-low" data-status="upcoming" data-doctor="kulkarni">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">10:45 AM</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Deepak Kulkarni</a>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+91 98231 77410</p>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Dr. Rajesh Kulkarni</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Diabetes review</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="status-pill inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Scheduled</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-sm">
+                      <button type="button" onclick="confirmArrival(this, &#39;Deepak Kulkarni&#39;)" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container" data-design-text-token="label-sm">Confirm Arrival</button>
+                      <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Reschedule</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="appt-row hover:bg-surface-container-low" data-status="upcoming" data-doctor="deshmukh">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">11:15 AM</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Snehal Joshi</a>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+91 97650 88219</p>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Dr. Sneha Deshmukh</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Migraine follow-up</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="status-pill inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Scheduled</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-sm">
+                      <button type="button" onclick="confirmArrival(this, &#39;Snehal Joshi&#39;)" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container" data-design-text-token="label-sm">Confirm Arrival</button>
+                      <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Reschedule</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="appt-row hover:bg-surface-container-low" data-status="upcoming" data-doctor="kulkarni">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">12:00 PM</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Prakash Gokhale</a>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+91 98220 33104</p>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Dr. Rajesh Kulkarni</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Thyroid lab report review</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="status-pill inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Scheduled</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-sm">
+                      <button type="button" onclick="confirmArrival(this, &#39;Prakash Gokhale&#39;)" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container" data-design-text-token="label-sm">Confirm Arrival</button>
+                      <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Reschedule</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="appt-row hover:bg-surface-container-low" hidden data-status="arrived" data-doctor="kulkarni">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">10:15 AM</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Anjali Patwardhan</a>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+91 98904 11220</p>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Dr. Rajesh Kulkarni</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">BP check</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Arrived</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <a href="../receptionist-queue/ReceptionistQueue.html" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container" data-design-text-token="label-sm">Add to Queue</a>
+                  </td>
+                </tr>
+
+                <tr class="appt-row hover:bg-surface-container-low" hidden data-status="completed" data-doctor="kulkarni">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">09:30 AM</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Manohar More</a>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+91 98234 55001</p>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Dr. Rajesh Kulkarni</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Routine checkup</td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Open Profile</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- New Appointment Modal -->
+  <div id="new-appt-modal" hidden class="fixed inset-0 z-50 bg-inverse-surface/60 flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="new-appt-title">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h3 id="new-appt-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">New Appointment</h3>
+        <button type="button" onclick="document.getElementById(&#39;new-appt-modal&#39;).hidden = true" class="p-gutter-xs rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Patient (Existing or New)</span>
+          <input type="text" placeholder="Search name or mobile..." class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Doctor</span>
+          <select class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+            <option>Dr. Rajesh Kulkarni</option>
+            <option>Dr. Sneha Deshmukh</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Date</span>
+            <input type="date" value="2026-12-18" class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Time Slot</span>
+            <select class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+              <option>11:30 AM</option>
+              <option>11:45 AM</option>
+              <option>12:15 PM</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Reason (Optional)</span>
+          <input type="text" placeholder="e.g. Follow-up review" class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        </label>
+      </div>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;new-appt-modal&#39;).hidden = true" class="px-gutter-lg py-gutter-sm rounded border border-outline-variant text-on-surface font-label text-label-lg" data-design-text-token="label-lg">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;new-appt-modal&#39;).hidden = true" class="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg" data-design-text-token="label-lg">Book Appointment</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentStatus = 'upcoming';
+    var currentDoctor = 'all';
+
+    function applyFilters() {
+      document.querySelectorAll('.appt-row').forEach(function (row) {
+        var s = row.getAttribute('data-status');
+        var d = row.getAttribute('data-doctor');
+        var matchS = s === currentStatus;
+        var matchD = currentDoctor === 'all' || d === currentDoctor;
+        row.hidden = !(matchS && matchD);
+      });
+    }
+
+    function filterStatus(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.status-tab').forEach(function (t) {
+        t.classList.remove('border-primary', 'text-primary');
+        t.classList.add('border-transparent', 'text-on-surface-variant');
+      });
+      btn.classList.remove('border-transparent', 'text-on-surface-variant');
+      btn.classList.add('border-primary', 'text-primary');
+      applyFilters();
+    }
+
+    function filterDoctor(doc) {
+      currentDoctor = doc;
+      applyFilters();
+    }
+
+    function confirmArrival(btn, name) {
+      var row = btn.closest('tr');
+      var pill = row.querySelector('.status-pill');
+      pill.textContent = 'Arrived';
+      pill.className = 'status-pill inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm';
+      btn.textContent = 'Arrived';
+      btn.disabled = true;
+      btn.className = 'px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container text-on-surface-variant font-label text-label-sm';
+      document.getElementById('arrival-banner-text').textContent = name + ' marked Arrived. Add to Queue when ready to call.';
+      document.getElementById('arrival-banner').hidden = false;
+    }
+  </script>
+
+
+</body></html>

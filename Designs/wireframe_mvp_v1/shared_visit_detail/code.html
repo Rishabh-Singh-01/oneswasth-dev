@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visit Detail — VIS-2041 — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Navigation Sidebar (Doctor default, switchable to Receptionist) -->
+    <aside class="w-full lg:w-60 shrink-0 lg:min-h-[1024px] bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span id="role-pill-doctor" class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Doctor</span>
+          <span id="role-pill-reception" hidden class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Reception</span>
+        </div>
+
+        <!-- Doctor Navigation -->
+        <nav id="nav-doctor" aria-label="Doctor navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="../doctor-dashboard/DoctorDashboard.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">format_list_numbered</span>
+              <span data-design-text-token="label-lg">My Queue</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">My Appointments</span>
+            </span>
+          </a>
+          <a href="../patient-profile/PatientProfile.html" aria-current="page" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-info-container text-on-info-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_search</span>
+              <span data-design-text-token="label-lg">Patient Search</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+              <span data-design-text-token="label-lg">My Follow-ups</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-lg">My Availability</span>
+            </span>
+          </a>
+        </nav>
+
+        <!-- Receptionist Navigation -->
+        <nav id="nav-reception" hidden aria-label="Receptionist navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="../receptionist-dashboard/ReceptionistDashboard.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </span>
+          </a>
+          <a href="../receptionist-queue/ReceptionistQueue.html" aria-current="page" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-info-container text-on-info-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">format_list_numbered</span>
+              <span data-design-text-token="label-lg">Queue</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+          </a>
+          <a href="../receptionist-patients/ReceptionistPatients.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Patients</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">Appointments</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+              <span data-design-text-token="label-lg">Follow-ups</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+        </nav>
+      </div>
+
+      <div id="footer-doctor" class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-lg border-t border-outline-variant px-gutter-xs">
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">General Physician • Room 1</p>
+      </div>
+      <div id="footer-reception" hidden class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-lg border-t border-outline-variant px-gutter-xs">
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Priya Nair</p>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Front Desk • Active</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Contextual Header -->
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="../patient-profile/PatientProfile.html" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors duration-state-change" aria-label="Back to Patient Profile">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Visit VIS-2041</h1>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Consulting</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+              Patient: <a href="../patient-profile/PatientProfile.html" class="text-primary font-medium hover:underline">Ramesh Patil (54M)</a> • 18 Dec 2026, 10:08 AM
+            </p>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center rounded bg-surface-container p-gutter-xs border border-outline-variant" role="group" aria-label="Preview role permissions">
+          <button type="button" id="btn-role-doctor" onclick="setRole(&#39;doctor&#39;)" class="px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface font-label text-label-sm shadow-sm transition-colors duration-state-change" data-design-text-token="label-sm">
+            Doctor View
+          </button>
+          <button type="button" id="btn-role-reception" onclick="setRole(&#39;reception&#39;)" class="px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">
+            Receptionist View
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content (5 Shared IA Sections) -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl max-w-[1200px] w-full">
+
+        <!-- 1. Visit Information -->
+        <section aria-labelledby="visit-info-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 id="visit-info-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Visit Information</h2>
+            <span id="doctor-status-note" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Visit status is managed by Receptionist.</span>
+          </div>
+          <dl class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Visit Date &amp; Time</dt>
+              <dd class="font-body text-body-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="body-md">18 Dec 2026 • 10:08 AM</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Doctor</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs" data-design-text-token="body-md">Dr. Rajesh Kulkarni</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Visit Type</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs" data-design-text-token="body-md">Walk-in</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Visit Status</dt>
+              <dd class="mt-gutter-xs">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Consulting</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 2. Consultation Notes (Optional; Doctor edits/amends, Receptionist view-only) -->
+        <section aria-labelledby="notes-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 id="notes-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Consultation Notes</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Optional clinical notes. Original notes are preserved when amendments are added.</p>
+            </div>
+            <button id="btn-add-amendment" type="button" onclick="toggleAmendmentForm()" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="label-lg">Add Amendment</span>
+            </button>
+            <span id="notes-readonly-badge" hidden class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">View-only for Reception</span>
+          </div>
+
+          <!-- Original Note -->
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Original Note</span>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Dr. Rajesh Kulkarni • 18 Dec 2026, 10:16 AM</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface max-w-prose" data-design-text-token="body-md">
+              C/O fever and dry cough for 3 days. Temp 100.4°F, SpO2 98% on room air, chest clear. Advised symptomatic treatment and hydration.
+            </p>
+          </div>
+
+          <!-- Amendment Form (Doctor only) -->
+          <div id="amendment-form" hidden class="border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Add Amendment (Original note remains preserved)</span>
+              <textarea id="amendment-input" rows="2" placeholder="Add follow-up observation or clarification..." class="rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+            </label>
+            <div class="flex justify-end gap-gutter-sm">
+              <button type="button" onclick="toggleAmendmentForm()" class="px-gutter-md py-gutter-sm rounded border border-outline-variant text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Cancel</button>
+              <button type="button" onclick="saveAmendment()" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-sm" data-design-text-token="label-sm">Save Amendment</button>
+            </div>
+          </div>
+
+          <!-- Amendments List -->
+          <div id="amendment-list" class="flex flex-col gap-gutter-sm">
+            <div class="border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Amendment</span>
+                <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Dr. Rajesh Kulkarni • 18 Dec 2026, 10:21 AM</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Review after 7 days if fever persists beyond 48 hours.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 & 4. Prescriptions & Medical Reports (Side-by-side) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+          <!-- Prescriptions -->
+          <section aria-labelledby="rx-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 id="rx-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Prescriptions</h2>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Handwritten or scanned prescription images.</p>
+                </div>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                  <span data-design-text-token="label-sm">Upload Rx</span>
+                </button>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Handwritten Rx — 18 Dec 2026</p>
+                  <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Doc date: 18 Dec 2026 • Uploaded by Dr. Rajesh Kulkarni</p>
+                </div>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">View</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Medical Reports -->
+          <section aria-labelledby="reports-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 id="reports-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Medical Reports</h2>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Lab or diagnostic reports linked to this visit.</p>
+                </div>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                  <span data-design-text-token="label-sm">Upload Report</span>
+                </button>
+              </div>
+
+              <div class="bg-surface-container-low border border-dashed border-outline-variant rounded-lg p-gutter-lg text-center">
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No medical reports uploaded for this visit yet.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 5. Follow-up -->
+        <section aria-labelledby="visit-followup-heading" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 id="visit-followup-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Follow-up</h2>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Upcoming</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">Due 25 Dec 2026 — Review fever recovery after 7 days</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Reminder only; does not automatically reserve an appointment slot.</p>
+          </div>
+          <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Manage on Patient Profile
+          </a>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function setRole(role) {
+      var isRec = role === 'reception';
+      document.getElementById('role-pill-doctor').hidden = isRec;
+      document.getElementById('role-pill-reception').hidden = !isRec;
+      document.getElementById('nav-doctor').hidden = isRec;
+      document.getElementById('nav-reception').hidden = !isRec;
+      document.getElementById('footer-doctor').hidden = isRec;
+      document.getElementById('footer-reception').hidden = !isRec;
+
+      document.getElementById('btn-add-amendment').hidden = isRec;
+      document.getElementById('notes-readonly-badge').hidden = !isRec;
+      document.getElementById('doctor-status-note').hidden = isRec;
+      if (isRec) {
+        document.getElementById('amendment-form').hidden = true;
+      }
+
+      var rBtn = document.getElementById('btn-role-reception');
+      var dBtn = document.getElementById('btn-role-doctor');
+      if (isRec) {
+        rBtn.className = 'px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface font-label text-label-sm shadow-sm transition-colors duration-state-change';
+        dBtn.className = 'px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+      } else {
+        dBtn.className = 'px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface font-label text-label-sm shadow-sm transition-colors duration-state-change';
+        rBtn.className = 'px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+      }
+    }
+
+    function toggleAmendmentForm() {
+      var form = document.getElementById('amendment-form');
+      form.hidden = !form.hidden;
+    }
+
+    function saveAmendment() {
+      var input = document.getElementById('amendment-input');
+      var val = input.value.trim();
+      if (!val) return;
+      var item = document.createElement('div');
+      item.className = 'border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs';
+      item.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm text-on-surface-variant">Amendment</span><span class="font-body text-body-sm text-on-surface-variant tabular-nums">Dr. Rajesh Kulkarni • Just now</span></div><p class="font-body text-body-md text-on-surface"></p>';
+      item.querySelector('p').textContent = val;
+      document.getElementById('amendment-list').prepend(item);
+      input.value = '';
+      document.getElementById('amendment-form').hidden = true;
+    }
+  </script>
+
+
+</body></html>
