@@ -1,0 +1,62 @@
+# OneSwasth — working rules
+
+Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps/api` (Fastify + Drizzle + Postgres/Supabase), `apps/web` (Vite + React SPA).
+
+## Doc map
+
+- `PROJECT_SUMMARY.md` — product scope, roles (§7), **frozen invariants (§4)**
+- `ROADMAP.md` — phases and status markers
+- `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
+- `DATA_MODEL.md` — schema draft
+- `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
+- `docs/plans/` — per-phase plans (current: `P0_SCAFFOLDING.md`)
+
+## Commands
+
+Run pnpm through corepack (no global installs; tooling is project-local):
+
+- `corepack pnpm install`, `corepack pnpm dev` (api + web)
+- `corepack pnpm typecheck | lint | format | depcruise`
+- `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
+- `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset`
+- `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
+
+## Request pipeline (frozen order; backend authorization is authoritative)
+
+authenticate → clinic membership → subscription/suspension → clinic-scoped resource (`withClinicTx`) → role (`requireRole`).
+A deactivated user is blocked on every request, even with a valid JWT. Details: ADR §2.
+
+## Module template (API)
+
+```
+src/modules/<name>/
+  index.ts          # Fastify plugin; the only import other modules may use
+  <name>.routes.ts  # routes, Zod schemas from @oneswasth/shared, requireRole(...)
+  <name>.service.ts # business rules; every DB call via withClinicTx(ctx, tx => …)
+  <name>.repo.ts    # Drizzle queries; ALWAYS filter clinic_id explicitly
+src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
+test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
+```
+The patients module (P3) becomes the canonical example. Until then `system` is the only module.
+
+## Hard rules
+
+- `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise).
+- Write the audit event in the same transaction as the change.
+- A foreign clinic's ID returns 404, never 403.
+- Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
+- Concurrent edits send `expectedVersion`; mismatch → 409 `stale_version`.
+- Queue mutations take `FOR UPDATE` on `doctor_queue_days`.
+- Errors use only `ProblemCode`s from `@oneswasth/shared`.
+- JSON is camelCase; the DB is snake_case.
+- Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
+- No PHI in logs or realtime payloads.
+- No hard-coded UI strings; use i18n (`en` + `hi` keys together).
+- The service worker never caches API responses.
+- No hard deletes; append-only tables have UPDATE/DELETE revoked.
+- Frozen invariants in PROJECT_SUMMARY §4 are requirements, not suggestions.
+- Module boundaries: other modules only via `modules/<b>/index.ts`; `shared` imports nothing from `apps/*`; web and api never import each other.
+
+## Definition of done
+
+typecheck, lint, depcruise and tests green · `check:drift` clean · migration committed if the schema changed · ROADMAP markers updated.
