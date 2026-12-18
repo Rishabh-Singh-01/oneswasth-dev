@@ -1,0 +1,14 @@
+{
+  "name": "@oneswasth/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "echo 'web dev: added in WP6'",
+    "build": "echo 'web build: added in WP6'"
+  },
+  "dependencies": {
+    "@oneswasth/shared": "workspace:*"
+  }
+}

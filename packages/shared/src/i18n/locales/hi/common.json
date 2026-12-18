@@ -1,0 +1,11 @@
+{
+  "app": { "name": "OneSwasth" },
+  "hello": {
+    "title": "OneSwasth की ओर से नमस्ते",
+    "env": "परिवेश",
+    "version": "संस्करण",
+    "retry": "पुनः प्रयास करें",
+    "loading": "लोड हो रहा है…"
+  },
+  "language": { "label": "भाषा", "en": "English", "hi": "हिन्दी" }
+}

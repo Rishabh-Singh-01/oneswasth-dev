@@ -1,0 +1,68 @@
+import { newId } from "@oneswasth/shared";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { URLS } from "./env";
+
+// owner creates the probe; api connects as the runtime role; admin is used for SET ROLE checks.
+const owner = postgres(URLS.owner, { max: 1, onnotice: () => {} });
+const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => {} });
+const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} });
+
+const clinicA = newId();
+const clinicB = newId();
+
+beforeAll(async () => {
+  await owner`drop table if exists app._probe`;
+  await owner`create table app._probe (clinic_id uuid not null, v text not null)`;
+  await owner`insert into app._probe values (${clinicA}, 'a1'), (${clinicA}, 'a2'), (${clinicB}, 'b1')`;
+  await owner`alter table app._probe enable row level security`;
+  await owner`alter table app._probe force row level security`;
+  await owner`create policy tenant on app._probe using (clinic_id = app.current_clinic_id()) with check (clinic_id = app.current_clinic_id())`;
+});
+afterAll(async () => {
+  await owner`drop table if exists app._probe`;
+  await Promise.all([
+    owner.end({ timeout: 2 }),
+    api.end({ timeout: 2 }),
+    admin.end({ timeout: 2 }),
+  ]);
+});
+
+describe("RLS plumbing as app_api", () => {
+  it("default privileges let app_api read the probe; no context -> 0 rows", async () => {
+    const rows = await api`select * from app._probe`;
+    expect(rows).toHaveLength(0);
+  });
+
+  it("with clinic A context, only A's rows are visible", async () => {
+    const rows = await api.begin(async (tx) => {
+      await tx`select set_config('app.clinic_id', ${clinicA}, true)`;
+      return tx`select v from app._probe order by v`;
+    });
+    expect(rows.map((r) => r.v)).toEqual(["a1", "a2"]);
+  });
+
+  it("cannot write another clinic's rows (WITH CHECK)", async () => {
+    await expect(
+      api.begin(async (tx) => {
+        await tx`select set_config('app.clinic_id', ${clinicA}, true)`;
+        await tx`insert into app._probe values (${clinicB}, 'x')`;
+      }),
+    ).rejects.toThrow(/row-level security/);
+  });
+});
+
+describe("lockdown", () => {
+  it("app_api cannot CREATE TABLE in app", async () => {
+    await expect(api`create table app._nope (id int)`).rejects.toThrow(/permission denied/);
+  });
+
+  it.each(["anon", "authenticated"])("%s gets permission denied on schema app", async (role) => {
+    await expect(
+      admin.begin(async (tx) => {
+        await tx.unsafe(`set local role ${role}`);
+        await tx`select * from app._probe`;
+      }),
+    ).rejects.toThrow(/permission denied/);
+  });
+});

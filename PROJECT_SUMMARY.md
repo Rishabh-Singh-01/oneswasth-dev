@@ -1,0 +1,116 @@
+# OneSwasth — Project Summary (reference for future sessions)
+
+**MVP build order, phases and current status: see `ROADMAP.md`.**
+
+**Tech stack and architecture decisions: see `ARCHITECTURE_DECISIONS.md`** (finalised 18 Dec 2026). **Schema draft: see `DATA_MODEL.md`.** In short: React SPA (Vite) on Cloudflare Pages, a Fastify API + worker on Railway (Singapore), and Supabase (Singapore; Free during build, Pro before the pilot). Notable scope changes:
+
+- **All invitations (WhatsApp/email) are out of the MVP.** Accounts are created by the platform admin CLI, so the invitation parts of sections 5 and 6 below and the activation wireframe are not built in the MVP.
+- **Login is the mobile number + password** (not email). The platform admin gives a one-time temporary password and the user must change it at first login. Forgot password = contact support. Email/SMS reset is post-MVP.
+
+Condensed from `Docs/` (PRD, IA, Workflow, MVP Platform Pre-Reqs) and `Designs/wireframe_mvp_v1/`. Read this first; open the source docs only for exact detail. Status: greenfield, no code yet. Next phases: brainstorm → plan → build.
+
+**Naming:** "HealthOS" is the **legacy name**; **OneSwasth is the current name**. Use OneSwasth everywhere in code, UI and docs (source docs in `Docs/` still say HealthOS). `Designs/wireframe_mvp_v1/healthos_design_system.md` is a stale duplicate of `oneswasth_design_system.md`; ignore it.
+
+## 1. What it is
+
+Clinic operations platform for **independent Indian GP clinics** (solo high-volume doctors with a receptionist, or 2–5 doctor clinics). Philosophy: **"Digitise the friction, not the doctor."** It sits alongside paper prescriptions and never forces doctors to type clinical notes.
+Core flow: **Arrival → Registration → Queue → Consultation → Completion → Follow-up.**
+Buyer: clinic owner/doctor. Go-to-market: owner-led direct outreach, paid pilots, subscription.
+Long-term (not MVP): specialty verticals (dental, derm, physio), then a cross-provider patient history (ABDM/ABHA).
+
+## 2. Roles (3)
+
+- **Receptionist** is the primary user and the only operator of the live queue. One receptionist account per clinic in the MVP.
+- **Doctor** is the clinical user. They have read-only queue and appointments, write their own consultation notes, upload documents, manage follow-ups and set their own availability.
+- **Owner/Admin** handles setup, staff and doctors, schedules and settings. They get **no automatic** operational or clinical permissions.
+- **HealthOS platform admin** is internal. It has no UI in the MVP and works through the backend/DB: create clinics, set subscription Active/Inactive, suspend or reinstate.
+
+## 3. MVP scope
+
+Registration and search, appointments, walk-ins, doctor-wise queues, visits, follow-ups with WhatsApp reminders, document photo upload, a basic clinic-scoped patient profile, clinic settings and onboarding, the audit trail, English and Hindi UI.
+**Excluded:** payments and billing, digital prescriptions or EMR, OCR and AI, cross-clinic records, multi-branch, analytics, offline-first, export tools, multiple receptionists, auto-merge of duplicates, MFA, SMS or email reminders, subscription UI, self-service onboarding, an owner-facing activity log (audit logging itself is still required).
+Basic security, backups and data integrity are required from day one.
+
+## 4. Frozen invariants (do not change without treating it as a requirement change)
+
+1. **Patient, Appointment and Visit are three separate entities.** An appointment is an expected arrival, not a queue entry. A visit is the actual encounter.
+2. Appointment statuses: `Scheduled, Arrived, Completed, Cancelled, No-show`. Visit statuses: `Registered, Waiting, Consulting, Completed, Cancelled`. Nothing is automatic. No-show applies to appointments only.
+3. **Arrival confirmation and queue entry are separate events.** The receptionist decides when a patient enters the queue. QR check-in never bypasses this and is always optional.
+4. A visit starts as **Registered** (record exists, not yet in the active queue) and becomes **Waiting** only when the receptionist adds the patient to the doctor's queue. A patient can have only one active (Waiting or Consulting) visit per clinic.
+5. Queue: one queue per doctor, FCFS by default, manual up/down reorder (no drag-and-drop). Walk-ins and appointments share the queue with no automatic priority. Reorder and reassign are audited.
+6. **The receptionist normally physically calls the patient and marks Consulting; the doctor can also do this, but it is the exception.** Doctors still cannot reorder, reassign or add patients to the queue. There is no "Called" status.
+7. Marking a new patient Consulting (by either role) **auto-completes** that doctor's previous Consulting visit. The final patient is normally completed by the receptionist after the doctor says they're done. Wrong-status corrections are allowed, with the original transition preserved.
+8. Reassigning Waiting patients is receptionist-only. Reassigning an ongoing consultation needs the receiving doctor's agreement. Consulting visits can't be cancelled through the normal queue action.
+9. Doctor availability: `Available, Delayed, Temporarily Unavailable, Absent`. The last two block new assignments. Delayed does not. Availability never auto-cancels, reassigns or completes anything. Both the doctor and the receptionist can update it.
+10. Schedule or availability changes flag affected appointments. They are never silently cancelled or reassigned.
+11. **Follow-up ≠ appointment.** It reserves no slot. It is active as soon as it is saved. Doctor and receptionist can both create, edit and cancel follow-ups. It is marked Completed when the resulting visit completes. Reminder scheduled ≠ delivered, and the UI must never imply delivery.
+12. Duplicates: search first, show possible matches, never auto-merge or overwrite. Mobile is not a unique identifier. Patient IDs are clinic-scoped.
+13. Documents (Prescription / Medical Report / Other): belong to a patient, optionally to a visit (never auto-linked to "today's" visit). They keep both **document date and upload date**, plus the original file. A doctor can correct the visit association with history kept. Receptionist correction, deletion and replacement are **undecided**.
+14. Consultation notes are doctor-only and optional. Amendments preserve the original, actor and timestamp. The receptionist is view-only.
+15. Doctors can view all of the clinic's historical visits.
+16. **Close Clinic Day** is a receptionist action. It lists unresolved items but is never blocked by them. Nothing is auto-completed, cancelled or deleted. Previous-day unfinished visits stay visible for reconciliation.
+17. Nothing is silently destroyed: deactivation, corrections and closures all preserve history. Failed actions must be shown clearly and never as saved.
+
+## 5. Platform pre-reqs (from MVP_Platform_PreReq)
+
+- **Subscription:** Active or Inactive, set manually in the DB. **A clinic is operationally active only when its subscription is Active** (set in the backend in the MVP). Inactive means the backend rejects protected requests, the user sees an "inactive clinic, contact support" screen, and no data is touched. It is separate from clinic suspension. Check order: authenticate → clinic membership → subscription/suspension → clinic-scoped resource → role.
+- **Clinic provisioning (backend):** create clinic (subscription Inactive) → owner → profile → doctors and schedules → receptionist → hours and comms → activate. Clinic statuses: Setup Incomplete, Pending Activation, Active, Suspended. Users: Invitation Pending, Active, Deactivated.
+- **Invitations:** WhatsApp is primary, email optional. They expire and the owner can resend. Users set their own password, and the owner never sees it. _(Superseded for the MVP: there are no invitations. The admin gives a temporary password and the user must change it at first login. See `ARCHITECTURE_DECISIONS.md` §14.)_
+- **Auth:** secure sign-in (MVP: mobile number + password, see `ARCHITECTURE_DECISIONS.md` §4), sessions with expiry, logout. **Backend authorization is authoritative** and the frontend only hides things. Every clinic-owned record carries a clinic ID, and cross-clinic access must be impossible through ID tampering.
+- **WhatsApp:** asynchronous (job queue plus worker), fire-and-forget. A failure must never fail or roll back the originating workflow. It uses approved templates, checks consent and opt-out, and logs failures server-side. There is no retry engine, dashboard or SMS. Used for appointment and follow-up reminders and for invitations. Timing and templates are still to be defined.
+- **Documents storage:** private object storage, metadata in the DB, no public URLs, short-lived signed access through the backend, validation of file type and size, and no DB record if the upload fails.
+- **i18n:** English and Hindi.
+
+## 6. Information architecture
+
+- **Receptionist nav:** Dashboard · Queue · Patients · Appointments · Follow-ups · Clinic Settings (view-only). Documents are reached via Patient Profile and Visit Detail.
+- **Doctor nav:** Dashboard · My Queue · My Appointments · Patient Search · My Follow-ups · My Availability · Profile/Account.
+- **Owner/Admin:** Setup & Configuration Summary · Clinic Profile · Operating Hours & Holidays · Contact & Communication · Manage Doctors · Manage Receptionists.
+- **Shared Patient Profile:** Overview, Visit History, Documents, Follow-ups. A doctor can _suggest_ corrections to registration details, but only the receptionist edits them.
+- **Shared Visit Detail:** Visit Info, Consultation Notes, Prescriptions, Medical Reports, Follow-up.
+- **Registration:** a full-screen flow. Name required, age or DOB at least one, mobile preferred, gender optional.
+- **Search:** name or mobile, partial match, search-as-you-type with debounce, paginated.
+- **Follow-up reminder channels:** WhatsApp, SMS (preference only), Phone (manual), None.
+- **Other entities:** Clinic, User, Doctor/Receptionist Profile, Consultation Note, Clinic Schedule, Doctor Schedule, Live Availability, Audit Event, Communication event.
+- **Doctor deactivation:** show impact first. After it, preserve appointments and waiting patients and block new assignments.
+
+## 7. Permissions at a glance
+
+|                                                | Owner | Receptionist | Doctor                  |
+| ---------------------------------------------- | ----- | ------------ | ----------------------- |
+| Clinic profile, hours, staff, doctor schedules | ✔     | view         | view                    |
+| Register/edit patients, appointments           | –     | ✔            | – (suggest corrections) |
+| Queue, reorder, reassign                       | –     | ✔            | view own only           |
+| Mark Consulting / visit status                 | –     | ✔ (primary)  | ✔ (secondary option)    |
+| Live availability                              | view  | any doctor   | own                     |
+| Consultation notes                             | –     | view         | create/edit             |
+| Upload and view documents                      | –     | ✔            | ✔                       |
+| Correct document→visit association             | –     | undecided    | ✔                       |
+| Follow-ups                                     | –     | ✔            | ✔                       |
+| Close clinic day                               | –     | ✔            | –                       |
+
+## 8. Design (Designs/wireframe_mvp_v1)
+
+- **Brand:** the logo is two interlocking blue links. It is in `Designs/logos/`.
+- **Screens (19 static `code.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings). There are no wireframes yet for Close Clinic Day, onboarding or duplicate-match flows.
+- **Tech in the mockups:** Tailwind via CDN with a Material-style token config, Material Symbols icons. Use these as visual reference rather than production code.
+- **Look:** a calm, minimalist, light-only theme. Primary `#004395` / `#1E5BB8`, canvas `#F9F9FF`, cards `#FFF`, hairline `#C3C6D4` borders rather than shadows. Status colours are semantic only (success `#166534`, warning `#92400E`, error `#BA1A1A`, info `#1E5BB8`, each with a tinted container).
+- **Type:** Red Hat Display for headings, Commissioner for UI, Source Code Pro (tabular-nums) for IDs, times, queue numbers and phone numbers.
+- **Layout:** desktop-first with a 240px left rail, collapsing on tablet. 4/8px spacing. Radius 8px, pills fully rounded. Motion is 100–200ms and functional only.
+- **Copy:** direct action labels ("Mark Consulting", "Confirm Arrival", "Close Clinic Day"). Sentence case in tables, Title Case in nav and buttons. Dates are `DD MMM YYYY`, 12-hour time, `+91` mobiles. Failures and stale data get a Retry or Refresh action.
+- The design-system doc references a `components/` sticker-sheet folder (alert, badge, button, card, table) that is **not present** in the repo.
+
+## 9. Resolved decisions (confirmed by the user)
+
+Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and the earlier draft workflows.
+
+1. Name is OneSwasth (HealthOS is legacy).
+2. **Calling / Consulting:** the receptionist is the normal actor, the doctor may also do it. No Called status. Doctor still can't reorder or reassign.
+3. **Visit status `Registered` exists** (per frozen Workflow). Registered → Waiting when added to the queue. This overrides the IA's "created as Waiting" wording.
+4. **Clinic activation:** active only when subscription = Active (backend-set in the MVP). The owner's setup checklist still gates readiness, but subscription is what grants access.
+5. **Doctor registration/appointment permissions and owner permissions:** follow the IA (doctor can't register patients or manage appointments; owner has no automatic operational or clinical rights).
+6. Missing artefacts (component sticker sheets, extra wireframes, tech stack, schema, API design) are fine and will be created later. This kit is only a fast starting point.
+
+## 10. Still open
+
+WhatsApp provider and sender model, receptionist sensitive-document restrictions (frozen docs allow upload and view in the MVP), doctor visibility of other doctors' documents, doctor-requested priority changes, unassigned follow-up ownership, reminder timing and templates, QR check-in flow, and document correction/deletion/replacement permissions. (The concurrent-update strategy is now decided in `ARCHITECTURE_DECISIONS.md` §3.)

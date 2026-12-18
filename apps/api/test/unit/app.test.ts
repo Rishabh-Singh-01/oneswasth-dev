@@ -1,0 +1,92 @@
+import { HelloResponse, ProblemSchema } from "@oneswasth/shared";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { type App, buildApp } from "../../src/app";
+import { loadApiEnv } from "../../src/config/env";
+import { AppError } from "../../src/lib/errors";
+
+let app: App;
+
+beforeAll(async () => {
+  const env = loadApiEnv({
+    APP_ENV: "local",
+    LOG_LEVEL: "silent",
+    // Unreachable on purpose: unit tests must not need a DB.
+    DATABASE_URL_API: "postgres://x:x@127.0.0.1:1/x",
+    GIT_SHA: "abc123",
+  });
+  app = await buildApp(env);
+  app.get(
+    "/_t/validate",
+    { schema: { querystring: z.object({ n: z.coerce.number().int() }) } },
+    async () => ({
+      ok: true,
+    }),
+  );
+  app.get("/_t/app-error", async () => {
+    throw new AppError("stale_version", 409, "changed elsewhere");
+  });
+  app.get("/_t/boom", async () => {
+    throw new Error("secret internal detail");
+  });
+  await app.ready();
+});
+afterAll(() => app.close());
+
+describe("system", () => {
+  it("GET /v1/hello matches HelloResponse", async () => {
+    const res = await app.inject("/v1/hello");
+    expect(res.statusCode).toBe(200);
+    expect(HelloResponse.parse(res.json())).toMatchObject({ env: "local", version: "abc123" });
+  });
+
+  it("GET /health is 503 with db: down when the DB is unreachable", async () => {
+    const res = await app.inject("/health");
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ status: "degraded", db: "down", version: "abc123" });
+  });
+});
+
+describe("request id", () => {
+  it("echoes a well-formed inbound id", async () => {
+    const res = await app.inject({ url: "/v1/hello", headers: { "x-request-id": "req-123" } });
+    expect(res.headers["x-request-id"]).toBe("req-123");
+  });
+  it("generates a UUIDv7 when absent or malformed", async () => {
+    for (const headers of [{}, { "x-request-id": "bad id\twith spaces" }]) {
+      const res = await app.inject({ url: "/v1/hello", headers });
+      expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+      expect(String(res.headers["x-request-id"])[14]).toBe("7");
+    }
+  });
+});
+
+describe("problem+json", () => {
+  it("unknown route -> 404 not_found", async () => {
+    const res = await app.inject("/nope");
+    expect(res.statusCode).toBe(404);
+    expect(res.headers["content-type"]).toContain("application/problem+json");
+    expect(ProblemSchema.parse(res.json()).code).toBe("not_found");
+  });
+  it("bad query -> 400 validation_failed with errors[]", async () => {
+    const res = await app.inject("/_t/validate?n=abc");
+    expect(res.statusCode).toBe(400);
+    const body = ProblemSchema.parse(res.json());
+    expect(body.code).toBe("validation_failed");
+    expect(body.errors?.[0]?.path).toBe("n");
+  });
+  it("AppError -> its code and status", async () => {
+    const res = await app.inject("/_t/app-error");
+    expect(res.statusCode).toBe(409);
+    expect(ProblemSchema.parse(res.json())).toMatchObject({
+      code: "stale_version",
+      detail: "changed elsewhere",
+    });
+  });
+  it("unknown error -> 500 internal_error without leaking details", async () => {
+    const res = await app.inject("/_t/boom");
+    expect(res.statusCode).toBe(500);
+    expect(ProblemSchema.parse(res.json()).code).toBe("internal_error");
+    expect(res.body).not.toContain("secret internal detail");
+  });
+});

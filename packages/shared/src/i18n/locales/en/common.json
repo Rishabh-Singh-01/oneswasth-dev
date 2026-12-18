@@ -1,0 +1,11 @@
+{
+  "app": { "name": "OneSwasth" },
+  "hello": {
+    "title": "Hello from OneSwasth",
+    "env": "Environment",
+    "version": "Version",
+    "retry": "Retry",
+    "loading": "Loading…"
+  },
+  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" }
+}

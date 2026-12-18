@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Search — Doctor — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Doctor Navigation Sidebar -->
+    <aside class="w-full lg:w-60 shrink-0 lg:min-h-[1024px] bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm">
+          <div>
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">Doctor</span>
+        </div>
+
+        <nav aria-label="Doctor navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="../doctor-dashboard/DoctorDashboard.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </span>
+          </a>
+          <a href="../doctor-queue/DoctorQueue.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">format_list_numbered</span>
+              <span data-design-text-token="label-lg">My Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="../doctor-appointments/DoctorAppointments.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg">My Appointments</span>
+            </span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-info-container text-on-info-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_search</span>
+              <span data-design-text-token="label-lg">Patient Search</span>
+            </span>
+          </a>
+          <a href="../doctor-followups/DoctorFollowups.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+              <span data-design-text-token="label-lg">My Follow-ups</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../doctor-availability/DoctorAvailability.html" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+              <span data-design-text-token="label-lg">My Availability</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_circle</span>
+              <span data-design-text-token="label-lg">Profile / Account</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-lg border-t border-outline-variant px-gutter-xs">
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">General Physician • Room 1</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Patient Search</h1>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Look up any clinic patient independently of today&#39;s queue or appointments.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            Available
+          </span>
+          <a href="../doctor-availability/DoctorAvailability.html" class="inline-flex items-center px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low">
+            <span data-design-text-token="label-lg">Update Availability</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl max-w-[1120px] w-full">
+
+        <section aria-label="Search clinic patients" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="relative flex-1 min-w-[260px]">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search by patient name or mobile number..." oninput="searchDocPatients(this.value)" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <span id="doc-search-count" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">4 recent clinic patients</span>
+        </section>
+
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Patient</th>
+                <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Age / Gender</th>
+                <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Mobile Number</th>
+                <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Last Visit</th>
+                <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant text-right" data-design-text-token="label-sm">Record</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="doc-pat-row hover:bg-surface-container-low" data-q="ramesh patil 9823044120">
+                <td class="px-gutter-lg py-gutter-md">
+                  <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Ramesh Patil</a>
+                  <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">PAT-1042</p>
+                </td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">54 yrs • Male</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">+91 98230 44120</td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">18 Dec 2026</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Open Profile</a>
+                </td>
+              </tr>
+              <tr class="doc-pat-row hover:bg-surface-container-low" data-q="anita deshmukh 9822119044">
+                <td class="px-gutter-lg py-gutter-md">
+                  <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Anita Deshmukh</a>
+                  <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">PAT-1041</p>
+                </td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">38 yrs • Female</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">+91 98221 19044</td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">18 Dec 2026</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Open Profile</a>
+                </td>
+              </tr>
+              <tr class="doc-pat-row hover:bg-surface-container-low" data-q="vikram joshi 9765432108">
+                <td class="px-gutter-lg py-gutter-md">
+                  <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Vikram Joshi</a>
+                  <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">PAT-1039</p>
+                </td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">61 yrs • Male</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">+91 97654 32108</td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">11 Dec 2026</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Open Profile</a>
+                </td>
+              </tr>
+              <tr class="doc-pat-row hover:bg-surface-container-low" data-q="meera kulkarni 9890112233">
+                <td class="px-gutter-lg py-gutter-md">
+                  <a href="../patient-profile/PatientProfile.html" class="font-title text-title-md text-primary hover:underline" data-design-text-token="title-md">Meera Kulkarni</a>
+                  <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">PAT-1035</p>
+                </td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">29 yrs • Female</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">+91 98901 12233</td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">05 Dec 2026</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <a href="../patient-profile/PatientProfile.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container" data-design-text-token="label-sm">Open Profile</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function searchDocPatients(val) {
+      var q = val.trim().toLowerCase().replace(/\s+/g, '');
+      var count = 0;
+      document.querySelectorAll('.doc-pat-row').forEach(function (row) {
+        var match = !q || row.getAttribute('data-q').replace(/\s+/g, '').indexOf(q) !== -1;
+        row.hidden = !match;
+        if (match) count++;
+      });
+      document.getElementById('doc-search-count').textContent = count + ' matching patient' + (count === 1 ? '' : 's');
+    }
+  </script>
+
+
+</body></html>

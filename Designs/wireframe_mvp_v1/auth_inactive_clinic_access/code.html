@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic Access Inactive — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Top Bar (No Clinic Workspace Navigation) -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">OneSwasth</span>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Priya Nair</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">• Account Active</span>
+        </div>
+        <a href="../login/Login.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Sign Out</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centered Access Gate Card -->
+    <main class="flex-1 flex items-center justify-center p-gutter-xl">
+      <div class="w-full max-w-lg flex flex-col gap-gutter-lg">
+
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-section flex flex-col gap-gutter-xl" aria-labelledby="inactive-heading">
+          <!-- Clinic Identity & Inactive Status Pill -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">domain</span>
+              </div>
+              <div>
+                <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Associated Clinic</p>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arogya Clinic, Pune</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pause_circle</span>
+              <span>Clinic Access Inactive</span>
+            </span>
+          </div>
+
+          <!-- Primary Explanation -->
+          <div class="flex flex-col gap-gutter-md">
+            <h1 id="inactive-heading" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Clinic access is currently inactive
+            </h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Your user account is active, but <strong class="font-medium text-on-surface">Arogya Clinic, Pune</strong> does not currently have an active OneSwasth subscription, so the clinic workspace is unavailable.
+            </p>
+          </div>
+
+          <!-- Preservation & Auto-Restore Info Box -->
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0" aria-hidden="true">verified_user</span>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Clinic data remains preserved</p>
+                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+                  All patient records, visit history, and clinic settings are safely stored and unchanged.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-gutter-md pt-gutter-md border-t border-outline-variant">
+              <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0" aria-hidden="true">sync</span>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Automatic restoration</p>
+                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+                  Workspace access will be restored automatically as soon as OneSwasth reactivates your clinic&#39;s subscription.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Support Guidance & Actions -->
+          <div class="flex flex-col gap-gutter-md">
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Please contact OneSwasth Support for assistance with reactivating clinic access.
+            </p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+              <button type="button" id="contact-support-btn" onclick="toggleSupportDetails()" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-primary hover:bg-primary-container text-on-primary font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+                <span data-design-text-token="label-lg">Contact OneSwasth Support</span>
+              </button>
+              <a href="../login/Login.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                <span data-design-text-token="label-lg">Sign Out</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Expandable Support Contact Details -->
+          <div id="support-details" hidden class="bg-info-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p class="font-title text-title-md text-on-info-container" data-design-text-token="title-md">OneSwasth Support Desk</p>
+              <span class="font-mono text-mono-sm text-on-info-container" data-design-text-token="mono-sm">REF: CLN-PNQ-0142</span>
+            </div>
+            <p class="font-body text-body-sm text-on-info-container" data-design-text-token="body-sm">
+              Share your clinic name and reference ID when reaching out:
+            </p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-md pt-gutter-xs font-mono text-mono-sm text-on-info-container" data-design-text-token="mono-sm">
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span>
+                support@oneswasth.in
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
+                +91 20 6720 4400
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <p class="text-center font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          Signed in as <span class="text-on-surface font-medium">priya.nair@arogyaclinic.in</span> • Arogya Clinic, Pune
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleSupportDetails() {
+      const panel = document.getElementById('support-details');
+      panel.hidden = !panel.hidden;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,39 @@
+{
+  "name": "oneswasth",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @oneswasth/api --filter @oneswasth/web dev",
+    "build": "corepack pnpm -r build",
+    "typecheck": "corepack pnpm -r typecheck",
+    "lint": "biome ci .",
+    "format": "biome format --write .",
+    "test": "vitest run --project shared --project api-unit --project web",
+    "test:int": "vitest run --project api-int",
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "gen": "corepack pnpm --filter @oneswasth/api gen",
+    "check:drift": "corepack pnpm gen && git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.d.ts",
+    "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,inbucket",
+    "db:stop": "supabase stop",
+    "db:bootstrap": "corepack pnpm --filter @oneswasth/api db:bootstrap",
+    "db:generate": "corepack pnpm --filter @oneswasth/api db:generate",
+    "db:migrate": "corepack pnpm --filter @oneswasth/api db:migrate",
+    "db:reset": "corepack pnpm --filter @oneswasth/api db:reset"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "dependency-cruiser": "18.9.1",
+    "supabase": "3.7.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
