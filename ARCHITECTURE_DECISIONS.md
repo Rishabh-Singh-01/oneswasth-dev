@@ -111,7 +111,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 - **Change password** is available in Profile/Account and asks for the current password.
 - **Forgot password:** the user contacts support. The admin CLI issues a new temporary password, sets `must_change_password` and writes an audit entry. **Email/SMS reset is post-MVP.**
 - **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut`. Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit`.
-- **Multi-clinic:** the schema allows many memberships per user. **MVP provisioning allows one active membership per user**, and there is no clinic switcher.
+- **Multi-clinic:** the schema allows many memberships per user across clinics. **MVP provisioning allows one clinic per user**, and there is no clinic switcher. Within that clinic a user can hold several roles (one membership per role). The MVP allowlist for role sets is single roles plus owner + doctor, and extending it is a shared-code change.
 - The email field on the profile is optional and stored only as contact data.
 
 ---

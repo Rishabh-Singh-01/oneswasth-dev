@@ -1,0 +1,543 @@
+# OneSwasth — P1 platform core plan: tenancy, auth, audit
+
+> **Phase:** P1 — Platform core · **Estimate:** 10–11 dev-days (ROADMAP says 1.5–2 wk; this is at the top of that range) · **Status:** ⬜ planned 19 Dec 2026, not started
+> **Branch:** `feat/p1-platform-core` (one branch, one commit or more per work package, one PR at the end)
+> **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR) §2, §4, §8, §9, §11, `DATA_MODEL.md` §1 and §9, `PROJECT_SUMMARY.md` §4, §6 and §7, `CLAUDE.md`, the wireframes `auth_login`, `auth_inactive_clinic_access` and `doctor_profile_account`.
+> **Exit (M1, adjusted):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected. All of it is shown **locally and in CI**. The staging deploy is deferred (see §1).
+
+## 0. Ground rules
+
+- **One branch:** `feat/p1-platform-core`, cut from an up-to-date `main` (already created). Commit at the end of each WP. Push and open the PR **only after asking the user**.
+- **Commits have the user as sole author.** No Claude co-author trailers. This is the user's standing preference and overrides the default attribution.
+- **No global installs.** Run everything through `corepack pnpm`. New deps go in the package that imports them. If a version is used by more than one package, it goes in `catalog:`.
+- **Every WP ends green** on `lint`, `typecheck`, `depcruise`, `knip`, `test` and `check:drift`. From WP2 on, also run `test:int` (Docker + local Supabase).
+- **`openapi.json` changes on purpose in P1** (new `/v1/me*` routes). Regenerate it with `corepack pnpm gen` and commit it with the routes that changed it.
+- The CLAUDE.md hard rules apply in full: `withClinicTx` only, audit in the same transaction, 404 for a foreign clinic's ID, client UUIDv7 creates, `ProblemCode`s only, camelCase JSON, no PHI in logs, i18n `en` + `hi` together, no hard deletes.
+- If an item turns out larger or riskier than described, write it in *Implementation notes*. Then either take the smallest safe option or ask. Don't expand the scope.
+
+## 1. Decisions taken (19 Dec 2026, with the user)
+
+| Topic | Decision |
+|---|---|
+| **Multiple roles in one clinic** | **Any combination is supported.** A user can hold several memberships (one per role) **in one clinic**. The MVP allowlist (`ALLOWED_ROLE_SETS`) is the single roles plus **owner + doctor**, and the CLI rejects role sets outside it. Extending the list is a shared-code change only. The API checks "has any of these roles". The rail shows the doctor section, then an owner "Clinic setup" section. One clinic per user still holds. |
+| **Session policy** | A Supabase access token (1h) with refresh, plus a **client-side idle timeout of 2 hours**. Activity is user input or a user-triggered API call. Background polling and realtime don't count. There is **no absolute cap** in the MVP. It signs out and shows the "session expired" login state. Logout always clears the TanStack cache and app storage. |
+| **Acting role on writes** | **Open, proposed.** The client sends the role it is acting as, the server checks it is one of the user's active roles, and the audit event records it. Decide before WP4. |
+| **Cloud deploy** (Railway, Cloudflare Pages, Supabase prod) | **Still deferred.** P1 code doesn't need staging. The ROADMAP deadline moves from "before P1 login work finishes" to **"before P4"**, because M2's exit runs on staging. The M1 "deployed app" part becomes local + CI. |
+| **Playwright E2E** | **Deferred** (P4 at the earliest). The **API integration tests stay** and grow (pipeline, roles, cross-tenant), as CLAUDE.md requires. |
+
+**Technical decisions taken in this plan** (record them in the ADR and DATA_MODEL in WP10):
+
+| Topic | Decision | Why |
+|---|---|---|
+| Pipeline step 2 lookup | `loadAuthContext(userId)` in `src/db/` runs one query in a transaction where **only `app.user_id`** is set. The RLS policies on `users`, `clinic_memberships` and `clinics` allow "my own rows". **No security-definer function** (this is a change from DATA_MODEL §Conventions). | RLS stays on for every query, and there's no definer function to get wrong |
+| Change password | `POST /v1/me/password` on the API. It checks the current password with a GoTrue password grant (publishable key), sets the new one with **the user's own access token** (`PUT /auth/v1/user`), signs out the user's other sessions, then clears `must_change_password` and writes the audit event in one transaction. | Clearing the flag is server-side and audited. **The API process never holds the service-role key** |
+| Admin key | Only the **CLI** (run from a laptop) and the integration tests get `SUPABASE_SERVICE_ROLE_KEY`. It is **not** set on Railway in P1. | Least privilege |
+| CLI DB access | The CLI connects as **`app_api`** (`DATABASE_URL_API`) through `withAdminTx({ clinicId, userId? })`, which sets the same transaction-local context. RLS applies to the CLI too. Audit uses `actor_kind = platform_admin`. | No BYPASSRLS role, and the CLI uses the same code path as the API |
+| Supabase Auth calls | A thin `fetch` wrapper, `src/lib/supabase-auth.ts` (password grant, update user, logout, admin create/update/delete). No `supabase-js` on the server. | Small, typed and easy to mock. Only one call site per operation |
+| Every `/v1` route declares access | Routes set `config.access` to `"public"` or `{ roles, allowPasswordChangeRequired?, allowInactiveClinic? }`. An `onRoute` hook **fails at boot** if a `/v1` route doesn't declare it. | A route can't be left unprotected by accident |
+| Own-account routes and the gates | `GET /v1/me` and `POST /v1/me/password` are allowed while `must_change_password` is set **and** while the clinic is inactive or suspended. Every other route enforces both gates. | The inactive screen needs the clinic name and code, and the first-login screen needs the change endpoint. Neither touches clinic data |
+| Mobile numbers | **India only** in the MVP: E.164 `+91[6-9]\d{9}`. `normalizeIndianMobile()` and `loginEmailFor()` live in `packages/shared`, so the SPA, the CLI and the tests derive the same internal email. | One rule in one place |
+| Password policy | 8–72 characters, at least one letter and one digit. It is a shared Zod `NewPassword`, mirrored in Supabase Auth (`minimum_password_length: 8`, `password_requirements: letters_digits`). Temporary passwords are 12 characters from an unambiguous alphabet. | 72 is the bcrypt limit, and the rules match on both sides |
+| Doctor and receptionist profile tables | **Deferred to P2** (Manage doctors and receptionists). P1 has only `users` and `clinic_memberships`. P2's migration backfills the profiles for existing memberships. | Keeps P1 to what M1 needs |
+| No FK to `auth.users` | `app.users.id` equals `auth.users.id`, but there is no cross-schema FK. `clinic:show` flags any mismatch. | Supabase advises against FKs into `auth`, and `app_owner` has no rights there |
+
+## 2. Target changes (layout)
+
+```
+packages/shared/src/
+  auth/{roles.ts, mobile.ts, password.ts}      # Role, normalizeIndianMobile, loginEmailFor, NewPassword
+  api/me.ts                                    # MeResponse, UpdateMeRequest, ChangePasswordRequest, ClinicAccess
+  problem.ts                                   # + account_deactivated, current_password_incorrect, weak_password
+  i18n/locales/{en,hi}/{common,errors,auth,nav,profile}.json
+apps/api/
+  db/migrations/0001_platform_core.sql (generated) · 0002_platform_rls.sql (custom)
+  src/db/schema/{platform.ts, audit.ts}
+  src/db/{with-clinic-tx.ts (ctx gains roles/actor), auth-context.ts, with-admin-tx.ts}
+  src/lib/{supabase-auth.ts, jwt.ts, temp-password.ts}
+  src/plugins/auth.ts                          # steps 1–5, route access guard, requireRole
+  src/modules/audit/{index.ts, audit.service.ts, audit.repo.ts}
+  src/modules/platform/{index.ts, platform.service.ts, platform.repo.ts}   # CLI-only services
+  src/modules/account/{index.ts, account.routes.ts, account.service.ts, account.repo.ts}
+  src/cli/{index.ts, commands/*.ts, confirm.ts}
+  scripts/{ensure-signing-key.ts, seed-local.ts}
+  test/integration/{helpers/{auth.ts, fixtures.ts}, auth-pipeline, account, platform, audit,
+                    cross-tenant, roles, platform-rls}.int.test.ts
+apps/web/src/
+  lib/{supabase.ts, api/client.ts (auth middleware)}
+  auth/{AuthProvider.tsx, useMe.ts, logout.ts, idle-timeout.ts, RequireAuth.tsx}
+  app/{router.tsx, shell/{AppShell.tsx, LeftRail.tsx, nav.ts}}
+  pages/{LoginPage, ChangePasswordPage, InactiveClinicPage, ProfilePage, ComingSoonPage}.tsx
+supabase/config.jsonc (auth settings, signing_keys_path) · supabase/.gitignore (+ signing_keys.json)
+```
+
+## 3. Work packages (in order)
+
+### WP0 — Baseline and auth spike (≈0.5 d)
+
+- Record the baseline in *Implementation notes*: unit, integration and depcruise counts, web bundle size, and the `openapi.json` hash.
+- **Spike against local Supabase.** Write a throwaway script in the scratchpad and keep only the findings. Prove each of these:
+  1. `supabase gen signing-key --algorithm ES256` plus `auth.signing_keys_path` in `config.jsonc` makes local GoTrue sign access tokens with ES256. `GET {SUPABASE_URL}/auth/v1/.well-known/jwks.json` serves the public key, and `jose.jwtVerify` checks it with issuer `{SUPABASE_URL}/auth/v1` and audience `authenticated`.
+  2. Admin `POST /auth/v1/admin/users` accepts `919876543210@users.oneswasth.internal` with `email_confirm: true` while `enable_signup: false`.
+  3. The password grant, `PUT /auth/v1/user` with the user's token, and `POST /auth/v1/logout?scope=others` work as planned, and the new password policy rejects weak passwords with `weak_password`.
+  4. Admin `ban_duration` makes sign-in fail with a recognisable error code (expected `user_banned`).
+  5. Find which key names `supabase status -o env` prints (legacy `ANON_KEY`/`SERVICE_ROLE_KEY` and/or `PUBLISHABLE_KEY`/`SECRET_KEY`). Pick one pair and use it everywhere.
+- **If 1 fails:** stop and ask. The fallback is HS256 locally with JWKS on staging, which means two code paths, and that is a design change.
+- **If 2 fails:** switch the internal domain to `users.oneswasth.invalid` or a real subdomain, and record the change.
+- *Commit:* none (notes only, committed with WP1).
+
+### WP1 — Shared contracts (≈0.5 d)
+
+- **`auth/roles.ts`:** `Role = z.enum(["owner","receptionist","doctor"])`, `hasAnyRole(roles, allowed)`, and `ALLOWED_ROLE_SETS` (MVP allowlist: single roles plus `["owner","doctor"]`; extend the list to allow more combinations) with an `isAllowedRoleSet()` helper used by the CLI.
+- **`auth/mobile.ts`:**
+  - `MobileE164`, a Zod string matching `^\+91[6-9]\d{9}$`.
+  - `normalizeIndianMobile(input)` accepts `98765 43210`, `098765-43210`, `+91 98765 43210` and `919876543210`, and returns E.164 or `null`.
+  - `loginEmailFor(e164)` returns `<digits>@users.oneswasth.internal`. The domain is one exported constant.
+- **`auth/password.ts`:** `NewPassword` (8–72 characters, a letter and a digit). `ChangePasswordRequest` has `{ currentPassword, newPassword }` and a refine that the two differ.
+- **`api/me.ts`:**
+  - `ClinicAccess = z.enum(["active","inactive","suspended"])`
+  - `MeResponse`:
+    - `user`: `id`, `fullName`, `mobileE164`, `email?`, `preferredLanguage`, `mustChangePassword`
+    - `roles`: `Role[]`
+    - `clinic`: `id`, `code`, `name`, `timezone`, `access`
+  - `UpdateMeRequest = { preferredLanguage }`
+- **`Language`:** a Zod enum built from the existing `languages` tuple. Make it the single `Language` export (schema + type) and remove the duplicate type alias in `i18n/index.ts`. The convention is the same name with no `Schema` suffix.
+- **`ProblemCode`:** add `account_deactivated`, `current_password_incorrect` and `weak_password`. Add the matching `errors.*` keys in `en` and `hi`, and the API `TITLES` entries.
+- **i18n:** new namespaces `auth`, `nav` and `profile` in `en` and `hi`. Write a Hindi draft now and mark it in *Implementation notes* as "native review in P9". The parity test covers the new namespaces automatically.
+- **Unit tests:** mobile normalisation (valid and invalid cases), `loginEmailFor`, `NewPassword` and the refine, `hasAnyRole`, `isAllowedRoleSet` (owner+doctor allowed, receptionist+doctor rejected), plus the existing key-parity and ProblemCode-key tests.
+- *Commit:* `feat(shared): roles, mobile, password and me contracts; P1 i18n namespaces`.
+
+### WP2 — Schema, migrations, RLS (≈1 d)
+
+**Drizzle schema** (`db/schema/platform.ts`, `db/schema/audit.ts`, re-exported from `schema/index.ts`). Every enum is a Postgres enum in schema `app`, mirrored by the shared Zod enums.
+
+- **`clinics`:**
+  - `id uuid pk`
+  - `code text unique`, with a check `^[a-z0-9][a-z0-9-]{2,31}$`
+  - `name text not null`
+  - `address`, `primary_phone`, `email` and `logo_path`: nullable for now, because P2's setup checklist requires them
+  - `timezone text not null default 'Asia/Kolkata'`
+  - `subscription_status` (`active | inactive`, default `inactive`)
+  - `suspended_at timestamptz null` and `suspension_reason text null`, with a check that both are null or both are set
+  - `setup_status` (`setup_incomplete | pending_activation | active`, default `setup_incomplete`)
+  - `version int default 1`, `created_at`, `updated_at`
+- **`users`:**
+  - `id uuid pk` (equals `auth.users.id`)
+  - `full_name text not null`
+  - `mobile_e164 text not null unique`, with the same regex as `MobileE164`
+  - `email text null`
+  - `status` (`active | deactivated`, default `active`) and `deactivated_at`, with a check that they agree
+  - `must_change_password bool not null default true`
+  - `preferred_language` (`en | hi`, default `en`)
+  - `created_at`, `updated_at`
+- **`clinic_memberships`:**
+  - `id uuid pk`, `clinic_id → clinics`, `user_id → users`
+  - `role`, `status` (`active | deactivated`), `created_at`, `updated_at`
+  - `unique (clinic_id, user_id, role)`, and `unique (clinic_id, id)` as the target for later composite FKs
+  - partial unique `(clinic_id) where role = 'receptionist' and status = 'active'`
+  - index `(user_id) where status = 'active'` for the step 2 lookup
+- **`audit_events`:**
+  - `id uuid pk` (UUIDv7, generated by the server)
+  - `clinic_id uuid null → clinics`
+  - `actor_user_id uuid null`, `actor_kind` (`user | platform_admin | system`)
+  - `actor_roles membership_role[] null`. This replaces `role?` in DATA_MODEL, because of multi-role.
+  - `action text not null`, `entity_type text not null`, `entity_id uuid not null`
+  - `before jsonb null`, `after jsonb null`, `request_id text null`, `at timestamptz not null default now()`
+  - indexes `(clinic_id, at desc)` and `(entity_type, entity_id)`
+- Generate `0001_platform_core.sql` with `corepack pnpm db:generate` and review it by hand.
+
+**Custom migration `0002_platform_rls.sql`** (`drizzle-kit generate --custom`):
+
+- `ENABLE` **and** `FORCE ROW LEVEL SECURITY` on all four tables.
+- **Policies,** all written with `app.current_clinic_id()` and `app.current_user_id()`:
+  - `clinics`:
+    - SELECT: `id = current_clinic_id() OR id IN (select clinic_id from app.clinic_memberships where user_id = current_user_id())`
+    - INSERT and UPDATE: `id = current_clinic_id()`
+  - `clinic_memberships`:
+    - SELECT: `clinic_id = current_clinic_id() OR user_id = current_user_id()`
+    - INSERT and UPDATE: `clinic_id = current_clinic_id()`
+  - `users`:
+    - SELECT: `id = current_user_id() OR id IN (select user_id from app.clinic_memberships where clinic_id = current_clinic_id())`
+    - INSERT and UPDATE: `id = current_user_id()`. P2 widens UPDATE so an owner can deactivate staff.
+  - `audit_events`:
+    - INSERT: `clinic_id IS NOT DISTINCT FROM current_clinic_id()`
+    - SELECT: `clinic_id = current_clinic_id()`
+- `REVOKE UPDATE, DELETE, TRUNCATE ON app.audit_events FROM app_api, app_worker` (append-only).
+- No DELETE policy on any table, so deletes match no rows (no hard deletes). Also `REVOKE DELETE` on `clinics`, `users` and `clinic_memberships` from both runtime roles.
+- Check that the policies can't recurse. The `clinic_memberships` policy must never reference `clinics` or `users`.
+
+**Tests** (`platform-rls.int.test.ts`, as `app_api`):
+
+- With no context, all four tables return 0 rows.
+- A user-only context sees only that user's row, their memberships and their clinic, and nothing of another clinic.
+- A clinic context sees only that clinic's members.
+- Writing another clinic's row fails WITH CHECK.
+- `UPDATE` and `DELETE` on `audit_events` are permission denied.
+- `anon` and `authenticated` are still denied.
+- Bootstrap and migrate run twice (idempotent).
+
+- *Commit:* `feat(db): clinics, users, memberships, audit_events with RLS`.
+
+### WP3 — DB context helpers and the audit module (≈0.5 d)
+
+- **`ClinicCtx`** becomes `{ clinicId, userId: string | null, roles: Role[], actorKind: "user" | "platform_admin" | "system", requestId?: string }`. `withClinicTx` sets `app.user_id` only when `userId` is non-null. Update the existing callers and tests.
+- **`db/auth-context.ts`:** `loadAuthContext(userId)` opens a transaction, sets `app.user_id` only, and runs **one query**: `users` left-joined to active memberships, joined to `clinics`. It returns `{ user: { status, mustChangePassword, … }, clinic: { id, code, name, timezone, subscriptionStatus, suspendedAt } | null, roles }`. If the active memberships span more than one clinic, it throws an internal error and logs the IDs. Provisioning prevents this case.
+- **`db/with-admin-tx.ts`:** `withAdminTx({ clinicId, userId? }, fn)` builds a `ClinicCtx` with `actorKind: "platform_admin"` and `roles: []`, then calls `withClinicTx`. Only the `platform` module and the CLI may use it. A depcruise rule (`admin-tx-cli-only`) allows it from `modules/platform/**`, `cli/**` and the tests.
+- **`modules/audit`:** `index.ts` exports `recordAudit(tx, ctx, { action, entityType, entityId, before?, after? })`.
+  - It copies `clinicId`, `actorUserId`, `actorKind`, `actorRoles` and `requestId` from `ctx`.
+  - Before and after keep only the changed keys (a shallow diff helper). They never include passwords, tokens or note bodies.
+  - `AuditAction` is a string-literal union in the module (`clinic.created`, `clinic.subscription_changed`, `clinic.suspended`, `clinic.reinstated`, `user.created`, `user.role_added`, `user.password_reset`, `user.password_changed`, `user.deactivated`, `user.reactivated`, `user.updated`). Later phases extend it.
+- **Tests:**
+  - `recordAudit` inside `withClinicTx` commits with the business write.
+  - A throw after `recordAudit` rolls both back.
+  - `requestId` and the actor fields are stored.
+  - The diff helper drops unchanged keys (unit test).
+- *Commit:* `feat(api): auth-context lookup, admin tx, audit module`.
+
+### WP4 — Auth pipeline (≈1.5 d)
+
+**Env:**
+
+- `loadApiEnv` now **requires** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (the name follows the WP0 finding).
+- New `loadCliEnv`: `DATABASE_URL_API`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- Update `.env.example` and the env unit tests.
+
+**`lib/jwt.ts`:** `createVerifier({ jwksUrl, issuer })` wraps `createRemoteJWKSet` (cached by jose) and `jwtVerify` (audience `authenticated`, algorithms `ES256`/`RS256`). It returns `{ userId: sub }` and throws on any failure. The JWKS is injectable for unit tests (a local key pair from `jose.generateKeyPair`).
+
+**`plugins/auth.ts`** (registered after `errors`, before the modules):
+
+- **Route access guard.** An `onRoute` hook. Every route whose URL starts with `/v1` must set `config.access`, and `/health` and `/v1/openapi.json` are exempt. If one doesn't, boot throws `Route <method url> has no access config`.
+- **`onRequest` hook** for routes whose access is not `"public"`. It runs in the frozen order:
+  1. **Authenticate.** Read `Authorization: Bearer`, then verify. On failure: **401 `unauthorized`**.
+  2. **Membership.** Call `loadAuthContext(sub)`.
+     - No `users` row, or no active membership: **403 `forbidden`**.
+     - `status = deactivated`: **403 `account_deactivated`**.
+     - `mustChangePassword` and the route has no `allowPasswordChangeRequired`: **403 `password_change_required`**.
+  3. **Subscription and suspension.** `subscription_status <> active` or `suspended_at` set, and the route has no `allowInactiveClinic`: **403 `clinic_inactive`**.
+  4. **Context.** Decorate `req.ctx: ClinicCtx` (clinic, user, roles, `actorKind: "user"`, `requestId: req.id`) and `req.auth` (the user and clinic summary). Rebind `req.log` with `userId` and `clinicId` (IDs only).
+  5. **Role.** If `access.roles` is not `"any"` and `hasAnyRole(ctx.roles, access.roles)` is false: **403 `forbidden`**.
+- Nothing in a request (header, query or body) can choose the clinic. It always comes from the membership.
+- **Logger:** add redaction for `*.password`, `*.currentPassword`, `*.newPassword` and `req.headers.authorization` (already there).
+- **Typing:** a `declare module "fastify"` block adds `FastifyContextConfig.access` and `FastifyRequest.ctx`/`auth`.
+- Mark `system`'s `/v1/hello` as `access: "public"`.
+- **Unit tests:**
+  - the verifier: valid, expired, wrong key, wrong audience, wrong issuer, and `alg: none`
+  - the route guard: boot fails without access config
+  - step ordering with a stubbed `loadAuthContext`
+- **Integration tests** (`auth-pipeline.int.test.ts`, real GoTrue tokens, plus test-only routes registered on the test app instance only):
+  - No token, a garbage token, or a token signed by another key: 401.
+  - A valid token with no app user: 403 `forbidden`.
+  - **Deactivated in the DB only, with the JWT still valid: 403 `account_deactivated`.** This proves step 2 runs on every request.
+  - A must-change user gets 403 `password_change_required` on a normal route, but `/v1/me` returns 200.
+  - An inactive clinic gets 403 `clinic_inactive` on a normal route. `/v1/me` returns 200 with `access: inactive`. A suspended clinic gives the same with `access: suspended`.
+  - **Order:** a deactivated user in an inactive clinic gets `account_deactivated`. A must-change user in an inactive clinic gets `password_change_required` on a normal route.
+  - Reactivating the clinic restores access on the next request.
+- *Commit:* `feat(api): auth pipeline (JWKS, membership, subscription, role) and route access guard`.
+
+### WP5 — Platform services, admin CLI, local seed (≈1.5 d)
+
+**`lib/supabase-auth.ts`:** typed `fetch` calls with errors mapped to `AuthApiError(code, status)`.
+
+- User calls (publishable key): `passwordGrant`, `updatePassword(accessToken, pw)` and `logout(accessToken, scope)`.
+- Admin calls (service-role key): `admin.createUser`, `admin.updateUser(id, { password?, ban_duration? })` and `admin.deleteUser`. `deleteUser` is used only to undo a half-finished provisioning.
+
+**`lib/temp-password.ts`:** 12 characters from an unambiguous alphabet (no `0O1lI`), from `crypto.randomInt`, always with at least one letter and one digit. It is never logged.
+
+**`modules/platform`** (no HTTP routes; `index.ts` exports the service functions):
+
+- **`createClinic({ id?, code, name, timezone?, address?, primaryPhone?, email? })`**
+  - Wrapped in `withAdminTx({ clinicId: id })`.
+  - Subscription starts `inactive`, setup `setup_incomplete`.
+  - Audit `clinic.created`.
+  - Idempotent on `id` (`ON CONFLICT (id) DO NOTHING`, then return the existing row). Fails cleanly on a duplicate `code`.
+- **`createUser({ clinicCode, fullName, mobile, roles[], email? })`**
+  1. Normalise the mobile and check `isAllowedRoleSet(roles)`.
+  2. Reject an existing `users.mobile_e164`.
+  3. Reject a second active receptionist (a friendly check before the DB index fires).
+  4. Call `admin.createUser(loginEmailFor(mobile), tempPassword, email_confirm: true)`.
+  5. In `withAdminTx({ clinicId, userId: authId })`, insert `users` (`must_change_password = true`) and one membership per role, and audit `user.created`.
+  6. **If step 5 fails, delete the auth user** (compensation) and rethrow.
+  7. Return `{ userId, tempPassword }`.
+- **`addRole({ mobile, role })`**
+  - The user must have no active membership in another clinic, and the resulting role set must be allowed.
+  - Audit `user.role_added`.
+- **`resetPassword({ mobile })`**
+  - Generate a new temporary password, call `admin.updateUser(password)` and set `must_change_password = true`.
+  - Audit `user.password_reset`.
+  - Existing sessions are then limited to `/v1/me` and the change-password route by the step 2 gate.
+- **`setSubscription({ clinicCode, status })`, `suspend({ clinicCode, reason })` and `reinstate({ clinicCode })`**
+  - Each writes its audit event with before and after.
+  - Reinstating clears both suspension fields.
+- **`deactivateUser({ mobile })` and `reactivateUser({ mobile })`**
+  - Deactivate: set `users.status` and the memberships, then `admin.updateUser(ban_duration: "876000h")`. Reactivate: unban with `"none"`.
+  - Audit both. The DB change commits first, so the block is immediate even if the ban call fails. If it does fail, the CLI reports it and exits non-zero.
+  - This is support tooling. Owner-driven deactivation is P2.
+- **`showClinic({ clinicCode })`** (read-only): clinic status and members (name, mobile, roles, status, must-change). It flags any `users` row whose auth user is missing.
+
+**CLI** (`src/cli/index.ts`, thin commands in `src/cli/commands/`, each one calls a single platform function):
+
+| Command | Notes |
+|---|---|
+| `clinic:create --code --name [--timezone --address --phone --email]` | prints the clinic ID |
+| `clinic:show --clinic <code>` | read-only |
+| `clinic:subscription --clinic <code> --status active\|inactive` | |
+| `clinic:suspend --clinic <code> --reason <text>` / `clinic:reinstate --clinic <code>` | |
+| `user:create --clinic <code> --name --mobile --role <r> [--role <r>] [--email]` | prints the temp password **once**, with a "hand it to the user directly" reminder |
+| `user:add-role --mobile --role` | |
+| `user:reset-password --mobile` | prints the new temp password once |
+| `user:deactivate --mobile` / `user:reactivate --mobile` | |
+| `db:ping` | unchanged |
+
+- **Safety:** every mutating command prints the target (`APP_ENV` plus the Supabase host) and asks for confirmation when `APP_ENV` isn't `local`, unless `--yes` is passed (`cli/confirm.ts`).
+- The CLI creates one `requestId` per run (UUIDv7, prefixed `cli-`) for the audit rows.
+- **depcruise:** allow `src/cli/**` to import `db/client.ts`, for `initDb`/`closeDb` only. Update the rule comment and the `client.ts` comment.
+- **`scripts/seed-local.ts` (`corepack pnpm db:seed`):**
+  - Refuses any non-local host (reuse `assertLocal`).
+  - Creates clinic `demo` (active) with a receptionist, a doctor and an owner+doctor. They get fixed dev passwords and `must_change_password = false`, and the values are listed in `.env.example`.
+  - Also creates clinic `demo-inactive` (inactive) with one receptionist.
+  - It is idempotent: it skips users that already exist.
+- **`scripts/ensure-signing-key.ts`:** run by `db:start` before `supabase start`. It writes `supabase/signing_keys.json` (gitignored) when it's missing. The file is per machine, CI generates it on every run, and it is never committed.
+- **Integration tests** (`platform.int.test.ts`):
+  - creating a clinic makes it inactive and audits it
+  - creating a user leaves the auth user able to sign in with the temp password, with `must_change_password` set and one membership per role
+  - owner+doctor is allowed, receptionist+doctor is rejected
+  - a second active receptionist is rejected
+  - a user can't be added to a second clinic
+  - a duplicate mobile is rejected
+  - **compensation:** a forced DB failure leaves no auth user behind
+  - reset password lets the new temp password sign in and sets the flag
+  - deactivate: sign-in fails as banned and the API returns 403. Reactivate restores both.
+  - subscription, suspend and reinstate each write an audit row with `actor_kind = platform_admin`
+- *Commit:* `feat(api): platform provisioning services, admin CLI, local seed`.
+
+### WP6 — Account routes (≈1 d)
+
+**`modules/account`:**
+
+| Route | Access | Behaviour |
+|---|---|---|
+| `GET /v1/me` | roles `any`, `allowPasswordChangeRequired`, `allowInactiveClinic` | `MeResponse` built from `req.auth`. It reads no clinic data beyond name, code and timezone |
+| `PATCH /v1/me` | roles `any` | Body `UpdateMeRequest`. Updates `preferred_language` in `withClinicTx`, audits `user.updated` (before and after) and returns `MeResponse` |
+| `POST /v1/me/password` | roles `any`, `allowPasswordChangeRequired`, `allowInactiveClinic`. Rate limit **5/min per user** | See below. Returns **204** |
+
+**How `POST /v1/me/password` runs:**
+
+1. Validate `ChangePasswordRequest`.
+2. Check the current password with `passwordGrant(loginEmailFor(mobile), currentPassword)`. A failure gives **400 `current_password_incorrect`**. Throw away the session it creates with `logout(newToken, "local")`.
+3. Call `updatePassword(req's bearer token, newPassword)`. GoTrue's `weak_password` gives **422 `weak_password`**, and any other failure gives `internal_error`.
+4. Call `logout(req's token, "others")` to revoke the user's other sessions.
+5. In `withClinicTx`, set `must_change_password = false` and audit `user.password_changed` (no secrets).
+
+If step 5 fails after step 3, the password has changed but the flag stays set. The user is asked again and can enter the new password as the current one, so the failure is safe. Document it in a code comment.
+
+- Run `corepack pnpm gen` and commit `openapi.json` and `schema.d.ts`.
+- **Integration tests** (`account.int.test.ts`):
+  - `/me` shape per role, including owner+doctor
+  - PATCH persists the language and writes the audit row
+  - a wrong current password gives 400
+  - a weak new password gives 422 or `validation_failed` (Zod runs first)
+  - **success:** the flag is cleared and audited, the old password fails, the new one signs in, and the earlier session's refresh token is rejected
+  - the 6th attempt in a minute gives 429 `rate_limited`
+  - an unknown body field is stripped or rejected and never reaches the DB
+- *Commit:* `feat(api): account routes (me, language, change password)`.
+
+### WP7 — Web: auth, gates and the auth screens (≈2 d)
+
+**Deps (web):** `@supabase/supabase-js`, `react-hook-form` and `@hookform/resolvers`. `VITE_SUPABASE_ANON_KEY` (or the WP0 publishable name) becomes required. Update `vite-env.d.ts` and `.env.example`. Add optional `VITE_SUPPORT_EMAIL` and `VITE_SUPPORT_PHONE`; when they are unset, those rows are hidden.
+
+- **`lib/supabase.ts`:** `createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "oneswasth.auth" } })`. It is used **only** for sign-in, refresh and sign-out (realtime comes in P4).
+- **`lib/api/client.ts`:** an openapi-fetch middleware adds `Authorization: Bearer <access_token>` from `supabase.auth.getSession()`. Then add one global problem handler (in the query client's `QueryCache`/`MutationCache` `onError` and in `unwrap`):
+  - `unauthorized`: sign out, then go to `/login?reason=expired`
+  - `account_deactivated` or `forbidden` from `/me`: sign out, then go to `/login?reason=deactivated`
+  - `password_change_required`: go to `/change-password`
+  - `clinic_inactive`: invalidate `["me"]`, then go to `/inactive`
+- **`auth/AuthProvider.tsx`:** `useSession()` tracks the session through `onAuthStateChange`. **`auth/useMe.ts`:** a TanStack query on `["me"]`, enabled only when there is a session.
+- **`auth/logout.ts`:** `logout(reason?)` runs `supabase.auth.signOut({ scope: "local" })`, `queryClient.clear()`, removes every `oneswasth.*` key except `oneswasth.lang`, then goes to `/login` with the reason.
+- **`auth/RequireAuth.tsx`** (the gate order matches the API):
+  - no session: `/login`
+  - `me` loading: a full-page spinner
+  - `me.user.mustChangePassword`: `/change-password` (forced mode)
+  - `me.clinic.access !== "active"`: `/inactive`
+  - otherwise: the app shell
+- **`LoginPage`** (follows `auth_login`):
+  - Fields: "Mobile number" (with a `+91` prefix and a 10-digit hint) and "Password". React Hook Form + zodResolver, with `normalizeIndianMobile` and then `loginEmailFor` before `signInWithPassword`.
+  - **States** (from the wireframe):
+    - invalid credentials ("Incorrect mobile number or password")
+    - account deactivated (`?reason=deactivated` or GoTrue `user_banned`)
+    - session expired (`?reason=expired`)
+    - rate limited
+  - **"Forgot password?"** shows inline help: contact your clinic administrator or OneSwasth support. **Leave out** the wireframe's "Activate account" link and the "email or mobile" wording, because invitations and email login are post-MVP (ADR §14).
+- **`ChangePasswordPage`:**
+  - **Forced mode** is a minimal centred card with no rail, in the login card style. There is no wireframe for it yet (launch-track item), so follow `auth_login`'s card. It asks for current (temporary) password, new password and confirm, with a short rules hint, and it has a Sign out link.
+  - **Profile mode** reuses the same form inside the shell (WP8).
+  - On success, invalidate `["me"]` and go to the home route. The other sessions are signed out server-side.
+  - Map `current_password_incorrect`, `weak_password` and `validation_failed` to field errors.
+- **`InactiveClinicPage`** (follows `auth_inactive_clinic_access`):
+  - Shows the clinic name and `REF: <CODE>` from `/me`, a "Clinic data remains preserved" note, a note that access returns when the subscription is reactivated, the support contact (env) and Sign out.
+  - The wording differs for `suspended` and `inactive`.
+  - A "Check again" button refetches `/me`.
+- **Web unit tests** (mocked supabase client and API):
+  - login: normalisation, validation, and that each error state renders
+  - gates: must-change goes to change-password, inactive and suspended go to the inactive page, no session goes to login
+  - the problem handler routes each code correctly
+  - logout clears the query cache and the app storage keys but keeps `oneswasth.lang`
+- *Commit:* `feat(web): supabase auth, session gates, login, change password, inactive clinic`.
+
+### WP8 — Web: app shell, role nav, profile, language, idle timeout (≈1.5 d)
+
+- **`app/shell/nav.ts`:** nav sections derived from `roles`, following IA §6. Labels are i18n keys in the `nav` namespace, and each item has a Material Symbols icon.
+  - **Receptionist:** Dashboard `/dashboard` · Queue `/queue` · Patients `/patients` · Appointments `/appointments` · Follow-ups `/follow-ups` · Clinic Settings `/clinic-settings`
+  - **Doctor:** Dashboard `/dashboard` · My Queue `/my-queue` · My Appointments `/my-appointments` · Patient Search `/patient-search` · My Follow-ups `/my-follow-ups` · My Availability `/my-availability`
+  - **Owner** ("Clinic setup" section): Setup Summary `/setup` · Clinic Profile `/setup/profile` · Operating Hours & Holidays `/setup/hours` · Contact & Communication `/setup/contact` · Manage Doctors `/setup/doctors` · Manage Receptionists `/setup/receptionists`
+  - **Owner+doctor:** the doctor section, then the "Clinic setup" section. Profile/Account is reached from the user block at the bottom of the rail, for every role.
+  - **Home route:** `/dashboard` for receptionists and doctors, `/setup` for an owner only.
+- **`AppShell` / `LeftRail`:**
+  - The rail is **240px**, using the tokens from the wireframes: the logo and clinic name, the role label, the sections, then the user block (name, roles, Profile link, Sign out) and the `LanguageSwitcher`.
+  - Below `lg` (1024px) the rail turns into a top bar with a menu button that opens an off-canvas rail (Radix Dialog). The full tablet pass is P9.
+  - The active item uses `aria-current="page"`.
+- **Routes:** every nav item renders `ComingSoonPage` (the item's title and an "Available in a later release" message). The M1 exit asks for "their role's empty nav".
+  - A route that isn't in the user's nav redirects to their home. This only hides; the API stays authoritative.
+  - `/` redirects to home.
+  - `HelloPage` moves to `/dev/hello` (dev routes only), and its test moves with it.
+- **`ProfilePage`** (follows `doctor_profile_account`, read-only details in P1):
+  - Details: full name, mobile (mono, `+91 98765 43210`), optional email, clinic name and roles ("Doctor & Clinic Owner").
+  - Language: a select that calls `PATCH /v1/me`, then `setLanguage` (which also writes localStorage).
+  - The change-password section (the WP7 form), and Sign out.
+  - Editing details is **P2** (owner manages staff profiles), so don't show the wireframe's "Save Changes" in P1.
+- **Language sync:** before login, use localStorage (as today). When `me` loads and its `preferredLanguage` differs from i18n's, apply it. The shell switcher calls `PATCH /v1/me`, and it updates i18n only after the save succeeds. A failed save shows an error and is never shown as saved (invariant 17).
+- **`auth/idle-timeout.ts`:**
+  - `IDLE_LIMIT_MS = 2h`. Activity is user input (`pointerdown`, `keydown`, touch) or a user-triggered API call. It writes `oneswasth.lastActivity` to localStorage, throttled to once every 30s, so all tabs share it. Background polling, realtime and refetches don't count, and neither does `visibilitychange`.
+  - A 60s interval and window focus check `now - lastActivity > limit`, and if so call `logout("expired")`.
+  - **On app start**, an existing session with a stale `lastActivity` is signed out before any data is fetched (the shared PC the next morning).
+  - Server-side session limits (Supabase Pro "time-box" / "inactivity") are post-MVP.
+- **Web unit tests:**
+  - nav for each of receptionist, doctor, owner and owner+doctor
+  - a guarded route redirects to home
+  - the profile language change calls PATCH and switches i18n, and a failed PATCH leaves the language unchanged and shows an error
+  - idle timeout with fake timers: no logout at 1h59m, logout after 2h, background polling does not reset the timer, a stale session signs out on start, and activity in another tab (a storage event) resets the timer
+  - `noJsxLiterals` stays clean
+- *Commit:* `feat(web): app shell, role nav, profile and language, idle timeout`.
+
+### WP9 — Cross-tenant and role suites (≈1 d)
+
+- **`test/integration/helpers/`:**
+  - `fixtures.ts`: `seedClinic({ code, subscription, suspended, users: [{ roles, status, mustChange }] })`, built **on the platform services**, so the tests also exercise the CLI code path.
+  - `auth.ts`: `tokenFor(user)` signs in through GoTrue and caches the token per test file.
+  - Unique codes and mobiles per run, so the files are independent.
+- **Cross-tenant suite** (`cross-tenant.int.test.ts`, the ADR §11 harness that later phases extend):
+  - Build the app and collect every route through `onRoute`.
+  - **Coverage rule:** each route with path params must have an entry in `CROSS_TENANT_FIXTURES` (a map from route to a function that returns clinic B's IDs), or be listed in `NO_TENANT_RESOURCE` with a reason. A route that is in neither **fails the test**, so each new route forces a fixture.
+  - For every fixture route: call it with clinic A's token and B's IDs, and expect **404 `not_found`**, never 403. P1 has no real ID routes, so the suite registers a test-only route on the test app, `GET /v1/_test/memberships/:id`. It goes through `withClinicTx` and a repo, which proves the harness and the 404 path.
+  - **Tampering:** send `clinicId`, `clinic_id` and `x-clinic-id` (B's ID) in the query, the body and the headers to `/v1/me` and `PATCH /v1/me`. The responses still describe clinic A, and B's rows are unchanged.
+  - **RLS backstop:** a test repo query with the explicit `clinic_id` filter deliberately removed, run in clinic A's context, still returns only A's memberships.
+- **Role suite** (`roles.int.test.ts`):
+  - A table of every P1 route × {receptionist, doctor, owner, owner+doctor}, with the expected status.
+  - Test-only routes with `roles: ["owner"]`, `["receptionist"]` and `["doctor"]` prove that `requireRole` gives 403 `forbidden` and that owner+doctor passes both owner and doctor routes.
+  - This table grows into the PROJECT_SUMMARY §7 matrix in later phases.
+- **CI (`ci.yml`, integration job):**
+  - Before `db:start`, generate the signing key (`ensure-signing-key`).
+  - After it, export the Supabase keys from `supabase status -o env` into `GITHUB_ENV`, masked.
+  - `db:seed` isn't needed, because the tests seed their own data.
+- *Commit:* `test(api): cross-tenant harness, role matrix, CI auth setup`.
+
+### WP10 — Docs and close-out (≈0.5 d)
+
+- **ADR:**
+  - §2: the step 2 lookup uses user-scoped RLS instead of a definer function, the route access guard, and the own-account exemptions.
+  - §4: multi-role in one clinic (MVP allowlist: owner + doctor), the 2h idle timeout, the change-password flow, and that the service-role key is CLI-only.
+  - §8: the three new ProblemCodes.
+  - §9: `actor_roles[]`.
+  - §11: Playwright is deferred, with a date.
+- **DATA_MODEL:**
+  - `clinic_memberships` MVP rule: "one clinic per user; several roles in that clinic, limited to the MVP allowlist".
+  - `audit_events.actor_roles`.
+  - The RLS notes for platform tables, and drop the security-definer sentence.
+  - Profile tables are P2.
+- **ROADMAP:**
+  - Tick the P1 items, and mark the deferred ones ⏭️ with a reason.
+  - Current status becomes "P1 ✅ / P2 next".
+  - Change the deploy deadline to "before P4".
+  - Launch track: note that the first-login wireframe was designed in code following `auth_login`.
+- **`docs/runbooks/ENVIRONMENTS.md`:**
+  - The env matrix (publishable key on the API, service-role key for the CLI only).
+  - The Supabase Auth settings to apply on staging and prod: sign-ups off, confirmations off, min length 8 with `letters_digits`, asymmetric keys.
+  - "Provisioning a clinic with the CLI", as the step list.
+  - Signing-key handling locally.
+- **`CLAUDE.md`:**
+  - Plan pointer to this file.
+  - The `config.access` rule for every route.
+  - `recordAudit` usage.
+  - `withAdminTx` only from platform/CLI.
+  - The `db:seed` command.
+- Run the ROADMAP maintenance checklist (`knip`, `pnpm audit --prod`, `pnpm outdated -r` triage, doc drift, this plan's status header).
+- Fill in *Implementation notes* with the before/after table.
+- *Commit:* `docs: P1 close-out (ADR, data model, roadmap, runbook, CLAUDE.md)`. Then **ask the user** before pushing and opening the PR.
+
+## 4. Verification (exit checklist)
+
+- [ ] `lint`, `typecheck`, `depcruise`, `knip`, `test` and `check:drift` are green.
+- [ ] `test:int` is green, including the pipeline, account, platform, audit, RLS, cross-tenant and role suites. Bootstrap and migrate are idempotent.
+- [ ] **M1 locally:** `db:reset` → `cli clinic:create` → `cli user:create` (receptionist, doctor, owner+doctor) → each user logs in at `localhost:5173`, is forced to change the temporary password, then sees their role's nav with empty pages.
+- [ ] `cli clinic:subscription --status inactive` gives the inactive screen on the next request, without signing in again. Setting it back to `active` restores access. `suspend` and `reinstate` behave the same way.
+- [ ] `cli user:deactivate`: the user's open tab is signed out with the "deactivated" state on the next API call, and they can't sign in again.
+- [ ] The language choice survives sign-out and sign-in (stored on the profile), and `<html lang>` follows it.
+- [ ] The idle timeout was checked once by hand with a temporarily short limit, then reverted.
+- [ ] The cross-tenant suite fails when a new ID route has no fixture (check once, then revert).
+- [ ] Both CI jobs are green on the PR.
+- [ ] Every audit row written during the M1 walk-through has the right actor and request ID. Check with a SQL query.
+
+## 5. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Local GoTrue can't sign with ES256 from `signing_keys_path` | The WP0 spike. Stop and ask before falling back to HS256 locally |
+| GoTrue rejects the `.internal` login email | The WP0 spike. Switch to `.invalid` or a real subdomain (the constant lives in shared) |
+| Supabase key naming (legacy anon/service vs publishable/secret) changes between CLI and cloud | Pick one name in WP0, document both in the runbook, and confirm on staging at deploy time |
+| Password changed in GoTrue but the flag isn't cleared (step 5 fails) | The safe direction: the user is asked again and the new password works as the current one. Code comment and test |
+| Banned users keep a live access token for up to 1h | Step 2 checks `users.status` on every request, so the API blocks immediately. The ban only stops refresh and sign-in |
+| Staging never tested with JWKS and pooler 6543 before P4 | The deploy is due before P4. The runbook lists the dashboard Auth settings to apply first |
+| P1 runs over its estimate (10–11 d against 7.5–10) | The order puts what M1 needs first. If it runs more than 50% over, re-plan (ROADMAP rule). WP8's tablet off-canvas rail is the first thing to cut (P9 owns tablet) |
+
+## 6. Out of scope (moves later)
+
+- The cloud deploy (Railway, Cloudflare Pages, Supabase prod), the staging 6543 re-check and the staging Auth settings: **before P4**.
+- Playwright E2E: **P4 or later**.
+- Doctor and receptionist profile tables, clinic settings, staff management, owner-driven deactivation, and editing profile details: **P2**.
+- Realtime channel authorization: **P4**.
+- Full Hindi review: **P9**. Server-side session time-box: **post-MVP** (Supabase Pro).
+- Invitations, self-service reset, email login and a clinic switcher: **post-MVP**.
+
+## Implementation notes
+### WP0 — baseline (19 Dec 2026, before any P1 code)
+
+| Metric | Value |
+|---|---|
+| Unit tests (`pnpm test`) | 6 files / 24 tests |
+| Integration tests (`pnpm test:int`) | 4 files / 16 tests |
+| depcruise | 85 modules, 121 dependencies, 0 violations |
+| Web bundle | JS 572.22 kB (177.66 kB gzip), CSS 38.65 kB (11.17 kB gzip) |
+| `apps/api/openapi.json` sha256 (first 16) | `9f24a08701345c4f` |
+
+### WP0 — auth spike results (all five passed, no fallback needed)
+
+Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it is kept.
+
+1. **ES256 works.** `supabase gen signing-key --algorithm ES256 --append` writes `supabase/signing_keys.json`, but **only after** `auth.signing_keys_path` is set in `config.jsonc` (without it the command prints instructions and exits 1). After a restart GoTrue signs with that key (`alg: ES256`, `kid` matches). `/auth/v1/.well-known/jwks.json` serves the public key only, and the signature verifies against it. `iss = {SUPABASE_URL}/auth/v1`, `aud = authenticated`, `sub` = the user ID. The legacy `ANON_KEY` and `SERVICE_ROLE_KEY` are also re-signed with ES256 once a key is configured.
+2. **`.internal` login email works.** Admin create with `email_confirm: true` succeeds while `enable_signup = false`, and public `/signup` is refused with `signup_disabled`. No domain change needed.
+3. **Password flows work as planned.** Password grant 200. `PUT /auth/v1/user` with the user's own token 200. `POST /logout?scope=others` 204, and the other session's refresh token is then rejected (`refresh_token_not_found`). Wrong password gives `invalid_credentials`. A weak password (no digit, or under 8 characters) gives 422 `weak_password`. **Extra finding:** setting the *same* password gives 422 `same_password`. The shared Zod refine (`new !== current`) catches it first, but WP6 should map `same_password` to `validation_failed` anyway.
+4. **Ban works.** `ban_duration: "876000h"` makes the password grant return 400 `user_banned` ("User is banned"), and refresh fails the same way. `"none"` unbans. The web login maps `user_banned` to the deactivated state.
+5. **Key names.** `supabase status -o env` prints **both** pairs: `PUBLISHABLE_KEY` / `SECRET_KEY` and `ANON_KEY` / `SERVICE_ROLE_KEY`. GoTrue accepts either as `apikey`. **Decision: use the publishable/secret pair everywhere** (`SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `VITE_SUPABASE_PUBLISHABLE_KEY`). The plan text says `SUPABASE_SERVICE_ROLE_KEY` and `VITE_SUPABASE_ANON_KEY`; read those as the new names from WP4 on. Cloud projects must confirm the same pair exists (runbook, at deploy time).
+
+**Config changes made in WP0** (`supabase/config.jsonc`): `signing_keys_path` set, `enable_signup: false`, `minimum_password_length: 8`, `password_requirements: "letters_digits"`. `signing_keys.json` is in `supabase/.gitignore`.
+
+### WP1 notes
+
+- `Language` (Zod enum + type) lives in `packages/shared/src/language.ts`, which has no JSON imports, so the API bundle stays free of locale files. `i18n/index.ts` re-exports `Language` and `languages`, so the web import path is unchanged.
+- `NewPassword` also enforces the 72-**byte** bcrypt limit (a Hindi password of 32 characters is about 92 bytes), not just 72 characters. Supabase Auth does the same check.
+- `normalizeIndianMobile` also accepts `(+91) 98765-43210`, and rejects `0091…`, other country codes and anything with letters.
+- **Hindi in `auth`, `nav` and `profile` is a draft: native review in P9.** The `errors` additions are drafts too.
+- Test counts after WP1: 7 files / 62 unit tests (baseline 6 / 24). `openapi.json` is unchanged, because `ProblemCode` is not part of the schema.
+
+### Deviations and open items
+
+- **Memory vs plan on the idle limit:** the auto-memory note says 8h, this plan says 2h. The plan is used (it is the later and more detailed record). Confirm with the user.
+- **Acting role on writes** is still open (§1). Decide before WP4.

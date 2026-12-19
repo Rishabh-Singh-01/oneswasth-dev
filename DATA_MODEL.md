@@ -37,7 +37,7 @@
 `id`, `clinic_id`, `user_id`, `role` enum **`owner | receptionist | doctor`**, `status` enum `active | deactivated`.
 
 - `unique (clinic_id, user_id, role)`.
-- **MVP rule:** at most one active membership per user. It is enforced in provisioning, not in the schema, so multi-clinic users stay possible later.
+- **MVP rule:** one clinic per user. A user can hold several roles in that clinic (one active membership per role). The allowed role sets (single roles plus owner + doctor in the MVP) are enforced in provisioning, not in the schema. The schema itself allows a user in several clinics, so multi-clinic users stay possible later.
 - **One active receptionist per clinic:** a partial unique index `(clinic_id) where role='receptionist' and status='active'`.
 
 ### doctor_profiles

@@ -224,19 +224,21 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 ## Open decisions register
 
-|     | Decision                                                                                                   | Blocks             |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
-| ✅  | Concurrency strategy for queue and visits: row lock per doctor-day, version column, partial unique indexes | P0 (applied in P4) |
-| ✅  | RLS and API connection model: `app` schema, non-BYPASSRLS role, `set_config` per transaction               | P0                 |
-| ✅  | First-login password flow: temporary password from the admin, forced change, support-led reset             | P0 (built in P1)   |
-| ✅  | Region: Singapore (Supabase + Railway), Supabase Free until pilot then Pro. India residency is deferred    | P0                 |
-| ⬜  | Doctor-requested priority changes in the queue                                                             | P4                 |
-| ⬜  | QR check-in: in or out of the MVP (recommended **out**)                                                    | P6                 |
-| ⬜  | Ownership of unassigned follow-ups                                                                         | P7                 |
-| ⬜  | Document correction, deletion and replacement permissions (receptionist)                                   | P7                 |
-| ⬜  | Receptionist limits on sensitive documents, and doctor visibility of other doctors' documents              | P7                 |
-| ⬜  | Reminder timing and templates                                                                              | P8                 |
-| ⬜  | WhatsApp provider                                                                                          | P8                 |
+|     | Decision                                                                                                                                                                        | Blocks             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| ✅  | Concurrency strategy for queue and visits: row lock per doctor-day, version column, partial unique indexes                                                                      | P0 (applied in P4) |
+| ✅  | RLS and API connection model: `app` schema, non-BYPASSRLS role, `set_config` per transaction                                                                                    | P0                 |
+| ✅  | First-login password flow: temporary password from the admin, forced change, support-led reset                                                                                  | P0 (built in P1)   |
+| ✅  | Region: Singapore (Supabase + Railway), Supabase Free until pilot then Pro. India residency is deferred                                                                         | P0                 |
+| ✅  | Doctor-requested queue priority changes: post-MVP. Doctors can't reorder, reassign or add to the queue                                                                          | P4                 |
+| ✅  | QR check-in: out of the MVP                                                                                                                                                     | P6                 |
+| ✅  | Unassigned follow-ups: the receptionist's list until someone claims them                                                                                                        | P7                 |
+| ✅  | Documents: receptionist and doctor upload and view; any clinic doctor can view; both correct the visit association (history kept); no hard delete, replacement is a new version | P7                 |
+| ✅  | Role combinations: the model allows any; MVP allowlist is single roles plus owner + doctor                                                                                      | P1                 |
+| ✅  | Session: 2-hour idle timeout on user activity; no absolute cap in the MVP                                                                                                       | P1                 |
+| ✅  | Reminder setting: clinic-level, set by the owner                                                                                                                                | P8                 |
+| ⬜  | Reminder timing and templates                                                                                                                                                   | P8                 |
+| ⬜  | WhatsApp provider                                                                                                                                                               | P8                 |
 
 ## Post-MVP parking lot
 
@@ -246,6 +248,9 @@ Not in this roadmap. Only reconsider these if pilot feedback demands them.
 - PITR, off-site backup dumps and restore drills. India data residency (move to Mumbai hosting) if pilots or legal review require it
 - Multi-clinic users with a clinic switcher (the schema already supports it)
 - QR check-in, WhatsApp queue-status notifications
+- Doctor-requested queue priority changes (doctors can't reorder the queue in MVP)
+- Treating-doctor-only document visibility (MVP lets any clinic doctor view)
+- Server-side session limits (absolute cap, Supabase time-box or inactivity)
 - Sentry error tracking (API, worker and web)
 - SMS and email reminders, a retry engine and delivery dashboard
 - Multiple receptionists, multi-branch, an owner-facing activity log, MFA
