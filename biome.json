@@ -43,6 +43,16 @@
   },
   "overrides": [
     {
+      "includes": ["apps/web/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noJsxLiterals": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["apps/api/src/cli/**", "apps/api/scripts/**", "apps/web/scripts/**"],
       "linter": {
         "rules": {

@@ -70,7 +70,7 @@ export function ComponentsPage() {
           <Badge variant="error">{t("dev.cancelled")}</Badge>
           <Badge variant="neutral">{t("dev.available")}</Badge>
           <Badge variant="info" numeric>
-            12
+            {t("dev.sampleCount")}
           </Badge>
         </div>
       </Section>
@@ -116,8 +116,10 @@ export function ComponentsPage() {
           </TableHeader>
           <TableBody>
             <TableRow>
-              <TableCell className="font-mono text-mono-sm tabular">A-01</TableCell>
-              <TableCell>Asha Verma</TableCell>
+              <TableCell className="font-mono text-mono-sm tabular">
+                {t("dev.sampleTokenA")}
+              </TableCell>
+              <TableCell>{t("dev.samplePatientA")}</TableCell>
               <TableCell>
                 <Badge variant="info" dot>
                   {t("dev.consulting")}
@@ -125,8 +127,10 @@ export function ComponentsPage() {
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell className="font-mono text-mono-sm tabular">A-02</TableCell>
-              <TableCell>Ravi Kumar</TableCell>
+              <TableCell className="font-mono text-mono-sm tabular">
+                {t("dev.sampleTokenB")}
+              </TableCell>
+              <TableCell>{t("dev.samplePatientB")}</TableCell>
               <TableCell>
                 <Badge variant="warning" dot>
                   {t("dev.waiting")}
