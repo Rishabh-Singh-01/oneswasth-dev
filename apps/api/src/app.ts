@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type RouteOptions } from "fastify";
 import {
   serializerCompiler,
   validatorCompiler,
@@ -6,21 +6,35 @@ import {
 } from "fastify-type-provider-zod";
 import type { ApiEnv } from "./config/env";
 import { closeDb, initDb } from "./db/client";
+import { createVerifier, supabaseAuthUrls } from "./lib/jwt";
 import { loggerOptions } from "./lib/logger";
+import { createAuthClient } from "./lib/supabase-auth";
+import { type AccountAuth, accountModule } from "./modules/account";
 import { systemModule } from "./modules/system";
+import { type AuthDeps, authPlugin } from "./plugins/auth";
 import { errorsPlugin } from "./plugins/errors";
 import { genReqId, requestIdPlugin } from "./plugins/request-id";
 import { securityPlugin } from "./plugins/security";
 import { swaggerPlugin } from "./plugins/swagger";
 
 /** Factory used by server.ts, integration tests and OpenAPI generation. Does not listen. */
-export async function buildApp(env: ApiEnv) {
+type Overrides = Partial<AuthDeps> & {
+  authClient?: AccountAuth;
+  /** Test seam: sees every route as it is registered (the cross-tenant and role suites). */
+  onRoute?: (route: RouteOptions) => void;
+};
+
+export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   const app = Fastify({
     logger: loggerOptions(env.LOG_LEVEL),
     requestIdHeader: false, // handled by genReqId (validates inbound ids)
     genReqId,
-    trustProxy: true, // behind Railway's proxy; needed for correct client IPs in rate limiting
+    // Trust only the last N proxy hops (hop 0 is the socket peer): `req.ip` is then the first
+    // address the nearest trusted proxy saw, never a client-supplied left-most entry.
+    trustProxy: (_address, hop) => hop < env.TRUST_PROXY_HOPS,
   }).withTypeProvider<ZodTypeProvider>();
+
+  if (overrides.onRoute) app.addHook("onRoute", overrides.onRoute);
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
@@ -33,9 +47,22 @@ export async function buildApp(env: ApiEnv) {
   await app.register(securityPlugin, { env });
   await app.register(errorsPlugin);
   await app.register(swaggerPlugin, { env });
+  // After `errors`, before any module: its onRoute hook must see every module's routes.
+  const { authClient, onRoute: _onRoute, ...authOverrides } = overrides;
+  await app.register(authPlugin, {
+    verifier: createVerifier(supabaseAuthUrls(env.SUPABASE_URL)),
+    ...authOverrides,
+  });
 
   // Modules. Each is a Fastify plugin; versioned routes are prefixed with /v1 inside the module.
   await app.register(systemModule(env));
+  await app.register(
+    accountModule({
+      auth:
+        authClient ??
+        createAuthClient({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }),
+    }),
+  );
 
   return app;
 }

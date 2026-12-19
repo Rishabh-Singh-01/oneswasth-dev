@@ -2,22 +2,7 @@ import type { Problem, ProblemCode } from "@oneswasth/shared";
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
-import { AppError } from "../lib/errors";
-
-const TITLES: Record<ProblemCode, string> = {
-  validation_failed: "Validation failed",
-  not_found: "Not found",
-  unauthorized: "Unauthorized",
-  forbidden: "Forbidden",
-  clinic_inactive: "Clinic inactive",
-  password_change_required: "Password change required",
-  stale_version: "Stale version",
-  invalid_transition: "Invalid transition",
-  doctor_unavailable: "Doctor unavailable",
-  duplicate_active_visit: "Duplicate active visit",
-  rate_limited: "Too many requests",
-  internal_error: "Internal error",
-};
+import { AppError, PROBLEMS } from "../lib/errors";
 
 function problem(
   req: FastifyRequest,
@@ -27,7 +12,7 @@ function problem(
 ): Problem {
   return {
     type: `urn:oneswasth:problem:${code}`,
-    title: TITLES[code],
+    title: PROBLEMS[code].title,
     status,
     code,
     requestId: req.id,

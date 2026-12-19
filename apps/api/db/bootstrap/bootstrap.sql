@@ -65,10 +65,16 @@ BEGIN
   END LOOP;
 END $$;
 
--- Future tables are DML-able by the runtime roles. Append-only tables get UPDATE/DELETE revoked
--- per table in the migration that creates them (see CLAUDE.md).
+-- Future tables are readable and writable by the runtime roles, but NOT deletable: "no hard
+-- deletes" must not depend on every migration remembering a REVOKE. A table that really needs
+-- DELETE grants it explicitly. Append-only tables also get UPDATE revoked per table in the
+-- migration that creates them (see CLAUDE.md).
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_api, app_worker;
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO app_api, app_worker;
+-- Environments bootstrapped before this change still carry DELETE in their defaults: remove it.
+-- (Idempotent. Tables that already exist keep their own grants; migrations revoke those.)
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
+  REVOKE DELETE ON TABLES FROM app_api, app_worker;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   GRANT USAGE, SELECT ON SEQUENCES TO app_api, app_worker;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app

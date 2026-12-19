@@ -66,3 +66,29 @@ describe("lockdown", () => {
     ).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("no hard deletes by default", () => {
+  it("default privileges for app_owner in schema app grant no DELETE to the runtime roles", async () => {
+    const rows = await admin<{ grantee: string; privilege: string }[]>`
+      select r.rolname as grantee, a.privilege_type as privilege
+      from pg_default_acl d
+      join pg_namespace n on n.oid = d.defaclnamespace and n.nspname = 'app'
+      join pg_roles o on o.oid = d.defaclrole and o.rolname = 'app_owner'
+      cross join lateral aclexplode(d.defaclacl) a
+      join pg_roles r on r.oid = a.grantee
+      where d.defaclobjtype = 'r' and r.rolname in ('app_api', 'app_worker')`;
+    expect(rows.length).toBeGreaterThan(0); // the runtime roles still get SELECT/INSERT/UPDATE
+    expect(rows.filter((r) => r.privilege === "DELETE" || r.privilege === "TRUNCATE")).toEqual([]);
+  });
+
+  it("no table in schema app grants DELETE or TRUNCATE to the runtime roles", async () => {
+    const rows = await admin<{ table_name: string; grantee: string; privilege_type: string }[]>`
+      select table_name, grantee, privilege_type
+      from information_schema.role_table_grants
+      where table_schema = 'app'
+        and grantee in ('app_api', 'app_worker')
+        and privilege_type in ('DELETE', 'TRUNCATE')
+        and table_name <> '_probe'`;
+    expect(rows).toEqual([]);
+  });
+});

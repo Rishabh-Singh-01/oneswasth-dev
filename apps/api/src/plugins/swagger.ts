@@ -10,6 +10,12 @@ export const swaggerPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
       openapi: "3.1.0",
       // Fixed version string keeps the generated spec stable (no drift from git SHAs).
       info: { title: "OneSwasth API", version: "0.0.0" },
+      components: {
+        securitySchemes: {
+          // A Supabase access token; the clinic always comes from the user's membership.
+          bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+        },
+      },
     },
     transform: jsonSchemaTransform,
   });

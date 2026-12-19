@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm typecheck
@@ -36,7 +36,7 @@ jobs:
     env:
       APP_ENV: local
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - name: Generate per-run DB passwords
         # Random values, masked in logs, exported to later steps via GITHUB_ENV.
@@ -54,7 +54,21 @@ jobs:
             echo "DATABASE_URL_API=postgres://app_api:$api@127.0.0.1:54322/postgres"
             echo "DATABASE_URL_WORKER=postgres://app_worker:$worker@127.0.0.1:54322/postgres"
           } >> "$GITHUB_ENV"
+      # `db:start` first generates the GoTrue signing key (supabase/signing_keys.json, gitignored),
+      # then starts the local stack.
       - run: pnpm db:start
+      - name: Export the local Supabase URL and keys for the tests
+        # The CLI prints this run's keys; mask them, then hand them to later steps. Tests sign in
+        # through GoTrue (publishable key) and provision users (secret key).
+        run: |
+          eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
+          echo "::add-mask::$PUBLISHABLE_KEY"
+          echo "::add-mask::$SECRET_KEY"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
       - name: Bootstrap and migrate (fresh DB)
         run: |
           pnpm db:bootstrap

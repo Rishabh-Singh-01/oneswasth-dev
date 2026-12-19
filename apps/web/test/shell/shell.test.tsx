@@ -1,0 +1,233 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { initI18n, setLanguage } from "../../src/i18n";
+import { api } from "../../src/lib/api/client";
+import { getSupabase } from "../../src/lib/supabase";
+import { makeSupabase, me, renderApp, SESSION } from "../auth/helpers";
+
+vi.mock("../../src/lib/supabase", () => ({
+  getSupabase: vi.fn(),
+  isSupabaseConfigured: () => true,
+}));
+vi.mock("../../src/lib/api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/lib/api/client")>();
+  return { ...actual, api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn() } };
+});
+
+const GET = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>;
+const PATCH = vi.mocked(api.PATCH) as unknown as ReturnType<typeof vi.fn>;
+const ok = (data: unknown) => ({ data, response: new Response() });
+const problem = (code: string, status: number) => ({
+  error: { type: "about:blank", title: code, status, code, requestId: "req-1" },
+  response: new Response(null, { status }),
+});
+
+let supa: ReturnType<typeof makeSupabase>;
+const signIn = (profile: Parameters<typeof me>[0]) => {
+  supa = makeSupabase(SESSION);
+  vi.mocked(getSupabase).mockReturnValue(supa.fake as never);
+  GET.mockResolvedValue(ok(me(profile)));
+};
+/** The visible label of a rail link (its icon ligature is a separate, hidden span). */
+const label = (a: HTMLElement) => a.lastChild?.textContent;
+const rail = () => screen.getAllByRole("navigation", { name: "Main navigation" })[0] as HTMLElement;
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+beforeEach(async () => {
+  GET.mockReset();
+  PATCH.mockReset();
+  localStorage.clear();
+  await setLanguage("en");
+});
+
+describe("role navigation", () => {
+  it("receptionist sees the front-desk links and none of the others", async () => {
+    signIn({ roles: ["receptionist"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    const links = within(rail()).getAllByRole("link").map(label);
+    expect(links).toEqual([
+      "Dashboard",
+      "Queue",
+      "Patients",
+      "Appointments",
+      "Follow-ups",
+      "Clinic Settings",
+    ]);
+  });
+
+  it("doctor sees own-practice links", async () => {
+    signIn({ roles: ["doctor"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    const names = within(rail()).getAllByRole("link").map(label);
+    expect(names).toContain("My Queue");
+    expect(names).not.toContain("Manage Doctors");
+    expect(names).not.toContain("Queue");
+  });
+
+  it("owner sees clinic setup and lands on the setup summary", async () => {
+    signIn({ roles: ["owner"] });
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+    expect(within(rail()).getByRole("link", { name: "Manage Receptionists" })).toBeInTheDocument();
+    expect(within(rail()).queryByRole("link", { name: "Patients" })).toBeNull();
+  });
+
+  it("owner + doctor see both, with section titles", async () => {
+    signIn({ roles: ["owner", "doctor"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    expect(within(rail()).getByRole("link", { name: "My Queue" })).toBeInTheDocument();
+    expect(within(rail()).getByRole("link", { name: "Clinic Profile" })).toBeInTheDocument();
+    expect(screen.getByText("Clinic setup")).toBeInTheDocument();
+    expect(screen.getAllByText("Doctor & Clinic Owner").length).toBeGreaterThan(0);
+  });
+
+  it("marks the current page with aria-current", async () => {
+    signIn({ roles: ["receptionist"] });
+    renderApp("/queue");
+    await screen.findByRole("heading", { name: "Queue" });
+    expect(within(rail()).getByRole("link", { name: "Queue" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(rail()).getByRole("link", { name: "Dashboard" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("sends a page outside the user's nav to their home", async () => {
+    signIn({ roles: ["receptionist"] });
+    const { router } = renderApp("/setup/doctors");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    expect(router.state.location.pathname).toBe("/dashboard");
+  });
+
+  it("an owner who is not a doctor cannot open the doctor queue", async () => {
+    signIn({ roles: ["owner"] });
+    const { router } = renderApp("/my-queue");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+  });
+
+  it("every nav page shows the coming-soon message", async () => {
+    signIn({ roles: ["receptionist"] });
+    renderApp("/patients");
+    expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
+  });
+
+  it("Sign out ends the session and returns to login", async () => {
+    signIn({ roles: ["receptionist"] });
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    await userEvent.click(screen.getAllByRole("button", { name: "Sign out" })[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    expect(supa.fake.auth.signOut).toHaveBeenCalled();
+  });
+});
+
+describe("language", () => {
+  it("the account's language wins when the profile loads", async () => {
+    signIn({ roles: ["receptionist"], language: "hi" });
+    renderApp("/");
+    await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
+    expect(await screen.findByRole("heading", { name: "डैशबोर्ड" })).toBeInTheDocument();
+  });
+
+  it("the switcher saves to the account, then switches", async () => {
+    signIn({ roles: ["receptionist"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    PATCH.mockResolvedValue(ok(me({ roles: ["receptionist"], language: "hi" })));
+    await userEvent.click(screen.getAllByRole("button", { name: "हिन्दी" })[0] as HTMLElement);
+    await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
+    expect(PATCH).toHaveBeenCalledWith("/v1/me", { body: { preferredLanguage: "hi" } });
+    expect(localStorage.getItem("oneswasth.lang")).toBe("hi");
+  });
+
+  it("a failed save leaves the language unchanged and says so", async () => {
+    signIn({ roles: ["receptionist"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    PATCH.mockResolvedValue(problem("internal_error", 500));
+    await userEvent.click(screen.getAllByRole("button", { name: "हिन्दी" })[0] as HTMLElement);
+    expect(
+      await screen.findByText("Could not save your language. Please try again."),
+    ).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("en");
+    expect(localStorage.getItem("oneswasth.lang")).toBe("en");
+    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+  });
+});
+
+describe("profile", () => {
+  it("shows the user's details, formatted, and no edit controls", async () => {
+    signIn({ roles: ["owner", "doctor"] });
+    renderApp("/profile");
+    expect(await screen.findByRole("heading", { name: "Profile & Account" })).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText("Priya Nair")).toBeInTheDocument();
+    expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText("Arogya Clinic")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
+  });
+
+  it("changes language from the select through PATCH", async () => {
+    signIn({ roles: ["doctor"] });
+    renderApp("/profile");
+    await screen.findByRole("heading", { name: "Profile & Account" });
+    PATCH.mockResolvedValue(ok(me({ roles: ["doctor"], language: "hi" })));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Language" }), "hi");
+    await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
+    expect(PATCH).toHaveBeenCalledTimes(1);
+  });
+
+  it("changes the password in place and confirms it", async () => {
+    signIn({ roles: ["doctor"] });
+    renderApp("/profile");
+    await screen.findByRole("heading", { name: "Profile & Account" });
+    const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
+    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    await userEvent.type(screen.getByLabelText("Current password"), "Old12345pw");
+    await userEvent.type(screen.getByLabelText("New password"), "Newpass123");
+    await userEvent.type(screen.getByLabelText("Confirm new password"), "Newpass123");
+    await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(
+      await screen.findByText("Password changed. Other devices have been signed out."),
+    ).toBeInTheDocument();
+    expect(POST).toHaveBeenCalledWith("/v1/me/password", {
+      body: { currentPassword: "Old12345pw", newPassword: "Newpass123" },
+    });
+    expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("idle sign-out in the app", () => {
+  it("ends a session left over from yesterday before fetching anything", async () => {
+    signIn({ roles: ["receptionist"] });
+    localStorage.setItem("oneswasth.lastActivity", String(Date.now() - 20 * 60 * 60 * 1000));
+    const { router } = renderApp("/");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    expect(GET).not.toHaveBeenCalled();
+    expect(supa.fake.auth.signOut).toHaveBeenCalled();
+    expect(
+      await screen.findByText("Your session expired. Please sign in again."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a recent session, and clears the activity record on sign-out", async () => {
+    signIn({ roles: ["receptionist"] });
+    localStorage.setItem("oneswasth.lastActivity", String(Date.now() - 60 * 60 * 1000));
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    expect(router.state.location.pathname).toBe("/dashboard");
+    await userEvent.click(screen.getAllByRole("button", { name: "Sign out" })[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    expect(localStorage.getItem("oneswasth.lastActivity")).toBeNull();
+    expect(localStorage.getItem("oneswasth.lang")).toBe("en");
+  });
+});

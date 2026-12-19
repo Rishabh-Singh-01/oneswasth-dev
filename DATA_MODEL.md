@@ -11,10 +11,10 @@
 - **Optimistic locking:** `version int not null default 1` on rows that are edited concurrently (visits, appointments, follow-ups, patients).
 - **Enums:** Postgres enums, mirrored as Zod enums in `packages/shared`.
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
-- **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes.
+- **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes. The bootstrap's default privileges give `app_api` and `app_worker` `SELECT, INSERT, UPDATE` only on new `app` tables, so a table has no DELETE unless a migration grants it on purpose.
 - **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_note_amendments`, `document_visit_link_history`, `communication_events`.
 - **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
-- **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its policy allows the row whose ID equals `app.user_id`, and the auth pipeline reads it through a security-definer function.
+- **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its SELECT policy allows the row whose ID equals `app.user_id`, the users who hold a membership in `app.clinic_id`, and (support tooling only) the one row named by `app.lookup_mobile`. There is **no security-definer function**: the auth pipeline reads the user's own rows under a user-scoped transaction. Roles `app_owner`, `app_api` and `app_worker` are all NOBYPASSRLS and RLS is FORCE-enabled; the platform tables (`clinics`, `users`, `clinic_memberships`, `audit_events`) have their policies in `0002_platform_rls.sql`, and the directory lookup terms (`app.lookup_clinic_code()`, `app.lookup_mobile()`) are in `0003_platform_lookup.sql`.
 
 ---
 
@@ -30,15 +30,17 @@
 
 ### users
 
-`id` (= `auth.users.id`), `full_name`, `mobile_e164` (**unique**, the login ID), `email?` (contact only), `status` enum **`active | deactivated`**, `must_change_password bool`, `preferred_language` enum `en | hi`, `deactivated_at?`.
+`id` (= `auth.users.id`), `full_name`, `mobile_e164` (**unique**, the login ID), `email?` (contact only), `status` enum **`active | deactivated`**, `must_change_password bool`, `tokens_valid_after timestamptz?` (access tokens issued before it are refused; set by a password change or reset), `preferred_language` enum `en | hi`, `deactivated_at?`.
 
 ### clinic_memberships
 
 `id`, `clinic_id`, `user_id`, `role` enum **`owner | receptionist | doctor`**, `status` enum `active | deactivated`.
 
 - `unique (clinic_id, user_id, role)`.
-- **MVP rule:** at most one active membership per user. It is enforced in provisioning, not in the schema, so multi-clinic users stay possible later.
+- **MVP rule:** one clinic per user. A user can hold several roles in that clinic (one active membership per role), limited to the MVP allowlist (single roles plus owner + doctor, `ALLOWED_ROLE_SETS` in `packages/shared`). The allowlist is enforced in provisioning (the platform services), not in the schema. The schema itself allows a user in several clinics, so multi-clinic users stay possible later.
 - **One active receptionist per clinic:** a partial unique index `(clinic_id) where role='receptionist' and status='active'`.
+
+> **Profile tables** (`doctor_profiles`, `receptionist_profiles`) and `clinic_settings` are **P2**; P1 creates only `clinics`, `users`, `clinic_memberships` and `audit_events`.
 
 ### doctor_profiles
 
@@ -210,7 +212,7 @@
 
 ### audit_events (append-only)
 
-`id`, `clinic_id?` (null for platform-level), `actor_user_id?`, `actor_kind` enum `user | platform_admin | system`, `role?`, `action` (e.g. `visit.status_changed`, `queue.reordered`, `user.deactivated`, `clinic.subscription_changed`), `entity_type`, `entity_id`, `before jsonb?`, `after jsonb?`, `request_id?`, `at`.
+`id`, `clinic_id?` (null for platform-level), `actor_user_id?`, `actor_kind` enum `user | platform_admin | system`, `actor_roles[]?` (every role the actor held at the time; null for `platform_admin` and `system`), `action` (e.g. `visit.status_changed`, `queue.reordered`, `user.deactivated`, `clinic.subscription_changed`), `entity_type`, `entity_id`, `before jsonb?`, `after jsonb?`, `request_id?`, `at`.
 
 - Index `(clinic_id, at desc)` and `(entity_type, entity_id)`.
 - It never stores document contents or full note bodies (it references the amendment row instead).

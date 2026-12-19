@@ -9,7 +9,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
-- `docs/plans/` — per-phase plans (current: `P0_CLEANUP.md`; P1's plan replaces it later)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan comes next)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -20,7 +20,8 @@ Run pnpm through corepack (no global installs; tooling is project-local):
 - `corepack pnpm install`, `corepack pnpm dev` (api + web)
 - `corepack pnpm typecheck | lint | format | depcruise | knip`
 - `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
-- `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset`
+- `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset | db:seed` (`db:seed` = local demo clinics and users, local only)
+- `corepack pnpm cli <command>` is the platform admin CLI (clinics, users, subscription, suspension; see the ENVIRONMENTS runbook)
 - `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
 
 ## Request pipeline (frozen order; backend authorization is authoritative)
@@ -39,22 +40,29 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-The patients module (P3) becomes the canonical example. Until then `system` is the only module.
+The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `audit`, `platform` (support services, no routes) and `system` are the modules.
 
 ## Hard rules
 
-- `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise).
+- Every `/v1` route declares `config: { access: ... }` (`publicAccess`, `anyRole`, `ownAccount` or `requireRole(...)`); a route without it fails the app's boot. Own-account routes use the `ownAccount` preset (`allowPasswordChangeRequired` + `allowInactiveClinic`). Wrap the route schema in `guardedSchema({ tags, summary, body?, response })` from `plugins/auth`: it adds `security` and the pipeline's 401/403/503 (and 400 when input is validated).
+- Write every state change through `recordAudit(tx, ctx, ...)` from `modules/audit`, in the same transaction.
+- `withAdminTx` and `withAdminLookupTx` are for platform services and the CLI only (depcruise `admin-tx-cli-only`). The Supabase secret key is CLI-only and never set on Railway.
+- Every route with a path parameter needs a fixture in `cross-tenant.int.test.ts` (or a reasoned `NO_TENANT_RESOURCE` entry), and every route needs a row in the role matrix (`roles.int.test.ts`); both fail otherwise.
+- `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
+- One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
+- New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
+- Web layering (depcruise): `lib/` imports only `lib/` and `shared` (no `auth`, `app`, `pages`, `components`); `components/ui/` imports only `lib/`; only `app/router.tsx` imports `pages/`, and a page never imports another page. Read `import.meta.env` only in `src/config.ts`.
 - Write the audit event in the same transaction as the change.
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
 - Concurrent edits send `expectedVersion`; mismatch → 409 `stale_version`.
 - Queue mutations take `FOR UPDATE` on `doctor_queue_days`.
-- Errors use only `ProblemCode`s from `@oneswasth/shared`.
+- Errors use only `ProblemCode`s from `@oneswasth/shared`. Throw `new AppError(code, { detail })`: the status comes from the `PROBLEMS` catalog in `lib/errors.ts` (a new code needs a status and a title there).
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
 - No PHI in logs or realtime payloads.
 - No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
-- A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `HelloResponse`, `Uuid`).
+- A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `MeResponse`, `Uuid`).
 - The service worker never caches API responses.
 - No hard deletes; append-only tables have UPDATE/DELETE revoked.
 - Dependencies: the root holds only repo-wide CLIs (Biome, dependency-cruiser, Supabase, TypeScript, Vitest, knip). A package declares everything it imports. Versions used by more than one package live in the `catalog:` in `pnpm-workspace.yaml`.

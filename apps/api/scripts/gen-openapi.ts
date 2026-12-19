@@ -9,6 +9,8 @@ const env = loadApiEnv({
   APP_ENV: "local",
   LOG_LEVEL: "silent",
   DATABASE_URL_API: "postgres://unused:unused@127.0.0.1:1/unused",
+  SUPABASE_URL: "http://127.0.0.1:1",
+  SUPABASE_PUBLISHABLE_KEY: "unused",
 });
 
 const sortKeys = (v: unknown): unknown =>

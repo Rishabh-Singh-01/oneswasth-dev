@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { loadApiEnv, loadMigrateEnv } from "../../src/config/env";
+import { loadApiEnv, loadCliEnv, loadMigrateEnv } from "../../src/config/env";
+
+const ok = {
+  APP_ENV: "local",
+  DATABASE_URL_API: "x",
+  SUPABASE_URL: "http://127.0.0.1:54321",
+  SUPABASE_PUBLISHABLE_KEY: "pk",
+};
 
 describe("env", () => {
   it("fails fast listing every problem", () => {
@@ -14,6 +21,8 @@ describe("env", () => {
     const env = loadApiEnv({
       APP_ENV: "staging",
       DATABASE_URL_API: "x",
+      SUPABASE_URL: "https://p.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "pk",
       CORS_ORIGINS: "https://a.example, https://b.example",
       RAILWAY_GIT_COMMIT_SHA: "sha1",
     });
@@ -25,8 +34,37 @@ describe("env", () => {
 
 describe("env empty values", () => {
   it("treats empty strings as unset", () => {
-    const env = loadApiEnv({ APP_ENV: "local", DATABASE_URL_API: "x", GIT_SHA: "", PORT: "" });
+    const env = loadApiEnv({ ...ok, GIT_SHA: "", PORT: "" });
     expect(env.version).toBe("dev");
     expect(env.PORT).toBe(3000);
+  });
+});
+
+describe("env: supabase settings", () => {
+  it("the API requires the Supabase URL and publishable key", () => {
+    expect(() => loadApiEnv({ APP_ENV: "local", DATABASE_URL_API: "x" })).toThrow(
+      /SUPABASE_URL[\s\S]*SUPABASE_PUBLISHABLE_KEY/,
+    );
+    expect(() => loadApiEnv({ ...ok, SUPABASE_URL: "not a url" })).toThrow(/SUPABASE_URL/);
+  });
+  it("the API does not accept (or need) the secret key", () => {
+    expect(loadApiEnv({ ...ok, SUPABASE_SECRET_KEY: "sk" })).not.toHaveProperty(
+      "SUPABASE_SECRET_KEY",
+    );
+  });
+  it("the CLI requires the secret key, the API DB url and the Supabase URL", () => {
+    const err = (() => {
+      try {
+        loadCliEnv({ APP_ENV: "local" });
+      } catch (e) {
+        return String(e);
+      }
+      return "";
+    })();
+    for (const key of ["DATABASE_URL_API", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]) {
+      expect(err).toContain(key);
+    }
+    const env = loadCliEnv({ ...ok, SUPABASE_SECRET_KEY: "sk" });
+    expect(env.SUPABASE_SECRET_KEY).toBe("sk");
   });
 });

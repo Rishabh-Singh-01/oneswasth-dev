@@ -1,0 +1,15 @@
+{
+  "title": "Profile & Account",
+  "details": "Details",
+  "fullName": "Full name",
+  "mobile": "Mobile number",
+  "email": "Email",
+  "clinic": "Clinic",
+  "roles": "Role",
+  "detailsNote": "To change these details, contact your clinic administrator.",
+  "language": "Language",
+  "languageHelp": "Used across the app and saved to your account.",
+  "languageSaveFailed": "Could not save your language. Please try again.",
+  "security": "Security",
+  "signOut": "Sign out"
+}

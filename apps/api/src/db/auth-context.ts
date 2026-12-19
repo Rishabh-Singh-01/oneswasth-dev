@@ -1,0 +1,87 @@
+import type { Role } from "@oneswasth/shared";
+import { and, eq } from "drizzle-orm";
+import { clinicMemberships, clinics, users } from "./schema";
+import { withUserTx } from "./tx-context";
+
+type UserRow = typeof users.$inferSelect;
+type ClinicRow = typeof clinics.$inferSelect;
+
+export type AuthContext = {
+  user: Pick<
+    UserRow,
+    | "id"
+    | "fullName"
+    | "mobileE164"
+    | "email"
+    | "status"
+    | "mustChangePassword"
+    | "preferredLanguage"
+    | "tokensValidAfter"
+  >;
+  /** `null` when the user has no active membership. */
+  clinic: Pick<
+    ClinicRow,
+    "id" | "code" | "name" | "timezone" | "subscriptionStatus" | "suspendedAt"
+  > | null;
+  /** Every active role in that clinic. */
+  roles: Role[];
+};
+
+/**
+ * Pipeline step 2: who is this user and which clinic do they belong to?
+ *
+ * One query, in a transaction where ONLY `app.user_id` is set. RLS then lets the user see their
+ * own `users` row, their own memberships and the clinics those point at, and nothing else. There
+ * is no security-definer function and no clinic context, so a mistake here cannot widen access.
+ * Returns `null` when no `users` row exists for this id.
+ */
+export async function loadAuthContext(userId: string): Promise<AuthContext | null> {
+  const rows = await withUserTx(userId, (tx) =>
+    tx
+      .select({
+        user: {
+          id: users.id,
+          fullName: users.fullName,
+          mobileE164: users.mobileE164,
+          email: users.email,
+          status: users.status,
+          mustChangePassword: users.mustChangePassword,
+          preferredLanguage: users.preferredLanguage,
+          tokensValidAfter: users.tokensValidAfter,
+        },
+        role: clinicMemberships.role,
+        clinic: {
+          id: clinics.id,
+          code: clinics.code,
+          name: clinics.name,
+          timezone: clinics.timezone,
+          subscriptionStatus: clinics.subscriptionStatus,
+          suspendedAt: clinics.suspendedAt,
+        },
+      })
+      .from(users)
+      .leftJoin(
+        clinicMemberships,
+        and(eq(clinicMemberships.userId, users.id), eq(clinicMemberships.status, "active")),
+      )
+      .leftJoin(clinics, eq(clinics.id, clinicMemberships.clinicId))
+      .where(eq(users.id, userId)),
+  );
+
+  const first = rows[0];
+  if (!first) return null;
+
+  const clinicIds = new Set(rows.flatMap((r) => (r.clinic?.id ? [r.clinic.id] : [])));
+  if (clinicIds.size > 1) {
+    // Provisioning prevents this (one clinic per user). IDs only, no PHI.
+    throw new Error(
+      `user ${userId} has active memberships in ${clinicIds.size} clinics: ${[...clinicIds].join(", ")}`,
+    );
+  }
+
+  return {
+    user: first.user,
+    clinic: first.clinic?.id ? first.clinic : null,
+    roles: [...new Set(rows.flatMap((r) => (r.role ? [r.role] : [])))],
+  };
+}

@@ -23,6 +23,7 @@ Long-term (not MVP): specialty verticals (dental, derm, physio), then a cross-pr
 - **Receptionist** is the primary user and the only operator of the live queue. One receptionist account per clinic in the MVP.
 - **Doctor** is the clinical user. They have read-only queue and appointments, write their own consultation notes, upload documents, manage follow-ups and set their own availability.
 - **Owner/Admin** handles setup, staff and doctors, schedules and settings. They get **no automatic** operational or clinical permissions.
+- **Role combinations:** one person can hold several roles in one clinic. The model allows any combination. The MVP allowlist (`ALLOWED_ROLE_SETS` in `packages/shared`) is the single roles plus **owner + doctor**. Other combinations are rejected at provisioning until the list is extended.
 - **HealthOS platform admin** is internal. It has no UI in the MVP and works through the backend/DB: create clinics, set subscription Active/Inactive, suspend or reinstate.
 
 ## 3. MVP scope
@@ -45,7 +46,7 @@ Basic security, backups and data integrity are required from day one.
 10. Schedule or availability changes flag affected appointments. They are never silently cancelled or reassigned.
 11. **Follow-up ≠ appointment.** It reserves no slot. It is active as soon as it is saved. Doctor and receptionist can both create, edit and cancel follow-ups. It is marked Completed when the resulting visit completes. Reminder scheduled ≠ delivered, and the UI must never imply delivery.
 12. Duplicates: search first, show possible matches, never auto-merge or overwrite. Mobile is not a unique identifier. Patient IDs are clinic-scoped.
-13. Documents (Prescription / Medical Report / Other): belong to a patient, optionally to a visit (never auto-linked to "today's" visit). They keep both **document date and upload date**, plus the original file. A doctor can correct the visit association with history kept. Receptionist correction, deletion and replacement are **undecided**.
+13. Documents (Prescription / Medical Report / Other): belong to a patient, optionally to a visit (never auto-linked to "today's" visit). They keep both **document date and upload date**, plus the original file. The receptionist and the doctor can both correct the visit association, with history kept. Nothing is hard-deleted. Document content is never edited: a replacement creates a new version, and the original is kept and audited.
 14. Consultation notes are doctor-only and optional. Amendments preserve the original, actor and timestamp. The receptionist is view-only.
 15. Doctors can view all of the clinic's historical visits.
 16. **Close Clinic Day** is a receptionist action. It lists unresolved items but is never blocked by them. Nothing is auto-completed, cancelled or deleted. Previous-day unfinished visits stay visible for reconciliation.
@@ -85,9 +86,11 @@ Basic security, backups and data integrity are required from day one.
 | Live availability                              | view  | any doctor   | own                     |
 | Consultation notes                             | –     | view         | create/edit             |
 | Upload and view documents                      | –     | ✔            | ✔                       |
-| Correct document→visit association             | –     | undecided    | ✔                       |
+| Correct document→visit association             | –     | ✔            | ✔                       |
 | Follow-ups                                     | –     | ✔            | ✔                       |
 | Close clinic day                               | –     | ✔            | –                       |
+
+Document rules: the receptionist and the doctor upload and view. Any doctor in the clinic can view any patient's documents. Both roles can correct the visit association, with history kept. Content is never edited, and a replacement creates a new version.
 
 ## 8. Design (Designs/wireframe_mvp_v1)
 
@@ -110,7 +113,14 @@ Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and
 4. **Clinic activation:** active only when subscription = Active (backend-set in the MVP). The owner's setup checklist still gates readiness, but subscription is what grants access.
 5. **Doctor registration/appointment permissions and owner permissions:** follow the IA (doctor can't register patients or manage appointments; owner has no automatic operational or clinical rights).
 6. Missing artefacts (component sticker sheets, extra wireframes, tech stack, schema, API design) are fine and will be created later. This kit is only a fast starting point.
+7. **Role combinations (19 Dec 2026):** any combination is supported by the model. The MVP allowlist is single roles plus owner + doctor. Adding a combination is a change to the shared list, not to the schema or the access check.
+8. **Doctor queue changes (19 Dec 2026):** doctors cannot reorder, reassign or add patients to the queue. Doctor-requested priority changes are post-MVP.
+9. **QR check-in (19 Dec 2026):** out of the MVP. Patients cannot self check in.
+10. **Unassigned follow-ups (19 Dec 2026):** the receptionist's list until someone claims them.
+11. **Documents (19 Dec 2026):** the receptionist and the doctor upload and view. Any doctor in the clinic can view any patient's documents, view only. Both roles can correct the visit association, with history kept. Nothing is hard-deleted, and a replacement creates a new version.
+12. **Reminders (19 Dec 2026):** a clinic-level setting that the owner sets. Timing and templates are still open.
+13. **Sessions (19 Dec 2026):** a 2-hour idle timeout that counts only user activity. No absolute cap in the MVP, so a session runs as long as it stays active.
 
 ## 10. Still open
 
-WhatsApp provider and sender model, receptionist sensitive-document restrictions (frozen docs allow upload and view in the MVP), doctor visibility of other doctors' documents, doctor-requested priority changes, unassigned follow-up ownership, reminder timing and templates, QR check-in flow, and document correction/deletion/replacement permissions. (The concurrent-update strategy is now decided in `ARCHITECTURE_DECISIONS.md` §3.)
+WhatsApp provider and sender model, and reminder timing and templates. (The concurrent-update strategy is now decided in `ARCHITECTURE_DECISIONS.md` §3.)

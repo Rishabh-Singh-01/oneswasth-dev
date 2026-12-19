@@ -7,11 +7,15 @@ export const ProblemCode = z.enum([
   "forbidden",
   "clinic_inactive",
   "password_change_required",
+  "account_deactivated",
+  "current_password_incorrect",
+  "weak_password",
   "stale_version",
   "invalid_transition",
   "doctor_unavailable",
   "duplicate_active_visit",
   "rate_limited",
+  "service_unavailable",
   "internal_error",
 ]);
 export type ProblemCode = z.infer<typeof ProblemCode>;

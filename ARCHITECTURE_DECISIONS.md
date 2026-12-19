@@ -42,16 +42,22 @@ Product context is in `PROJECT_SUMMARY.md`, the build order is in `ROADMAP.md`, 
 
 Every protected request runs these steps in Fastify hooks, in the frozen order:
 
-1. **Authenticate.** Verify the Supabase access token **locally** against the project JWKS (`jose`, with the key set cached). Reject with `401`.
-2. **Clinic membership.** **One query** loads the user's active membership (role, user status, `must_change_password`) joined with the clinic's subscription and suspension status. If the user is deactivated or has no membership, return `401/403`. If `must_change_password` is set, only the change-password endpoint is allowed.
-3. **Subscription / suspension.** If the subscription is Inactive or the clinic is Suspended, return `403` with code `clinic_inactive` (the SPA then shows the inactive-clinic screen). No data is touched.
+1. **Authenticate.** Verify the Supabase access token **locally** against the project JWKS (`jose`, with the key set cached; ES256, issuer `{SUPABASE_URL}/auth/v1`, audience `authenticated`). A bad token is `401`. If the key set cannot be fetched (JWKS timeout, network error, anything unexpected) the request is denied as **`503 service_unavailable`, never 401**: the SPA signs out on 401, and a short Supabase blip must not sign out every active user.
+2. **Clinic membership.** **One user-scoped query** loads the user's row, all their active memberships (roles) and the clinic's subscription and suspension status. It runs inside a transaction that sets only `app.user_id`, and the `users`, `clinic_memberships` and `clinics` RLS policies let a user read their own rows and their own clinic. **There is no security-definer function and no BYPASSRLS role.** A deactivated user returns `403 account_deactivated`. No membership returns `403 forbidden`. If `must_change_password` is set, only the own-account routes are allowed (`403 password_change_required`). **Token revocation (step 1b):** `users.tokens_valid_after` is set to the DB clock by a password change and by a CLI password reset. A token whose `iat` is more than 5 s older than that value gets `401`. GoTrue's logout only revokes refresh tokens, so without this the old access tokens would live on for up to an hour. The 5 s leeway absorbs clock skew between GoTrue and the DB, so a token minted right after the change is never refused; a token from the last few seconds before the change survives (accepted). Deactivation needs nothing extra: the status check already blocks every request.
+3. **Subscription / suspension.** If the subscription is Inactive or the clinic is Suspended, return `403` with code `clinic_inactive` (the SPA then shows the inactive-clinic screen). No data is touched. `GET /v1/me` and the change-password route are exempt, so the SPA can still learn the access state and a user can still change their password.
 4. **Clinic-scoped resource.** Every query runs inside `withClinicTx(ctx, fn)`. It:
    - opens a transaction,
-   - runs `select set_config('app.clinic_id', $1, true), set_config('app.user_id', $2, true)`,
+   - sets `app.clinic_id` and `app.user_id` with **one** `select set_config(..), set_config(..)` statement (`setTxContext` in `db/tx-context.ts`, the only file that calls `set_config`),
    - runs `fn` with a Drizzle `tx`.
 
    Repositories always filter on `clinic_id` explicitly. **RLS** policies (`clinic_id = current_setting('app.clinic_id', true)::uuid`) are the backstop. A missing ID gives `404`, never `403`, so no other clinic's ID is leaked.
-5. **Role.** A per-route `requireRole(...)` and permission helpers follow the matrix in PROJECT_SUMMARY §7.
+5. **Role.** A per-route `requireRole(...)` and permission helpers follow the matrix in PROJECT_SUMMARY §7. A user holding several roles passes a route if **any** of their roles is allowed.
+
+**Route access guard (P1).** Every `/v1` route must declare `config.access` (`publicAccess`, `anyRole` or `requireRole(...)`, plus the own-account flags `allowPasswordChangeRequired` and `allowInactiveClinic`). A route without it **fails the app's boot**. The pipeline is attached to each route by an `onRoute` hook, so it cannot be forgotten. The one exemption is `/v1/openapi.json`.
+
+**Directory lookups for support tooling.** The admin CLI takes a clinic code or a mobile number, which RLS would hide. Migration `0003_platform_lookup.sql` adds two transaction-local settings, `app.lookup_clinic_code` and `app.lookup_mobile`. They widen **SELECT only**, for exactly one row each, and only `withAdminLookupTx` (CLI code, enforced by the `admin-tx-cli-only` depcruise rule) sets them. They add no new table reference, so the policies cannot recurse. **Residual risk (accepted):** any `app_api` session could set these two settings and so read one clinic or user row; nothing in the API does. Three things confine them: only `db/tx-context.ts` names them (a unit test scans `apps/api/src` and fails otherwise), only `withAdminLookupTx` calls the setter, and depcruise keeps that file out of routes. A separate DB role for the CLI (`app_admin`) was considered and declined for now.
+
+**Client address and rate limiting.** `TRUST_PROXY_HOPS` (default `1`: Railway's edge) is the number of reverse-proxy hops trusted for `X-Forwarded-For`. Only the last N entries count, so `req.ip` cannot be chosen by the client and rotating fake left-most addresses does not reset the rate-limit bucket. Locally it is `0`. Confirm the hop count on Railway at the first deploy by logging `req.ip` against a known client address.
 
 Because step 2 checks the user's status on every request, **a deactivated user is blocked immediately**, even with a valid JWT. On deactivation the CLI or owner action also **bans the user in Supabase Auth**, so refresh tokens stop working.
 
@@ -108,10 +114,12 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - The platform admin CLI creates the auth user with a random one-time **temporary password** and creates the `users` and `clinic_memberships` rows with `must_change_password = true`.
   - The admin hands the temporary password **directly to that user** (in person or by phone). The owner never sees it.
 - **First login** forces a password change before anything else can be used.
-- **Change password** is available in Profile/Account and asks for the current password.
-- **Forgot password:** the user contacts support. The admin CLI issues a new temporary password, sets `must_change_password` and writes an audit entry. **Email/SMS reset is post-MVP.**
-- **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut`. Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit`.
-- **Multi-clinic:** the schema allows many memberships per user. **MVP provisioning allows one active membership per user**, and there is no clinic switcher.
+- **Change password** is available in Profile/Account and asks for the current password. The API sends the new and the current password to GoTrue in **one** call with the caller's own token; GoTrue checks the current password itself (`require_current_password`, a Supabase Auth setting that must be on in every environment). That makes the check atomic and also stops anyone holding only a stolen access token from changing the password by calling GoTrue directly. The API then **revokes the other sessions** (fail-closed: if that fails the request is a 500 and `must_change_password` stays set), then clears the flag, sets `tokens_valid_after` and writes the audit event in one transaction. Every access token issued before that moment stops working, including the caller's own, so the SPA immediately trades its surviving refresh token for a new access token (if that fails it signs out and the user signs in with the new password). It is limited to 5 attempts a minute **per user** (in-memory per process; a shared store is needed before the API runs on more than one instance). Passwords are 8 to 72 characters with a letter and a digit, enforced in `packages/shared` and in Supabase Auth (`letters_digits`).
+- **Forgot password:** the user contacts support. The admin CLI issues a new temporary password, sets `must_change_password`, revokes the user's existing access tokens (`tokens_valid_after`, so existing sessions are signed out at once) and writes an audit entry. **Email/SMS reset is post-MVP.**
+- **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut` and empties the SPA's query cache and `oneswasth.*` storage (except the language). Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit` (300 a minute per IP).
+- **Idle timeout:** **2 hours without user input** ends the session (pointer, keyboard and touch only; polling, refetches and tab visibility do not count). The last activity is kept in localStorage so every tab shares one clock, and a stale record found at app start signs the device out before any data is fetched. There is no absolute session cap in the MVP, and server-side session limits (Supabase Pro) are post-MVP.
+- **Keys:** the API holds only the **publishable** key. The Supabase **secret (service-role) key is CLI-only**: it lives on the operator's machine for the admin CLI and in tests, and is never set on Railway or in the API or worker process.
+- **Multi-clinic:** the schema allows many memberships per user across clinics. **MVP provisioning allows one clinic per user**, and there is no clinic switcher. Within that clinic a user can hold several roles (one membership per role). The MVP allowlist for role sets is single roles plus owner + doctor (`ALLOWED_ROLE_SETS` in `packages/shared`), and extending it is a shared-code change. **No acting role is sent on writes in the MVP:** the client sends no role, audit rows store every role the actor held (`actor_roles`), and a capacity, if one is needed later, is derived by the server from the route.
 - The email field on the profile is optional and stored only as contact data.
 
 ---
@@ -162,7 +170,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 ## 8. API conventions
 
 - **Base and versioning:** base `/v1`, JSON only, camelCase in JSON, snake_case in the DB.
-- **Errors:** RFC 9457 `application/problem+json` with a stable `code`, for example `validation_failed`, `not_found`, `forbidden`, `clinic_inactive`, `stale_version`, `invalid_transition`, `doctor_unavailable` and `duplicate_active_visit`. The web app maps each `code` to an i18n message.
+- **Errors:** RFC 9457 `application/problem+json` with a stable `code`, for example `validation_failed`, `not_found`, `unauthorized`, `forbidden`, `clinic_inactive`, `password_change_required`, `account_deactivated`, `current_password_incorrect`, `weak_password`, `stale_version`, `invalid_transition`, `doctor_unavailable`, `duplicate_active_visit`, `rate_limited`, `service_unavailable` (auth backend unreachable, 503) and `internal_error`. The last three auth additions in P1 are `account_deactivated`, `current_password_incorrect` and `weak_password`. **The problem catalog** (`PROBLEMS` in `apps/api/src/lib/errors.ts`) is a `Record<ProblemCode, { status, title }>`: a new code fails typecheck until it has a status and a title, and `new AppError(code, { detail })` takes its status from it. **`guardedSchema`** (`plugins/auth/schema.ts`) adds `security` and the pipeline's own `401`/`403`/`503` (and `400` when the route validates input) to every route schema behind the pipeline. The web app maps each `code` to an i18n message, and one global handler turns `unauthorized`, `account_deactivated`, `password_change_required` and `clinic_inactive` into sign-out or redirect.
 - **Pagination:** `?page=&pageSize=` (default 20, max 100), and the response has the shape `{ items, page, pageSize, total }`.
 - **Request IDs:** an `x-request-id` is accepted or generated, echoed back, and logged and stored on audit events.
 - **Dates:** `timestamptz`, sent as ISO 8601 UTC. Calendar days are a `clinic_date` (`YYYY-MM-DD`) computed in the clinic's timezone (default `Asia/Kolkata`) on the server.
@@ -172,7 +180,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 ## 9. Audit
 
-- **`audit_events` is append-only** and written **in the same transaction** as the change (application-level, not triggers). It records the actor user, the role, the clinic, the action (e.g. `visit.reassigned`), the entity type and ID, a `before` and `after` JSON diff with no document contents, the request ID and the time.
+- **`audit_events` is append-only** and written **in the same transaction** as the change (application-level, not triggers). It records the actor user, the role, the clinic, the action (e.g. `visit.reassigned`), the entity type and ID, a `before` and `after` JSON diff with no document contents, the request ID and the time. `actor_roles` is an array because a user can hold several roles in the clinic; the diff helper redacts secret-like keys (booleans such as `mustChangePassword` are kept).
 - `UPDATE` and `DELETE` are revoked from all app roles.
 - Domain history tables keep their own detail:
   - `visit_status_events`
@@ -219,15 +227,16 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404.
   - **A role matrix suite** that checks PROJECT_SUMMARY §7.
   - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
-- **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic.
+- **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic. **Deferred from P1** (decided 19 Dec 2026): P1's flows are covered by the integration and web unit suites and by a manual M1 walk-through. Add Playwright at the start of P4, when the first multi-screen flow needs it.
+- **Built in P1:** the cross-tenant harness (`cross-tenant.int.test.ts`: every route with a path parameter needs a fixture or a reasoned exemption, or the test fails; ID tampering; an RLS backstop test) and the role matrix (`roles.int.test.ts`: every `/v1` route × receptionist, doctor, owner, owner + doctor, and every route must have a row). Later phases add a fixture or a matrix row with each new route.
 
 ---
 
 ## 12. Observability & security
 
-- **Error tracking (Sentry) is post-MVP.** Until then, errors are logged server-side. **Pino** logs (Fastify's default) **redact PHI**: patient name, mobile, notes and request bodies on patient routes. Logs carry IDs and the request ID only.
+- **Error tracking (Sentry) is post-MVP.** Until then, errors are logged server-side. **Pino** logs (Fastify's default) **redact PHI**: patient name, mobile, notes and request bodies on patient routes. Logs carry IDs and the request ID only. **The request log line carries the path without its query string** (a search such as `?q=<name or mobile>` is PHI); pino's `*.field` redaction reaches one level deep only, so it is a safety net, not a licence.
 - **Health and uptime:** `/health` (DB ping) on the API and a heartbeat for the worker, watched by a free uptime monitor (e.g. Better Stack or UptimeRobot).
-- **API security:** `@fastify/helmet`, a strict CSP on the SPA (Cloudflare `_headers`), HTTPS only, the CORS allowlist and `@fastify/rate-limit`.
+- **API security:** `@fastify/helmet`, a strict CSP on the SPA (Cloudflare `_headers`, plus HSTS, COOP and `object-src 'none'`; a Cloudflare Pages build fails if the API or Supabase URL is missing), HTTPS only, the CORS allowlist (the optional pattern is always matched whole, and credentials are off: the API uses bearer tokens only) and `@fastify/rate-limit`. **No hard deletes by default:** the bootstrap grants the runtime roles `SELECT, INSERT, UPDATE` on future `app` tables, never `DELETE`, so the rule does not depend on each migration remembering a REVOKE (a test checks the grants). **CI** pins third-party GitHub Actions to commit SHAs; Dependabot keeps them current.
 - **Dependencies:** `pnpm audit` and Dependabot.
 - **Shared reception PCs:** the PWA never caches API data, and logout clears the TanStack Query cache and storage.
 
