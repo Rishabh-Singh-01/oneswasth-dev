@@ -74,6 +74,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ App shell: a 240px left rail, role-based nav for Receptionist, Doctor and Owner, and a language switcher (pages are "Coming soon" placeholders until their phase)
 - ✅ Profile/Account screen: view your details, change your password, set your language
 
+- ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
 - ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
 - ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
 - 🟡 **UI parity with the wireframes was not verified.** The auth, inactive-clinic, shell and profile screens were built from the wireframe HTML and the design tokens, and only checked by DOM tests, never visually side by side. Known differences are listed in the P1 plan (Deviations and open items). A visual pass is owed (suggested: with P9 polish, or earlier if the pilot demo needs it).

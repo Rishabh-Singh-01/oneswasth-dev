@@ -11,7 +11,7 @@
 - **Optimistic locking:** `version int not null default 1` on rows that are edited concurrently (visits, appointments, follow-ups, patients).
 - **Enums:** Postgres enums, mirrored as Zod enums in `packages/shared`.
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
-- **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes.
+- **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes. The bootstrap's default privileges give `app_api` and `app_worker` `SELECT, INSERT, UPDATE` only on new `app` tables, so a table has no DELETE unless a migration grants it on purpose.
 - **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_note_amendments`, `document_visit_link_history`, `communication_events`.
 - **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
 - **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its SELECT policy allows the row whose ID equals `app.user_id`, the users who hold a membership in `app.clinic_id`, and (support tooling only) the one row named by `app.lookup_mobile`. There is **no security-definer function**: the auth pipeline reads the user's own rows under a user-scoped transaction. Roles `app_owner`, `app_api` and `app_worker` are all NOBYPASSRLS and RLS is FORCE-enabled; the platform tables (`clinics`, `users`, `clinic_memberships`, `audit_events`) have their policies in `0002_platform_rls.sql`, and the directory lookup terms (`app.lookup_clinic_code()`, `app.lookup_mobile()`) are in `0003_platform_lookup.sql`.
@@ -30,7 +30,7 @@
 
 ### users
 
-`id` (= `auth.users.id`), `full_name`, `mobile_e164` (**unique**, the login ID), `email?` (contact only), `status` enum **`active | deactivated`**, `must_change_password bool`, `preferred_language` enum `en | hi`, `deactivated_at?`.
+`id` (= `auth.users.id`), `full_name`, `mobile_e164` (**unique**, the login ID), `email?` (contact only), `status` enum **`active | deactivated`**, `must_change_password bool`, `tokens_valid_after timestamptz?` (access tokens issued before it are refused; set by a password change or reset), `preferred_language` enum `en | hi`, `deactivated_at?`.
 
 ### clinic_memberships
 

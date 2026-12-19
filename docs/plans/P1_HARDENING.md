@@ -1,6 +1,6 @@
 # OneSwasth — post-P1 hardening, refactor & cleanup plan
 
-> **Phase:** between P1 and P2 · **Estimate:** 4–5 dev-days · **Status:** ⬜ planned 20 Dec 2026, not started
+> **Phase:** between P1 and P2 · **Estimate:** 4–5 dev-days · **Status:** ✅ done 20 Dec 2026 (WP0 to WP9 committed on `feat/p1-platform-core`; see Implementation notes)
 > **Goal:** a clean, consistent, secure base before P2 adds clinic setup. Remove what is redundant, wrap what is repeated, fix the security gaps found in the post-P1 review, and leave every rule enforced by a tool or a test where possible.
 > **Sources of truth:** `CLAUDE.md` (hard rules), `ARCHITECTURE_DECISIONS.md` (ADR), `PROJECT_SUMMARY.md` §4 (frozen invariants), `docs/plans/P1_PLATFORM_CORE.md` (what P1 built, and its deviations).
 
@@ -287,4 +287,65 @@ Collected from a read of all of `apps/`, `packages/`, the migrations, CI and the
 
 ## 7. Implementation notes
 
-_Fill in while executing: baseline numbers (WP0), the WP6c spike result, deviations, skipped items with reasons, final counts._
+### Baseline (WP0) and final counts
+
+| | Baseline | Final |
+|---|---|---|
+| Unit tests (shared + api-unit + web) | 198 in 20 files | 256 in 25 files |
+| Integration tests (`test:int`) | 180 in 14 files | 181 in 14 files |
+| Web bundle (JS, raw / gzip) | 883.77 kB / 263.25 kB | 890.42 kB / 264.73 kB (+6.65 kB / +1.5 kB: the `dev` namespace and `errorKey` / `ChangePasswordForm` plumbing; no new dependencies) |
+| Web bundle (CSS, raw / gzip) | 40.84 kB / 11.69 kB | 40.69 kB / 11.66 kB |
+| depcruise | 181 modules, 423 dependencies | 204 modules, 468 dependencies (+3 web rules) |
+| `git ls-files` | 243 | 268 (incl. the plan file, untracked at baseline) |
+| `openapi.json` sha256 | `9c341a7f…a7a6cb` | `35972e5f…9625409ef` |
+| `schema.d.ts` sha256 | `659ee944…d414d29` | `ee5d2a05…0e094e` |
+
+`openapi.json` diff against the baseline: `/v1/hello` removed (WP1) and `503` + `service_unavailable` added (WP6a); nothing else. It was byte-identical after WP2, WP3, WP4, WP5, WP6b, WP6c and WP7. `db:generate` produced no migration after WP2, WP3 and WP4; the only new migration is `0004_user_tokens_valid_after.sql` (WP6b).
+
+Integration count: 180 → 176 after WP1 (hello rows removed) → 178 (WP5 grants tests) → 180 (WP6b) → 181 (WP6c bypass test); WP8 kept it at 181.
+
+### WP6c spike (GoTrue `v2.199.0`, local)
+
+`auth.email.require_current_password: true` in `supabase/config.jsonc` becomes `GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD=true`. `PUT /auth/v1/user` then behaves as follows:
+
+- no `current_password` → `400 current_password_required`
+- wrong `current_password` → `400 current_password_invalid`
+- right one + weak new password → `422 weak_password`; same password → `422 same_password`; otherwise 200
+- the admin `PUT /admin/users/:id` (CLI password reset) is **not** affected.
+
+The body field is `current_password`. The spike worked, so the flow was changed as planned: one GoTrue call checks the current password, the password-grant step and its throwaway session are gone, and the setting is on in `supabase/config.jsonc`, so CI covers it. The integration test `GoTrue requires the current password` sends a direct `PUT /auth/v1/user` with only an access token and expects `current_password_required`. **User step:** turn the same setting on in the Supabase dashboard for staging and prod (runbook §1).
+
+### Deviations and decisions made while executing
+
+- **WP1:** the i18n test renders `LoginPage` inside a `MemoryRouter` (it reads the router, not the API). Tests that used `/v1/hello` only for a request id or "the app builds" now use `/health`.
+- **WP3:** the verified bearer token is `req.auth.accessToken` (part of `AuthSummary`). `Tx` is defined in `db/tx-context.ts` and re-exported from `with-clinic-tx.ts`. `guardedSchema` keeps the caller's own `response` entries over its defaults.
+- **WP4:** `rethrowUnique` is used at the 4 write sites that map a constraint (clinic code, mobile, one-receptionist x3). Platform input checks are Zod schemas in `platform.input.ts`; the operator-facing messages are unchanged (`cli.int` and `platform.int` pass untouched). `AdminAuth` and a small `PlatformCtx` live in `platform.lookup.ts`.
+- **WP5:** Fastify 5 ignores a numeric `trustProxy`, so `TRUST_PROXY_HOPS` is applied as `(address, hop) => hop < n`. `gh` is not installed here, so the action SHAs came from `git ls-remote` (`actions/checkout` v7.0.1, `pnpm/action-setup` v6.1.1, `actions/setup-node` v7.2.0). The CORS pattern in the runbook no longer needs `^…$` (it is added). The request log serializer logs `method`, `url` (path only) and `remoteAddress`; Fastify adds `reqId` itself.
+- **WP6a:** besides the listed jose errors, `JWEInvalid` and `JWEDecryptionFailed` count as token faults. `JWKSTimeout`, a generic `JOSEError` (non-200 JWKS), network errors and anything unknown are `VerifierUnavailableError` (503). The `Gate` retry screen now shows the code-specific message (`errorKey`, WP7), so a 503 reads "temporarily unavailable".
+- **WP6b:** two integration tests wait 6 s so a token is older than the 5 s leeway (a revocation test cannot work with fresher tokens). `markPasswordChanged` and `resetPassword` both set `tokens_valid_after = now()` (DB clock) in the same transaction as the audit row. A failed GoTrue call in `resetPassword` still rolls everything back, `tokens_valid_after` included (tested).
+- **WP7:** the new depcruise rules found 3 real violations that were fixed rather than excepted: `components/Icon.tsx` moved to `components/ui/icon.tsx` (the UI primitives use it) and `pages/ComingSoonPage.tsx` moved to `app/shell/ComingSoon.tsx` (the shell used a page). **Skipped:** the `AppShell` `shadow-[0_8px_24px_…]` token. The design system only says "a subtle ambient shadow" and defines no value, so it stays a literal (the dialog uses the same one).
+- **WP8:** `useApiSuite` is used by `roles` and `cross-tenant`, and `useDb` by `clinic-tx` and `auth-context`. `account`, `auth-pipeline`, `platform`, `audit` and `system` keep their own setup: they build the app with different env or overrides, or use `rawSeed` rather than `createFixtures`, so a shared helper would only add options.
+
+### Findings (section 3): status
+
+| # | Result |
+|---|---|
+| S1 | Fixed (WP5): `TRUST_PROXY_HOPS`; unit tests with a spoofed `X-Forwarded-For` and a rate-limit run. Hop count to confirm on Railway (runbook). |
+| S2 | Fixed (WP6b): `tokens_valid_after`, pipeline step 1b, SPA refresh; unit and integration tests. |
+| S3 | Fixed (WP6c): GoTrue `require_current_password`; user step for staging and prod. |
+| S4 | Fixed (WP6a): 503 `service_unavailable`; unit tests and a web test (no sign-out). |
+| S5 | Fixed (WP5): anchored pattern, `credentials: false`; tests. |
+| S6 | Fixed (WP5): default privileges without DELETE, idempotent REVOKE; grants tests. User step: re-run the bootstrap on staging and prod. |
+| S7 | Fixed (WP5): request logs without the query string; test. |
+| S8 | Accepted, documented in ADR §2; confined by a unit test and `setTxContext` (WP3, WP5). |
+| S9 | Fixed (WP7): `"0"` and `"false"` no longer enable the dev routes; unit test. |
+| S10 | Fixed (WP5): strict CF Pages build, HSTS, COOP, `object-src 'none'`; `buildHeaders` is unit-tested. |
+| S11 | Fixed (WP5): actions pinned to commit SHAs. |
+| S12 | Fixed (WP4): admin paths assert a UUID and encode it; unit test. |
+| S13 | Fixed (WP4): forced exit after 10 s; unit test with fake timers. |
+
+### User steps (also in the runbook and for the PR description)
+
+1. Re-run `apps/api/db/bootstrap/bootstrap.sql` on staging (and prod when it exists).
+2. Turn on "Require current password when updating" in Supabase Auth for staging and prod.
+3. At the first deploy, confirm `TRUST_PROXY_HOPS` (default `1`) by checking the logged client IP against a known one.

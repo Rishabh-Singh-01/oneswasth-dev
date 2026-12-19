@@ -12,6 +12,7 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
      - **Sign-ups off** (users are created only by the admin CLI), **email confirmations off**.
      - **Minimum password length 8** and password requirements **letters and digits** (`letters_digits`). The API and SPA enforce the same rule in `packages/shared`.
      - **Asymmetric JWT signing keys** (ES256). The API verifies tokens against `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`, so a project still on the legacy shared secret will return 401 for every request.
+     - **Require the current password when updating a password** ("Require current password when updating" under the Email provider; `require_current_password` locally). The API sends the current password to GoTrue on every change, and with this on a stolen access token alone cannot change a password by calling GoTrue directly. **Turn it on for staging and prod** (the local stack and CI already have it). It does not affect the admin CLI's password reset.
      - Leave the rate limits at their defaults (the local config raises sign-in limits only for tests).
    - Data API: confirm schema `app` is **not** exposed.
    - SQL editor: run `apps/api/db/bootstrap/bootstrap.sql`, then the role logins (section 3).
@@ -97,6 +98,7 @@ Support actions: `user:reset-password` (new temporary password, forced change, a
 - `GET <railway-api>/health` returns `{"status":"ok","db":"ok","version":"<sha>"}` (DB reached through the pooler as `app_api`).
 - The Pages URL loads the login page, and signing in works with no CORS or CSP errors in the console.
 - Worker logs show `worker alive` once a minute.
+- **Client IP (user step, once):** make one request to the API from a machine whose public IP you know and check that the logged `remoteAddress` is that IP. If it is a Railway address, `TRUST_PROXY_HOPS` is too low; if it is something you did not send, it is too high. Rate limiting keys on this address.
 - **Deferred check (user step):** staging was only verified on port 5432. Re-run `corepack pnpm --filter @oneswasth/api cli db:ping --as api` against staging with `DATABASE_URL_API` on port 6543, once the Railway services exist.
 - If `/health` says `db: down`: check the pooler username format (`app_api.<ref>`), that the role has `LOGIN` and a password, and the host/port.
 
@@ -107,4 +109,5 @@ Support actions: `user:reset-password` (new temporary password, forced change, a
 - The first `worker` start creates pg-boss tables in the `pgboss` schema (owned by `app_worker`); it needs session-mode pooling (LISTEN/advisory locks). Do not point it at the transaction pooler (port 6543).
 - PR previews on Pages call the **staging** API and DB.
 - **Rate-limit counters are in memory per API process** (300 a minute per IP; 5 password changes a minute per user). Running more than one API instance multiplies the limits; add a shared store before scaling out.
-- **Check once on each new Supabase project:** a password change must revoke the user's other sessions. Local GoTrue does this by itself, and the API also calls the revoke explicitly as defense in depth, but staging and prod have not been verified.
+- **Check once on each new Supabase project:** a password change must revoke the user's other sessions. The API calls the revoke explicitly and also sets `users.tokens_valid_after`, which makes the API refuse access tokens issued before the change at once. Staging and prod have not been verified end to end.
+- **After the post-P1 hardening (user steps on every existing environment):** (1) re-run `apps/api/db/bootstrap/bootstrap.sql` (idempotent; it removes DELETE from the default privileges of future tables); (2) turn on "Require current password when updating" in Supabase Auth (section 1); (3) set `TRUST_PROXY_HOPS` (default `1`) and do the client-IP check in section 4. Migration `0004` (`users.tokens_valid_after`) runs with the normal pre-deploy. A CLI password reset now signs the user out everywhere at once.

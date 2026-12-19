@@ -1,6 +1,6 @@
 # OneSwasth — P1 platform core plan: tenancy, auth, audit
 
-> **Phase:** P1 — Platform core · **Estimate:** 10–11 dev-days (ROADMAP says 1.5–2 wk; this is at the top of that range) · **Status:** ✅ built 19 Dec 2026 (WP0 to WP10 committed on the branch). Still owed before the PR merges: the manual M1 walk-through (§4), CI green on the PR, and a visual UI-parity pass (see "Deviations and open items"). Cloud deploy is deferred to before P4.
+> **Phase:** P1 — Platform core · **Estimate:** 10–11 dev-days (ROADMAP says 1.5–2 wk; this is at the top of that range) · **Status:** ✅ built 19 Dec 2026 (WP0 to WP10 committed on the branch). Still owed before the PR merges: the manual M1 walk-through (§4), CI green on the PR, and a visual UI-parity pass (see "Deviations and open items"). Cloud deploy is deferred to before P4. The post-P1 security review, refactor and cleanup is `docs/plans/P1_HARDENING.md` (same branch and PR).
 > **Branch:** `feat/p1-platform-core` (one branch, one commit or more per work package, one PR at the end)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR) §2, §4, §8, §9, §11, `DATA_MODEL.md` §1 and §9, `PROJECT_SUMMARY.md` §4, §6 and §7, `CLAUDE.md`, the wireframes `auth_login`, `auth_inactive_clinic_access` and `doctor_profile_account`.
 > **Exit (M1, adjusted):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected. All of it is shown **locally and in CI**. The staging deploy is deferred (see §1).
