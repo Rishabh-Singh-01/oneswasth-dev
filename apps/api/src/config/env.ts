@@ -41,8 +41,6 @@ const workerSchema = base.extend({ DATABASE_URL_WORKER: dbUrl });
 const migrateSchema = base.extend({ DATABASE_URL_MIGRATE: dbUrl });
 
 export type ApiEnv = ReturnType<typeof withVersion<z.infer<typeof apiSchema>>>;
-export type WorkerEnv = ReturnType<typeof withVersion<z.infer<typeof workerSchema>>>;
-export type MigrateEnv = ReturnType<typeof withVersion<z.infer<typeof migrateSchema>>>;
 
 function withVersion<
   T extends { GIT_SHA?: string | undefined; RAILWAY_GIT_COMMIT_SHA?: string | undefined },

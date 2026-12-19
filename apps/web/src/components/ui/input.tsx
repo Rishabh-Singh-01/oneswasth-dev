@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { cn } from "../../lib/utils";
 
+/** @public Base primitive; also used directly by P1 forms. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input

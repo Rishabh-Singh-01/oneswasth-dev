@@ -17,7 +17,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 Run pnpm through corepack (no global installs; tooling is project-local):
 
 - `corepack pnpm install`, `corepack pnpm dev` (api + web)
-- `corepack pnpm typecheck | lint | format | depcruise`
+- `corepack pnpm typecheck | lint | format | depcruise | knip`
 - `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
 - `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset`
 - `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
@@ -55,9 +55,10 @@ The patients module (P3) becomes the canonical example. Until then `system` is t
 - No hard-coded UI strings; use i18n (`en` + `hi` keys together).
 - The service worker never caches API responses.
 - No hard deletes; append-only tables have UPDATE/DELETE revoked.
+- Dependencies: the root holds only repo-wide CLIs (Biome, dependency-cruiser, Supabase, TypeScript, Vitest, knip). A package declares everything it imports. Versions used by more than one package live in the `catalog:` in `pnpm-workspace.yaml`.
 - Frozen invariants in PROJECT_SUMMARY §4 are requirements, not suggestions.
 - Module boundaries: other modules only via `modules/<b>/index.ts`; `shared` imports nothing from `apps/*`; web and api never import each other.
 
 ## Definition of done
 
-typecheck, lint, depcruise and tests green · `check:drift` clean · migration committed if the schema changed · ROADMAP markers updated.
+typecheck, lint, depcruise, knip and tests green · `check:drift` clean · migration committed if the schema changed · ROADMAP markers updated.

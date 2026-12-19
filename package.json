@@ -27,13 +27,15 @@
     "db:bootstrap": "corepack pnpm --filter @oneswasth/api db:bootstrap",
     "db:generate": "corepack pnpm --filter @oneswasth/api db:generate",
     "db:migrate": "corepack pnpm --filter @oneswasth/api db:migrate",
-    "db:reset": "corepack pnpm --filter @oneswasth/api db:reset"
+    "db:reset": "corepack pnpm --filter @oneswasth/api db:reset",
+    "knip": "knip"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "dependency-cruiser": "18.9.1",
+    "knip": "6.56.2",
     "supabase": "3.7.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "catalog:"
   }
 }
