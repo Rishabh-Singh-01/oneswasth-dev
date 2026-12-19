@@ -11,6 +11,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
 - `docs/plans/` — per-phase plans (current: `P0_CLEANUP.md`; P1's plan replaces it later)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
+- Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
 ## Commands
 
@@ -52,7 +53,8 @@ The patients module (P3) becomes the canonical example. Until then `system` is t
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
 - No PHI in logs or realtime payloads.
-- No hard-coded UI strings; use i18n (`en` + `hi` keys together).
+- No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
+- A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `HelloResponse`, `Uuid`).
 - The service worker never caches API responses.
 - No hard deletes; append-only tables have UPDATE/DELETE revoked.
 - Dependencies: the root holds only repo-wide CLIs (Biome, dependency-cruiser, Supabase, TypeScript, Vitest, knip). A package declares everything it imports. Versions used by more than one package live in the `catalog:` in `pnpm-workspace.yaml`.

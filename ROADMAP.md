@@ -54,6 +54,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - 🟡 Cloud environments: the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
 - ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
 - ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
+- ✅ Post-P0 cleanup and maintenance (docs drift, dependencies and knip, refactors, CI tooling): `docs/plans/P0_CLEANUP.md`
 
 **Exit:** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into `ARCHITECTURE_DECISIONS.md`. _Met except the staging deploy, which is deferred (see the cloud environments item)._
 
@@ -196,6 +197,15 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 **Exit (M5):** 3–5 clinics are paying and using it on most operating days.
 
 ---
+
+## Maintenance checklist (end of every phase)
+
+- `corepack pnpm knip` is clean
+- `corepack pnpm audit --prod` reviewed
+- `corepack pnpm outdated -r` triaged (Dependabot PRs merged or consciously deferred)
+- Merged branches deleted, local and remote
+- Doc drift checked: ADR vs runbook vs `.env.example` vs the code
+- The finished phase's plan status header updated
 
 ## Launch track (non-code, runs in parallel)
 

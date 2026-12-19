@@ -1,9 +1,8 @@
 # OneSwasth — post-P0 cleanup & maintenance plan
 
-> **Phase:** between P0 and P1 · **Estimate:** 1.5–2 dev-days · **Status:** ⬜ not started
+> **Phase:** between P0 and P1 · **Estimate:** 1.5–2 dev-days · **Status:** ✅ done on branch `chore/p0-cleanup` (19 Dec 2026); PR pending the user's go-ahead
 > **Goal:** a clean, lean, consistent repo before P1 adds real modules. No behaviour changes or new features. Everything that ships stays the same apart from the bug fixes listed here.
 > **Sources of truth:** `CLAUDE.md` (hard rules), `ARCHITECTURE_DECISIONS.md` (ADR), `PROJECT_SUMMARY.md` §4.
-> **Path note:** this file is written at `Docs/plans/`. WP1 moves it to `docs/plans/`.
 
 ## 0. Ground rules
 
@@ -165,4 +164,37 @@ Fix the docs that contradict each other or the code:
 - New lint rules beyond `noJsxLiterals`; Playwright; coverage thresholds.
 
 ## Implementation notes
-_Record the baseline numbers, deviations and skipped items here during execution._
+**Baseline (WP0, before any change) → after**
+
+| Item | Baseline | After |
+|---|---|---|
+| lint, typecheck, depcruise, test, check:drift | green | green (+ `knip` green) |
+| Unit tests | 23 | 24 (new: `<html lang>` on init; verified to fail without the fix) |
+| Integration tests | 16 | 16 (bootstrap and migrate run twice, plus `db:reset`) |
+| depcruise modules | 79 | 85 (new files) |
+| Web JS | 571.90 kB / 177.55 kB gzip | 572.22 kB / 177.66 kB gzip |
+| Web CSS | 38.65 kB / 11.17 kB gzip | unchanged |
+| Tracked files | 136 | 143 |
+| `openapi.json` sha256 | `9f24a087…ab5b7f` | identical |
+| `schema.d.ts` sha256 | `12a9b38b…768168` | identical |
+
+**Deviations and decisions**
+
+- **Web bundle is +0.32 kB raw (+0.11 kB gzip), not ≤ baseline.** The cause is the new i18n keys (`dev.sample*`) and the `lang` line. Accepted.
+- **Stale branches:** `git branch --merged` does not list them because the PRs were squash-merged. `chore/wp9-env-config` (41667e3) has the same tree as `main`, and `fix/ci-integration-env` (7a64320) is PR #4. Both are deleted locally, and the remote copies are left for the user to confirm.
+- **`pnpm add` and Node:** `pnpm add` runs under the host Node 22.14, and `tsup@9` needs 22.18 or later with `engine-strict`. `knip` was installed with `npm_config_engine_strict=false` for that single command. Scripts run under the pinned Node 24 and are unaffected.
+- **Brand images:** both PNGs show the same artwork, so the `logos/` one was kept as `oneswasth-brand-identity.png`.
+- **`supabase/README.md`:** migrations are in `apps/api/db/migrations/`.
+- **knip:** `redactPaths`, `buttonVariants` and the `WorkerEnv`/`MigrateEnv` types were un-exported. `Input` and `makeQueryClient` were first kept with `@public`; after the test helper no longer needed `makeQueryClient` it was made module-private. Fonts, `material-symbols` and `tailwindcss` are ignored because they are only imported from CSS. `paginated` needs no ignore, since its test counts as an entrypoint. `getDb`/`Db` are used by `withClinicTx` and the tests.
+- **Dependabot and the catalog:** pnpm catalogs are supported by Dependabot ([GitHub changelog, 4 Feb 2025](https://github.blog/changelog/2025-02-04-dependabot-now-supports-pnpm-workspace-catalogs-ga/)). This is from the docs, not observed on this repo yet; check the first Dependabot run.
+- **`pnpm audit --prod`:** no known vulnerabilities. The CI step is strict (`--audit-level high`, no `continue-on-error`).
+- **Actions bumped:** `checkout@v7`, `setup-node@v7`, `pnpm/action-setup@v6` (latest majors on 19 Dec 2026). **Not yet run on GitHub**, so the PR's CI run is the real check.
+- **`noJsxLiterals`:** exists in Biome 2.6.11 (`style` group) and is enabled for `apps/web/src/**`. It also caught the sample token labels and the badge count, which became `dev.sample*` keys.
+- **Worker shutdown log:** the message changed from "worker shutting down" to the shared "shutting down".
+- **TypeScript 7:** still blocked. `openapi-typescript` declares a `typescript@^5.x` peer, so TypeScript stays at 6.0.3.
+
+**Not done (user steps)**
+
+- Delete the remote branches `origin/chore/wp9-env-config` and `origin/fix/ci-integration-env`.
+- Re-run `cli db:ping --as api` against staging on port 6543.
+- Push the branch and open the PR, then confirm both CI jobs are green.
