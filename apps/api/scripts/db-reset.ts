@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
-import { assertLocal, bootstrapLocal, LOCAL_ADMIN_URL } from "./db-bootstrap";
+import { assertLocal, bootstrapLocal, LOCAL_ADMIN_URL } from "./lib/local-db";
 
 assertLocal(LOCAL_ADMIN_URL);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");

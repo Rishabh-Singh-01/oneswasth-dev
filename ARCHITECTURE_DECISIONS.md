@@ -72,7 +72,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 **Bootstrap vs migrations (roles and schemas)**
 
-- **Bootstrap** (`apps/api/db/bootstrap/bootstrap.sql`) is run once per environment as `postgres`, and is idempotent. It creates the `NOLOGIN` roles `app_owner`, `app_api` and `app_worker`, the schemas (`app`, `drizzle`, `pgboss`) with their owners, and the grants lockdown. It contains **no passwords**. Locally `pnpm db:bootstrap` sets dev passwords. On staging and prod you paste the file into the Supabase SQL editor, then set each role's login password separately (see `Docs/runbooks/ENVIRONMENTS.md`).
+- **Bootstrap** (`apps/api/db/bootstrap/bootstrap.sql`) is run once per environment as `postgres`, and is idempotent. It creates the `NOLOGIN` roles `app_owner`, `app_api` and `app_worker`, the schemas (`app`, `drizzle`, `pgboss`) with their owners, and the grants lockdown. It contains **no passwords**. Locally `pnpm db:bootstrap` sets dev passwords. On staging and prod you paste the file into the Supabase SQL editor, then set each role's login password separately (see `docs/runbooks/ENVIRONMENTS.md`).
 - **Migrations** run as `app_owner` and hold only app objects: tables, RLS policies, and the `app.current_clinic_id()` and `app.current_user_id()` helpers (`0000_app_helpers.sql`). They never create roles or touch passwords.
 - The pg-boss schema is owned by bootstrap, so the worker starts with `createSchema: false` and `app_worker` has no database-level `CREATE`.
 
@@ -194,7 +194,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 - **Domains:** `app.<domain>` points to Cloudflare Pages and `api.<domain>` to Railway. The CORS allowlist covers prod, staging and the Pages preview pattern. **PR previews call the staging API and staging DB.**
 - **Migrations:**
   - Drizzle Kit generates SQL, which is committed. Supabase-specific SQL (schema grants, roles, RLS, realtime policies, buckets) lives in custom migrations.
-  - Migrations are applied by Railway's **pre-deploy command** (`pnpm --filter api db:migrate`).
+  - Migrations are applied by Railway's **pre-deploy command** (`node apps/api/dist/migrate.js`, see `railway.api.json`).
   - The Supabase CLI is used only for the local stack.
 - **CI (GitHub Actions)**, on every PR:
   - install, typecheck, Biome
@@ -208,7 +208,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - GitHub secrets for CI.
   - Nothing is committed, and `.env.example` documents the keys.
 
-> **Note (19 Dec 2026):** until P9, `main` deploys to the **staging** environment (Railway `staging` + Cloudflare Pages production branch `main`). The `staging`/`main` split with a prod deploy comes with P9 "Production environment". See `Docs/runbooks/ENVIRONMENTS.md`.
+> **Note (19 Dec 2026):** until P9, `main` deploys to the **staging** environment (Railway `staging` + Cloudflare Pages production branch `main`). The `staging`/`main` split with a prod deploy comes with P9 "Production environment". See `docs/runbooks/ENVIRONMENTS.md`.
 
 ---
 
@@ -216,7 +216,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 - **Unit (Vitest):** state machines, permission helpers, reminder eligibility, time/clinic-date logic.
 - **Integration (Vitest + local Supabase):** routes tested against a real Postgres with RLS on. This includes:
-  - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404/403.
+  - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404.
   - **A role matrix suite** that checks PROJECT_SUMMARY §7.
   - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
 - **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic.

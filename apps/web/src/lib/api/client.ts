@@ -1,4 +1,4 @@
-import { type ProblemCode, ProblemSchema } from "@oneswasth/shared";
+import { Problem, type ProblemCode } from "@oneswasth/shared";
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 
@@ -27,7 +27,7 @@ export async function unwrap<T>(
     throw new ApiError("internal_error", 0);
   }
   if (res.error !== undefined || res.data === undefined) {
-    const parsed = ProblemSchema.safeParse(res.error);
+    const parsed = Problem.safeParse(res.error);
     if (parsed.success)
       throw new ApiError(parsed.data.code, parsed.data.status, parsed.data.requestId);
     throw new ApiError("internal_error", res.response.status);

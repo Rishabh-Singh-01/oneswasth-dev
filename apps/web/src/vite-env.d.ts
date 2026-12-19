@@ -7,6 +7,3 @@ interface ImportMetaEnv {
   readonly VITE_APP_ENV?: string;
   readonly VITE_SHOW_DEV_ROUTES?: string;
 }
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}

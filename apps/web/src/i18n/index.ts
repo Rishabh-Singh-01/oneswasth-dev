@@ -3,6 +3,7 @@ import {
   fallbackLng,
   type Language,
   languages,
+  namespaces,
   resources,
 } from "@oneswasth/shared/i18n";
 import i18n from "i18next";
@@ -28,10 +29,11 @@ export async function initI18n(lng: Language = initialLanguage()) {
       lng,
       fallbackLng,
       defaultNS,
-      ns: ["common", "errors"],
+      ns: namespaces,
       interpolation: { escapeValue: false },
     });
   }
+  document.documentElement.lang = i18n.language;
   return i18n;
 }
 

@@ -9,14 +9,16 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
-- `docs/plans/` — per-phase plans (current: `P0_SCAFFOLDING.md`)
+- `docs/plans/` — per-phase plans (current: `P0_CLEANUP.md`; P1's plan replaces it later)
+- `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
+- Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
 ## Commands
 
 Run pnpm through corepack (no global installs; tooling is project-local):
 
 - `corepack pnpm install`, `corepack pnpm dev` (api + web)
-- `corepack pnpm typecheck | lint | format | depcruise`
+- `corepack pnpm typecheck | lint | format | depcruise | knip`
 - `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
 - `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset`
 - `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
@@ -51,12 +53,14 @@ The patients module (P3) becomes the canonical example. Until then `system` is t
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
 - No PHI in logs or realtime payloads.
-- No hard-coded UI strings; use i18n (`en` + `hi` keys together).
+- No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
+- A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `HelloResponse`, `Uuid`).
 - The service worker never caches API responses.
 - No hard deletes; append-only tables have UPDATE/DELETE revoked.
+- Dependencies: the root holds only repo-wide CLIs (Biome, dependency-cruiser, Supabase, TypeScript, Vitest, knip). A package declares everything it imports. Versions used by more than one package live in the `catalog:` in `pnpm-workspace.yaml`.
 - Frozen invariants in PROJECT_SUMMARY §4 are requirements, not suggestions.
 - Module boundaries: other modules only via `modules/<b>/index.ts`; `shared` imports nothing from `apps/*`; web and api never import each other.
 
 ## Definition of done
 
-typecheck, lint, depcruise and tests green · `check:drift` clean · migration committed if the schema changed · ROADMAP markers updated.
+typecheck, lint, depcruise, knip and tests green · `check:drift` clean · migration committed if the schema changed · ROADMAP markers updated.

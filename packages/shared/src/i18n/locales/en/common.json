@@ -43,6 +43,11 @@
     "dialogBody": "The patient will move to the other doctor's queue.",
     "cancel": "Cancel",
     "confirm": "Reassign Doctor",
-    "cardBody": "White surface with a hairline border and no shadow."
+    "cardBody": "White surface with a hairline border and no shadow.",
+    "samplePatientA": "Asha Verma",
+    "samplePatientB": "Ravi Kumar",
+    "sampleTokenA": "A-01",
+    "sampleTokenB": "A-02",
+    "sampleCount": "12"
   }
 }

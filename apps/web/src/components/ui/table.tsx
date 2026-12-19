@@ -8,8 +8,12 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
     </div>
   );
 }
-export const TableHeader = (p: ComponentProps<"thead">) => <thead {...p} />;
-export const TableBody = (p: ComponentProps<"tbody">) => <tbody {...p} />;
+export function TableHeader(props: ComponentProps<"thead">) {
+  return <thead {...props} />;
+}
+export function TableBody(props: ComponentProps<"tbody">) {
+  return <tbody {...props} />;
+}
 export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr

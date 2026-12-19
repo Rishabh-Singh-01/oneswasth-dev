@@ -11,10 +11,8 @@
       "!**/schema.d.ts",
       "!**/openapi.json",
       "!**/db/migrations",
-      "!**/dist",
-      "!**/node_modules",
       "!supabase",
-      "!Docs",
+      "!docs",
       "!Designs"
     ]
   },
@@ -42,6 +40,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["apps/web/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noJsxLiterals": "error"
+          }
+        }
+      }
+    },
     {
       "includes": ["apps/api/src/cli/**", "apps/api/scripts/**", "apps/web/scripts/**"],
       "linter": {

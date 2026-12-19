@@ -11,7 +11,7 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
    - Auth: **disable sign-ups**, **email confirmations off**, switch to **asymmetric JWT signing keys** (needed for the P1 JWKS check).
    - Data API: confirm schema `app` is **not** exposed.
    - SQL editor: run `apps/api/db/bootstrap/bootstrap.sql`, then the role logins (section 3).
-   - Note down: project ref, project URL, publishable (anon) key, and the **session pooler** host (Project → Connect → Session pooler).
+   - Note down: project ref, project URL, publishable (anon) key, and the pooler host. Note **both** poolers (Project → Connect): the **transaction pooler** (port 6543, used by the API) and the **session pooler** (port 5432, used by the worker and migrations).
 3. **Railway:** project in region **Singapore**, source = the GitHub repo, environment `staging`.
    - Service `api`: config path `apps/api/railway.api.json`. Generate a public domain.
    - Service `worker`: config path `apps/api/railway.worker.json`. No public domain.
@@ -27,9 +27,9 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `APP_ENV` | `local` | `staging` | `prod` | api, worker |
 | `PORT` | 3000 | injected by Railway | injected | api |
 | `LOG_LEVEL` | info | info | info | api, worker |
-| `DATABASE_URL_API` | direct `app_api` @ 54322 | session pooler, `app_api.<ref>` | same pattern | api |
-| `DATABASE_URL_WORKER` | direct `app_worker` | pooler, `app_worker.<ref>` | same | worker |
-| `DATABASE_URL_MIGRATE` | direct `app_owner` | pooler, `app_owner.<ref>` | same | **api** (pre-deploy) |
+| `DATABASE_URL_API` | direct `app_api` @ 54322 | transaction pooler 6543, `app_api.<ref>` | same pattern | api |
+| `DATABASE_URL_WORKER` | direct `app_worker` | session pooler 5432, `app_worker.<ref>` | same | worker |
+| `DATABASE_URL_MIGRATE` | direct `app_owner` | session pooler 5432, `app_owner.<ref>` | same | **api** (pre-deploy) |
 | `SUPABASE_URL` | `http://127.0.0.1:54321` | project URL | project URL | api |
 | `CORS_ORIGINS` | `http://localhost:5173` | Pages URL | app domain | api |
 | `CORS_ORIGIN_PATTERN` | empty | `^https://[a-z0-9-]+\.oneswasth-web\.pages\.dev$` | empty | api |
@@ -39,8 +39,12 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `VITE_APP_ENV` | `local` | `staging` | `prod` | Pages |
 | `VITE_SHOW_DEV_ROUTES` | unset | `1` (optional) | unset | Pages |
 
-Pooler connection string shape (session mode, port 5432):
-`postgres://<role>.<project_ref>:<password>@<pooler-host>:5432/postgres`
+Pooler connection string shapes (same user format; only the port differs):
+
+- API, transaction pooler: `postgres://app_api.<project_ref>:<password>@<pooler-host>:6543/postgres`
+- Worker and migrations, session pooler: `postgres://<role>.<project_ref>:<password>@<pooler-host>:5432/postgres`
+
+**The worker must never use 6543** (see section 5).
 
 **Each URL must use its own role and that role's own password.** A copy-paste mix-up is easy and fails confusingly: `app_worker` in the migrate URL gives `permission denied for database`, and a non-worker role in the worker URL gives `permission denied for schema pgboss`.
 
@@ -67,6 +71,7 @@ ALTER ROLE app_worker LOGIN PASSWORD '<new>';
 - `GET <railway-api>/health` returns `{"status":"ok","db":"ok","version":"<sha>"}` (DB reached through the pooler as `app_api`).
 - Pages URL shows the hello message from the API, with no CORS or CSP errors in the console.
 - Worker logs show `worker alive` once a minute.
+- **Deferred check (user step):** staging was only verified on port 5432. Re-run `corepack pnpm --filter @oneswasth/api cli db:ping --as api` against staging with `DATABASE_URL_API` on port 6543, once the Railway services exist.
 - If `/health` says `db: down`: check the pooler username format (`app_api.<ref>`), that the role has `LOGIN` and a password, and the host/port.
 
 ## 5. Gotchas

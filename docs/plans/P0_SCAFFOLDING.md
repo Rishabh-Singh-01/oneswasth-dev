@@ -1,6 +1,6 @@
 # OneSwasth — P0 scaffolding plan
 
-> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** ✅ done except the cloud deploy (WP1–WP8 and WP10 done; CI green on GitHub; WP9 code and Supabase staging done, Railway and Cloudflare deploy deferred)
+> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** closed 19 Dec 2026; open WP9 items are tracked in ROADMAP P0 (cloud environments)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR), `DATA_MODEL.md`, `PROJECT_SUMMARY.md` §4 (frozen invariants), `Designs/wireframe_mvp_v1/oneswasth_design_system.md`.
 > **Exit (from ROADMAP):** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into the ADR.
 
@@ -406,7 +406,7 @@ _Record deviations from this plan here during implementation._
   - **History rewrite (19 Dec):** the Claude co-author trailers were removed from `109b5c7`, `c5a889b` and `697758b`, and `main` was force-pushed (`697758b` → `751b6ee`). The three Dependabot branches created from the old `main` were deleted.
   - **Dependabot:** its first run (19 Dec, 07:40 UTC) proposed three major bumps: `actions/checkout` 4 → 7, `actions/setup-node` 4 → 7, `pnpm/action-setup` 4 → 6. They were closed by deleting the branches. The workflows still pin `@v4`. Decide whether to ignore semver-major updates or to take the bumps one at a time, each checked against CI.
 - **WP9 (partial, 19 Dec 2026):**
-  - **Committed:** `apps/api/railway.api.json` and `railway.worker.json`, both `.env.example` files, and `Docs/runbooks/ENVIRONMENTS.md` (the plan said `docs/runbooks/`, but the repo folder is `Docs/`). The ADR §10 branch-model note is written. `VITE_SUPABASE_ANON_KEY` and `VITE_APP_ENV` were added to the web env typings.
+  - **Committed:** `apps/api/railway.api.json` and `railway.worker.json`, both `.env.example` files, and `Docs/runbooks/ENVIRONMENTS.md` (the plan said `docs/runbooks/`, but the repo folder is `Docs/`; renamed to `docs/` in the cleanup). The ADR §10 branch-model note is written. `VITE_SUPABASE_ANON_KEY` and `VITE_APP_ENV` were added to the web env typings.
   - **Supabase staging verified from a laptop** (session pooler, port 5432), using a temporary gitignored env file that was then deleted:
     - `cli db:ping` as `app_api.<ref>` connected (PostgreSQL 17.12), so Supavisor accepts the custom role names.
     - `migrate` as `app_owner.<ref>` applied the migrations.

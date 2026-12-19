@@ -1,7 +1,7 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+Local stack only (staging and prod are managed in the Supabase dashboard). Start it with `pnpm db:start`; stop it with `pnpm db:stop`.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+- Configuration lives in `config.jsonc`.
+- The `app` schema is deliberately **not** exposed in `[api] schemas`: all data access goes through the API, never PostgREST.
+- Migrations are in `apps/api/db/migrations/`, not here. Roles and schemas come from `apps/api/db/bootstrap/bootstrap.sql`.

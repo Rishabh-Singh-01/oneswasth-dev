@@ -16,7 +16,6 @@ export default defineConfig({
           name: "api-unit",
           environment: "node",
           include: ["apps/api/test/unit/**/*.test.ts"],
-          passWithNoTests: true,
         },
       },
       {
