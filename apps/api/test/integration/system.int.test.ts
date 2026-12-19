@@ -1,4 +1,4 @@
-import { HelloResponse, ProblemSchema } from "@oneswasth/shared";
+import { HelloResponse, Problem } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type App, buildApp } from "../../src/app";
@@ -48,13 +48,13 @@ describe("system endpoints (real DB)", () => {
     const res = await app.inject("/v1/nope");
     expect(res.statusCode).toBe(404);
     expect(res.headers["content-type"]).toContain("application/problem+json");
-    expect(ProblemSchema.parse(res.json()).code).toBe("not_found");
+    expect(Problem.parse(res.json()).code).toBe("not_found");
   });
 
   it("bad query -> 400 validation_failed with errors[]", async () => {
     const res = await app.inject("/_t/validate?n=abc");
     expect(res.statusCode).toBe(400);
-    const body = ProblemSchema.parse(res.json());
+    const body = Problem.parse(res.json());
     expect(body.code).toBe("validation_failed");
     expect(body.errors?.length).toBeGreaterThan(0);
   });

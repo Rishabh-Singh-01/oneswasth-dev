@@ -12,3 +12,6 @@ export const resources = {
   en: { common: enCommon, errors: enErrors },
   hi: { common: hiCommon, errors: hiErrors },
 } as const;
+
+/** Every namespace, derived from the resources so a new JSON file cannot be forgotten. */
+export const namespaces = Object.keys(resources.en) as Array<keyof typeof resources.en>;

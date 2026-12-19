@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { newId, PaginationQuery, ProblemCode, paginated, UuidSchema } from "../src";
-import { resources } from "../src/i18n";
+import { newId, PaginationQuery, ProblemCode, paginated, Uuid } from "../src";
+import { namespaces, resources } from "../src/i18n";
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -10,7 +10,7 @@ const keys = (o: Record<string, unknown>, p = ""): string[] =>
 
 describe("i18n", () => {
   it("en and hi have identical key sets per namespace", () => {
-    for (const ns of ["common", "errors"] as const) {
+    for (const ns of namespaces) {
       expect(keys(resources.hi[ns]).sort()).toEqual(keys(resources.en[ns]).sort());
     }
   });
@@ -41,7 +41,7 @@ describe("pagination", () => {
 describe("newId", () => {
   it("is a v7 uuid", () => {
     const id = newId();
-    expect(UuidSchema.safeParse(id).success).toBe(true);
+    expect(Uuid.safeParse(id).success).toBe(true);
     expect(id[14]).toBe("7");
   });
   it("is sortable across time", async () => {

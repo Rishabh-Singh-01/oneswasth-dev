@@ -1,4 +1,4 @@
-import { HelloResponse, ProblemSchema } from "@oneswasth/shared";
+import { HelloResponse, Problem } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type App, buildApp } from "../../src/app";
@@ -66,19 +66,19 @@ describe("problem+json", () => {
     const res = await app.inject("/nope");
     expect(res.statusCode).toBe(404);
     expect(res.headers["content-type"]).toContain("application/problem+json");
-    expect(ProblemSchema.parse(res.json()).code).toBe("not_found");
+    expect(Problem.parse(res.json()).code).toBe("not_found");
   });
   it("bad query -> 400 validation_failed with errors[]", async () => {
     const res = await app.inject("/_t/validate?n=abc");
     expect(res.statusCode).toBe(400);
-    const body = ProblemSchema.parse(res.json());
+    const body = Problem.parse(res.json());
     expect(body.code).toBe("validation_failed");
     expect(body.errors?.[0]?.path).toBe("n");
   });
   it("AppError -> its code and status", async () => {
     const res = await app.inject("/_t/app-error");
     expect(res.statusCode).toBe(409);
-    expect(ProblemSchema.parse(res.json())).toMatchObject({
+    expect(Problem.parse(res.json())).toMatchObject({
       code: "stale_version",
       detail: "changed elsewhere",
     });
@@ -86,7 +86,7 @@ describe("problem+json", () => {
   it("unknown error -> 500 internal_error without leaking details", async () => {
     const res = await app.inject("/_t/boom");
     expect(res.statusCode).toBe(500);
-    expect(ProblemSchema.parse(res.json()).code).toBe("internal_error");
+    expect(Problem.parse(res.json()).code).toBe("internal_error");
     expect(res.body).not.toContain("secret internal detail");
   });
 });

@@ -16,21 +16,21 @@ export const ProblemCode = z.enum([
 ]);
 export type ProblemCode = z.infer<typeof ProblemCode>;
 
-export const FieldIssueSchema = z.object({
+export const FieldIssue = z.object({
   path: z.string(),
   message: z.string(),
   code: z.string().optional(),
 });
-export type FieldIssue = z.infer<typeof FieldIssueSchema>;
+export type FieldIssue = z.infer<typeof FieldIssue>;
 
 /** RFC 9457 problem details, plus our stable `code` and `requestId`. */
-export const ProblemSchema = z.object({
+export const Problem = z.object({
   type: z.string(),
   title: z.string(),
   status: z.number().int(),
   code: ProblemCode,
   detail: z.string().optional(),
   requestId: z.string(),
-  errors: z.array(FieldIssueSchema).optional(),
+  errors: z.array(FieldIssue).optional(),
 });
-export type Problem = z.infer<typeof ProblemSchema>;
+export type Problem = z.infer<typeof Problem>;
