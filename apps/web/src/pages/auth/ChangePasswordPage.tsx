@@ -13,6 +13,7 @@ import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { ApiError, api, expectNoContent } from "../../lib/api/client";
 import { logout } from "../../lib/query-client";
+import { getSupabase } from "../../lib/supabase";
 
 const Form = z
   .object({
@@ -46,9 +47,24 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
   });
 
   const change = useMutation({
-    mutationFn: ({ currentPassword, newPassword }: Form) =>
-      expectNoContent(api.POST("/v1/me/password", { body: { currentPassword, newPassword } })),
-    onSuccess: onDone,
+    mutationFn: async ({ currentPassword, newPassword }: Form): Promise<boolean> => {
+      await expectNoContent(
+        api.POST("/v1/me/password", { body: { currentPassword, newPassword } }),
+      );
+      // The change revoked every access token issued before it, including this device's. Our
+      // refresh token survives, so trade it for a fresh access token before the next request.
+      try {
+        const { error } = await getSupabase().auth.refreshSession();
+        if (!error) return true;
+      } catch {
+        // treated like a refresh error below
+      }
+      void logout("expired"); // the password did change: the user signs in again with the new one
+      return false;
+    },
+    onSuccess: (refreshed) => {
+      if (refreshed) onDone();
+    },
     onError: (e) => {
       const code = e instanceof ApiError ? e.code : "internal_error";
       if (code === "current_password_incorrect") {

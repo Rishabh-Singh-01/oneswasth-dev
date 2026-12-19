@@ -45,6 +45,13 @@ export const updateUser = (tx: Tx, userId: string, set: Partial<typeof users.$in
     .set({ ...set, updatedAt: new Date() })
     .where(eq(users.id, userId));
 
+/** Revokes every access token the user holds that was issued before now (DB clock). */
+export const revokeUserTokens = (tx: Tx, userId: string) =>
+  tx
+    .update(users)
+    .set({ tokensValidAfter: sql`now()`, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+
 // ---- memberships (always filtered by clinic_id) ---------------------------------------------------
 
 export const insertMemberships = (tx: Tx, rows: (typeof clinicMemberships.$inferInsert)[]) =>

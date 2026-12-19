@@ -213,8 +213,9 @@ describe("forced change-password", () => {
   const open = async () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => ok(me({ mustChangePassword: true })) });
-    renderApp("/change-password");
+    const { router } = renderApp("/change-password");
     await screen.findByRole("heading", { name: "Change your password" });
+    return router;
   };
   const type = async (cur: string, next: string, confirm: string) => {
     await userEvent.type(screen.getByLabelText("Temporary password"), cur);
@@ -250,6 +251,23 @@ describe("forced change-password", () => {
       }),
     );
     expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    // the old access token was revoked by the change: a fresh one is fetched before /me is read
+    expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("signs out with the expired notice when the session cannot be refreshed after the change", async () => {
+    const router = await open();
+    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    supa.fake.auth.refreshSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: "refresh_token_not_found" },
+    } as never);
+    await type("Temp12345", "Newpass123", "Newpass123");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    expect(supa.fake.auth.signOut).toHaveBeenCalled();
+    expect(
+      await screen.findByText("Your session expired. Please sign in again."),
+    ).toBeInTheDocument();
   });
 
   it("puts a wrong current password on its own field", async () => {

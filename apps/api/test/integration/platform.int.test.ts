@@ -314,6 +314,20 @@ describe("resetPassword", () => {
     expect(ev).toMatchObject({ entity_id: u.userId, after: { mustChangePassword: true } });
     expect(JSON.stringify(ev)).not.toContain(r.tempPassword);
   });
+  it("signs out existing sessions: access tokens issued before the reset are refused", async () => {
+    const c = await clinic();
+    const u = await staff(c.code, ["doctor"], "Known1234pw");
+    const old = await gotrue.signIn(u.mobile, "Known1234pw");
+    expect((await asApi(old)).statusCode).toBe(200);
+    await new Promise((r) => setTimeout(r, 6_000)); // past the 5 s clock-skew leeway
+    const r = await platform.resetPassword({ mobile: u.mobile });
+    expect((await row(u.userId))?.tokens_valid_after).toBeInstanceOf(Date);
+    const refused = await asApi(old);
+    expect([refused.statusCode, refused.json().code]).toEqual([401, "unauthorized"]);
+    // a token issued after the reset passes revocation (and is then asked to change the password)
+    const fresh = await asApi(await gotrue.signIn(u.mobile, r.tempPassword));
+    expect([fresh.statusCode, fresh.json().code]).toEqual([403, "password_change_required"]);
+  });
   it("rolls the DB change back when the GoTrue call fails", async () => {
     const c = await clinic();
     const u = await staff(c.code, ["doctor"], "Known1234pw");
@@ -329,6 +343,7 @@ describe("resetPassword", () => {
     await expect(failing.resetPassword({ mobile: u.mobile })).rejects.toThrow("gotrue down");
     expect((await row(u.userId))?.must_change_password).toBe(false);
     expect(await audits(c.id, "user.password_reset")).toHaveLength(0);
+    expect((await row(u.userId))?.tokens_valid_after).toBeNull(); // tokens stay valid too
     expect(await gotrue.signIn(u.mobile, "Known1234pw")).toBeTruthy(); // password unchanged
   });
 });

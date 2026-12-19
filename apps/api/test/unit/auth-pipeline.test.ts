@@ -15,6 +15,7 @@ type Opts = {
   clinic?: "active" | "inactive" | "suspended" | "none";
   roles?: Role[];
   unknownUser?: boolean;
+  tokensValidAfter?: Date | null;
 };
 const authFor = (o: Opts): AuthContext | null => {
   if (o.unknownUser) return null;
@@ -28,6 +29,7 @@ const authFor = (o: Opts): AuthContext | null => {
       status: o.status ?? "active",
       mustChangePassword: o.mustChange ?? false,
       preferredLanguage: "en",
+      tokensValidAfter: o.tokensValidAfter ?? null,
     },
     clinic:
       c === "none"
@@ -45,11 +47,13 @@ const authFor = (o: Opts): AuthContext | null => {
 };
 
 let current: Opts = {};
+/** The `iat` the verifier reports for the "good" token, in seconds. */
+let issuedAt = Math.floor(Date.now() / 1000);
 const loadAuth = vi.fn(async () => authFor(current));
 const verify = vi.fn(async (t: string) => {
   if (t === "outage") throw new VerifierUnavailableError(new Error("jwks down"));
   if (t !== "good") throw new InvalidTokenError("bad token");
-  return { userId: USER };
+  return { userId: USER, issuedAt };
 });
 
 const routes: Record<string, RouteAccess> = {
@@ -96,6 +100,7 @@ const build = async (extra?: (app: App) => void) => {
 let app: App;
 beforeEach(async () => {
   current = {};
+  issuedAt = Math.floor(Date.now() / 1000);
   loadAuth.mockClear();
   verify.mockClear();
   app = await build();
@@ -150,6 +155,40 @@ describe("pipeline", () => {
   it("1. authenticate: a non-Bearer scheme -> 401", async () => {
     const res = await app.inject({ url: "/v1/_t/any", headers: { authorization: "Basic good" } });
     expect(res.statusCode).toBe(401);
+  });
+
+  describe("1b. token revocation (tokens_valid_after)", () => {
+    const changedAt = new Date("2026-12-20T10:00:00Z");
+    const at = (offsetSeconds: number) => Math.floor(changedAt.getTime() / 1000) + offsetSeconds;
+
+    it("refuses a token issued well before the change", async () => {
+      current = { tokensValidAfter: changedAt };
+      issuedAt = at(-60);
+      const res = await get("/v1/_t/any");
+      expect([res.statusCode, code(res)]).toEqual([401, "unauthorized"]);
+    });
+    it("accepts a token issued after the change", async () => {
+      current = { tokensValidAfter: changedAt };
+      issuedAt = at(+1);
+      expect((await get("/v1/_t/any")).statusCode).toBe(200);
+    });
+    it("tolerates 5 s of clock skew, and no more", async () => {
+      current = { tokensValidAfter: changedAt };
+      issuedAt = at(-5);
+      expect((await get("/v1/_t/any")).statusCode).toBe(200);
+      issuedAt = at(-6);
+      expect((await get("/v1/_t/any")).statusCode).toBe(401);
+    });
+    it("does nothing when the user never changed a password", async () => {
+      current = { tokensValidAfter: null };
+      issuedAt = 1;
+      expect((await get("/v1/_t/any")).statusCode).toBe(200);
+    });
+    it("also applies to own-account routes", async () => {
+      current = { tokensValidAfter: changedAt, mustChange: true };
+      issuedAt = at(-60);
+      expect((await get("/v1/_t/own-account")).statusCode).toBe(401);
+    });
   });
 
   it("2. membership: no app user -> 403 forbidden", async () => {

@@ -108,12 +108,15 @@ export async function changePasswordInAuth(
   }
 
   // Fail closed: if the other sessions cannot be revoked, the request fails and the flag stays
-  // set (see markPasswordChanged), so "success" always means the old sessions are gone.
+  // set (see markPasswordChanged), so "success" always means the old sessions are gone. This ends
+  // their refresh tokens; `markPasswordChanged` also sets `tokens_valid_after`, which makes the
+  // pipeline refuse their access tokens at once instead of after the 1 h expiry.
   await authClient.logout(accessToken, "others");
 }
 
 /**
- * Step 5: clear `must_change_password` and audit it, in one transaction.
+ * Step 5: clear `must_change_password`, revoke access tokens issued so far
+ * (`tokens_valid_after = now()`) and audit it, in one transaction.
  *
  * Safe failure mode: if anything before this commit fails after the password was already changed
  * in GoTrue, the flag stays set. The user is asked to change the password again and can enter the

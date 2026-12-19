@@ -250,6 +250,38 @@ describe("POST /v1/me/password", () => {
     expect((await req("GET", "/v1/me", u.token)).json().user.mustChangePassword).toBe(false);
   });
 
+  it("revokes access tokens issued before the change; the caller's refreshed token works", async () => {
+    const c = await clinic();
+    const u = await person(c.code, ["doctor"], "Known1234pw");
+    const email = `${u.mobile.slice(1)}@users.oneswasth.internal`;
+    const caller = await userAuth.passwordGrant(email, "Known1234pw");
+    const other = await userAuth.passwordGrant(email, "Known1234pw");
+    expect((await req("GET", "/v1/me", other.accessToken)).statusCode).toBe(200);
+    expect((await dbUser(u.id))?.tokens_valid_after).toBeNull();
+    await new Promise((r) => setTimeout(r, 6_000)); // past the 5 s clock-skew leeway
+
+    expect((await change(caller.accessToken, "Known1234pw", "Fresh5678xyz")).statusCode).toBe(204);
+    expect((await dbUser(u.id))?.tokens_valid_after).toBeInstanceOf(Date);
+
+    // the other session's access token is dead at once, not after its 1 h expiry
+    const refused = await req("GET", "/v1/me", other.accessToken);
+    expect([refused.statusCode, code(refused)]).toEqual([401, "unauthorized"]);
+    // so is the caller's own old one: the SPA swaps it for a fresh one right after the change
+    expect((await req("GET", "/v1/me", caller.accessToken)).statusCode).toBe(401);
+    const res = await fetch(`${URLS.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { "content-type": "application/json", apikey: URLS.publishableKey },
+      body: JSON.stringify({ refresh_token: caller.refreshToken }),
+    });
+    expect(res.status).toBe(200); // the caller's refresh token survives "sign out others"
+    const refreshed = ((await res.json()) as { access_token: string }).access_token;
+    expect((await req("GET", "/v1/me", refreshed)).statusCode).toBe(200);
+    // a token minted after the change works as well
+    expect(
+      (await req("GET", "/v1/me", await gotrue.signIn(u.mobile, "Fresh5678xyz"))).statusCode,
+    ).toBe(200);
+  });
+
   it("works for a user who is not forced to change (profile mode)", async () => {
     const c = await clinic();
     const u = await person(c.code, ["doctor"], "Known1234pw");

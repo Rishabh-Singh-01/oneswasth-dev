@@ -43,7 +43,11 @@ beforeAll(async () => {
 
 describe("createVerifier", () => {
   it("accepts a valid token and returns the user id", async () => {
-    expect(await verifier.verify(await sign(priv))).toEqual({ userId: sub });
+    const before = Math.floor(Date.now() / 1000);
+    const result = await verifier.verify(await sign(priv));
+    expect(result.userId).toBe(sub);
+    expect(result.issuedAt).toBeGreaterThanOrEqual(before - 1);
+    expect(result.issuedAt).toBeLessThanOrEqual(before + 5);
   });
   it.each([
     ["expired", () => sign(priv, { exp: "-1m" })],

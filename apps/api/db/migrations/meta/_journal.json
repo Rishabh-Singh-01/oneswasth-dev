@@ -29,6 +29,13 @@
       "when": 1797689607319,
       "tag": "0003_platform_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797706550974,
+      "tag": "0004_user_tokens_valid_after",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import type { Language } from "@oneswasth/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 
@@ -10,8 +10,9 @@ export const setPreferredLanguage = (tx: Tx, userId: string, language: Language)
     .set({ preferredLanguage: language, updatedAt: new Date() })
     .where(eq(users.id, userId));
 
+/** Also revokes every access token issued before now (`tokens_valid_after`, DB clock). */
 export const clearMustChangePassword = (tx: Tx, userId: string) =>
   tx
     .update(users)
-    .set({ mustChangePassword: false, updatedAt: new Date() })
+    .set({ mustChangePassword: false, tokensValidAfter: sql`now()`, updatedAt: new Date() })
     .where(eq(users.id, userId));

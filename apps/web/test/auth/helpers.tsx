@@ -19,6 +19,7 @@ export function makeSupabase(initial: unknown = null) {
         listener = cb;
         return { data: { subscription: { unsubscribe: vi.fn() } } };
       }),
+      refreshSession: vi.fn(async () => ({ data: { session }, error: null })),
       signInWithPassword: vi.fn(async () => ({ error: null })),
       signOut: vi.fn(async () => {
         handle.emit("SIGNED_OUT", null); // like the real client

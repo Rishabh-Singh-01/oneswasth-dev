@@ -16,6 +16,7 @@ export type AuthContext = {
     | "status"
     | "mustChangePassword"
     | "preferredLanguage"
+    | "tokensValidAfter"
   >;
   /** `null` when the user has no active membership. */
   clinic: Pick<
@@ -46,6 +47,7 @@ export async function loadAuthContext(userId: string): Promise<AuthContext | nul
           status: users.status,
           mustChangePassword: users.mustChangePassword,
           preferredLanguage: users.preferredLanguage,
+          tokensValidAfter: users.tokensValidAfter,
         },
         role: clinicMemberships.role,
         clinic: {

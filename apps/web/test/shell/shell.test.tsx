@@ -202,6 +202,7 @@ describe("profile", () => {
     expect(POST).toHaveBeenCalledWith("/v1/me/password", {
       body: { currentPassword: "Old12345pw", newPassword: "Newpass123" },
     });
+    expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -131,6 +131,7 @@ describe("toMeResponse", () => {
       status: "active",
       mustChangePassword: false,
       preferredLanguage: "en",
+      tokensValidAfter: null,
       ...over,
     },
     clinic: {

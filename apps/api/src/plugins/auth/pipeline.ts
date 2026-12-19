@@ -11,6 +11,8 @@ export type AuthDeps = {
   loadAuth?: (userId: string) => Promise<AuthContext | null>;
 };
 
+const TOKEN_CLOCK_SKEW_SECONDS = 5;
+
 const unauthorized = () => new AppError("unauthorized");
 const forbidden = () => new AppError("forbidden");
 
@@ -31,9 +33,9 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
     // 1. Authenticate
     const token = bearerToken(req.headers.authorization);
     if (!token) throw unauthorized();
-    let userId: string;
+    let verified: { userId: string; issuedAt: number };
     try {
-      userId = (await deps.verifier.verify(token)).userId;
+      verified = await deps.verifier.verify(token);
     } catch (err) {
       if (err instanceof InvalidTokenError) throw unauthorized();
       // Could not decide (JWKS outage, ...): deny as 503, never 401, so clients don't sign out.
@@ -42,8 +44,20 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
     }
 
     // 2. Membership (checked on every request, so a deactivated user is blocked despite a valid JWT)
-    const auth = await deps.loadAuth(userId);
+    const auth = await deps.loadAuth(verified.userId);
     if (!auth) throw forbidden();
+
+    // 1b. Revocation: a password change or reset invalidates access tokens issued before it
+    // (GoTrue's logout only revokes refresh tokens). The leeway absorbs clock skew between GoTrue
+    // and the database, so a token minted right after the change is never refused; a token from
+    // the last few seconds before it survives (accepted, see ADR §2).
+    const { tokensValidAfter } = auth.user;
+    if (
+      tokensValidAfter &&
+      verified.issuedAt + TOKEN_CLOCK_SKEW_SECONDS < Math.floor(tokensValidAfter.getTime() / 1000)
+    ) {
+      throw unauthorized();
+    }
     if (auth.user.status === "deactivated") throw new AppError("account_deactivated");
     if (!auth.clinic || auth.roles.length === 0) throw forbidden();
     if (auth.user.mustChangePassword && !access.allowPasswordChangeRequired) {

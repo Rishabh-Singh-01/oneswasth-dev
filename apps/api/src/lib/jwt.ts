@@ -1,7 +1,8 @@
 import { Uuid } from "@oneswasth/shared";
 import { createRemoteJWKSet, errors, type JWTVerifyGetKey, jwtVerify } from "jose";
 
-export type Verifier = { verify(token: string): Promise<{ userId: string }> };
+/** `issuedAt` is the token's `iat`, in whole seconds since the epoch. */
+export type Verifier = { verify(token: string): Promise<{ userId: string; issuedAt: number }> };
 
 /** The token itself is bad (signature, expiry, claims, algorithm, unknown key). The caller is 401. */
 export class InvalidTokenError extends Error {
@@ -40,7 +41,7 @@ const TOKEN_FAULTS = [
  * Verifies Supabase access tokens (asymmetric only: ES256/RS256) against the project's JWKS.
  * jose caches the key set and refetches on an unknown `kid`. `keys` is injectable for unit tests.
  * Throws `InvalidTokenError` for anything wrong with the token (signature, expiry, issuer,
- * audience, algorithm including `none`, a missing/invalid `sub`) and `VerifierUnavailableError`
+ * audience, algorithm including `none`, a missing/invalid `sub` or `iat`) and `VerifierUnavailableError`
  * for everything else. Unknown errors are "unavailable": the request is denied either way.
  */
 export function createVerifier(opts: {
@@ -64,7 +65,8 @@ export function createVerifier(opts: {
       }
       const sub = Uuid.safeParse(payload.sub);
       if (!sub.success) throw new InvalidTokenError("token has no valid sub");
-      return { userId: sub.data };
+      if (typeof payload.iat !== "number") throw new InvalidTokenError("token has no iat");
+      return { userId: sub.data, issuedAt: payload.iat };
     },
   };
 }

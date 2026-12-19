@@ -76,6 +76,8 @@ export const users = app.table(
     status: userStatus("status").notNull().default("active"),
     deactivatedAt: ts("deactivated_at"),
     mustChangePassword: boolean("must_change_password").notNull().default(true),
+    /** Access tokens issued before this instant are refused (set on password change and reset). */
+    tokensValidAfter: ts("tokens_valid_after"),
     preferredLanguage: preferredLanguage("preferred_language").notNull().default("en"),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),

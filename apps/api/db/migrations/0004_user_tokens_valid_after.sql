@@ -1,0 +1,1 @@
+ALTER TABLE "app"."users" ADD COLUMN "tokens_valid_after" timestamp with time zone;

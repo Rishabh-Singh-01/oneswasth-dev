@@ -164,7 +164,8 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
   /**
    * New temporary password + `must_change_password = true`. The GoTrue call is last inside the
    * transaction: if it fails the DB change rolls back, so the flag is never set without the
-   * password having changed. Existing sessions are then limited to the own-account routes.
+   * password having changed. Access tokens issued before the reset stop working at once (the user
+   * signs in again with the temporary password); refresh tokens die with the password change.
    */
   async function resetPassword(input: { mobile: string }): Promise<{ tempPassword: string }> {
     const r = await resolveUser(input.mobile);
@@ -174,6 +175,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
     const password = newPassword();
     await withAdminTx(scope(clinic.id, r.user.id), async (tx, ctx) => {
       await repo.updateUser(tx, r.user.id, { mustChangePassword: true });
+      await repo.revokeUserTokens(tx, r.user.id);
       await recordAudit(tx, ctx, {
         action: "user.password_reset",
         entityType: "user",
