@@ -1,6 +1,6 @@
 # OneSwasth — P0 scaffolding plan
 
-> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** ✅ done except the cloud deploy (WP1–WP8 and WP10 done; CI green on GitHub; WP9 code and Supabase staging done, Railway and Cloudflare deploy deferred)
+> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** closed 19 Dec 2026; open WP9 items are tracked in ROADMAP P0 (cloud environments)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR), `DATA_MODEL.md`, `PROJECT_SUMMARY.md` §4 (frozen invariants), `Designs/wireframe_mvp_v1/oneswasth_design_system.md`.
 > **Exit (from ROADMAP):** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into the ADR.
 

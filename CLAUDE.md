@@ -9,7 +9,8 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
-- `docs/plans/` — per-phase plans (current: `P0_SCAFFOLDING.md`)
+- `docs/plans/` — per-phase plans (current: `P0_CLEANUP.md`; P1's plan replaces it later)
+- `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 
 ## Commands
 

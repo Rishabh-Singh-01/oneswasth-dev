@@ -194,7 +194,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 - **Domains:** `app.<domain>` points to Cloudflare Pages and `api.<domain>` to Railway. The CORS allowlist covers prod, staging and the Pages preview pattern. **PR previews call the staging API and staging DB.**
 - **Migrations:**
   - Drizzle Kit generates SQL, which is committed. Supabase-specific SQL (schema grants, roles, RLS, realtime policies, buckets) lives in custom migrations.
-  - Migrations are applied by Railway's **pre-deploy command** (`pnpm --filter api db:migrate`).
+  - Migrations are applied by Railway's **pre-deploy command** (`node apps/api/dist/migrate.js`, see `railway.api.json`).
   - The Supabase CLI is used only for the local stack.
 - **CI (GitHub Actions)**, on every PR:
   - install, typecheck, Biome
@@ -216,7 +216,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 - **Unit (Vitest):** state machines, permission helpers, reminder eligibility, time/clinic-date logic.
 - **Integration (Vitest + local Supabase):** routes tested against a real Postgres with RLS on. This includes:
-  - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404/403.
+  - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404.
   - **A role matrix suite** that checks PROJECT_SUMMARY §7.
   - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
 - **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic.

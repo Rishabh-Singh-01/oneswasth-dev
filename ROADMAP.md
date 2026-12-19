@@ -51,7 +51,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ pnpm monorepo: `apps/web`, `apps/api` (API + worker + CLI entrypoints), `packages/shared`, with Biome
 - ✅ Root `CLAUDE.md` with the module template and rules, `withClinicTx()`, and `dependency-cruiser` boundary rules (the patients reference module follows in P3)
 - ✅ GitHub Actions CI: typecheck, lint, unit and integration tests (local Supabase), OpenAPI drift check, migrations. Both jobs are green on GitHub. Dependabot is configured
-- 🟡 Cloud environments: the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
+- 🟡 Cloud environments: the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
 - ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
 - ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
 
