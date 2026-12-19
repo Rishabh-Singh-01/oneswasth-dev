@@ -1,4 +1,3 @@
-export * from "./api/hello";
 export * from "./api/me";
 export * from "./auth/mobile";
 export * from "./auth/password";

@@ -5,7 +5,6 @@ import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
 import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { ComponentsPage } from "../pages/dev/ComponentsPage";
-import { HelloPage } from "../pages/HelloPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { AppShell } from "./shell/AppShell";
 import { ShellRoute } from "./shell/ShellRoute";
@@ -39,12 +38,7 @@ export const routes = [
       },
     ],
   },
-  ...(showDev
-    ? [
-        { path: "/dev/components", element: <ComponentsPage /> },
-        { path: "/dev/hello", element: <HelloPage /> },
-      ]
-    : []),
+  ...(showDev ? [{ path: "/dev/components", element: <ComponentsPage /> }] : []),
 ];
 
 export const router = createBrowserRouter(routes);

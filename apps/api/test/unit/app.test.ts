@@ -1,4 +1,4 @@
-import { HelloResponse, Problem } from "@oneswasth/shared";
+import { Problem } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type App, buildApp } from "../../src/app";
@@ -36,12 +36,6 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 describe("system", () => {
-  it("GET /v1/hello matches HelloResponse", async () => {
-    const res = await app.inject("/v1/hello");
-    expect(res.statusCode).toBe(200);
-    expect(HelloResponse.parse(res.json())).toMatchObject({ env: "local", version: "abc123" });
-  });
-
   it("GET /health is 503 with db: down when the DB is unreachable", async () => {
     const res = await app.inject("/health");
     expect(res.statusCode).toBe(503);
@@ -51,12 +45,12 @@ describe("system", () => {
 
 describe("request id", () => {
   it("echoes a well-formed inbound id", async () => {
-    const res = await app.inject({ url: "/v1/hello", headers: { "x-request-id": "req-123" } });
+    const res = await app.inject({ url: "/health", headers: { "x-request-id": "req-123" } });
     expect(res.headers["x-request-id"]).toBe("req-123");
   });
   it("generates a UUIDv7 when absent or malformed", async () => {
     for (const headers of [{}, { "x-request-id": "bad id\twith spaces" }]) {
-      const res = await app.inject({ url: "/v1/hello", headers });
+      const res = await app.inject({ url: "/health", headers });
       expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
       expect(String(res.headers["x-request-id"])[14]).toBe("7");
     }

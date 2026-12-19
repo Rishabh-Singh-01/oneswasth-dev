@@ -91,44 +91,6 @@
         }
       }
     },
-    "/v1/hello": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "env": {
-                      "enum": [
-                        "local",
-                        "staging",
-                        "prod"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message",
-                    "env",
-                    "version"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Default Response"
-          }
-        }
-      }
-    },
     "/v1/me": {
       "get": {
         "responses": {

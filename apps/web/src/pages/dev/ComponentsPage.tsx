@@ -34,106 +34,97 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /** Sticker sheet of every base component. Only routed in dev or when VITE_SHOW_DEV_ROUTES is set. */
 export function ComponentsPage() {
-  const { t } = useTranslation();
+  const { t } = useTranslation("dev");
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-section p-page-margin">
-      <h1 className="font-headline text-headline-lg">{t("dev.title")}</h1>
+      <h1 className="font-headline text-headline-lg">{t("title")}</h1>
 
-      <Section title={t("dev.buttons")}>
+      <Section title={t("buttons")}>
         <div className="flex flex-wrap items-center gap-gutter-md">
-          <Button>{t("dev.primary")}</Button>
-          <Button variant="secondary">{t("dev.secondary")}</Button>
-          <Button variant="ghost">{t("dev.ghost")}</Button>
-          <Button variant="destructive">{t("dev.destructive")}</Button>
-          <Button leadingIcon="refresh">{t("dev.withIcon")}</Button>
-          <Button size="sm">{t("dev.primary")}</Button>
-          <Button
-            size="icon"
-            variant="secondary"
-            leadingIcon="add"
-            aria-label={t("dev.withIcon")}
-          />
+          <Button>{t("primary")}</Button>
+          <Button variant="secondary">{t("secondary")}</Button>
+          <Button variant="ghost">{t("ghost")}</Button>
+          <Button variant="destructive">{t("destructive")}</Button>
+          <Button leadingIcon="refresh">{t("withIcon")}</Button>
+          <Button size="sm">{t("primary")}</Button>
+          <Button size="icon" variant="secondary" leadingIcon="add" aria-label={t("withIcon")} />
         </div>
       </Section>
 
-      <Section title={t("dev.badges")}>
+      <Section title={t("badges")}>
         <div className="flex flex-wrap items-center gap-gutter-md">
           <Badge variant="warning" dot>
-            {t("dev.waiting")}
+            {t("waiting")}
           </Badge>
           <Badge variant="info" dot>
-            {t("dev.consulting")}
+            {t("consulting")}
           </Badge>
           <Badge variant="success" dot>
-            {t("dev.completed")}
+            {t("completed")}
           </Badge>
-          <Badge variant="error">{t("dev.cancelled")}</Badge>
-          <Badge variant="neutral">{t("dev.available")}</Badge>
+          <Badge variant="error">{t("cancelled")}</Badge>
+          <Badge variant="neutral">{t("available")}</Badge>
           <Badge variant="info" numeric>
-            {t("dev.sampleCount")}
+            {t("sampleCount")}
           </Badge>
         </div>
       </Section>
 
-      <Section title={t("dev.alerts")}>
-        <Alert variant="info">{t("dev.alertInfo")}</Alert>
-        <Alert variant="success">{t("dev.alertSuccess")}</Alert>
-        <Alert variant="warning">{t("dev.alertWarning")}</Alert>
+      <Section title={t("alerts")}>
+        <Alert variant="info">{t("alertInfo")}</Alert>
+        <Alert variant="success">{t("alertSuccess")}</Alert>
+        <Alert variant="warning">{t("alertWarning")}</Alert>
         <Alert
           variant="error"
           action={
             <Button size="sm" variant="secondary">
-              {t("dev.refresh")}
+              {t("refresh")}
             </Button>
           }
         >
-          {t("dev.alertError")}
+          {t("alertError")}
         </Alert>
       </Section>
 
-      <Section title={t("dev.inputs")}>
-        <Field label={t("dev.fieldLabel")} helper={t("dev.fieldHelper")} />
-        <Field label={t("dev.fieldLabel")} error={t("dev.fieldError")} defaultValue="98765" />
+      <Section title={t("inputs")}>
+        <Field label={t("fieldLabel")} helper={t("fieldHelper")} />
+        <Field label={t("fieldLabel")} error={t("fieldError")} defaultValue="98765" />
       </Section>
 
-      <Section title={t("dev.card")}>
+      <Section title={t("card")}>
         <Card>
           <CardHeader>
-            <CardTitle>{t("dev.card")}</CardTitle>
+            <CardTitle>{t("card")}</CardTitle>
           </CardHeader>
-          <CardContent>{t("dev.cardBody")}</CardContent>
+          <CardContent>{t("cardBody")}</CardContent>
         </Card>
       </Section>
 
-      <Section title={t("dev.table")}>
+      <Section title={t("table")}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("dev.colToken")}</TableHead>
-              <TableHead>{t("dev.colPatient")}</TableHead>
-              <TableHead>{t("dev.colStatus")}</TableHead>
+              <TableHead>{t("colToken")}</TableHead>
+              <TableHead>{t("colPatient")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow>
-              <TableCell className="font-mono text-mono-sm tabular">
-                {t("dev.sampleTokenA")}
-              </TableCell>
-              <TableCell>{t("dev.samplePatientA")}</TableCell>
+              <TableCell className="font-mono text-mono-sm tabular">{t("sampleTokenA")}</TableCell>
+              <TableCell>{t("samplePatientA")}</TableCell>
               <TableCell>
                 <Badge variant="info" dot>
-                  {t("dev.consulting")}
+                  {t("consulting")}
                 </Badge>
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell className="font-mono text-mono-sm tabular">
-                {t("dev.sampleTokenB")}
-              </TableCell>
-              <TableCell>{t("dev.samplePatientB")}</TableCell>
+              <TableCell className="font-mono text-mono-sm tabular">{t("sampleTokenB")}</TableCell>
+              <TableCell>{t("samplePatientB")}</TableCell>
               <TableCell>
                 <Badge variant="warning" dot>
-                  {t("dev.waiting")}
+                  {t("waiting")}
                 </Badge>
               </TableCell>
             </TableRow>
@@ -141,19 +132,19 @@ export function ComponentsPage() {
         </Table>
       </Section>
 
-      <Section title={t("dev.dialog")}>
+      <Section title={t("dialog")}>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="secondary">{t("dev.openDialog")}</Button>
+            <Button variant="secondary">{t("openDialog")}</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogTitle>{t("dev.dialogTitle")}</DialogTitle>
-            <DialogDescription>{t("dev.dialogBody")}</DialogDescription>
+            <DialogTitle>{t("dialogTitle")}</DialogTitle>
+            <DialogDescription>{t("dialogBody")}</DialogDescription>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="ghost">{t("dev.cancel")}</Button>
+                <Button variant="ghost">{t("cancel")}</Button>
               </DialogClose>
-              <Button>{t("dev.confirm")}</Button>
+              <Button>{t("confirm")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

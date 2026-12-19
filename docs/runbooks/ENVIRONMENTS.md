@@ -95,7 +95,7 @@ Support actions: `user:reset-password` (new temporary password, forced change, a
 ## 4. Verifying a deploy
 
 - `GET <railway-api>/health` returns `{"status":"ok","db":"ok","version":"<sha>"}` (DB reached through the pooler as `app_api`).
-- Pages URL shows the hello message from the API, with no CORS or CSP errors in the console.
+- The Pages URL loads the login page, and signing in works with no CORS or CSP errors in the console.
 - Worker logs show `worker alive` once a minute.
 - **Deferred check (user step):** staging was only verified on port 5432. Re-run `corepack pnpm --filter @oneswasth/api cli db:ping --as api` against staging with `DATABASE_URL_API` on port 6543, once the Railway services exist.
 - If `/health` says `db: down`: check the pooler username format (`app_api.<ref>`), that the role has `LOGIN` and a password, and the host/port.

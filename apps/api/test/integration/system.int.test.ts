@@ -1,4 +1,4 @@
-import { HelloResponse, Problem } from "@oneswasth/shared";
+import { Problem } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type App, buildApp } from "../../src/app";
@@ -34,15 +34,14 @@ describe("system endpoints (real DB)", () => {
     expect(res.json()).toEqual({ status: "ok", db: "ok", version: "int-test" });
   });
 
-  it("GET /v1/hello matches HelloResponse and echoes a provided request id", async () => {
-    const res = await app.inject({ url: "/v1/hello", headers: { "x-request-id": "req-int-1" } });
+  it("echoes a provided request id", async () => {
+    const res = await app.inject({ url: "/health", headers: { "x-request-id": "req-int-1" } });
     expect(res.statusCode).toBe(200);
-    expect(HelloResponse.parse(res.json()).version).toBe("int-test");
     expect(res.headers["x-request-id"]).toBe("req-int-1");
   });
 
   it("generates a request id when none is provided", async () => {
-    const res = await app.inject("/v1/hello");
+    const res = await app.inject("/health");
     expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
   });
 

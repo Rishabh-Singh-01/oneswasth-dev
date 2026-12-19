@@ -119,7 +119,7 @@ describe("route access guard", () => {
     await a.close();
   });
   it("the shipped routes all declare access (the app builds)", async () => {
-    expect((await get("/v1/hello", null)).statusCode).toBe(200);
+    expect((await get("/health", null)).statusCode).not.toBe(401);
   });
 });
 

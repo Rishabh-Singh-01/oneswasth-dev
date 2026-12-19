@@ -33,7 +33,6 @@ const everyone = (status: number): Record<Who, Expect> => ({
  * stops at validation (400): getting past the pipeline is the point, not changing a password.
  */
 const MATRIX: Row[] = [
-  { method: "GET", url: "/v1/hello", expect: everyone(200) },
   { method: "GET", url: "/v1/me", expect: everyone(200) },
   { method: "PATCH", url: "/v1/me", payload: { preferredLanguage: "en" }, expect: everyone(200) },
   { method: "POST", url: "/v1/me/password", payload: {}, expect: everyone(400) },
