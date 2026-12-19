@@ -1,3 +1,4 @@
+import { AppEnv } from "@oneswasth/shared";
 import { z } from "zod";
 
 const csv = z
@@ -11,7 +12,7 @@ const csv = z
   );
 
 const base = z.object({
-  APP_ENV: z.enum(["local", "staging", "prod"]),
+  APP_ENV: AppEnv,
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.string().default("::"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),

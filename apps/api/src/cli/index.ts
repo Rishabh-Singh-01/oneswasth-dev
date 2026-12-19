@@ -1,4 +1,4 @@
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import postgres from "postgres";
 import { loadApiEnv, loadMigrateEnv, loadWorkerEnv } from "../config/env";
 
@@ -7,8 +7,12 @@ const program = new Command().name("oneswasth").description("OneSwasth admin CLI
 program
   .command("db:ping")
   .description("Connect to the DB and print the connected role and server version")
-  .option("--as <role>", "which connection to test: api | worker | migrate", "api")
-  .action(async (opts: { as: string }) => {
+  .addOption(
+    new Option("--as <role>", "which connection to test")
+      .choices(["api", "worker", "migrate"])
+      .default("api"),
+  )
+  .action(async (opts: { as: "api" | "worker" | "migrate" }) => {
     const url =
       opts.as === "worker"
         ? loadWorkerEnv().DATABASE_URL_WORKER

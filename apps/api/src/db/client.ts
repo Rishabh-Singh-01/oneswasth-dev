@@ -3,8 +3,8 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 /**
- * ONLY importable from src/db/**, src/worker.ts, src/cli/**, src/migrate.ts (enforced by depcruise).
- * Routes/services use `withClinicTx` (or `db/health.ts`), never this module directly.
+ * ONLY importable from src/db/** and src/app.ts (enforced by depcruise: no-db-client-outside-db).
+ * Everything else (routes, services, plugins) uses `withClinicTx` or `db/health.ts`.
  */
 type Sql = ReturnType<typeof postgres>;
 type Db = ReturnType<typeof drizzle<typeof schema>>;

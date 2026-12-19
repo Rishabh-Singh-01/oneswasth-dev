@@ -3,9 +3,10 @@ module.exports = {
   forbidden: [
     {
       name: "no-db-client-outside-db",
-      comment: "Modules and plugins use withClinicTx or db/health.ts, never the raw db client.",
+      comment:
+        "Only src/db/** and src/app.ts (init/close) may import the raw db client. Everything else uses withClinicTx or db/health.ts.",
       severity: "error",
-      from: { path: "^apps/api/src/(modules|plugins)/" },
+      from: { path: "^apps/api/src/", pathNot: "^apps/api/src/(db/|app\\.ts$)" },
       to: { path: "^apps/api/src/db/client\\.ts$" },
     },
     {
