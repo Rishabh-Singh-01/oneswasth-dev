@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "dev": "vite",
     "build": "vite build && tsx scripts/write-headers.ts",
     "preview": "vite preview"

@@ -11,8 +11,6 @@
       "!**/schema.d.ts",
       "!**/openapi.json",
       "!**/db/migrations",
-      "!**/dist",
-      "!**/node_modules",
       "!supabase",
       "!docs",
       "!Designs"

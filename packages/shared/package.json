@@ -8,7 +8,7 @@
     "./i18n": "./src/i18n/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "uuid": "14.0.3",
