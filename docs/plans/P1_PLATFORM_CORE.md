@@ -619,6 +619,16 @@ Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it 
 - **Tests** (web 72, was 38): nav per role set, route guard redirects, `aria-current`, sign-out, language sync/save/failure, profile, idle timeout with fake timers (1h59m / 2h, input restarts, background does not count, other-tab activity, throttle, stale-on-start). Mutation checks: giving doctors the owner section fails 2 tests; switching language before the save fails 1.
 - **Not done / open**: the unread-count badges and the clinic-level status in the wireframe rail wait for the queue (P4+). Tablet behaviour beyond the off-canvas rail is P9.
 
+### WP9 notes
+
+- **Fixtures** (`helpers/fixtures.ts`): `seedClinic({ subscription, suspended, users: { key: { roles, status, mustChange } } })` runs on the platform services (so it exercises the CLI path), signs every user in through GoTrue when they are created (so a user deactivated afterwards still has a real token), and returns ids, membership ids and tokens. Codes and mobiles are unique per run. `cleanup()` removes rows and auth users. The WP9 plan's `auth.ts` / `tokenFor` is folded into this: tokens are taken once at creation, which is the per-file cache.
+- **Route collection**: `buildApp` got one test seam, `overrides.onRoute`, registered before any plugin so it sees every route (including test-only ones). Only routes under the access guard are collected; `/v1/openapi.json` is the single exempt route.
+- **Cross-tenant suite**: the coverage rule is a pure function (`tenant-harness.ts`, with tests that it fails for a new unfixtured route, a stale entry, and an exemption with no reason). Fixture routes are called with A's token and B's ids and must answer 404 `not_found`; a foreign id is indistinguishable from a missing one; the same call on the caller's own id succeeds. Tampering: `clinicId` / `clinic_id` in query, body and headers never changes the clinic, writes no audit row in B and leaves B's rows alone (a clinic field in a PATCH body is rejected by the strict schema).
+- **RLS backstop**: an unfiltered query inside `withClinicTx` returns only the caller's clinic, an unfiltered lookup of B's id finds nothing, and outside `withClinicTx` there are no rows. Mutation check: with RLS switched off on `clinic_memberships`, exactly these three tests fail while the explicit-filter route test still passes (the two layers are independent); RLS restored afterwards.
+- **Role matrix** (`roles.int.test.ts`): every `/v1` route x {receptionist, doctor, owner, owner+doctor}, plus a coverage check that every collected route has a row. Test-only routes cover owner / doctor / receptionist / owner-or-doctor / any. Removing the `requireRole` check fails 8 cases. `POST /v1/me/password` is sent an empty body so it stops at validation (400), which still proves the pipeline let every role through.
+- **CI**: the integration job exports `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `supabase status -o env` into `GITHUB_ENV` (masked) after `db:start`; the signing key is already generated inside `db:start`. This cannot be run locally; the first CI run is its test.
+- **Counts**: integration 180 (was 129; 14 files), unit 198 across the repo.
+
 ### Deviations and open items
 
 - **Idle limit:** the user confirmed **2h** (the auto-memory note that said 8h was stale).

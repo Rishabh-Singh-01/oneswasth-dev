@@ -1,0 +1,236 @@
+import { Problem, Uuid } from "@oneswasth/shared";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import type { App } from "../../src/app";
+import { closeDb, getDb, initDb } from "../../src/db/client";
+import { clinicMemberships } from "../../src/db/schema";
+import { withClinicTx } from "../../src/db/with-clinic-tx";
+import { AppError } from "../../src/lib/errors";
+import { anyRole } from "../../src/plugins/auth";
+import { URLS } from "./env";
+import { createFixtures, type FixtureClinic } from "./helpers/fixtures";
+import { coverageProblems, hasParams } from "./helpers/tenant-harness";
+import { type CollectedRoute, makeTestApp } from "./helpers/test-app";
+
+type Users = "owner" | "other";
+type Clinic = FixtureClinic<Users>;
+
+/**
+ * ADR §11 harness, extended by every phase that adds a route with an ID in its path.
+ * Key: `METHOD /v1/path/:param`. The function returns what to send for clinic B's data, so
+ * the call is made with clinic A's token. Expected answer: 404 `not_found`, never 403.
+ */
+const CROSS_TENANT_FIXTURES: Record<
+  string,
+  (b: Clinic) => { params: Record<string, string>; body?: object }
+> = {
+  // P1 has no real ID routes yet: this test-only route proves the harness and the 404 path.
+  "GET /v1/_test/memberships/:id": (b) => ({
+    params: { id: b.users.owner.membershipIds[0] ?? "" },
+  }),
+};
+
+/** Routes with a path parameter that do not address a clinic-owned resource. */
+const NO_TENANT_RESOURCE: Record<string, string> = {};
+
+const fx = createFixtures();
+let app: App;
+let routes: CollectedRoute[];
+let a: Clinic;
+let b: Clinic;
+
+const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
+
+beforeAll(async () => {
+  initDb(URLS.api, { max: 5 });
+  ({ app, routes } = await makeTestApp((x) => {
+    // Test-only: goes through the real pipeline, withClinicTx and an explicit clinic filter.
+    x.get(
+      "/v1/_test/memberships/:id",
+      { config: { access: anyRole }, schema: { params: z.object({ id: Uuid }) } },
+      async (req) => {
+        const rows = await withClinicTx(req.ctx, (tx) =>
+          tx
+            .select({ id: clinicMemberships.id })
+            .from(clinicMemberships)
+            .where(
+              and(
+                eq(clinicMemberships.clinicId, req.ctx.clinicId),
+                eq(clinicMemberships.id, req.params.id),
+              ),
+            ),
+        );
+        if (!rows[0]) throw new AppError("not_found", 404);
+        return { id: rows[0].id };
+      },
+    );
+  }));
+  const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
+  [a, b] = await Promise.all([fx.seedClinic({ users }), fx.seedClinic({ users })]);
+});
+afterAll(async () => {
+  await app.close();
+  await closeDb();
+  await fx.cleanup();
+});
+
+const get = (url: string, token: string, headers: Record<string, string> = {}) =>
+  app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}`, ...headers } });
+
+describe("coverage rule", () => {
+  it("every route with a path parameter has a fixture or a reasoned exemption", () => {
+    expect(coverageProblems(routes, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([]);
+  });
+
+  it("fails for a new route that has neither (the rule has teeth)", () => {
+    const withNew: CollectedRoute[] = [
+      ...routes,
+      { methods: ["GET"], url: "/v1/patients/:id", access: anyRole },
+    ];
+    expect(coverageProblems(withNew, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([
+      "GET /v1/patients/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
+    ]);
+  });
+
+  it("fails for stale or unexplained entries", () => {
+    expect(coverageProblems(routes, { "GET /v1/gone/:id": () => ({ params: {} }) }, {})).toEqual(
+      expect.arrayContaining([
+        "GET /v1/gone/:id is listed but is not a parameterised route",
+        "GET /v1/_test/memberships/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
+      ]),
+    );
+    expect(coverageProblems(routes, CROSS_TENANT_FIXTURES, { "GET /v1/x/:id": " " })).toEqual(
+      expect.arrayContaining(["GET /v1/x/:id is exempt without a reason"]),
+    );
+  });
+});
+
+describe("another clinic's IDs", () => {
+  const entries = Object.entries(CROSS_TENANT_FIXTURES);
+
+  it.each(entries)("%s -> 404 not_found with clinic A's token and B's IDs", async (key, make) => {
+    const [method, template] = key.split(" ") as [string, string];
+    expect(hasParams(template)).toBe(true);
+    const { params, body } = make(b);
+    const url = template.replace(/:(\w+)/g, (_m, name: string) => params[name] ?? "");
+    const res = await app.inject({
+      method: method as "GET",
+      url,
+      headers: { authorization: `Bearer ${a.users.owner.token}` },
+      ...(body ? { payload: body } : {}),
+    });
+    expect(res.statusCode).toBe(404);
+    expect(problemOf(res).code).toBe("not_found");
+  });
+
+  it("the same call with the owner's own clinic ID succeeds (the 404 is about tenancy)", async () => {
+    const own = a.users.owner.membershipIds[0] as string;
+    expect((await get(`/v1/_test/memberships/${own}`, a.users.owner.token)).statusCode).toBe(200);
+  });
+
+  it("a foreign ID looks the same as an ID that does not exist", async () => {
+    const foreign = await get(
+      `/v1/_test/memberships/${b.users.owner.membershipIds[0]}`,
+      a.users.owner.token,
+    );
+    const missing = await get(
+      "/v1/_test/memberships/019f0000-0000-7000-8000-000000000000",
+      a.users.owner.token,
+    );
+    const strip = (r: { json(): Record<string, unknown> }) => {
+      const { requestId: _r, ...rest } = r.json();
+      return rest;
+    };
+    expect(foreign.statusCode).toBe(missing.statusCode);
+    expect(strip(foreign)).toEqual(strip(missing));
+  });
+});
+
+describe("the client cannot choose the clinic", () => {
+  const FOREIGN_KEYS = ["clinicId", "clinic_id"];
+
+  it("GET /v1/me ignores a clinic in the query string and in headers", async () => {
+    const query = FOREIGN_KEYS.map((k) => `${k}=${b.id}`).join("&");
+    const res = await get(`/v1/me?${query}`, a.users.owner.token, {
+      "x-clinic-id": b.id,
+      "x-clinic-code": b.code,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().clinic.id).toBe(a.id);
+  });
+
+  it("PATCH /v1/me with a clinic in the body is rejected, and nothing changes anywhere", async () => {
+    for (const key of FOREIGN_KEYS) {
+      const res = await app.inject({
+        method: "PATCH",
+        url: "/v1/me",
+        headers: { authorization: `Bearer ${a.users.other.token}` },
+        payload: { preferredLanguage: "hi", [key]: b.id },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(problemOf(res).code).toBe("validation_failed");
+    }
+    const [user] = await fx.admin`
+      select preferred_language from app.users where id = ${a.users.other.id}`;
+    expect(user?.preferred_language).toBe("en");
+  });
+
+  it("PATCH /v1/me with a clinic in query and headers changes only the caller, and audits under A", async () => {
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/v1/me?clinicId=${b.id}&clinic_id=${b.id}`,
+      headers: { authorization: `Bearer ${a.users.owner.token}`, "x-clinic-id": b.id },
+      payload: { preferredLanguage: "hi" },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().clinic.id).toBe(a.id);
+
+    const audits = await fx.admin`
+      select clinic_id from app.audit_events where entity_id = ${a.users.owner.id} and action = 'user.updated'`;
+    expect(audits.map((r) => r.clinic_id)).toEqual([a.id]);
+    const [bOwner] = await fx.admin`
+      select preferred_language from app.users where id = ${b.users.owner.id}`;
+    expect(bOwner?.preferred_language).toBe("en");
+    const bAudits = await fx.admin`
+      select 1 from app.audit_events where clinic_id = ${b.id} and action = 'user.updated'`;
+    expect(bAudits).toHaveLength(0);
+  });
+});
+
+describe("RLS backstop", () => {
+  const ctxFor = (c: Clinic, u: Users) => ({
+    clinicId: c.id,
+    userId: c.users[u].id,
+    roles: c.users[u].roles,
+    actorKind: "user" as const,
+  });
+
+  it("a query with the clinic filter deliberately left out still sees only the caller's clinic", async () => {
+    const seen = await withClinicTx(ctxFor(a, "owner"), (tx) =>
+      tx.select({ clinicId: clinicMemberships.clinicId }).from(clinicMemberships),
+    );
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen.map((r) => r.clinicId))).toEqual(new Set([a.id]));
+
+    const seenB = await withClinicTx(ctxFor(b, "owner"), (tx) =>
+      tx.select({ clinicId: clinicMemberships.clinicId }).from(clinicMemberships),
+    );
+    expect(new Set(seenB.map((r) => r.clinicId))).toEqual(new Set([b.id]));
+  });
+
+  it("looking up another clinic's row by ID without a filter finds nothing", async () => {
+    const found = await withClinicTx(ctxFor(a, "owner"), (tx) =>
+      tx
+        .select({ id: clinicMemberships.id })
+        .from(clinicMemberships)
+        .where(eq(clinicMemberships.id, b.users.owner.membershipIds[0] as string)),
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("outside withClinicTx there is no clinic context, so no rows at all", async () => {
+    const rows = await getDb().select({ id: clinicMemberships.id }).from(clinicMemberships);
+    expect(rows).toEqual([]);
+  });
+});

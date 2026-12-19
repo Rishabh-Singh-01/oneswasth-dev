@@ -4,7 +4,7 @@ import { URLS } from "../env";
 
 /**
  * Superuser seeding for tests that need rows without going through the app (RLS and FORCE RLS
- * bind every other role). WP9 replaces this with fixtures built on the platform services.
+ * bind every other role). `fixtures.ts` builds on it for the suites that provision real users.
  */
 export function rawSeed() {
   const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} });

@@ -21,8 +21,8 @@ const call = async (path: string, init: RequestInit & { key?: string } = {}) => 
 };
 
 /**
- * Minimal GoTrue client for integration tests. WP5's platform services and WP9's fixtures
- * replace the create/sign-in paths; this exists so the pipeline can be tested on real tokens.
+ * Minimal GoTrue client for integration tests: real tokens for the pipeline tests, and the
+ * sign-in step of `fixtures.ts`.
  */
 export const gotrue = {
   async createUser(mobile: string, password = TEMP_PASSWORD): Promise<string> {

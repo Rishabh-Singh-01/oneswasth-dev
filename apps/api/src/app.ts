@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type RouteOptions } from "fastify";
 import {
   serializerCompiler,
   validatorCompiler,
@@ -18,7 +18,11 @@ import { securityPlugin } from "./plugins/security";
 import { swaggerPlugin } from "./plugins/swagger";
 
 /** Factory used by server.ts, integration tests and OpenAPI generation. Does not listen. */
-type Overrides = Partial<AuthDeps> & { authClient?: AccountAuth };
+type Overrides = Partial<AuthDeps> & {
+  authClient?: AccountAuth;
+  /** Test seam: sees every route as it is registered (the cross-tenant and role suites). */
+  onRoute?: (route: RouteOptions) => void;
+};
 
 export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   const app = Fastify({
@@ -27,6 +31,8 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
     genReqId,
     trustProxy: true, // behind Railway's proxy; needed for correct client IPs in rate limiting
   }).withTypeProvider<ZodTypeProvider>();
+
+  if (overrides.onRoute) app.addHook("onRoute", overrides.onRoute);
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
@@ -40,7 +46,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(errorsPlugin);
   await app.register(swaggerPlugin, { env });
   // After `errors`, before any module: its onRoute hook must see every module's routes.
-  const { authClient, ...authOverrides } = overrides;
+  const { authClient, onRoute: _onRoute, ...authOverrides } = overrides;
   await app.register(authPlugin, {
     verifier: createVerifier(supabaseAuthUrls(env.SUPABASE_URL)),
     ...authOverrides,
