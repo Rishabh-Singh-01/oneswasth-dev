@@ -1,12 +1,10 @@
 import {
   type ChangePasswordRequest,
   type Language,
-  loginEmailFor,
   type MeResponse,
   type Role,
   sortRoles,
 } from "@oneswasth/shared";
-import type { FastifyBaseLogger } from "fastify";
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { AuthApiError, type AuthClient } from "../../lib/supabase-auth";
@@ -15,7 +13,7 @@ import { recordAudit } from "../audit";
 import * as repo from "./account.repo";
 
 /** The user-level GoTrue calls the account routes need (publishable key; no admin calls). */
-export type AccountAuth = Pick<AuthClient, "passwordGrant" | "updatePassword" | "logout">;
+export type AccountAuth = Pick<AuthClient, "updatePassword" | "logout">;
 
 /** `GET /v1/me`, built from what the auth pipeline already loaded. No further queries. */
 export function toMeResponse(
@@ -65,42 +63,22 @@ export async function updateLanguage(
 }
 
 /**
- * Steps 2-4 of the change-password flow, all against GoTrue (the DB step is `markPasswordChanged`):
- *  2. verify the current password with a password grant, then discard the session it created;
- *  3. set the new password with the caller's own access token;
- *  4. revoke the caller's other sessions.
- * The caller's mobile comes from the verified membership, never from the request.
+ * Steps 2-3 of the change-password flow, both against GoTrue (the DB step is `markPasswordChanged`):
+ *  2. set the new password with the caller's own access token; GoTrue verifies the current
+ *     password in the same call (one atomic check, no throwaway session);
+ *  3. revoke the caller's other sessions.
  */
 export async function changePasswordInAuth(
   authClient: AccountAuth,
-  input: {
-    mobileE164: string;
-    accessToken: string;
-    body: ChangePasswordRequest;
-    log: FastifyBaseLogger;
-  },
+  input: { accessToken: string; body: ChangePasswordRequest },
 ): Promise<void> {
-  const { body, accessToken, log } = input;
+  const { body, accessToken } = input;
 
   try {
-    const session = await authClient.passwordGrant(
-      loginEmailFor(input.mobileE164),
-      body.currentPassword,
-    );
-    // The grant opened a throwaway session; close it. Best effort: it expires on its own.
-    await authClient.logout(session.accessToken, "local").catch((e) => {
-      log.warn({ code: (e as AuthApiError).code }, "could not close verification session");
-    });
+    await authClient.updatePassword(accessToken, body.newPassword, body.currentPassword);
   } catch (err) {
     throw mapAuthError(err, {
-      invalid_credentials: () => new AppError("current_password_incorrect"),
-    });
-  }
-
-  try {
-    await authClient.updatePassword(accessToken, body.newPassword);
-  } catch (err) {
-    throw mapAuthError(err, {
+      current_password_invalid: () => new AppError("current_password_incorrect"),
       weak_password: () => new AppError("weak_password"),
       same_password: () =>
         new AppError("validation_failed", { detail: "New password must differ" }),
@@ -115,7 +93,7 @@ export async function changePasswordInAuth(
 }
 
 /**
- * Step 5: clear `must_change_password`, revoke access tokens issued so far
+ * Step 4: clear `must_change_password`, revoke access tokens issued so far
  * (`tokens_valid_after = now()`) and audit it, in one transaction.
  *
  * Safe failure mode: if anything before this commit fails after the password was already changed

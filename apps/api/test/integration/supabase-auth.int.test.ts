@@ -37,21 +37,44 @@ describe("supabase-auth against local GoTrue", () => {
   it("updatePassword uses the user's own token; weak and same passwords have stable codes", async () => {
     const u = await user();
     const { accessToken } = await client.passwordGrant(u.email, u.password);
-    await expect(client.updatePassword(accessToken, "alllettersnodigits")).rejects.toMatchObject({
+    await expect(
+      client.updatePassword(accessToken, "alllettersnodigits", u.password),
+    ).rejects.toMatchObject({ code: "weak_password", status: 422 });
+    await expect(client.updatePassword(accessToken, "Short1", u.password)).rejects.toMatchObject({
       code: "weak_password",
-      status: 422,
     });
-    await expect(client.updatePassword(accessToken, "Short1")).rejects.toMatchObject({
-      code: "weak_password",
-    });
-    await expect(client.updatePassword(accessToken, u.password)).rejects.toMatchObject({
+    await expect(client.updatePassword(accessToken, u.password, u.password)).rejects.toMatchObject({
       code: "same_password",
     });
-    await client.updatePassword(accessToken, "Fresh5678xyz");
+    await client.updatePassword(accessToken, "Fresh5678xyz", u.password);
     expect((await client.passwordGrant(u.email, "Fresh5678xyz")).userId).toBe(u.id);
     await expect(client.passwordGrant(u.email, u.password)).rejects.toMatchObject({
       code: "invalid_credentials",
     });
+  });
+  it("GoTrue requires the current password: a bare access token cannot change it (S3)", async () => {
+    const u = await user();
+    const { accessToken } = await client.passwordGrant(u.email, u.password);
+    const direct = (body: object) =>
+      fetch(`${URLS.supabaseUrl}/auth/v1/user`, {
+        method: "PUT",
+        headers: {
+          "content-type": "application/json",
+          apikey: URLS.publishableKey,
+          authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(body),
+      });
+    // straight to GoTrue, as an attacker holding only a stolen access token would
+    const bare = await direct({ password: "Stolen5678xyz" });
+    expect(bare.status).toBe(400);
+    expect(((await bare.json()) as { error_code: string }).error_code).toBe(
+      "current_password_required",
+    );
+    await expect(
+      client.updatePassword(accessToken, "Stolen5678xyz", "Wrong1234xyz"),
+    ).rejects.toMatchObject({ code: "current_password_invalid", status: 400 });
+    expect((await client.passwordGrant(u.email, u.password)).userId).toBe(u.id); // unchanged
   });
   it("logout scope=others revokes the other session's refresh token only", async () => {
     const u = await user();

@@ -70,10 +70,8 @@ export const accountRoutes =
       },
       async (req, reply) => {
         await changePasswordInAuth(deps.auth, {
-          mobileE164: req.auth.user.mobileE164,
           accessToken: req.auth.accessToken,
           body: req.body,
-          log: req.log,
         });
         await markPasswordChanged(req.ctx, req.auth);
         return reply.code(204).send(null);

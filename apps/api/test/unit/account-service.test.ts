@@ -1,5 +1,4 @@
 import { newId, type Role } from "@oneswasth/shared";
-import type { FastifyBaseLogger } from "fastify";
 import { describe, expect, it, vi } from "vitest";
 import { AppError } from "../../src/lib/errors";
 import { AuthApiError } from "../../src/lib/supabase-auth";
@@ -12,77 +11,56 @@ import type { AuthSummary } from "../../src/plugins/auth";
 
 const MOBILE = "+919876543210";
 const body = { currentPassword: "Temp1234abcd", newPassword: "Fresh5678xyz" };
-const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
 
 function fakeAuth(over: Partial<AccountAuth> = {}) {
   const calls: string[] = [];
   const auth: AccountAuth = {
-    passwordGrant: vi.fn(async (email: string, password: string) => {
-      calls.push(`grant:${email}:${password}`);
-      return { accessToken: "throwaway-token", refreshToken: "r", userId: newId() };
-    }),
     logout: vi.fn(async (token: string, scope: string) => {
       calls.push(`logout:${token}:${scope}`);
     }),
-    updatePassword: vi.fn(async (token: string, pw: string) => {
-      calls.push(`update:${token}:${pw}`);
+    updatePassword: vi.fn(async (token: string, pw: string, current: string) => {
+      calls.push(`update:${token}:${pw}:${current}`);
     }),
     ...over,
   };
   return { auth, calls };
 }
-const run = (auth: AccountAuth) =>
-  changePasswordInAuth(auth, { mobileE164: MOBILE, accessToken: "user-token", body, log });
+const run = (auth: AccountAuth) => changePasswordInAuth(auth, { accessToken: "user-token", body });
 const err = (code: string, status: number) => new AuthApiError(code, status, "x");
 
 describe("changePasswordInAuth", () => {
-  it("verifies, discards the check session, updates with the user's token, then revokes others", async () => {
+  it("updates with the user's token and current password (one GoTrue check), then revokes others", async () => {
     const { auth, calls } = fakeAuth();
     await run(auth);
     expect(calls).toEqual([
-      "grant:919876543210@users.oneswasth.internal:Temp1234abcd",
-      "logout:throwaway-token:local",
-      "update:user-token:Fresh5678xyz",
+      "update:user-token:Fresh5678xyz:Temp1234abcd",
       "logout:user-token:others",
     ]);
   });
 
-  it("a wrong current password is 400 current_password_incorrect and nothing is changed", async () => {
+  it("a wrong current password is 400 current_password_incorrect and nothing is revoked", async () => {
     const { auth } = fakeAuth({
-      passwordGrant: vi.fn().mockRejectedValue(err("invalid_credentials", 400)),
+      updatePassword: vi.fn().mockRejectedValue(err("current_password_invalid", 400)),
     });
     await expect(run(auth)).rejects.toMatchObject({
       code: "current_password_incorrect",
       status: 400,
     });
-    expect(auth.updatePassword).not.toHaveBeenCalled();
     expect(auth.logout).not.toHaveBeenCalled();
   });
   it.each([
     ["user_banned", 400, "account_deactivated", 403],
     ["over_request_rate_limit", 429, "rate_limited", 429],
-  ])("a grant failure %s maps to %s", async (code, status, problem, http) => {
-    const { auth } = fakeAuth({ passwordGrant: vi.fn().mockRejectedValue(err(code, status)) });
+  ])("an update failure %s maps to %s", async (code, status, problem, http) => {
+    const { auth } = fakeAuth({ updatePassword: vi.fn().mockRejectedValue(err(code, status)) });
     await expect(run(auth)).rejects.toMatchObject({ code: problem, status: http });
   });
-  it("an unexpected grant failure is rethrown unmapped (becomes a 500)", async () => {
+  it("an unexpected failure is rethrown unmapped (becomes a 500)", async () => {
     const boom = new AuthApiError("network_error", 0, "down");
-    const { auth } = fakeAuth({ passwordGrant: vi.fn().mockRejectedValue(boom) });
+    const { auth } = fakeAuth({ updatePassword: vi.fn().mockRejectedValue(boom) });
     const e = await run(auth).catch((x) => x);
     expect(e).toBe(boom);
     expect(e).not.toBeInstanceOf(AppError);
-  });
-
-  it("closing the verification session is best effort", async () => {
-    const { auth } = fakeAuth();
-    (auth.logout as ReturnType<typeof vi.fn>).mockImplementation(
-      async (_t: string, scope: string) => {
-        if (scope === "local") throw err("session_not_found", 403);
-      },
-    );
-    await expect(run(auth)).resolves.toBeUndefined();
-    expect(auth.updatePassword).toHaveBeenCalled();
-    expect(log.warn).toHaveBeenCalled();
   });
 
   it("weak_password from GoTrue is 422 weak_password; the others are not revoked", async () => {
@@ -111,7 +89,7 @@ describe("changePasswordInAuth", () => {
 
   it("never puts a password in an error it throws", async () => {
     const { auth } = fakeAuth({
-      passwordGrant: vi.fn().mockRejectedValue(err("invalid_credentials", 400)),
+      updatePassword: vi.fn().mockRejectedValue(err("current_password_invalid", 400)),
     });
     const e = (await run(auth).then(
       () => null,

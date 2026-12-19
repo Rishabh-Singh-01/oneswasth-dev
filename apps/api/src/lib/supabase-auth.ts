@@ -99,11 +99,26 @@ export function createAuthClient(cfg: AuthClientConfig) {
       );
       return { accessToken: r.access_token, refreshToken: r.refresh_token, userId: r.user.id };
     },
-    /** Change the password of the user who owns `accessToken`. */
-    async updatePassword(accessToken: string, password: string): Promise<void> {
+    /**
+     * Change the password of the user who owns `accessToken`. GoTrue checks `currentPassword`
+     * itself (`GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD`, the Auth setting
+     * "Require current password when updating"): a wrong one is `current_password_invalid`, a
+     * missing one `current_password_required`. With the setting on, a bare access token cannot
+     * change a password by calling GoTrue directly either.
+     */
+    async updatePassword(
+      accessToken: string,
+      password: string,
+      currentPassword: string,
+    ): Promise<void> {
       await request(
         "/user",
-        { method: "PUT", ...user, bearer: accessToken, body: { password } },
+        {
+          method: "PUT",
+          ...user,
+          bearer: accessToken,
+          body: { password, current_password: currentPassword },
+        },
         null,
       );
     },

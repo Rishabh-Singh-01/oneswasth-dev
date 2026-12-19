@@ -21,7 +21,9 @@ describe("createAuthClient", () => {
       error_code: "weak_password",
       msg: "Password should contain letters and digits",
     });
-    const err = await client.updatePassword("tok", "SuperSecret-pw-1").catch((e) => e);
+    const err = await client
+      .updatePassword("tok", "SuperSecret-pw-1", "Current-pw-2")
+      .catch((e) => e);
     expect(err).toBeInstanceOf(AuthApiError);
     expect(err).toMatchObject({ code: "weak_password", status: 422 });
     expect(JSON.stringify([err.message, err.stack])).not.toContain("SuperSecret-pw-1");
@@ -59,8 +61,13 @@ describe("createAuthClient", () => {
   });
   it("a user call carries the user's own access token as the bearer", async () => {
     const spy = reply(200, {});
-    await client.updatePassword("user-token", "Aa123456");
+    await client.updatePassword("user-token", "Aa123456", "Old123456");
     expect(headersOf(spy, 0).authorization).toBe("Bearer user-token");
+    const init = (spy.mock.calls[0]?.[1] ?? {}) as RequestInit;
+    expect(JSON.parse(String(init.body))).toEqual({
+      password: "Aa123456",
+      current_password: "Old123456",
+    });
   });
   it("refuses admin calls without a secret key (the API process never has one)", async () => {
     const apiOnly = createAuthClient({ url: "http://auth.test", publishableKey: "pk" });
