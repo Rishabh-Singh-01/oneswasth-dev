@@ -7,9 +7,9 @@
 - **All invitations (WhatsApp/email) are out of the MVP.** Accounts are created by the platform admin CLI, so the invitation parts of sections 5 and 6 below and the activation wireframe are not built in the MVP.
 - **Login is the mobile number + password** (not email). The platform admin gives a one-time temporary password and the user must change it at first login. Forgot password = contact support. Email/SMS reset is post-MVP.
 
-Condensed from `Docs/` (PRD, IA, Workflow, MVP Platform Pre-Reqs) and `Designs/wireframe_mvp_v1/`. Read this first; open the source docs only for exact detail. Status: greenfield, no code yet. Next phases: brainstorm → plan → build.
+Condensed from `docs/` (PRD, IA, Workflow, MVP Platform Pre-Reqs) and `Designs/wireframe_mvp_v1/`. Read this first; open the source docs only for exact detail. Status: see `ROADMAP.md`.
 
-**Naming:** "HealthOS" is the **legacy name**; **OneSwasth is the current name**. Use OneSwasth everywhere in code, UI and docs (source docs in `Docs/` still say HealthOS). `Designs/wireframe_mvp_v1/healthos_design_system.md` is a stale duplicate of `oneswasth_design_system.md`; ignore it.
+**Naming:** "HealthOS" is the **legacy name**; **OneSwasth is the current name**. Use OneSwasth everywhere in code, UI and docs (source docs in `docs/` still say HealthOS).
 
 ## 1. What it is
 

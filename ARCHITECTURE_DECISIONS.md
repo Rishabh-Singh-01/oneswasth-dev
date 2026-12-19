@@ -72,7 +72,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 **Bootstrap vs migrations (roles and schemas)**
 
-- **Bootstrap** (`apps/api/db/bootstrap/bootstrap.sql`) is run once per environment as `postgres`, and is idempotent. It creates the `NOLOGIN` roles `app_owner`, `app_api` and `app_worker`, the schemas (`app`, `drizzle`, `pgboss`) with their owners, and the grants lockdown. It contains **no passwords**. Locally `pnpm db:bootstrap` sets dev passwords. On staging and prod you paste the file into the Supabase SQL editor, then set each role's login password separately (see `Docs/runbooks/ENVIRONMENTS.md`).
+- **Bootstrap** (`apps/api/db/bootstrap/bootstrap.sql`) is run once per environment as `postgres`, and is idempotent. It creates the `NOLOGIN` roles `app_owner`, `app_api` and `app_worker`, the schemas (`app`, `drizzle`, `pgboss`) with their owners, and the grants lockdown. It contains **no passwords**. Locally `pnpm db:bootstrap` sets dev passwords. On staging and prod you paste the file into the Supabase SQL editor, then set each role's login password separately (see `docs/runbooks/ENVIRONMENTS.md`).
 - **Migrations** run as `app_owner` and hold only app objects: tables, RLS policies, and the `app.current_clinic_id()` and `app.current_user_id()` helpers (`0000_app_helpers.sql`). They never create roles or touch passwords.
 - The pg-boss schema is owned by bootstrap, so the worker starts with `createSchema: false` and `app_worker` has no database-level `CREATE`.
 
@@ -208,7 +208,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - GitHub secrets for CI.
   - Nothing is committed, and `.env.example` documents the keys.
 
-> **Note (19 Dec 2026):** until P9, `main` deploys to the **staging** environment (Railway `staging` + Cloudflare Pages production branch `main`). The `staging`/`main` split with a prod deploy comes with P9 "Production environment". See `Docs/runbooks/ENVIRONMENTS.md`.
+> **Note (19 Dec 2026):** until P9, `main` deploys to the **staging** environment (Railway `staging` + Cloudflare Pages production branch `main`). The `staging`/`main` split with a prod deploy comes with P9 "Production environment". See `docs/runbooks/ENVIRONMENTS.md`.
 
 ---
 

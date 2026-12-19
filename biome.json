@@ -14,7 +14,7 @@
       "!**/dist",
       "!**/node_modules",
       "!supabase",
-      "!Docs",
+      "!docs",
       "!Designs"
     ]
   },
