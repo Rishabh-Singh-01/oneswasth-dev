@@ -35,6 +35,9 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # CI has no apps/api/.env. The DB passwords are generated fresh on every run (see below).
+    env:
+      APP_ENV: local
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -43,6 +46,22 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Generate per-run DB passwords
+        # Random values, masked in logs, exported to later steps via GITHUB_ENV.
+        # Nothing is hardcoded in the repo, and the throwaway DB is destroyed at the end of the run.
+        run: |
+          owner=$(openssl rand -hex 24)
+          api=$(openssl rand -hex 24)
+          worker=$(openssl rand -hex 24)
+          for pw in "$owner" "$api" "$worker"; do echo "::add-mask::$pw"; done
+          {
+            echo "PW_APP_OWNER=$owner"
+            echo "PW_APP_API=$api"
+            echo "PW_APP_WORKER=$worker"
+            echo "DATABASE_URL_MIGRATE=postgres://app_owner:$owner@127.0.0.1:54322/postgres"
+            echo "DATABASE_URL_API=postgres://app_api:$api@127.0.0.1:54322/postgres"
+            echo "DATABASE_URL_WORKER=postgres://app_worker:$worker@127.0.0.1:54322/postgres"
+          } >> "$GITHUB_ENV"
       - run: pnpm db:start
       - name: Bootstrap and migrate (fresh DB)
         run: |

@@ -3,12 +3,16 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
-/** Local-only dev logins. Must match apps/api/.env.example. Never used outside local. */
-export const DEV_PASSWORDS = {
-  app_owner: "dev_app_owner_pw",
-  app_api: "dev_app_api_pw",
-  app_worker: "dev_app_worker_pw",
-} as const;
+/**
+ * Local-only logins. CI sets PW_APP_OWNER / PW_APP_API / PW_APP_WORKER to fresh random values
+ * on every run. Without them, the local defaults below (matching apps/api/.env.example) are used.
+ * Never used outside local.
+ */
+export const DEV_PASSWORDS: Record<"app_owner" | "app_api" | "app_worker", string> = {
+  app_owner: process.env.PW_APP_OWNER || "dev_app_owner_pw",
+  app_api: process.env.PW_APP_API || "dev_app_api_pw",
+  app_worker: process.env.PW_APP_WORKER || "dev_app_worker_pw",
+};
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const LOCAL_ADMIN_URL =
