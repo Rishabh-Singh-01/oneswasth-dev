@@ -178,6 +178,73 @@ describe("writes", () => {
   });
 });
 
+/** Run as app_api with only the lookup settings (no clinic or user context). */
+const lookup = <T>(
+  g: { code?: string; mobile?: string },
+  fn: (tx: postgres.TransactionSql) => Promise<T>,
+): Promise<T> =>
+  api.begin(async (tx) => {
+    await tx`select set_config('app.lookup_clinic_code', ${g.code ?? ""}, true),
+                    set_config('app.lookup_mobile', ${g.mobile ?? ""}, true)`;
+    return fn(tx) as Promise<T>;
+  }) as Promise<T>;
+
+describe("directory lookup context (platform tooling)", () => {
+  it("a clinic code makes exactly that clinic visible, and nothing else", async () => {
+    await lookup({ code: `rls-a-${run}` }, async (tx) => {
+      expect((await tx`select id from app.clinics`).map((r) => r.id)).toEqual([A.clinic]);
+      expect(await tx`select id from app.users`).toHaveLength(0);
+      expect(await tx`select id from app.clinic_memberships`).toHaveLength(0);
+      expect(await tx`select id from app.audit_events`).toHaveLength(0);
+    });
+  });
+  it("a mobile number makes exactly that user visible, and nothing else", async () => {
+    await lookup({ mobile: mobile(3) }, async (tx) => {
+      expect((await tx`select id from app.users`).map((r) => r.id)).toEqual([B.u1]);
+      expect(await tx`select id from app.clinics`).toHaveLength(0);
+      expect(await tx`select id from app.clinic_memberships`).toHaveLength(0);
+    });
+  });
+  it("unknown values, empty values and partial matches expose nothing", async () => {
+    for (const g of [
+      { code: "nope" },
+      { code: `rls-a-${run}`.slice(0, -1) },
+      { code: "" },
+      { mobile: "+919000000000" },
+      { mobile: "" },
+      {},
+    ]) {
+      await lookup(g, async (tx) => {
+        expect(await tx`select id from app.clinics`).toHaveLength(0);
+        expect(await tx`select id from app.users`).toHaveLength(0);
+      });
+    }
+  });
+  it("is read-only: it grants no insert or update", async () => {
+    await lookup({ code: `rls-a-${run}`, mobile: mobile(1) }, async (tx) => {
+      expect(
+        await tx`update app.clinics set name = 'x' where id = ${A.clinic} returning id`,
+      ).toHaveLength(0);
+      expect(
+        await tx`update app.users set full_name = 'x' where id = ${A.u1} returning id`,
+      ).toHaveLength(0);
+    });
+    await expect(
+      lookup(
+        { code: `rls-a-${run}` },
+        (tx) =>
+          tx`insert into app.clinic_memberships (id, clinic_id, user_id, role) values (${newId()}, ${A.clinic}, ${A.u2}, 'owner')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+  it("combines with a user-only context to read that user's memberships and clinic", async () => {
+    await as({ user: A.u1 }, async (tx) => {
+      await tx`select set_config('app.lookup_mobile', ${mobile(1)}, true)`;
+      expect((await tx`select id from app.clinic_memberships`).map((r) => r.id)).toEqual([A.m1]);
+    });
+  });
+});
+
 describe("append-only and no hard deletes", () => {
   it("UPDATE and DELETE on audit_events are permission denied", async () => {
     await expect(

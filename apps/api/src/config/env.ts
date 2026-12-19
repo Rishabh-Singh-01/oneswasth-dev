@@ -53,6 +53,7 @@ const cliSchema = base.extend({
 const workerSchema = base.extend({ DATABASE_URL_WORKER: dbUrl });
 const migrateSchema = base.extend({ DATABASE_URL_MIGRATE: dbUrl });
 
+export type CliEnv = ReturnType<typeof loadCliEnv>;
 export type ApiEnv = ReturnType<typeof withVersion<z.infer<typeof apiSchema>>>;
 
 function withVersion<

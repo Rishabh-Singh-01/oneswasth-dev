@@ -4,9 +4,9 @@ module.exports = {
     {
       name: "no-db-client-outside-db",
       comment:
-        "Only src/db/** and src/app.ts (init/close) may import the raw db client. Everything else uses withClinicTx or db/health.ts.",
+        "Only src/db/**, src/app.ts and src/cli/** (initDb/closeDb only) may import the raw db client. Everything else uses withClinicTx or db/health.ts.",
       severity: "error",
-      from: { path: "^apps/api/src/", pathNot: "^apps/api/src/(db/|app\\.ts$)" },
+      from: { path: "^apps/api/src/", pathNot: "^apps/api/src/(db/|cli/|app\\.ts$)" },
       to: { path: "^apps/api/src/db/client\\.ts$" },
     },
     {

@@ -59,6 +59,10 @@ export function rawSeed() {
       await admin`insert into app.clinic_memberships (id, clinic_id, user_id, role, status)
         values (${newId()}, ${clinicId}, ${userId}, ${role}, ${status})`;
     },
+    /** Register rows created through the app (platform services) so `cleanup` removes them too. */
+    track(kind: "clinic" | "user", id: string) {
+      (kind === "clinic" ? ids.clinics : ids.users).push(id);
+    },
     async cleanup() {
       if (ids.clinics.length) {
         await admin`delete from app.audit_events where clinic_id in ${admin(ids.clinics)}`;

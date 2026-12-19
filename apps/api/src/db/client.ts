@@ -3,7 +3,8 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 /**
- * ONLY importable from src/db/** and src/app.ts (enforced by depcruise: no-db-client-outside-db).
+ * ONLY importable from src/db/**, src/app.ts and src/cli/** (the CLI only calls initDb/closeDb;
+ * enforced by depcruise: no-db-client-outside-db).
  * Everything else (routes, services, plugins) uses `withClinicTx` or `db/health.ts`.
  */
 type Sql = ReturnType<typeof postgres>;
