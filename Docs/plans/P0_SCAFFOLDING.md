@@ -1,6 +1,6 @@
 # OneSwasth — P0 scaffolding plan
 
-> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** 🟡 in progress (WP1–WP8 committed; CI on GitHub unconfirmed; WP9 next)
+> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** 🟡 in progress (WP1–WP8 done; CI green on GitHub; WP9 code and Supabase staging done, Railway and Cloudflare deploy deferred)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR), `DATA_MODEL.md`, `PROJECT_SUMMARY.md` §4 (frozen invariants), `Designs/wireframe_mvp_v1/oneswasth_design_system.md`.
 > **Exit (from ROADMAP):** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into the ADR.
 
@@ -294,6 +294,8 @@
 - **Accept:** both jobs are green on the first PR. The user then enables branch protection on `main`, with both checks required.
 
 ### WP9 — Cloud environments & first staging deploy (≈1 d, mostly the user's dashboard work)
+> **Status (19 Dec 2026):** 🟡 code ready, Supabase staging verified, Railway and Cloudflare deploy deferred. See "Implementation notes".
+
 **Branch model for now:** `main` deploys to **staging**. The `staging`/`main` split with a prod deploy comes in P9 with "Production environment". Write this into ADR §10 as a dated note.
 
 **Claude prepares (code):**
@@ -400,6 +402,15 @@ _Record deviations from this plan here during implementation._
 - **WP8:** `.github/workflows/ci.yml` (jobs `checks` and `integration`, as in the spec) and `.github/dependabot.yml` (npm weekly with minor and patch grouped, github-actions monthly) are committed.
   - Local verification on 19 Dec 2026: `lint`, `typecheck`, `depcruise`, `test` (23 tests) and `check:drift` pass. `test:int` was run later with Docker and local Supabase, and it passes (see the integration fix below).
   - **First CI run failed in `integration`:** `db:migrate` exited because CI has no `apps/api/.env`, so `APP_ENV` and `DATABASE_URL_MIGRATE` were unset. Fixed in `ci.yml`: a step generates random DB passwords on every run (masked, passed to later steps via `GITHUB_ENV`). `db-bootstrap.ts` reads them from `PW_APP_OWNER` / `PW_APP_API` / `PW_APP_WORKER`, and falls back to the local dev values when they are unset. No password is hardcoded in the workflow. Reproduced locally with no env overrides from `.env`: bootstrap and migrate ran twice, and `test:int` passed (16 tests).
-  - **Not yet confirmed:** both CI jobs on GitHub. The WP8 commit went straight to `main`, not through a PR, so the spec's "green on the first PR" step has not happened. The first run should be on the `main` push or a new PR. Check the Actions tab.
+  - **CI green on GitHub:** both jobs passed on the fix PR (`fix/ci-integration-env`). The WP8 acceptance step is met. Branch protection on `main` requires both checks.
   - **History rewrite (19 Dec):** the Claude co-author trailers were removed from `109b5c7`, `c5a889b` and `697758b`, and `main` was force-pushed (`697758b` → `751b6ee`). The three Dependabot branches created from the old `main` were deleted.
   - **Dependabot:** its first run (19 Dec, 07:40 UTC) proposed three major bumps: `actions/checkout` 4 → 7, `actions/setup-node` 4 → 7, `pnpm/action-setup` 4 → 6. They were closed by deleting the branches. The workflows still pin `@v4`. Decide whether to ignore semver-major updates or to take the bumps one at a time, each checked against CI.
+- **WP9 (partial, 19 Dec 2026):**
+  - **Committed:** `apps/api/railway.api.json` and `railway.worker.json`, both `.env.example` files, and `Docs/runbooks/ENVIRONMENTS.md` (the plan said `docs/runbooks/`, but the repo folder is `Docs/`). The ADR §10 branch-model note is written. `VITE_SUPABASE_ANON_KEY` and `VITE_APP_ENV` were added to the web env typings.
+  - **Supabase staging verified from a laptop** (session pooler, port 5432), using a temporary gitignored env file that was then deleted:
+    - `cli db:ping` as `app_api.<ref>` connected (PostgreSQL 17.12), so Supavisor accepts the custom role names.
+    - `migrate` as `app_owner.<ref>` applied the migrations.
+    - The worker as `app_worker.<ref>` started, logged the heartbeat and shut down cleanly on SIGTERM, so pg-boss works in session-pooler mode.
+  - **Gotcha hit twice:** a wrong role in a connection URL. First `DATABASE_URL_MIGRATE` connected as `app_worker` (`permission denied for database postgres` on `CREATE SCHEMA drizzle`). Then `DATABASE_URL_WORKER` had the wrong role (`permission denied for schema pgboss`). Each URL needs its own role and password. The runbook now says so.
+  - **Deferred:** the Supabase prod project, the Railway project (`api` and `worker`), Cloudflare Pages, the `CORS_*` variables and the WP9 accept checks (Pages shows hello from Railway, `/health` through the pooler, worker heartbeat in Railway logs). Do the deploy before P1 login work finishes, and no later than P2.
+  - **Not yet confirmed on staging:** the Supabase Auth settings (sign-ups off, email confirmations off, asymmetric JWT keys) and that `app` is not exposed in the Data API. Check them in the dashboard.

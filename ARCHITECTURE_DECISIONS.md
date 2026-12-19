@@ -200,6 +200,8 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - GitHub secrets for CI.
   - Nothing is committed, and `.env.example` documents the keys.
 
+> **Note (19 Dec 2026):** until P9, `main` deploys to the **staging** environment (Railway `staging` + Cloudflare Pages production branch `main`). The `staging`/`main` split with a prod deploy comes with P9 "Production environment". See `Docs/runbooks/ENVIRONMENTS.md`.
+
 ---
 
 ## 11. Testing strategy

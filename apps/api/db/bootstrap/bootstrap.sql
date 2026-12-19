@@ -1,7 +1,7 @@
 -- OneSwasth DB bootstrap. Run as `postgres`, once per environment. Fully idempotent.
 --   local:   `pnpm db:bootstrap` (also sets dev login passwords)
 --   staging/prod: paste into the Supabase SQL editor, then run the three ALTER ROLE ... LOGIN
---   PASSWORD statements from docs/runbooks/ENVIRONMENTS.md. NO passwords live in this file.
+--   PASSWORD statements from Docs/runbooks/ENVIRONMENTS.md. NO passwords live in this file.
 
 -- 1. Roles (NOLOGIN here; login + password are granted out-of-band) -------------------------
 DO $$
