@@ -1,0 +1,241 @@
+import { fileURLToPath } from "node:url";
+import { newId } from "@oneswasth/shared";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { bootstrapLocal } from "../../scripts/lib/local-db";
+import { URLS } from "./env";
+
+const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => {} });
+const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} }); // superuser: seeds + cleans
+
+type Ctx = { clinic?: string; user?: string };
+/** Run `fn` as app_api with transaction-local context, like withClinicTx does. */
+const as = <T>(ctx: Ctx, fn: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> =>
+  api.begin(async (tx) => {
+    await tx`select set_config('app.clinic_id', ${ctx.clinic ?? ""}, true),
+                    set_config('app.user_id', ${ctx.user ?? ""}, true)`;
+    return fn(tx) as Promise<T>;
+  }) as Promise<T>;
+
+const run = Math.floor(Math.random() * 1e8)
+  .toString()
+  .padStart(8, "0");
+const A = { clinic: newId(), u1: newId(), u2: newId(), m1: newId(), m2: newId() };
+const B = { clinic: newId(), u1: newId(), m1: newId() };
+const mobile = (n: number) => `+919${run}${n}`;
+const auditA = newId();
+const auditB = newId();
+const auditPlatform = newId();
+
+beforeAll(async () => {
+  await admin`insert into app.clinics (id, code, name) values
+    (${A.clinic}, ${`rls-a-${run}`}, 'Clinic A'), (${B.clinic}, ${`rls-b-${run}`}, 'Clinic B')`;
+  await admin`insert into app.users (id, full_name, mobile_e164) values
+    (${A.u1}, 'A One', ${mobile(1)}), (${A.u2}, 'A Two', ${mobile(2)}), (${B.u1}, 'B One', ${mobile(3)})`;
+  await admin`insert into app.clinic_memberships (id, clinic_id, user_id, role) values
+    (${A.m1}, ${A.clinic}, ${A.u1}, 'owner'), (${A.m2}, ${A.clinic}, ${A.u2}, 'doctor'),
+    (${B.m1}, ${B.clinic}, ${B.u1}, 'receptionist')`;
+  await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id) values
+    (${auditA}, ${A.clinic}, 'system', 't', 'clinic', ${A.clinic}),
+    (${auditB}, ${B.clinic}, 'system', 't', 'clinic', ${B.clinic}),
+    (${auditPlatform}, null, 'platform_admin', 't', 'clinic', ${A.clinic})`;
+});
+
+afterAll(async () => {
+  const ids = [A.clinic, B.clinic];
+  await admin`delete from app.audit_events where id in (${auditA}, ${auditB}, ${auditPlatform}) or clinic_id in ${admin(ids)}`;
+  await admin`delete from app.clinic_memberships where clinic_id in ${admin(ids)}`;
+  await admin`delete from app.users where id in ${admin([A.u1, A.u2, B.u1])}`;
+  await admin`delete from app.clinics where id in ${admin(ids)}`;
+  await Promise.all([api.end({ timeout: 2 }), admin.end({ timeout: 2 })]);
+});
+
+const tables = ["clinics", "users", "clinic_memberships", "audit_events"] as const;
+describe("no context", () => {
+  it.each(tables)("%s returns 0 rows", async (t) => {
+    expect(await api.unsafe(`select * from app.${t}`)).toHaveLength(0);
+  });
+});
+
+describe("user-only context (the auth lookup)", () => {
+  it("sees the user's own row, memberships and clinic, and nothing of another clinic", async () => {
+    await as({ user: A.u1 }, async (tx) => {
+      expect((await tx`select id from app.users`).map((r) => r.id)).toEqual([A.u1]);
+      expect((await tx`select id from app.clinic_memberships`).map((r) => r.id)).toEqual([A.m1]);
+      expect((await tx`select id from app.clinics`).map((r) => r.id)).toEqual([A.clinic]);
+      expect(await tx`select id from app.audit_events`).toHaveLength(0);
+    });
+  });
+  it("a user of clinic B never sees clinic A", async () => {
+    await as({ user: B.u1 }, async (tx) => {
+      expect((await tx`select id from app.clinics`).map((r) => r.id)).toEqual([B.clinic]);
+      expect((await tx`select id from app.users`).map((r) => r.id)).toEqual([B.u1]);
+    });
+  });
+});
+
+describe("clinic context", () => {
+  it("sees only that clinic's members, memberships and audit rows", async () => {
+    await as({ clinic: A.clinic }, async (tx) => {
+      const users = await tx`select id from app.users`;
+      expect(users.map((r) => r.id).sort()).toEqual([A.u1, A.u2].sort());
+      expect((await tx`select id from app.clinics`).map((r) => r.id)).toEqual([A.clinic]);
+      expect((await tx`select id from app.clinic_memberships`).map((r) => r.id).sort()).toEqual(
+        [A.m1, A.m2].sort(),
+      );
+      // platform-level (NULL clinic) audit rows are never visible to a tenant
+      expect((await tx`select id from app.audit_events`).map((r) => r.id)).toEqual([auditA]);
+    });
+  });
+  it("does not see another clinic's rows even when asked by id", async () => {
+    await as({ clinic: A.clinic }, async (tx) => {
+      expect(await tx`select id from app.clinics where id = ${B.clinic}`).toHaveLength(0);
+      expect(await tx`select id from app.users where id = ${B.u1}`).toHaveLength(0);
+      expect(await tx`select id from app.clinic_memberships where id = ${B.m1}`).toHaveLength(0);
+    });
+  });
+});
+
+describe("writes", () => {
+  it("cannot insert a membership, clinic or audit row for another clinic (WITH CHECK)", async () => {
+    const insertMembership = as(
+      { clinic: A.clinic },
+      (tx) =>
+        tx`insert into app.clinic_memberships (id, clinic_id, user_id, role)
+         values (${newId()}, ${B.clinic}, ${A.u2}, 'owner')`,
+    );
+    await expect(insertMembership).rejects.toThrow(/row-level security/);
+    const insertClinic = as(
+      { clinic: A.clinic },
+      (tx) =>
+        tx`insert into app.clinics (id, code, name) values (${newId()}, ${`rls-x-${run}`}, 'X')`,
+    );
+    await expect(insertClinic).rejects.toThrow(/row-level security/);
+    const insertAudit = as(
+      { clinic: A.clinic },
+      (tx) =>
+        tx`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id)
+         values (${newId()}, ${B.clinic}, 'user', 't', 'clinic', ${B.clinic})`,
+    );
+    await expect(insertAudit).rejects.toThrow(/row-level security/);
+  });
+  it("a user can only insert their own users row", async () => {
+    const other = as(
+      { clinic: A.clinic, user: A.u1 },
+      (tx) =>
+        tx`insert into app.users (id, full_name, mobile_e164)
+         values (${newId()}, 'Mallory', ${mobile(9)})`,
+    );
+    await expect(other).rejects.toThrow(/row-level security/);
+  });
+  it("UPDATE of another clinic's or user's row matches nothing", async () => {
+    await as({ clinic: A.clinic, user: A.u1 }, async (tx) => {
+      expect(
+        await tx`update app.clinics set name = 'hacked' where id = ${B.clinic} returning id`,
+      ).toHaveLength(0);
+      expect(
+        await tx`update app.clinic_memberships set status = 'deactivated' where id = ${B.m1} returning id`,
+      ).toHaveLength(0);
+      // users UPDATE is own-row only (P2 widens it for owners)
+      expect(
+        await tx`update app.users set full_name = 'x' where id = ${A.u2} returning id`,
+      ).toHaveLength(0);
+      expect(
+        await tx`update app.users set full_name = 'A One!' where id = ${A.u1} returning id`,
+      ).toHaveLength(1);
+    });
+    const [b] = await admin`select name from app.clinics where id = ${B.clinic}`;
+    expect(b?.name).toBe("Clinic B");
+  });
+  it("cannot move a row into another clinic with UPDATE (WITH CHECK)", async () => {
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) => tx`update app.clinic_memberships set clinic_id = ${B.clinic} where id = ${A.m2}`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+  it("platform-level audit rows (NULL clinic) are writable only without a clinic context", async () => {
+    await as(
+      {},
+      (tx) =>
+        tx`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id)
+         values (${newId()}, null, 'system', 't', 'clinic', ${A.clinic})`,
+    );
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) =>
+          tx`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id)
+           values (${newId()}, null, 'system', 't', 'clinic', ${A.clinic})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await admin`delete from app.audit_events where clinic_id is null and entity_id = ${A.clinic}`;
+    await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id)
+      values (${auditPlatform}, null, 'platform_admin', 't', 'clinic', ${A.clinic})`;
+  });
+});
+
+describe("append-only and no hard deletes", () => {
+  it("UPDATE and DELETE on audit_events are permission denied", async () => {
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) => tx`update app.audit_events set action = 'x' where id = ${auditA}`,
+      ),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      as({ clinic: A.clinic }, (tx) => tx`delete from app.audit_events where id = ${auditA}`),
+    ).rejects.toThrow(/permission denied/);
+    await expect(api`truncate app.audit_events`).rejects.toThrow(/permission denied/);
+  });
+  it.each(["clinics", "users", "clinic_memberships"])(
+    "DELETE on %s is permission denied",
+    async (t) => {
+      await expect(api.unsafe(`delete from app.${t}`)).rejects.toThrow(/permission denied/);
+      await expect(api.unsafe(`truncate app.${t}`)).rejects.toThrow(/permission denied/);
+    },
+  );
+});
+
+describe("lockdown", () => {
+  it.each(["anon", "authenticated"])("%s is denied on every platform table", async (role) => {
+    for (const t of tables) {
+      await expect(
+        admin.begin(async (tx) => {
+          await tx.unsafe(`set local role ${role}`);
+          await tx.unsafe(`select * from app.${t}`);
+        }),
+      ).rejects.toThrow(/permission denied/);
+    }
+  });
+  it("RLS is enabled and forced on all four tables", async () => {
+    const rows = await admin`select relname, relrowsecurity, relforcerowsecurity from pg_class
+      where relnamespace = 'app'::regnamespace and relname in ${admin([...tables])}`;
+    expect(rows).toHaveLength(4);
+    for (const r of rows)
+      expect([r.relname, r.relrowsecurity, r.relforcerowsecurity]).toEqual([r.relname, true, true]);
+  });
+});
+
+describe("idempotency", () => {
+  it("bootstrap and migrate can run twice without error or drift", async () => {
+    await bootstrapLocal(admin);
+    await bootstrapLocal(admin);
+    const owner = postgres(URLS.owner, { max: 1, prepare: false, onnotice: () => {} });
+    try {
+      for (let i = 0; i < 2; i++) {
+        await migrate(drizzle(owner), {
+          migrationsFolder: fileURLToPath(new URL("../../db/migrations", import.meta.url)),
+          migrationsSchema: "drizzle",
+        });
+      }
+    } finally {
+      await owner.end({ timeout: 2 });
+    }
+    // still locked down afterwards
+    expect(await api`select * from app.users`).toHaveLength(0);
+  });
+});

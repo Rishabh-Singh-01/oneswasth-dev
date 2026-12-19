@@ -8,6 +8,20 @@
       "when": 1797619330461,
       "tag": "0000_app_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797688564003,
+      "tag": "0001_platform_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797688570710,
+      "tag": "0002_platform_rls",
+      "breakpoints": true
     }
   ]
 }

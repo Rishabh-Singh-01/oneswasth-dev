@@ -21,7 +21,7 @@
 |---|---|
 | **Multiple roles in one clinic** | **Any combination is supported.** A user can hold several memberships (one per role) **in one clinic**. The MVP allowlist (`ALLOWED_ROLE_SETS`) is the single roles plus **owner + doctor**, and the CLI rejects role sets outside it. Extending the list is a shared-code change only. The API checks "has any of these roles". The rail shows the doctor section, then an owner "Clinic setup" section. One clinic per user still holds. |
 | **Session policy** | A Supabase access token (1h) with refresh, plus a **client-side idle timeout of 2 hours**. Activity is user input or a user-triggered API call. Background polling and realtime don't count. There is **no absolute cap** in the MVP. It signs out and shows the "session expired" login state. Logout always clears the TanStack cache and app storage. |
-| **Acting role on writes** | **Open, proposed.** The client sends the role it is acting as, the server checks it is one of the user's active roles, and the audit event records it. Decide before WP4. |
+| **Acting role on writes** | **Decided 19 Dec 2026: not in the MVP.** The client sends no acting role. Authorization is "has any of these roles" and the audit row stores the full `actor_roles[]`. If a feature later needs the capacity, the server derives it from the route (intersection of `access.roles` and held roles). |
 | **Cloud deploy** (Railway, Cloudflare Pages, Supabase prod) | **Still deferred.** P1 code doesn't need staging. The ROADMAP deadline moves from "before P1 login work finishes" to **"before P4"**, because M2's exit runs on staging. The M1 "deployed app" part becomes local + CI. |
 | **Playwright E2E** | **Deferred** (P4 at the earliest). The **API integration tests stay** and grow (pipeline, roles, cross-tenant), as CLAUDE.md requires. |
 
@@ -537,7 +537,15 @@ Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it 
 - **Hindi in `auth`, `nav` and `profile` is a draft: native review in P9.** The `errors` additions are drafts too.
 - Test counts after WP1: 7 files / 62 unit tests (baseline 6 / 24). `openapi.json` is unchanged, because `ProblemCode` is not part of the schema.
 
+### WP2 notes
+
+- `0001_platform_core.sql` is drizzle-generated with **one hand edit**: the leading `CREATE SCHEMA "app"` is removed (bootstrap owns the schema). Re-apply that edit if the file is ever regenerated. `0002_platform_rls.sql` is custom.
+- Schema files: `schema/app.ts` holds `pgSchema("app")` (moved out of `index.ts` to avoid a circular import). The Postgres enums are built from the shared Zod enums, so `Role` and `Language` cannot drift.
+- Policies are scoped `TO app_api, app_worker`, so no other role gets a policy. `TRUNCATE` is also revoked (it is not in the default grants, so this is belt and braces).
+- **RLS side-effect for WP5:** a CLI call under clinic X's context cannot see another clinic's `users` or memberships. The "friendly" pre-checks in `createUser` (existing mobile) and `addRole` (no active membership in another clinic) therefore **cannot rely on a plain SELECT**. The DB unique constraint on `users.mobile_e164` still fires across clinics, so `createUser` must map that unique violation to a clean "mobile already registered" error. `addRole` runs its lookup in a user-only context (`withAdminTx({ clinicId: <target>, userId })` sees the user's own memberships through `memberships_select`), which does cover other clinics for that user.
+- Tests: `platform-rls.int.test.ts` (21 cases). Integration total 37 (baseline 16). `db:reset` from scratch, then bootstrap and migrate twice, all pass.
+
 ### Deviations and open items
 
-- **Memory vs plan on the idle limit:** the auto-memory note says 8h, this plan says 2h. The plan is used (it is the later and more detailed record). Confirm with the user.
-- **Acting role on writes** is still open (§1). Decide before WP4.
+- **Idle limit:** the user confirmed **2h** (the auto-memory note that said 8h was stale).
+- **Acting role on writes:** decided, none in the MVP (see §1).
