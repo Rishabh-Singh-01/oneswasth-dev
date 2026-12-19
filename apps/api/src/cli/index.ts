@@ -1,6 +1,11 @@
 import { Command, Option } from "commander";
 import postgres from "postgres";
-import { loadApiEnv, loadMigrateEnv, loadWorkerEnv } from "../config/env";
+import { z } from "zod";
+import { loadMigrateEnv, loadWorkerEnv } from "../config/env";
+
+/** `db:ping` needs only a DB URL, not the Supabase settings the other loaders require. */
+const dbUrlOnly = (key: "DATABASE_URL_API"): string =>
+  z.object({ [key]: z.string().min(1) }).parse(process.env)[key] as string;
 
 const program = new Command().name("oneswasth").description("OneSwasth admin CLI");
 
@@ -18,7 +23,7 @@ program
         ? loadWorkerEnv().DATABASE_URL_WORKER
         : opts.as === "migrate"
           ? loadMigrateEnv().DATABASE_URL_MIGRATE
-          : loadApiEnv().DATABASE_URL_API;
+          : dbUrlOnly("DATABASE_URL_API");
     const sql = postgres(url, { max: 1, prepare: false });
     try {
       const [row] = await sql<{ role: string; version: string }[]>`

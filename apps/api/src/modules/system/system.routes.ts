@@ -3,6 +3,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { ApiEnv } from "../../config/env";
 import { pingDb } from "../../db/health";
+import { publicAccess } from "../../plugins/auth";
 
 const HealthResponse = z.object({
   status: z.enum(["ok", "degraded"]),
@@ -35,9 +36,13 @@ export const healthRoutes =
 export const helloRoutes =
   (env: ApiEnv): FastifyPluginAsyncZod =>
   async (app) => {
-    app.get("/hello", { schema: { response: { 200: HelloResponse } } }, async () => ({
-      message: "Hello from OneSwasth",
-      env: env.APP_ENV,
-      version: env.version,
-    }));
+    app.get(
+      "/hello",
+      { config: { access: publicAccess }, schema: { response: { 200: HelloResponse } } },
+      async () => ({
+        message: "Hello from OneSwasth",
+        env: env.APP_ENV,
+        version: env.version,
+      }),
+    );
   };

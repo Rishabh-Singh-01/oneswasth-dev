@@ -12,6 +12,8 @@ export function rawSeed() {
     .toString()
     .padStart(6, "0");
   let seq = 0;
+  let mobileSeq = 0;
+  const mobiles = new Map<string, string>();
   const ids = { clinics: [] as string[], users: [] as string[] };
 
   return {
@@ -25,16 +27,29 @@ export function rawSeed() {
       ids.clinics.push(id);
       return id;
     },
-    async user(over: { status?: "active" | "deactivated"; mustChange?: boolean } = {}) {
-      const id = newId();
+    async user(
+      over: {
+        id?: string;
+        mobile?: string;
+        status?: "active" | "deactivated";
+        mustChange?: boolean;
+      } = {},
+    ) {
+      const id = over.id ?? newId();
       const n = ++seq;
       const deactivated = over.status === "deactivated";
+      const mobile = over.mobile ?? `+919${run}${String(n).padStart(3, "0")}`;
       await admin`insert into app.users (id, full_name, mobile_e164, status, deactivated_at, must_change_password)
-        values (${id}, ${`User ${n}`}, ${`+919${run}${String(n).padStart(3, "0")}`}, ${over.status ?? "active"},
+        values (${id}, ${`User ${n}`}, ${mobile}, ${over.status ?? "active"},
                 ${deactivated ? new Date() : null}, ${over.mustChange ?? false})`;
       ids.users.push(id);
+      mobiles.set(id, mobile);
       return id;
     },
+    /** The E.164 number given to a seeded user. */
+    mobile: (userId: string) => mobiles.get(userId) as string,
+    /** The next unused mobile, for creating the auth user before its app row. */
+    nextMobile: () => `+919${run}${String(++mobileSeq + 500).padStart(3, "0")}`,
     async member(
       clinicId: string,
       userId: string,

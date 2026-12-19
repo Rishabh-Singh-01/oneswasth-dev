@@ -555,6 +555,19 @@ Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it 
 - `test/integration/helpers/raw-seed.ts` is a superuser seeding helper for WP3 tests. WP9's fixtures (built on the platform services) replace it.
 - Counts after WP3: 68 unit tests (8 files), 51 integration tests (7 files).
 
+### WP4 notes
+
+- **Names:** env is `SUPABASE_PUBLISHABLE_KEY` (API) and `SUPABASE_SECRET_KEY` (CLI only), per the WP0 decision. `loadApiEnv` now requires `SUPABASE_URL` and the publishable key. `loadCliEnv` is new (`DATABASE_URL_API`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`). The API's env schema does not accept the secret key at all. `db:ping` no longer goes through `loadApiEnv` (it only needs a DB URL, so it keeps working without Supabase settings).
+- **`jose@6.3.1`** added to `apps/api` (algorithms `ES256`/`RS256`, audience `authenticated`, issuer `{SUPABASE_URL}/auth/v1`, `sub` must be a UUID). The verifier takes injectable `keys` for unit tests.
+- **Route guard:** implemented as an `onRoute` hook in `plugins/auth.ts` that (a) throws at boot for a `/v1` route without `config.access` and (b) appends the pipeline as that route's own `onRequest` hook. Public routes get no hook. Helpers: `publicAccess`, `anyRole`, `requireRole(...roles)`. `buildApp(env, overrides)` accepts `{ verifier, loadAuth }` for tests.
+- **Check order inside step 2:** unknown user -> `forbidden`; **deactivated -> `account_deactivated` before the membership check** (a deactivated user has no active membership); no clinic or no roles -> `forbidden`; then must-change. Suspension wins over inactive when both apply (`access: "suspended"`).
+- **Rate limiting vs auth:** the global `@fastify/rate-limit` hook runs before route-level `onRequest`, so the pipeline has not run yet at that point. WP6's per-user limit (5/min on the password route) must key on the verified user, so it should use rate-limit's `preHandler` hook option (or a `keyGenerator` that reads `req.auth` after the pipeline). Decide in WP6.
+- **JWKS outage:** a failure to fetch the JWKS surfaces as 401 (the verifier throws). Acceptable for now. Revisit at deploy time (a 503 with an alert may be better).
+- **Tests:** `jwt.test.ts` (verifier, incl. `alg: none` and an HS256 algorithm-confusion attempt), `auth-pipeline.test.ts` (steps and ordering with a stubbed `loadAuthContext`), and `auth-pipeline.int.test.ts` on real GoTrue tokens (incl. "deactivated in the DB only, JWT still valid", must-change, inactive/suspended, reinstate restoring access, ordering). A mutation check (disabling the deactivated check) fails two unit and two integration tests. Counts after WP4: **102 unit (10 files), 67 integration (8 files)**.
+- **Test helpers:** `helpers/gotrue.ts` (create, sign in, delete a GoTrue user) is a stopgap; WP5/WP9 replace it. Local GoTrue limits sign-ins to about 30 per 5 minutes per IP, and this file uses about 13 now. WP9's per-file token cache matters once more suites sign in.
+- **Local Node:** this machine has Node 22.14 while the repo pins Node 24 (`.node-version`; pnpm runs the code on its own Node 24 runtime). `pnpm add` re-resolves with the system Node and `engine-strict` rejected `tsup`'s range, so `jose` was added with `--config.engine-strict=false` for that one command. No repo config changed; CI (Node 24) installs from the lockfile.
+- `apps/api/.env` (gitignored) got `SUPABASE_PUBLISHABLE_KEY` appended so `pnpm dev` still boots.
+
 ### Deviations and open items
 
 - **Idle limit:** the user confirmed **2h** (the auto-memory note that said 8h was stale).

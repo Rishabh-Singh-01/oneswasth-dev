@@ -10,6 +10,9 @@ const redactPaths = [
   "*.mobile",
   "*.mobileNumber",
   "*.notes",
+  "*.password",
+  "*.currentPassword",
+  "*.newPassword",
 ];
 
 export function loggerOptions(level: string) {

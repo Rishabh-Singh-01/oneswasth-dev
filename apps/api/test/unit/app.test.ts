@@ -13,6 +13,8 @@ beforeAll(async () => {
     LOG_LEVEL: "silent",
     // Unreachable on purpose: unit tests must not need a DB.
     DATABASE_URL_API: "postgres://x:x@127.0.0.1:1/x",
+    SUPABASE_URL: "http://127.0.0.1:1",
+    SUPABASE_PUBLISHABLE_KEY: "unit-test-key",
     GIT_SHA: "abc123",
   });
   app = await buildApp(env);

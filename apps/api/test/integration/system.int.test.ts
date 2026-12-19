@@ -13,6 +13,8 @@ beforeAll(async () => {
       APP_ENV: "local",
       LOG_LEVEL: "silent",
       DATABASE_URL_API: URLS.api,
+      SUPABASE_URL: URLS.supabaseUrl,
+      SUPABASE_PUBLISHABLE_KEY: "int-test-key",
       GIT_SHA: "int-test",
     }),
   );
