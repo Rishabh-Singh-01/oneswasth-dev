@@ -23,3 +23,11 @@ export const isAllowedRoleSet = (roles: readonly Role[]): boolean => allowedKeys
 /** True when the user holds at least one of the allowed roles. */
 export const hasAnyRole = (held: readonly Role[], allowed: readonly Role[]): boolean =>
   allowed.some((r) => held.includes(r));
+
+const ROLE_ORDER: readonly Role[] = ["owner", "doctor", "receptionist"];
+
+/** Display order: owner, doctor, receptionist. Returns a new array. Sorts `items` by `roleOf`. */
+export const sortRoles = <T = Role>(
+  items: readonly T[],
+  roleOf: (item: T) => Role = (item) => item as Role,
+): T[] => [...items].sort((a, b) => ROLE_ORDER.indexOf(roleOf(a)) - ROLE_ORDER.indexOf(roleOf(b)));

@@ -1,3 +1,4 @@
+import { formatIndianMobile } from "@oneswasth/shared";
 import { languages } from "@oneswasth/shared/i18n";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,10 +10,6 @@ import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { logout } from "../lib/query-client";
 import { ChangePasswordForm } from "./auth/ChangePasswordPage";
-
-/** `+919876543210` -> `+91 98765 43210` */
-const formatMobile = (e164: string): string =>
-  `${e164.slice(0, 3)} ${e164.slice(3, 8)} ${e164.slice(8)}`;
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation(["profile", "nav", "auth", "common"]);
@@ -35,7 +32,7 @@ export function ProfilePage() {
             <dt className="text-on-surface-variant">{t("profile:fullName")}</dt>
             <dd>{me.user.fullName}</dd>
             <dt className="text-on-surface-variant">{t("profile:mobile")}</dt>
-            <dd className="font-mono text-mono-sm">{formatMobile(me.user.mobileE164)}</dd>
+            <dd className="font-mono text-mono-sm">{formatIndianMobile(me.user.mobileE164)}</dd>
             {me.user.email ? (
               <>
                 <dt className="text-on-surface-variant">{t("profile:email")}</dt>

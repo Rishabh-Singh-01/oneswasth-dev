@@ -4,6 +4,7 @@ import {
   loginEmailFor,
   type MeResponse,
   type Role,
+  sortRoles,
 } from "@oneswasth/shared";
 import type { FastifyBaseLogger } from "fastify";
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
@@ -16,8 +17,6 @@ import * as repo from "./account.repo";
 /** The user-level GoTrue calls the account routes need (publishable key; no admin calls). */
 export type AccountAuth = Pick<AuthClient, "passwordGrant" | "updatePassword" | "logout">;
 
-const ROLE_ORDER: Role[] = ["owner", "doctor", "receptionist"];
-
 /** `GET /v1/me`, built from what the auth pipeline already loaded. No further queries. */
 export function toMeResponse(
   auth: AuthSummary,
@@ -29,12 +28,12 @@ export function toMeResponse(
     user: {
       id: user.id,
       fullName: user.fullName,
-      mobileE164: user.mobileE164 as MeResponse["user"]["mobileE164"],
+      mobileE164: user.mobileE164,
       ...(user.email ? { email: user.email } : {}),
       preferredLanguage: language,
       mustChangePassword: user.mustChangePassword,
     },
-    roles: [...roles].sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b)),
+    roles: sortRoles(roles),
     clinic: {
       id: clinic.id,
       code: clinic.code,
@@ -85,7 +84,7 @@ export async function changePasswordInAuth(
 
   try {
     const session = await authClient.passwordGrant(
-      loginEmailFor(input.mobileE164 as Parameters<typeof loginEmailFor>[0]),
+      loginEmailFor(input.mobileE164),
       body.currentPassword,
     );
     // The grant opened a throwaway session; close it. Best effort: it expires on its own.

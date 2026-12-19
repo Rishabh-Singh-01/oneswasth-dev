@@ -6,6 +6,7 @@ import {
   newId,
   normalizeIndianMobile,
   type Role,
+  sortRoles,
 } from "@oneswasth/shared";
 import { z } from "zod";
 import { withAdminLookupTx, withAdminTx } from "../../db/with-admin-tx";
@@ -496,10 +497,9 @@ export function createPlatform(deps: PlatformDeps) {
       m.roles.push({ role: r.role, status: r.membershipStatus });
       byUser.set(r.userId, m);
     }
-    const order = ["owner", "doctor", "receptionist"];
     const members = [...byUser.values()].map((m) => ({
       ...m,
-      roles: m.roles.sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role)),
+      roles: sortRoles(m.roles, (r) => r.role),
     }));
     // The app has no FK to auth.users (by design); flag drift here instead.
     const missingAuth: string[] = [];

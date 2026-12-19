@@ -35,3 +35,7 @@ export function normalizeIndianMobile(input: string): MobileE164 | null {
 
 /** `+919876543210` → `919876543210@users.oneswasth.internal` (same in SPA, CLI and tests). */
 export const loginEmailFor = (e164: MobileE164): string => `${e164.slice(1)}@${LOGIN_EMAIL_DOMAIN}`;
+
+/** `+919876543210` → `+91 98765 43210`. */
+export const formatIndianMobile = (e164: MobileE164): string =>
+  `${e164.slice(0, 3)} ${e164.slice(3, 8)} ${e164.slice(8)}`;

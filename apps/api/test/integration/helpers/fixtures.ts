@@ -1,4 +1,4 @@
-import type { Role } from "@oneswasth/shared";
+import type { Role, SubscriptionStatus, UserStatus } from "@oneswasth/shared";
 import { createAuthClient } from "../../../src/lib/supabase-auth";
 import { createPlatform } from "../../../src/modules/platform";
 import { URLS } from "../env";
@@ -28,7 +28,7 @@ export type FixtureClinic<K extends string> = {
 
 type UserSpec = {
   roles: Role[];
-  status?: "active" | "deactivated";
+  status?: UserStatus;
   /** Leave the temporary password in place, so the user must change it first. */
   mustChange?: boolean;
 };
@@ -47,7 +47,7 @@ export function createFixtures() {
   const authIds: string[] = [];
 
   async function seedClinic<K extends string>(opts: {
-    subscription?: "active" | "inactive";
+    subscription?: SubscriptionStatus;
     suspended?: boolean;
     users: Record<K, UserSpec>;
   }): Promise<FixtureClinic<K>> {

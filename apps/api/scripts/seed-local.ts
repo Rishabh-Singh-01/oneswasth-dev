@@ -1,4 +1,4 @@
-import { newId, type Role } from "@oneswasth/shared";
+import { newId, type Role, type SubscriptionStatus } from "@oneswasth/shared";
 import { loadCliEnv } from "../src/config/env";
 import { closeDb, initDb } from "../src/db/client";
 import { createAuthClient } from "../src/lib/supabase-auth";
@@ -18,7 +18,7 @@ const DEV_PASSWORD = "Demo1234pass";
 const clinics: {
   code: string;
   name: string;
-  subscription: "active" | "inactive";
+  subscription: SubscriptionStatus;
   users: { name: string; mobile: string; roles: Role[] }[];
 }[] = [
   {

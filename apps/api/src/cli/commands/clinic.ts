@@ -1,3 +1,4 @@
+import { clinicAccessOf } from "@oneswasth/shared";
 import { type Command, Option } from "commander";
 import { runCommand } from "../runtime";
 
@@ -35,9 +36,8 @@ export function registerClinicCommands(program: Command): void {
     .action((o) =>
       runCommand({ mutating: false }, async (p) => {
         const { clinic, members, missingAuth } = await p.showClinic({ clinicCode: o.clinic });
-        const access = clinic.suspendedAt
-          ? `suspended (${clinic.suspensionReason})`
-          : clinic.subscriptionStatus;
+        const state = clinicAccessOf(clinic);
+        const access = state === "suspended" ? `suspended (${clinic.suspensionReason})` : state;
         console.log(
           [
             `clinic ${clinic.code}  id ${clinic.id}`,

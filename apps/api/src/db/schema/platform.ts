@@ -1,4 +1,11 @@
-import { Language, Role } from "@oneswasth/shared";
+import {
+  Language,
+  MembershipStatus,
+  Role,
+  SetupStatus,
+  SubscriptionStatus,
+  UserStatus,
+} from "@oneswasth/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -18,14 +25,13 @@ import { app } from "./app";
 const tuple = <T extends string>(options: readonly T[]) => options as [T, ...T[]];
 export const membershipRole = app.enum("membership_role", tuple(Role.options));
 export const preferredLanguage = app.enum("preferred_language", tuple(Language.options));
-export const subscriptionStatus = app.enum("subscription_status", ["active", "inactive"]);
-export const setupStatus = app.enum("setup_status", [
-  "setup_incomplete",
-  "pending_activation",
-  "active",
-]);
-export const userStatus = app.enum("user_status", ["active", "deactivated"]);
-export const membershipStatus = app.enum("membership_status", ["active", "deactivated"]);
+export const subscriptionStatus = app.enum(
+  "subscription_status",
+  tuple(SubscriptionStatus.options),
+);
+export const setupStatus = app.enum("setup_status", tuple(SetupStatus.options));
+export const userStatus = app.enum("user_status", tuple(UserStatus.options));
+export const membershipStatus = app.enum("membership_status", tuple(MembershipStatus.options));
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 

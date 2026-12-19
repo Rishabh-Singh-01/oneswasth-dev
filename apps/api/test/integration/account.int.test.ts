@@ -1,4 +1,4 @@
-import { MeResponse, Problem, type Role } from "@oneswasth/shared";
+import { MeResponse, Problem, type Role, sortRoles } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
@@ -105,13 +105,7 @@ describe("GET /v1/me", () => {
     const res = await req("GET", "/v1/me", u.token);
     expect(res.statusCode).toBe(200);
     const me = MeResponse.parse(res.json());
-    expect(me.roles).toEqual(
-      [...roles].sort(
-        (a, b) =>
-          ["owner", "doctor", "receptionist"].indexOf(a) -
-          ["owner", "doctor", "receptionist"].indexOf(b),
-      ),
-    );
+    expect(me.roles).toEqual(sortRoles(roles));
     expect(me).toMatchObject({
       user: {
         id: u.id,

@@ -1,27 +1,27 @@
-import type { Language, Role } from "@oneswasth/shared";
+import type { Role } from "@oneswasth/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "./client";
 import { clinicMemberships, clinics, users } from "./schema";
 
+type UserRow = typeof users.$inferSelect;
+type ClinicRow = typeof clinics.$inferSelect;
+
 export type AuthContext = {
-  user: {
-    id: string;
-    fullName: string;
-    mobileE164: string;
-    email: string | null;
-    status: "active" | "deactivated";
-    mustChangePassword: boolean;
-    preferredLanguage: Language;
-  };
+  user: Pick<
+    UserRow,
+    | "id"
+    | "fullName"
+    | "mobileE164"
+    | "email"
+    | "status"
+    | "mustChangePassword"
+    | "preferredLanguage"
+  >;
   /** `null` when the user has no active membership. */
-  clinic: {
-    id: string;
-    code: string;
-    name: string;
-    timezone: string;
-    subscriptionStatus: "active" | "inactive";
-    suspendedAt: Date | null;
-  } | null;
+  clinic: Pick<
+    ClinicRow,
+    "id" | "code" | "name" | "timezone" | "subscriptionStatus" | "suspendedAt"
+  > | null;
   /** Every active role in that clinic. */
   roles: Role[];
 };

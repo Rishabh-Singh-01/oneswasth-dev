@@ -19,14 +19,3 @@ export const NewPassword = z
   .regex(/\d/)
   .refine((s) => utf8Bytes(s) <= 72);
 export type NewPassword = z.infer<typeof NewPassword>;
-
-export const ChangePasswordRequest = z
-  .strictObject({
-    currentPassword: z.string().min(1).max(72),
-    newPassword: NewPassword,
-  })
-  .refine((v) => v.currentPassword !== v.newPassword, {
-    path: ["newPassword"],
-    message: "same_password",
-  });
-export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequest>;

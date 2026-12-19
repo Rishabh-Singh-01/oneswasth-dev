@@ -1,4 +1,4 @@
-import { type ClinicAccess, hasAnyRole, type Role } from "@oneswasth/shared";
+import { type ClinicAccess, clinicAccessOf, hasAnyRole, type Role } from "@oneswasth/shared";
 import type { FastifyInstance, FastifyRequest, onRequestAsyncHookHandler } from "fastify";
 import fp from "fastify-plugin";
 import { type AuthContext, loadAuthContext } from "../db/auth-context";
@@ -56,9 +56,6 @@ export const bearerToken = (header: string | undefined): string | null => {
 /** OpenAPI `security` entry for routes behind the pipeline. */
 export const bearerSecurity = [{ bearerAuth: [] }];
 
-const clinicAccess = (c: NonNullable<AuthContext["clinic"]>): ClinicAccess =>
-  c.suspendedAt ? "suspended" : c.subscriptionStatus === "active" ? "active" : "inactive";
-
 export type AuthDeps = {
   verifier: Verifier;
   /** Injectable for unit tests. */
@@ -93,7 +90,7 @@ function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<AuthDep
     }
 
     // 3. Subscription / suspension
-    const clinicState = clinicAccess(auth.clinic);
+    const clinicState = clinicAccessOf(auth.clinic);
     if (clinicState !== "active" && !access.allowInactiveClinic) {
       throw new AppError("clinic_inactive", 403);
     }

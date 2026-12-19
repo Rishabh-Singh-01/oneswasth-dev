@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   ALLOWED_ROLE_SETS,
   ChangePasswordRequest,
+  clinicAccessOf,
+  formatIndianMobile,
   hasAnyRole,
   isAllowedRoleSet,
   Language,
@@ -11,6 +13,8 @@ import {
   MobileE164,
   NewPassword,
   normalizeIndianMobile,
+  type Role,
+  sortRoles,
   UpdateMeRequest,
 } from "../src";
 
@@ -151,5 +155,38 @@ describe("me contracts", () => {
       clinic: { id, code: "demo", name: "Demo Clinic", timezone: "Asia/Kolkata", access: "active" },
     });
     expect(r.success).toBe(true);
+  });
+});
+
+describe("clinicAccessOf", () => {
+  it("suspension wins over the subscription", () => {
+    expect(clinicAccessOf({ subscriptionStatus: "active", suspendedAt: new Date() })).toBe(
+      "suspended",
+    );
+    expect(clinicAccessOf({ subscriptionStatus: "inactive", suspendedAt: new Date() })).toBe(
+      "suspended",
+    );
+  });
+  it("otherwise follows the subscription", () => {
+    expect(clinicAccessOf({ subscriptionStatus: "active", suspendedAt: null })).toBe("active");
+    expect(clinicAccessOf({ subscriptionStatus: "inactive", suspendedAt: null })).toBe("inactive");
+  });
+});
+
+describe("sortRoles", () => {
+  it("orders owner, doctor, receptionist without mutating the input", () => {
+    const input: Role[] = ["receptionist", "doctor", "owner"];
+    expect(sortRoles(input)).toEqual(["owner", "doctor", "receptionist"]);
+    expect(input).toEqual(["receptionist", "doctor", "owner"]);
+  });
+  it("sorts objects by a role key", () => {
+    const rows = [{ role: "doctor" as const }, { role: "owner" as const }];
+    expect(sortRoles(rows, (r) => r.role).map((r) => r.role)).toEqual(["owner", "doctor"]);
+  });
+});
+
+describe("formatIndianMobile", () => {
+  it("groups as +91 XXXXX XXXXX", () => {
+    expect(formatIndianMobile(MobileE164.parse("+919876543210"))).toBe("+91 98765 43210");
   });
 });

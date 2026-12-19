@@ -1,3 +1,4 @@
+import type { MembershipStatus, Role } from "@oneswasth/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { clinicMemberships, clinics, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
@@ -79,8 +80,8 @@ export const setMembershipsStatus = (
   tx: Tx,
   clinicId: string,
   userId: string,
-  status: "active" | "deactivated",
-  role?: "owner" | "receptionist" | "doctor",
+  status: MembershipStatus,
+  role?: Role,
 ) =>
   tx
     .update(clinicMemberships)
