@@ -55,7 +55,7 @@ describe("session gates", () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => ok(me({})) });
     renderApp("/");
-    expect(await screen.findByText("hello")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
   });
 
   it("forces the change-password screen, and nothing else is reachable", async () => {
@@ -97,15 +97,15 @@ describe("session gates", () => {
     await screen.findByRole("heading", { name: "Clinic access is paused" });
     access = "active";
     await userEvent.click(await screen.findByRole("button", { name: "Check again" }));
-    expect(await screen.findByText("hello")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
   });
 
   it("an active user cannot sit on /inactive or /change-password", async () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => ok(me({})) });
     const { router } = renderApp("/inactive");
-    await screen.findByText("hello");
-    expect(router.state.location.pathname).toBe("/");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
   });
 
   it("shows a retry (not a sign-out) when /me fails on the server", async () => {
@@ -189,8 +189,8 @@ describe("login", () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => ok(me({})) });
     const { router } = renderApp("/login");
-    await screen.findByText("hello");
-    expect(router.state.location.pathname).toBe("/");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
   });
 
   it("explains an expired session from the URL", async () => {
@@ -240,7 +240,7 @@ describe("forced change-password", () => {
         body: { currentPassword: "Temp12345", newPassword: "Newpass123" },
       }),
     );
-    expect(await screen.findByText("hello")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
   });
 
   it("puts a wrong current password on its own field", async () => {

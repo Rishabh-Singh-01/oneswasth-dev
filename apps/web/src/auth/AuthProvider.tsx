@@ -1,13 +1,12 @@
 import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Outlet } from "react-router";
+import { logout } from "../lib/query-client";
 import { getSupabase } from "../lib/supabase";
-
-export type AuthState =
-  { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; session: Session };
-
-const AuthContext = createContext<AuthState>({ status: "loading" });
+import { AuthContext, type AuthState } from "./auth-context";
+import { isIdleExpired, startIdleMonitor } from "./idle-timeout";
+import { useLanguageSync } from "./language";
 
 /**
  * Tracks the Supabase session. The session proves who you are; everything else (roles, clinic,
@@ -25,7 +24,14 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
       if (!active) return;
       setState(session ? { status: "signedIn", session } : { status: "signedOut" });
     };
-    void auth.getSession().then(({ data }) => apply(data.session));
+    void auth.getSession().then(({ data }) => {
+      // A session left over from yesterday (shared PC) is ended before anything is fetched.
+      if (data.session && isIdleExpired(localStorage, Date.now())) {
+        void logout("expired");
+        return;
+      }
+      apply(data.session);
+    });
     // Only synchronous work in this callback (supabase-js can deadlock on awaited calls here).
     const { data } = auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") queryClient.clear();
@@ -37,8 +43,22 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     };
   }, [queryClient]);
 
+  const signedIn = state.status === "signedIn";
+  useEffect(() => {
+    if (!signedIn) return;
+    return startIdleMonitor({ onExpired: () => void logout("expired") });
+  }, [signedIn]);
+
   const value = useMemo(() => state, [state]);
-  return <AuthContext value={value}>{children ?? <Outlet />}</AuthContext>;
+  return (
+    <AuthContext value={value}>
+      <LanguageSync />
+      {children ?? <Outlet />}
+    </AuthContext>
+  );
 }
 
-export const useAuth = (): AuthState => useContext(AuthContext);
+function LanguageSync() {
+  useLanguageSync();
+  return null;
+}

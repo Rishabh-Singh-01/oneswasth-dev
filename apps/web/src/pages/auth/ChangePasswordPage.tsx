@@ -32,7 +32,7 @@ type Form = z.infer<typeof Form>;
  * The change-password form, shared by the forced screen (temporary password) and the profile page.
  * `onDone` runs after a successful change.
  */
-function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () => void }) {
+export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () => void }) {
   const { t } = useTranslation(["auth", "errors"]);
   const [problem, setProblem] = useState<ApiError["code"] | null>(null);
   const {

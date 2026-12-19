@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { navFor, roleLabel } from "../../src/app/shell/nav";
+
+const paths = (roles: Parameters<typeof navFor>[0]) => navFor(roles).items.map((i) => i.path);
+
+describe("navFor", () => {
+  it("receptionist: front desk only, home is the dashboard", () => {
+    const nav = navFor(["receptionist"]);
+    expect(nav.sections.map((s) => s.key)).toEqual(["reception"]);
+    expect(paths(["receptionist"])).toEqual([
+      "/dashboard",
+      "/queue",
+      "/patients",
+      "/appointments",
+      "/follow-ups",
+      "/clinic-settings",
+    ]);
+    expect(nav.home).toBe("/dashboard");
+  });
+
+  it("doctor: own practice only", () => {
+    expect(paths(["doctor"])).toEqual([
+      "/dashboard",
+      "/my-queue",
+      "/my-appointments",
+      "/patient-search",
+      "/my-follow-ups",
+      "/my-availability",
+    ]);
+    expect(navFor(["doctor"]).home).toBe("/dashboard");
+  });
+
+  it("owner only: clinic setup, home is the setup summary, no clinical pages", () => {
+    const nav = navFor(["owner"]);
+    expect(nav.sections.map((s) => s.key)).toEqual(["clinicSetup"]);
+    expect(nav.home).toBe("/setup");
+    expect(paths(["owner"])).toEqual([
+      "/setup",
+      "/setup/profile",
+      "/setup/hours",
+      "/setup/contact",
+      "/setup/doctors",
+      "/setup/receptionists",
+    ]);
+  });
+
+  it("owner + doctor: doctor section then clinic setup, dashboard once", () => {
+    const nav = navFor(["owner", "doctor"]);
+    expect(nav.sections.map((s) => s.key)).toEqual(["doctor", "clinicSetup"]);
+    expect(nav.home).toBe("/dashboard");
+    expect(nav.items.filter((i) => i.path === "/dashboard")).toHaveLength(1);
+  });
+
+  it("never lists a path twice", () => {
+    const all = paths(["owner", "doctor", "receptionist"]);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("labels the role set", () => {
+    expect(roleLabel(["owner", "doctor"])).toBe("ownerDoctor");
+    expect(roleLabel(["owner"])).toBe("owner");
+    expect(roleLabel(["doctor"])).toBe("doctor");
+    expect(roleLabel(["receptionist"])).toBe("receptionist");
+  });
+});

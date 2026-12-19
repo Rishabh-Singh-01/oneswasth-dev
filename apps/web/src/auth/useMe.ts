@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, unwrap } from "../lib/api/client";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "./auth-context";
 
 export const ME_KEY = ["me"] as const;
 

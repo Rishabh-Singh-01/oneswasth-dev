@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Navigate, useSearchParams } from "react-router";
 import { z } from "zod";
-import { useAuth } from "../../auth/AuthProvider";
+import { useAuth } from "../../auth/auth-context";
+import { touchActivity } from "../../auth/idle-timeout";
 import { clearLogoutReason } from "../../auth/logout";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
@@ -62,6 +63,7 @@ export function LoginPage() {
         password,
       });
       // On success the auth listener flips the state and this page redirects.
+      if (!error) touchActivity(localStorage, Date.now()); // the 2-hour idle clock starts now
       setSubmitError(noticeFor(error));
     } catch {
       setSubmitError("network");

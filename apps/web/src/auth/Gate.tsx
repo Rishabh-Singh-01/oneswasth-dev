@@ -4,7 +4,7 @@ import { FullPageSpinner } from "../components/FullPageSpinner";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { ApiError } from "../lib/api/client";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "./auth-context";
 import { currentLogoutPath } from "./logout";
 import { useMe } from "./useMe";
 
