@@ -1,8 +1,7 @@
 import { Role } from "@oneswasth/shared";
-import { type Command, InvalidArgumentError, Option } from "commander";
+import { type Command, InvalidArgumentError } from "commander";
+import { yesOption } from "../options";
 import { runCommand } from "../runtime";
-
-const yes = () => new Option("--yes", "skip the confirmation for non-local targets");
 
 const roleArg = (value: string): Role => {
   const r = Role.safeParse(value);
@@ -23,7 +22,7 @@ export function registerUserCommands(program: Command): void {
     .requiredOption("--mobile <number>", "Indian mobile, e.g. 98765 43210")
     .option("--role <role>", `repeatable: ${Role.options.join(" | ")}`, collectRole, [] as Role[])
     .option("--email <email>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.createUser({
@@ -44,7 +43,7 @@ export function registerUserCommands(program: Command): void {
     .description("Add a role in the user's clinic (only combinations on the MVP allowlist)")
     .requiredOption("--mobile <number>")
     .requiredOption("--role <role>", Role.options.join(" | "), roleArg)
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.addRole({ mobile: o.mobile, role: o.role });
@@ -58,7 +57,7 @@ export function registerUserCommands(program: Command): void {
     .command("user:reset-password")
     .description("Set a new temporary password (prints it once)")
     .requiredOption("--mobile <number>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.resetPassword({ mobile: o.mobile });
@@ -70,7 +69,7 @@ export function registerUserCommands(program: Command): void {
     .command("user:deactivate")
     .description("Block a user (immediately, on their next request) and ban sign-in")
     .requiredOption("--mobile <number>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.deactivateUser({ mobile: o.mobile });
@@ -82,7 +81,7 @@ export function registerUserCommands(program: Command): void {
     .command("user:reactivate")
     .description("Restore a deactivated user and lift the sign-in ban")
     .requiredOption("--mobile <number>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.reactivateUser({ mobile: o.mobile });

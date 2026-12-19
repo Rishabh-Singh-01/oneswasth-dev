@@ -1,3 +1,4 @@
+import { Uuid } from "@oneswasth/shared";
 import { z } from "zod";
 
 /**
@@ -79,6 +80,12 @@ export function createAuthClient(cfg: AuthClientConfig) {
     return (schema ? schema.parse(json) : null) as never;
   }
 
+  /** Admin paths embed the id: refuse anything that is not a UUID, and encode it regardless. */
+  const adminPath = (id: string): string => {
+    if (!Uuid.safeParse(id).success) throw new AuthApiError("invalid_id", 0, "Not a valid user id");
+    return `/admin/users/${encodeURIComponent(id)}`;
+  };
+
   const user = { key: cfg.publishableKey };
   const admin = { key: cfg.secretKey };
 
@@ -122,7 +129,7 @@ export function createAuthClient(cfg: AuthClientConfig) {
         patch: { password?: string; banDuration?: string },
       ): Promise<void> {
         await request(
-          `/admin/users/${id}`,
+          adminPath(id),
           {
             method: "PUT",
             ...admin,
@@ -136,12 +143,12 @@ export function createAuthClient(cfg: AuthClientConfig) {
       },
       /** Only to undo a half-finished provisioning. */
       async deleteUser(id: string): Promise<void> {
-        await request(`/admin/users/${id}`, { method: "DELETE", ...admin }, null);
+        await request(adminPath(id), { method: "DELETE", ...admin }, null);
       },
       /** `null` when the auth user does not exist. */
       async getUser(id: string): Promise<{ id: string } | null> {
         try {
-          const r = await request(`/admin/users/${id}`, { method: "GET", ...admin }, UserBody);
+          const r = await request(adminPath(id), { method: "GET", ...admin }, UserBody);
           return { id: r.id };
         } catch (e) {
           if (e instanceof AuthApiError && e.status === 404) return null;

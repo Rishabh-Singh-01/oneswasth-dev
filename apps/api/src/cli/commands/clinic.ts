@@ -1,8 +1,7 @@
 import { clinicAccessOf } from "@oneswasth/shared";
 import { type Command, Option } from "commander";
+import { yesOption } from "../options";
 import { runCommand } from "../runtime";
-
-const yes = () => new Option("--yes", "skip the confirmation for non-local targets");
 
 export function registerClinicCommands(program: Command): void {
   program
@@ -14,7 +13,7 @@ export function registerClinicCommands(program: Command): void {
     .option("--address <text>")
     .option("--phone <text>")
     .option("--email <email>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.createClinic({
@@ -72,7 +71,7 @@ export function registerClinicCommands(program: Command): void {
     .addOption(
       new Option("--status <status>").choices(["active", "inactive"]).makeOptionMandatory(),
     )
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.setSubscription({ clinicCode: o.clinic, status: o.status });
@@ -89,7 +88,7 @@ export function registerClinicCommands(program: Command): void {
     .description("Suspend a clinic (blocks access; data is kept)")
     .requiredOption("--clinic <code>")
     .requiredOption("--reason <text>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         await p.suspend({ clinicCode: o.clinic, reason: o.reason });
@@ -101,7 +100,7 @@ export function registerClinicCommands(program: Command): void {
     .command("clinic:reinstate")
     .description("Lift a clinic's suspension")
     .requiredOption("--clinic <code>")
-    .addOption(yes())
+    .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
         const r = await p.reinstate({ clinicCode: o.clinic });

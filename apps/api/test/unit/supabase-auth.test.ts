@@ -65,7 +65,9 @@ describe("createAuthClient", () => {
   it("refuses admin calls without a secret key (the API process never has one)", async () => {
     const apiOnly = createAuthClient({ url: "http://auth.test", publishableKey: "pk" });
     const spy = vi.spyOn(globalThis, "fetch");
-    await expect(apiOnly.admin.deleteUser("x")).rejects.toMatchObject({ code: "missing_key" });
+    await expect(
+      apiOnly.admin.deleteUser("0190f3a0-0000-7000-8000-000000000001"),
+    ).rejects.toMatchObject({ code: "missing_key" });
     expect(spy).not.toHaveBeenCalled();
   });
   it("getUser returns null for a 404 and rethrows other errors", async () => {
@@ -75,5 +77,25 @@ describe("createAuthClient", () => {
     await expect(
       client.admin.getUser("0190f3a0-0000-7000-8000-000000000001"),
     ).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("admin paths", () => {
+  it("refuses an id that is not a UUID, before any request", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    for (const id of ["../users", "abc/def", "x?y=1", ""]) {
+      await expect(client.admin.getUser(id)).rejects.toMatchObject({ code: "invalid_id" });
+      await expect(client.admin.updateUser(id, { banDuration: "none" })).rejects.toMatchObject({
+        code: "invalid_id",
+      });
+      await expect(client.admin.deleteUser(id)).rejects.toMatchObject({ code: "invalid_id" });
+    }
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it("uses the id as one path segment for a valid UUID", async () => {
+    const id = "0190f3a0-0000-7000-8000-000000000001";
+    const spy = reply(200, { id });
+    await client.admin.getUser(id);
+    expect(spy.mock.calls[0]?.[0]).toBe(`http://auth.test/auth/v1/admin/users/${id}`);
   });
 });

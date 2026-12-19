@@ -21,7 +21,7 @@ export class PlatformError extends Error {
 }
 
 /** The Postgres constraint name behind a unique violation (23505), looking through wrappers. */
-export function uniqueViolation(err: unknown): string | null {
+function uniqueViolation(err: unknown): string | null {
   for (let e: unknown = err, depth = 0; e && depth < 5; depth++) {
     const o = e as {
       code?: string;
@@ -33,4 +33,17 @@ export function uniqueViolation(err: unknown): string | null {
     e = o.cause;
   }
   return null;
+}
+
+/**
+ * Rethrows a unique violation as the `PlatformError` registered for its constraint name; any other
+ * error is rethrown unchanged.
+ */
+export function rethrowUnique(
+  err: unknown,
+  byConstraint: Record<string, () => PlatformError>,
+): never {
+  const constraint = uniqueViolation(err);
+  const make = constraint ? byConstraint[constraint] : undefined;
+  throw make ? make() : err;
 }
