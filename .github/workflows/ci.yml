@@ -35,6 +35,13 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # CI has no apps/api/.env, so set the local-stack values from .env.example here.
+    # These are dev-only passwords for the throwaway local Supabase DB, not secrets.
+    env:
+      APP_ENV: local
+      DATABASE_URL_MIGRATE: postgres://app_owner:dev_app_owner_pw@127.0.0.1:54322/postgres
+      DATABASE_URL_API: postgres://app_api:dev_app_api_pw@127.0.0.1:54322/postgres
+      DATABASE_URL_WORKER: postgres://app_worker:dev_app_worker_pw@127.0.0.1:54322/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
