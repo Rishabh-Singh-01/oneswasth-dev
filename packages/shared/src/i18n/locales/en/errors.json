@@ -13,5 +13,6 @@
   "doctor_unavailable": "The doctor is not available.",
   "duplicate_active_visit": "This patient already has an active visit.",
   "rate_limited": "Too many requests. Please wait a moment and try again.",
+  "service_unavailable": "The service is temporarily unavailable. Please try again in a moment.",
   "internal_error": "Something went wrong on our side. Please try again."
 }

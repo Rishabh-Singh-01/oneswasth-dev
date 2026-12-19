@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
 import type { AuthContext } from "../../src/db/auth-context";
+import { InvalidTokenError, VerifierUnavailableError } from "../../src/lib/jwt";
 import { anyRole, publicAccess, type RouteAccess, requireRole } from "../../src/plugins/auth";
 
 const USER = newId();
@@ -46,7 +47,8 @@ const authFor = (o: Opts): AuthContext | null => {
 let current: Opts = {};
 const loadAuth = vi.fn(async () => authFor(current));
 const verify = vi.fn(async (t: string) => {
-  if (t !== "good") throw new Error("bad token");
+  if (t === "outage") throw new VerifierUnavailableError(new Error("jwks down"));
+  if (t !== "good") throw new InvalidTokenError("bad token");
   return { userId: USER };
 });
 
@@ -138,6 +140,11 @@ describe("pipeline", () => {
     const res = await get("/v1/_t/any", token);
     expect(res.statusCode).toBe(401);
     expect(code(res)).toBe("unauthorized");
+    expect(loadAuth).not.toHaveBeenCalled();
+  });
+  it("1. authenticate: a verifier outage -> 503 service_unavailable, not 401", async () => {
+    const res = await get("/v1/_t/any", "outage");
+    expect([res.statusCode, code(res)]).toEqual([503, "service_unavailable"]);
     expect(loadAuth).not.toHaveBeenCalled();
   });
   it("1. authenticate: a non-Bearer scheme -> 401", async () => {

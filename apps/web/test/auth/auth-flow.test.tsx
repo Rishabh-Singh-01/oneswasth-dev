@@ -116,6 +116,15 @@ describe("session gates", () => {
     expect(supa.fake.auth.signOut).not.toHaveBeenCalled();
   });
 
+  it("shows a retry (not a sign-out) when /me answers service_unavailable (auth outage)", async () => {
+    useSupabase(SESSION);
+    routeGet({ "/v1/me": () => problem("service_unavailable", 503) });
+    renderApp("/");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(supa.fake.auth.signOut).not.toHaveBeenCalled();
+  });
+
   it("signs out with the expired notice when /me answers unauthorized", async () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => problem("unauthorized", 401) });

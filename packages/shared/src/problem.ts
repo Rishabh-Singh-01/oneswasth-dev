@@ -15,6 +15,7 @@ export const ProblemCode = z.enum([
   "doctor_unavailable",
   "duplicate_active_visit",
   "rate_limited",
+  "service_unavailable",
   "internal_error",
 ]);
 export type ProblemCode = z.infer<typeof ProblemCode>;

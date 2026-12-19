@@ -218,6 +218,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -297,6 +298,87 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
+                        "internal_error"
+                      ],
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "validation_failed",
+                        "not_found",
+                        "unauthorized",
+                        "forbidden",
+                        "clinic_inactive",
+                        "password_change_required",
+                        "account_deactivated",
+                        "current_password_incorrect",
+                        "weak_password",
+                        "stale_version",
+                        "invalid_transition",
+                        "doctor_unavailable",
+                        "duplicate_active_visit",
+                        "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -514,6 +596,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -593,6 +676,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -672,6 +756,87 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
+                        "internal_error"
+                      ],
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "validation_failed",
+                        "not_found",
+                        "unauthorized",
+                        "forbidden",
+                        "clinic_inactive",
+                        "password_change_required",
+                        "account_deactivated",
+                        "current_password_incorrect",
+                        "weak_password",
+                        "stale_version",
+                        "invalid_transition",
+                        "doctor_unavailable",
+                        "duplicate_active_visit",
+                        "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -804,6 +969,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -883,6 +1049,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -962,6 +1129,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -1041,6 +1209,7 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"
@@ -1120,6 +1289,87 @@
                         "doctor_unavailable",
                         "duplicate_active_visit",
                         "rate_limited",
+                        "service_unavailable",
+                        "internal_error"
+                      ],
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "validation_failed",
+                        "not_found",
+                        "unauthorized",
+                        "forbidden",
+                        "clinic_inactive",
+                        "password_change_required",
+                        "account_deactivated",
+                        "current_password_incorrect",
+                        "weak_password",
+                        "stale_version",
+                        "invalid_transition",
+                        "doctor_unavailable",
+                        "duplicate_active_visit",
+                        "rate_limited",
+                        "service_unavailable",
                         "internal_error"
                       ],
                       "type": "string"

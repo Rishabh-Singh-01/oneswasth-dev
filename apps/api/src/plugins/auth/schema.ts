@@ -15,7 +15,7 @@ type Spec = {
 
 /**
  * The route schema for anything behind the auth pipeline: adds `security` and the pipeline's own
- * `401`/`403` problems, plus `400` when the route validates a body, params or query. The route's
+ * `401`/`403`/`503` problems, plus `400` when the route validates a body, params or query. The route's
  * own `response` entries win. (Done here, not in an `onRoute` hook, because `@fastify/swagger`
  * registers before the auth plugin and would not see a mutated schema.)
  */
@@ -27,11 +27,17 @@ export function guardedSchema<S extends Spec>(spec: S) {
     response: {
       401: Problem,
       403: Problem,
+      503: Problem,
       ...(validated ? { 400: Problem } : {}),
       ...spec.response,
     },
   } as S & {
     security: typeof bearerSecurity;
-    response: S["response"] & { 400: typeof Problem; 401: typeof Problem; 403: typeof Problem };
+    response: S["response"] & {
+      400: typeof Problem;
+      401: typeof Problem;
+      403: typeof Problem;
+      503: typeof Problem;
+    };
   };
 }

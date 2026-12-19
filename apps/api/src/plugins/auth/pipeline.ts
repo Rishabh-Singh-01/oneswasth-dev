@@ -2,7 +2,7 @@ import { clinicAccessOf, hasAnyRole } from "@oneswasth/shared";
 import type { FastifyRequest, onRequestAsyncHookHandler } from "fastify";
 import type { AuthContext } from "../../db/auth-context";
 import { AppError } from "../../lib/errors";
-import type { Verifier } from "../../lib/jwt";
+import { InvalidTokenError, type Verifier } from "../../lib/jwt";
 import type { RouteAccess } from "./access";
 
 export type AuthDeps = {
@@ -34,8 +34,11 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
     let userId: string;
     try {
       userId = (await deps.verifier.verify(token)).userId;
-    } catch {
-      throw unauthorized();
+    } catch (err) {
+      if (err instanceof InvalidTokenError) throw unauthorized();
+      // Could not decide (JWKS outage, ...): deny as 503, never 401, so clients don't sign out.
+      req.log.error({ err }, "access token could not be verified");
+      throw new AppError("service_unavailable");
     }
 
     // 2. Membership (checked on every request, so a deactivated user is blocked despite a valid JWT)

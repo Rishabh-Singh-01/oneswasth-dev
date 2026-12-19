@@ -1,7 +1,12 @@
 import { newId } from "@oneswasth/shared";
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
+import { createLocalJWKSet, exportJWK, generateKeyPair, errors as joseErrors, SignJWT } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createVerifier, supabaseAuthUrls } from "../../src/lib/jwt";
+import {
+  createVerifier,
+  InvalidTokenError,
+  supabaseAuthUrls,
+  VerifierUnavailableError,
+} from "../../src/lib/jwt";
 
 const ISSUER = "http://127.0.0.1:54321/auth/v1";
 type Key = Awaited<ReturnType<typeof generateKeyPair>>["privateKey"];
@@ -49,8 +54,8 @@ describe("createVerifier", () => {
     ["sub is not a uuid", () => sign(priv, { sub: "admin" })],
     ["garbage", async () => "not.a.jwt"],
     ["empty", async () => ""],
-  ])("rejects a token that is %s", async (_, make) => {
-    await expect(verifier.verify(await make())).rejects.toThrow();
+  ])("rejects a token that is %s as an invalid token", async (_, make) => {
+    await expect(verifier.verify(await make())).rejects.toBeInstanceOf(InvalidTokenError);
   });
   it("rejects alg none", async () => {
     const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -60,7 +65,7 @@ describe("createVerifier", () => {
       sub,
       exp: Math.floor(Date.now() / 1000) + 3600,
     })}.`;
-    await expect(verifier.verify(token)).rejects.toThrow();
+    await expect(verifier.verify(token)).rejects.toBeInstanceOf(InvalidTokenError);
   });
   it("rejects HS256 even when the secret is guessable (no algorithm confusion)", async () => {
     const token = await new SignJWT({})
@@ -70,7 +75,31 @@ describe("createVerifier", () => {
       .setSubject(sub)
       .setExpirationTime("1h")
       .sign(new TextEncoder().encode("super-secret-jwt-token-with-at-least-32-characters-long"));
-    await expect(verifier.verify(token)).rejects.toThrow();
+    await expect(verifier.verify(token)).rejects.toBeInstanceOf(InvalidTokenError);
+  });
+});
+
+describe("key set failures", () => {
+  const withKeys = (keys: Parameters<typeof createVerifier>[0]["keys"]) =>
+    createVerifier({ issuer: ISSUER, jwksUrl: `${ISSUER}/.well-known/jwks.json`, keys });
+
+  it.each([
+    ["a JWKS timeout", () => new joseErrors.JWKSTimeout()],
+    ["a generic JOSE failure (non-200 JWKS response)", () => new joseErrors.JOSEError("HTTP 500")],
+    ["a network error", () => new TypeError("fetch failed")],
+    ["an unknown error", () => new Error("boom")],
+  ])("%s is the verifier being unavailable, not a bad token", async (_, make) => {
+    const verifier = withKeys(async () => {
+      throw make();
+    });
+    await expect(verifier.verify(await sign(priv))).rejects.toBeInstanceOf(
+      VerifierUnavailableError,
+    );
+  });
+
+  it("an unknown kid is the token's fault", async () => {
+    const verifier = withKeys(createLocalJWKSet({ keys: [] }));
+    await expect(verifier.verify(await sign(priv))).rejects.toBeInstanceOf(InvalidTokenError);
   });
 });
 
