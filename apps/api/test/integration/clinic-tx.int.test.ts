@@ -1,13 +1,12 @@
 import { newId } from "@oneswasth/shared";
 import { sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { closeDb, getDb, initDb } from "../../src/db/client";
+import { describe, expect, it } from "vitest";
+import { getDb } from "../../src/db/client";
 import { withAdminTx } from "../../src/db/with-admin-tx";
 import { type ClinicCtx, withClinicTx } from "../../src/db/with-clinic-tx";
-import { URLS } from "./env";
+import { useDb } from "./helpers/suite";
 
-beforeAll(() => initDb(URLS.api, { max: 5 }));
-afterAll(() => closeDb());
+useDb();
 
 const userCtx = (clinicId: string, userId: string | null = newId()): ClinicCtx => ({
   clinicId,

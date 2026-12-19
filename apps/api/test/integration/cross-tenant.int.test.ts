@@ -1,17 +1,16 @@
 import { Problem, Uuid } from "@oneswasth/shared";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { App } from "../../src/app";
-import { closeDb, getDb, initDb } from "../../src/db/client";
+import { getDb } from "../../src/db/client";
 import { clinicMemberships } from "../../src/db/schema";
 import { withClinicTx } from "../../src/db/with-clinic-tx";
 import { AppError } from "../../src/lib/errors";
 import { anyRole } from "../../src/plugins/auth";
-import { URLS } from "./env";
-import { createFixtures, type FixtureClinic } from "./helpers/fixtures";
+import type { FixtureClinic } from "./helpers/fixtures";
+import { useApiSuite } from "./helpers/suite";
 import { coverageProblems, hasParams } from "./helpers/tenant-harness";
-import { type CollectedRoute, makeTestApp } from "./helpers/test-app";
+import type { CollectedRoute } from "./helpers/test-app";
 
 type Users = "owner" | "other";
 type Clinic = FixtureClinic<Users>;
@@ -34,18 +33,12 @@ const CROSS_TENANT_FIXTURES: Record<
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
 
-const fx = createFixtures();
-let app: App;
-let routes: CollectedRoute[];
 let a: Clinic;
 let b: Clinic;
 
-const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
-
-beforeAll(async () => {
-  initDb(URLS.api, { max: 5 });
-  ({ app, routes } = await makeTestApp((x) => {
-    // Test-only: goes through the real pipeline, withClinicTx and an explicit clinic filter.
+const suite = useApiSuite({
+  // Test-only: goes through the real pipeline, withClinicTx and an explicit clinic filter.
+  extend: (x) => {
     x.get(
       "/v1/_test/memberships/:id",
       { config: { access: anyRole }, schema: { params: z.object({ id: Uuid }) } },
@@ -65,27 +58,31 @@ beforeAll(async () => {
         return { id: rows[0].id };
       },
     );
-  }));
-  const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
-  [a, b] = await Promise.all([fx.seedClinic({ users }), fx.seedClinic({ users })]);
+  },
 });
-afterAll(async () => {
-  await app.close();
-  await closeDb();
-  await fx.cleanup();
+
+const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
+
+beforeAll(async () => {
+  const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
+  [a, b] = await Promise.all([suite.fx.seedClinic({ users }), suite.fx.seedClinic({ users })]);
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
-  app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}`, ...headers } });
+  suite.app.inject({
+    method: "GET",
+    url,
+    headers: { authorization: `Bearer ${token}`, ...headers },
+  });
 
 describe("coverage rule", () => {
   it("every route with a path parameter has a fixture or a reasoned exemption", () => {
-    expect(coverageProblems(routes, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([]);
+    expect(coverageProblems(suite.routes, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([]);
   });
 
   it("fails for a new route that has neither (the rule has teeth)", () => {
     const withNew: CollectedRoute[] = [
-      ...routes,
+      ...suite.routes,
       { methods: ["GET"], url: "/v1/patients/:id", access: anyRole },
     ];
     expect(coverageProblems(withNew, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([
@@ -94,13 +91,15 @@ describe("coverage rule", () => {
   });
 
   it("fails for stale or unexplained entries", () => {
-    expect(coverageProblems(routes, { "GET /v1/gone/:id": () => ({ params: {} }) }, {})).toEqual(
+    expect(
+      coverageProblems(suite.routes, { "GET /v1/gone/:id": () => ({ params: {} }) }, {}),
+    ).toEqual(
       expect.arrayContaining([
         "GET /v1/gone/:id is listed but is not a parameterised route",
         "GET /v1/_test/memberships/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
       ]),
     );
-    expect(coverageProblems(routes, CROSS_TENANT_FIXTURES, { "GET /v1/x/:id": " " })).toEqual(
+    expect(coverageProblems(suite.routes, CROSS_TENANT_FIXTURES, { "GET /v1/x/:id": " " })).toEqual(
       expect.arrayContaining(["GET /v1/x/:id is exempt without a reason"]),
     );
   });
@@ -114,7 +113,7 @@ describe("another clinic's IDs", () => {
     expect(hasParams(template)).toBe(true);
     const { params, body } = make(b);
     const url = template.replace(/:(\w+)/g, (_m, name: string) => params[name] ?? "");
-    const res = await app.inject({
+    const res = await suite.app.inject({
       method: method as "GET",
       url,
       headers: { authorization: `Bearer ${a.users.owner.token}` },
@@ -162,7 +161,7 @@ describe("the client cannot choose the clinic", () => {
 
   it("PATCH /v1/me with a clinic in the body is rejected, and nothing changes anywhere", async () => {
     for (const key of FOREIGN_KEYS) {
-      const res = await app.inject({
+      const res = await suite.app.inject({
         method: "PATCH",
         url: "/v1/me",
         headers: { authorization: `Bearer ${a.users.other.token}` },
@@ -171,13 +170,13 @@ describe("the client cannot choose the clinic", () => {
       expect(res.statusCode).toBe(400);
       expect(problemOf(res).code).toBe("validation_failed");
     }
-    const [user] = await fx.admin`
+    const [user] = await suite.fx.admin`
       select preferred_language from app.users where id = ${a.users.other.id}`;
     expect(user?.preferred_language).toBe("en");
   });
 
   it("PATCH /v1/me with a clinic in query and headers changes only the caller, and audits under A", async () => {
-    const res = await app.inject({
+    const res = await suite.app.inject({
       method: "PATCH",
       url: `/v1/me?clinicId=${b.id}&clinic_id=${b.id}`,
       headers: { authorization: `Bearer ${a.users.owner.token}`, "x-clinic-id": b.id },
@@ -186,13 +185,13 @@ describe("the client cannot choose the clinic", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().clinic.id).toBe(a.id);
 
-    const audits = await fx.admin`
+    const audits = await suite.fx.admin`
       select clinic_id from app.audit_events where entity_id = ${a.users.owner.id} and action = 'user.updated'`;
     expect(audits.map((r) => r.clinic_id)).toEqual([a.id]);
-    const [bOwner] = await fx.admin`
+    const [bOwner] = await suite.fx.admin`
       select preferred_language from app.users where id = ${b.users.owner.id}`;
     expect(bOwner?.preferred_language).toBe("en");
-    const bAudits = await fx.admin`
+    const bAudits = await suite.fx.admin`
       select 1 from app.audit_events where clinic_id = ${b.id} and action = 'user.updated'`;
     expect(bAudits).toHaveLength(0);
   });

@@ -1,16 +1,12 @@
 import { newId } from "@oneswasth/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { loadAuthContext } from "../../src/db/auth-context";
-import { closeDb, initDb } from "../../src/db/client";
-import { URLS } from "./env";
 import { rawSeed } from "./helpers/raw-seed";
+import { useDb } from "./helpers/suite";
 
 const seed = rawSeed();
-beforeAll(() => initDb(URLS.api, { max: 3 }));
-afterAll(async () => {
-  await closeDb();
-  await seed.cleanup();
-});
+useDb(3);
+afterAll(() => seed.cleanup());
 
 describe("loadAuthContext", () => {
   it("returns the user, clinic and every active role", async () => {

@@ -1,11 +1,9 @@
 import { Problem } from "@oneswasth/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { App } from "../../src/app";
-import { closeDb, initDb } from "../../src/db/client";
+import { beforeAll, describe, expect, it } from "vitest";
 import { anyRole, requireRole } from "../../src/plugins/auth";
-import { URLS } from "./env";
-import { createFixtures, type FixtureClinic } from "./helpers/fixtures";
-import { type CollectedRoute, makeTestApp, routeKey, routeKeys } from "./helpers/test-app";
+import type { FixtureClinic } from "./helpers/fixtures";
+import { useApiSuite } from "./helpers/suite";
+import { routeKey, routeKeys } from "./helpers/test-app";
 
 type Who = "receptionist" | "doctor" | "owner" | "ownerDoctor";
 const WHO: Who[] = ["receptionist", "doctor", "owner", "ownerDoctor"];
@@ -65,14 +63,8 @@ const MATRIX: Row[] = [
   { method: "GET", url: "/v1/_test/any", expect: everyone(200) },
 ];
 
-const fx = createFixtures();
-let app: App;
-let routes: CollectedRoute[];
-let clinic: FixtureClinic<Who>;
-
-beforeAll(async () => {
-  initDb(URLS.api, { max: 5 });
-  ({ app, routes } = await makeTestApp((x) => {
+const suite = useApiSuite({
+  extend: (x) => {
     x.get("/v1/_test/owner", { config: { access: requireRole("owner") } }, async () => ({ ok: 1 }));
     x.get("/v1/_test/doctor", { config: { access: requireRole("doctor") } }, async () => ({
       ok: 1,
@@ -88,8 +80,12 @@ beforeAll(async () => {
       async () => ({ ok: 1 }),
     );
     x.get("/v1/_test/any", { config: { access: anyRole } }, async () => ({ ok: 1 }));
-  }));
-  clinic = await fx.seedClinic({
+  },
+});
+let clinic: FixtureClinic<Who>;
+
+beforeAll(async () => {
+  clinic = await suite.fx.seedClinic({
     users: {
       receptionist: { roles: ["receptionist"] },
       doctor: { roles: ["doctor"] },
@@ -98,17 +94,12 @@ beforeAll(async () => {
     },
   });
 });
-afterAll(async () => {
-  await app.close();
-  await closeDb();
-  await fx.cleanup();
-});
 
 describe("role matrix", () => {
   it("has a row for every /v1 route (a new route must state its authorization)", () => {
     const covered = new Set(MATRIX.map((r) => routeKey(r.method, r.url)));
-    expect(routeKeys(routes).filter((k) => !covered.has(k))).toEqual([]);
-    const served = new Set(routeKeys(routes));
+    expect(routeKeys(suite.routes).filter((k) => !covered.has(k))).toEqual([]);
+    const served = new Set(routeKeys(suite.routes));
     expect([...covered].filter((k) => !served.has(k))).toEqual([]);
   });
 
@@ -118,7 +109,7 @@ describe("role matrix", () => {
 
   it.each(cases)("$label", async ({ row, who }) => {
     const want = row.expect[who];
-    const res = await app.inject({
+    const res = await suite.app.inject({
       method: row.method,
       url: row.url,
       headers: { authorization: `Bearer ${clinic.users[who].token}` },
@@ -134,7 +125,7 @@ describe("role matrix", () => {
 
   it("owner + doctor passes both an owner-only and a doctor-only route", async () => {
     for (const url of ["/v1/_test/owner", "/v1/_test/doctor"]) {
-      const res = await app.inject({
+      const res = await suite.app.inject({
         method: "GET",
         url,
         headers: { authorization: `Bearer ${clinic.users.ownerDoctor.token}` },
@@ -144,7 +135,7 @@ describe("role matrix", () => {
   });
 
   it("a role denial is the last step: a signed-out call is 401, not 403", async () => {
-    const res = await app.inject({ method: "GET", url: "/v1/_test/owner" });
+    const res = await suite.app.inject({ method: "GET", url: "/v1/_test/owner" });
     expect(res.statusCode).toBe(401);
   });
 });
