@@ -17,6 +17,12 @@ const base = z.object({
   HOST: z.string().default("::"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   SUPABASE_URL: z.url().optional(),
+  /**
+   * How many reverse-proxy hops in front of the API we trust for `X-Forwarded-For` (Railway's edge
+   * is 1; local dev has none). Only the last N entries are trusted, so a client cannot choose its
+   * own `req.ip` and walk around the rate limit.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(1),
   CORS_ORIGINS: csv,
   CORS_ORIGIN_PATTERN: z
     .string()

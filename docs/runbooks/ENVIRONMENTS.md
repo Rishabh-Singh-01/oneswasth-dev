@@ -38,7 +38,8 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | api (required) |
 | `SUPABASE_SECRET_KEY` | `supabase status -o env` → `SECRET_KEY` | **laptop only** (CLI) | **laptop only** | **never on Railway**; admin CLI, seed and tests only |
 | `CORS_ORIGINS` | `http://localhost:5173` | Pages URL | app domain | api |
-| `CORS_ORIGIN_PATTERN` | empty | `^https://[a-z0-9-]+\.oneswasth-web\.pages\.dev$` | empty | api |
+| `CORS_ORIGIN_PATTERN` | empty | `https://[a-z0-9-]+\.oneswasth-web\.pages\.dev` (always matched whole, `^…$` is added for you) | empty | api |
+| `TRUST_PROXY_HOPS` | `0` | `1` (Railway edge; confirm at the first deploy) | `1` | api (reverse-proxy hops trusted for `X-Forwarded-For`; default `1`) |
 | `VITE_API_URL` | `http://localhost:3000` | Railway api URL | api domain | Pages |
 | `VITE_SUPABASE_URL` | local | project URL | project URL | Pages |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | Pages |

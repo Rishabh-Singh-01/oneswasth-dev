@@ -29,7 +29,9 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
     logger: loggerOptions(env.LOG_LEVEL),
     requestIdHeader: false, // handled by genReqId (validates inbound ids)
     genReqId,
-    trustProxy: true, // behind Railway's proxy; needed for correct client IPs in rate limiting
+    // Trust only the last N proxy hops (hop 0 is the socket peer): `req.ip` is then the first
+    // address the nearest trusted proxy saw, never a client-supplied left-most entry.
+    trustProxy: (_address, hop) => hop < env.TRUST_PROXY_HOPS,
   }).withTypeProvider<ZodTypeProvider>();
 
   if (overrides.onRoute) app.addHook("onRoute", overrides.onRoute);
