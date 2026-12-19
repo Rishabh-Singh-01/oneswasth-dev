@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Icon } from "./Icon";
+import { Icon } from "./ui/icon";
 
 export function FullPageSpinner() {
   const { t } = useTranslation("common");

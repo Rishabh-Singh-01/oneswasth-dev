@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { Icon } from "../Icon";
+import { Icon } from "./icon";
 
 const alertVariants = cva(
   "flex items-start gap-gutter-md rounded-base border p-gutter-lg text-body-md",

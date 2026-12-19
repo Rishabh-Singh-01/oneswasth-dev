@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
+import { logout } from "../../auth/session";
 import { useMe } from "../../auth/useMe";
-import { Icon } from "../../components/Icon";
 import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
-import { logout } from "../../lib/query-client";
+import { Icon } from "../../components/ui/icon";
+import { config } from "../../config";
 
-const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL;
-const supportPhone = import.meta.env.VITE_SUPPORT_PHONE;
+const { email: supportEmail, phone: supportPhone } = config.support;
 
 /** The access gate for an inactive or suspended clinic. Never says why a suspension happened. */
 export function InactiveClinicPage() {

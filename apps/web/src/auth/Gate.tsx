@@ -3,7 +3,7 @@ import { Navigate, Outlet } from "react-router";
 import { FullPageSpinner } from "../components/FullPageSpinner";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
-import { ApiError } from "../lib/api/client";
+import { ApiError, errorKey } from "../lib/api/client";
 import { useAuth } from "./auth-context";
 import { currentLogoutPath } from "./logout";
 import { useMe } from "./useMe";
@@ -14,7 +14,7 @@ type Resolved =
   | { kind: "loading" }
   | { kind: "login" }
   | { kind: GateKind }
-  | { kind: "error"; retry: () => void };
+  | { kind: "error"; error: unknown; retry: () => void };
 
 /**
  * Where the signed-in state sends you, in the same order as the API pipeline:
@@ -30,7 +30,7 @@ function useGate(): Resolved {
     // 401/403 are handled globally (we are signing out); stay on the spinner meanwhile.
     const e = me.error;
     if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return { kind: "loading" };
-    return { kind: "error", retry: () => void me.refetch() };
+    return { kind: "error", error: e, retry: () => void me.refetch() };
   }
   if (me.data.user.mustChangePassword) return { kind: "change-password" };
   if (me.data.clinic.access !== "active") return { kind: "inactive" };
@@ -60,7 +60,7 @@ export function Gate({ allow }: { allow: GateKind }) {
             </Button>
           }
         >
-          {t("errors:internal_error")}
+          {t(errorKey(gate.error))}
         </Alert>
       </main>
     );

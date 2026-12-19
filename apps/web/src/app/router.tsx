@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AuthProvider } from "../auth/AuthProvider";
 import { Gate } from "../auth/Gate";
+import { config } from "../config";
 import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
 import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
@@ -8,8 +9,6 @@ import { ComponentsPage } from "../pages/dev/ComponentsPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { AppShell } from "./shell/AppShell";
 import { ShellRoute } from "./shell/ShellRoute";
-
-const showDev = import.meta.env.DEV || Boolean(import.meta.env.VITE_SHOW_DEV_ROUTES);
 
 export const routes = [
   {
@@ -38,7 +37,7 @@ export const routes = [
       },
     ],
   },
-  ...(showDev ? [{ path: "/dev/components", element: <ComponentsPage /> }] : []),
+  ...(config.showDevRoutes ? [{ path: "/dev/components", element: <ComponentsPage /> }] : []),
 ];
 
 export const router = createBrowserRouter(routes);

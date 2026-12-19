@@ -44,7 +44,6 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `VITE_SUPABASE_URL` | local | project URL | project URL | Pages |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | Pages |
 | `VITE_SUPPORT_EMAIL`, `VITE_SUPPORT_PHONE` | optional | optional | set | Pages (shown on the inactive-clinic screen; a row is hidden when empty) |
-| `VITE_APP_ENV` | `local` | `staging` | `prod` | Pages |
 | `VITE_SHOW_DEV_ROUTES` | unset | `1` (optional) | unset | Pages |
 
 Pooler connection string shapes (same user format; only the port differs):

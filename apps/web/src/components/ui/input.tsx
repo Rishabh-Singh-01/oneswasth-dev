@@ -14,28 +14,40 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   );
 }
 
-type FieldProps = {
-  label: string;
-  helper?: string;
-  error?: string;
-} & Omit<ComponentProps<"input">, "id">;
+type ShellProps = { label: string; helper?: string | undefined; error?: string | undefined };
 
-/** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
-export function Field({ label, helper, error, className, ...props }: FieldProps) {
+/**
+ * The frame shared by every form field: label, the control, and helper/error text. `children`
+ * renders the control and receives the props that wire it to the label and the text
+ * (`id`, `aria-invalid`, `aria-describedby`).
+ */
+export function FieldShell({
+  label,
+  helper,
+  error,
+  className,
+  children,
+}: ShellProps & {
+  className?: string | undefined;
+  children: (a11y: {
+    id: string;
+    "aria-invalid": true | undefined;
+    "aria-describedby": string | undefined;
+  }) => ReactNode;
+}) {
   const id = useId();
   const descId = `${id}-desc`;
-  const text: ReactNode = error ?? helper;
+  const text = error ?? helper;
   return (
     <div className={cn("flex flex-col gap-gutter-xs", className)}>
       <label htmlFor={id} className="text-label-lg">
         {label}
       </label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={text ? descId : undefined}
-        {...props}
-      />
+      {children({
+        id,
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": text ? descId : undefined,
+      })}
       {text ? (
         <p
           id={descId}
@@ -45,5 +57,16 @@ export function Field({ label, helper, error, className, ...props }: FieldProps)
         </p>
       ) : null}
     </div>
+  );
+}
+
+type FieldProps = ShellProps & Omit<ComponentProps<"input">, "id">;
+
+/** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
+export function Field({ label, helper, error, className, ...props }: FieldProps) {
+  return (
+    <FieldShell label={label} helper={helper} error={error} className={className}>
+      {(a11y) => <Input {...a11y} {...props} />}
+    </FieldShell>
   );
 }

@@ -2,14 +2,14 @@ import { formatIndianMobile } from "@oneswasth/shared";
 import { languages } from "@oneswasth/shared/i18n";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { roleLabel } from "../app/shell/nav";
 import { useChangeLanguage } from "../auth/language";
+import { roleLabel } from "../auth/roles";
+import { logout } from "../auth/session";
 import { useMe } from "../auth/useMe";
+import { ChangePasswordForm } from "../components/ChangePasswordForm";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { logout } from "../lib/query-client";
-import { ChangePasswordForm } from "./auth/ChangePasswordPage";
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation(["profile", "nav", "auth", "common"]);

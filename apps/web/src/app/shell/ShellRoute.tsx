@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router";
 import { useMe } from "../../auth/useMe";
-import { ComingSoonPage } from "../../pages/ComingSoonPage";
+import { ComingSoon } from "./ComingSoon";
 import { navFor } from "./nav";
 
 /**
@@ -17,5 +17,5 @@ export function ShellRoute() {
   const nav = navFor(me.data.roles);
   const item = nav.items.find((i) => i.path === pathname);
   if (!item) return <Navigate to={nav.home} replace />;
-  return <ComingSoonPage title={t(`items.${item.label}`)} />;
+  return <ComingSoon title={t(`items.${item.label}`)} />;
 }

@@ -48,6 +48,30 @@ module.exports = {
       from: { path: "^apps/api/" },
       to: { path: "^apps/web/" },
     },
+    {
+      name: "web-lib-is-leaf",
+      comment:
+        "apps/web/src/lib/** is plumbing: it imports only lib/ and @oneswasth/shared, never auth, app, pages or components.",
+      severity: "error",
+      from: { path: "^apps/web/src/lib/" },
+      to: { path: "^apps/web/src/(auth|app|pages|components)/" },
+    },
+    {
+      name: "web-ui-primitives",
+      comment:
+        "components/ui/** are design-system primitives: they import only lib/ (and each other).",
+      severity: "error",
+      from: { path: "^apps/web/src/components/ui/" },
+      to: { path: "^apps/web/src/", pathNot: "^apps/web/src/(lib|components/ui)/" },
+    },
+    {
+      name: "web-pages-are-leaves",
+      comment:
+        "Only app/router.tsx imports pages/**. A page never imports another page; shared pieces live in components/ or auth/.",
+      severity: "error",
+      from: { path: "^apps/web/src/", pathNot: "^apps/web/src/app/router\\.tsx$" },
+      to: { path: "^apps/web/src/pages/" },
+    },
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
     {
       name: "no-orphans",

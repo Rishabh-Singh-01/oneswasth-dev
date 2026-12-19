@@ -1,11 +1,11 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { config } from "../config";
 
 const AUTH_STORAGE_KEY = "oneswasth.auth";
 
 let client: SupabaseClient | undefined;
 
-export const isSupabaseConfigured = (): boolean =>
-  Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+export const isSupabaseConfigured = (): boolean => config.supabase.isConfigured;
 
 /**
  * The browser's Supabase client. It is used ONLY for sign-in, session refresh and sign-out; all
@@ -14,8 +14,7 @@ export const isSupabaseConfigured = (): boolean =>
  */
 export function getSupabase(): SupabaseClient {
   if (client) return client;
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const { url, publishableKey: key } = config.supabase;
   if (!url || !key) {
     throw new Error("VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY must be set");
   }

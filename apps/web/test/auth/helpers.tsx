@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import { setNavigator } from "../../src/app/navigation";
 import { Providers } from "../../src/app/providers";
 import { routes } from "../../src/app/router";
-import { createQueryClient } from "../../src/lib/query-client";
+import { createAppQueryClient } from "../../src/auth/session";
 
 export type Listener = (event: string, session: unknown) => void;
 
@@ -64,7 +64,7 @@ export const me = (over: {
 
 export function renderApp(path: string) {
   // The real client factory, so the global problem handler is wired exactly as in the app.
-  const queryClient = createQueryClient();
+  const queryClient = createAppQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false } });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   setNavigator((to, opts) => void router.navigate(to, opts));

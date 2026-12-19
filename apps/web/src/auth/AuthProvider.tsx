@@ -2,11 +2,11 @@ import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Outlet } from "react-router";
-import { logout } from "../lib/query-client";
 import { getSupabase } from "../lib/supabase";
 import { AuthContext, type AuthState } from "./auth-context";
 import { isIdleExpired, startIdleMonitor } from "./idle-timeout";
 import { useLanguageSync } from "./language";
+import { logout } from "./session";
 
 /**
  * Tracks the Supabase session. The session proves who you are; everything else (roles, clinic,

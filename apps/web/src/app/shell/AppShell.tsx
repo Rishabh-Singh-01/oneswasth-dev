@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
 import { useMe } from "../../auth/useMe";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
-import { Icon } from "../../components/Icon";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
+import { Icon } from "../../components/ui/icon";
 import { LeftRail } from "./LeftRail";
 import { navFor } from "./nav";
 

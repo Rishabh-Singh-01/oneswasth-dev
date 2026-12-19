@@ -37,7 +37,7 @@ export async function initI18n(lng: Language = initialLanguage()) {
   return i18n;
 }
 
-/** P1 moves persistence to the user profile. */
+/** Switches the UI language and remembers it on this device (the account copy is `useChangeLanguage`). */
 export async function setLanguage(lng: Language) {
   try {
     localStorage.setItem(STORAGE_KEY, lng);

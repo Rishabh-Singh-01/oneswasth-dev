@@ -1,13 +1,14 @@
 import type { MeResponse } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
-import { Icon } from "../../components/Icon";
+import { roleLabel } from "../../auth/roles";
+import { logout } from "../../auth/session";
 import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
-import { logout } from "../../lib/query-client";
+import { Icon } from "../../components/ui/icon";
 import { cn } from "../../lib/utils";
-import { type Nav, PROFILE_PATH, roleLabel } from "./nav";
+import { type Nav, PROFILE_PATH } from "./nav";
 
 const link =
   "flex items-center gap-gutter-md rounded px-gutter-md py-gutter-sm text-label-lg text-on-surface-variant transition-colors duration-(--duration-state) hover:bg-surface-container hover:text-on-surface aria-[current=page]:bg-secondary-container aria-[current=page]:text-on-secondary-container";

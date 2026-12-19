@@ -120,7 +120,7 @@ describe("session gates", () => {
     useSupabase(SESSION);
     routeGet({ "/v1/me": () => problem("service_unavailable", 503) });
     renderApp("/");
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/temporarily unavailable/i);
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(supa.fake.auth.signOut).not.toHaveBeenCalled();
   });
