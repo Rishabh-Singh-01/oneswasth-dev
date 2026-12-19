@@ -1,0 +1,43 @@
+{
+  "brand": "OneSwasth",
+  "menu": "Open menu",
+  "close": "Close menu",
+  "primary": "Main navigation",
+  "sections": {
+    "main": "Menu",
+    "doctor": "My practice",
+    "reception": "Front desk",
+    "clinicSetup": "Clinic setup"
+  },
+  "items": {
+    "dashboard": "Dashboard",
+    "queue": "Queue",
+    "patients": "Patients",
+    "appointments": "Appointments",
+    "followUps": "Follow-ups",
+    "clinicSettings": "Clinic Settings",
+    "myQueue": "My Queue",
+    "myAppointments": "My Appointments",
+    "patientSearch": "Patient Search",
+    "myFollowUps": "My Follow-ups",
+    "myAvailability": "My Availability",
+    "setupSummary": "Setup Summary",
+    "clinicProfile": "Clinic Profile",
+    "hours": "Operating Hours & Holidays",
+    "contact": "Contact & Communication",
+    "manageDoctors": "Manage Doctors",
+    "manageReceptionists": "Manage Receptionists"
+  },
+  "roles": {
+    "owner": "Clinic Owner",
+    "receptionist": "Receptionist",
+    "doctor": "Doctor",
+    "ownerDoctor": "Doctor & Clinic Owner"
+  },
+  "profile": "Profile",
+  "signOut": "Sign out",
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "Available in a later release."
+  }
+}
