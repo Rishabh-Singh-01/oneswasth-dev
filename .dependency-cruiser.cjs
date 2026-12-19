@@ -10,6 +10,17 @@ module.exports = {
       to: { path: "^apps/api/src/db/client\\.ts$" },
     },
     {
+      name: "admin-tx-cli-only",
+      comment:
+        "withAdminTx (platform-admin actor) is for support tooling: modules/platform, the CLI and tests. Routes and other modules must use withClinicTx.",
+      severity: "error",
+      from: {
+        path: "^apps/api/",
+        pathNot: "^apps/api/(src/(db/|cli/|modules/platform/)|test/)",
+      },
+      to: { path: "^apps/api/src/db/with-admin-tx\\.ts$" },
+    },
+    {
       name: "module-public-api-only",
       comment: "A module may import another module only through its index.ts.",
       severity: "error",

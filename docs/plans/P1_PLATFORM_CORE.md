@@ -545,6 +545,16 @@ Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it 
 - **RLS side-effect for WP5:** a CLI call under clinic X's context cannot see another clinic's `users` or memberships. The "friendly" pre-checks in `createUser` (existing mobile) and `addRole` (no active membership in another clinic) therefore **cannot rely on a plain SELECT**. The DB unique constraint on `users.mobile_e164` still fires across clinics, so `createUser` must map that unique violation to a clean "mobile already registered" error. `addRole` runs its lookup in a user-only context (`withAdminTx({ clinicId: <target>, userId })` sees the user's own memberships through `memberships_select`), which does cover other clinics for that user.
 - Tests: `platform-rls.int.test.ts` (21 cases). Integration total 37 (baseline 16). `db:reset` from scratch, then bootstrap and migrate twice, all pass.
 
+### WP3 notes
+
+- `ClinicCtx` is now `{ clinicId, userId | null, roles, actorKind, requestId? }`. `withClinicTx` sets `app.user_id` only for a non-null user. `withAdminTx` takes an optional `requestId` in its scope object (the CLI's per-run ID) in addition to the plan's `{ clinicId, userId? }`.
+- `loadAuthContext` returns `null` for "no `users` row" and `{ clinic: null, roles: [] }` for "user with no active membership", so step 2 can tell 403 `forbidden` from the deactivated check. A deactivated user is still returned (with `status`) so the pipeline checks status **before** membership.
+- The audit diff redacts values under password/secret/token/otp/note-like keys as a safety net, **except booleans**. The first version redacted `mustChangePassword`, which the `user.password_reset` event needs, and the integration test caught it.
+- `AuditAction` and `AuditInput` are not exported yet (knip flags unused exports). WP5 exports them when `platform` needs them.
+- depcruise: new rule `admin-tx-cli-only` (verified to fire with a throwaway importer). WP5 still needs the separate rule change that lets `cli/**` import `db/client.ts`.
+- `test/integration/helpers/raw-seed.ts` is a superuser seeding helper for WP3 tests. WP9's fixtures (built on the platform services) replace it.
+- Counts after WP3: 68 unit tests (8 files), 51 integration tests (7 files).
+
 ### Deviations and open items
 
 - **Idle limit:** the user confirmed **2h** (the auto-memory note that said 8h was stale).

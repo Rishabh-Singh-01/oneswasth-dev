@@ -2,11 +2,19 @@ import { newId } from "@oneswasth/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeDb, getDb, initDb } from "../../src/db/client";
-import { withClinicTx } from "../../src/db/with-clinic-tx";
+import { withAdminTx } from "../../src/db/with-admin-tx";
+import { type ClinicCtx, withClinicTx } from "../../src/db/with-clinic-tx";
 import { URLS } from "./env";
 
 beforeAll(() => initDb(URLS.api, { max: 5 }));
 afterAll(() => closeDb());
+
+const userCtx = (clinicId: string, userId: string | null = newId()): ClinicCtx => ({
+  clinicId,
+  userId,
+  roles: ["doctor"],
+  actorKind: "user",
+});
 
 const setting = (tx: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> }) =>
   tx.execute(
@@ -15,7 +23,7 @@ const setting = (tx: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> 
 
 describe("withClinicTx", () => {
   it("sets context inside the tx and it does not leak after commit", async () => {
-    const ctx = { clinicId: newId(), userId: newId() };
+    const ctx = userCtx(newId());
     const inside = await withClinicTx(ctx, async (tx) => (await setting(tx))[0]);
     expect(inside).toEqual({ c: ctx.clinicId, u: ctx.userId });
 
@@ -27,7 +35,7 @@ describe("withClinicTx", () => {
 
   it("app.current_clinic_id() reflects the context, and is null outside", async () => {
     const clinicId = newId();
-    const inside = await withClinicTx({ clinicId, userId: newId() }, async (tx) => {
+    const inside = await withClinicTx(userCtx(clinicId), async (tx) => {
       const r = (await tx.execute(sql`select app.current_clinic_id() as id`)) as Array<{
         id: string | null;
       }>;
@@ -44,12 +52,28 @@ describe("withClinicTx", () => {
     const ids = Array.from({ length: 8 }, () => newId());
     const seen = await Promise.all(
       ids.map((clinicId) =>
-        withClinicTx({ clinicId, userId: newId() }, async (tx) => {
+        withClinicTx(userCtx(clinicId), async (tx) => {
           await tx.execute(sql`select pg_sleep(0.05)`);
           return (await setting(tx))[0]?.c;
         }),
       ),
     );
     expect(seen).toEqual(ids);
+  });
+
+  it("leaves app.user_id unset when userId is null", async () => {
+    const seen = await withClinicTx(userCtx(newId(), null), async (tx) => (await setting(tx))[0]);
+    expect(seen?.u ?? "").toBe("");
+    expect(seen?.c).toBeTruthy();
+  });
+
+  it("withAdminTx sets the clinic, and the user only when given", async () => {
+    const clinicId = newId();
+    const userId = newId();
+    const clinicOnly = await withAdminTx({ clinicId }, async (tx) => (await setting(tx))[0]);
+    expect(clinicOnly).toMatchObject({ c: clinicId });
+    expect(clinicOnly?.u ?? "").toBe("");
+    const both = await withAdminTx({ clinicId, userId }, async (tx) => (await setting(tx))[0]);
+    expect(both).toEqual({ c: clinicId, u: userId });
   });
 });

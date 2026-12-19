@@ -1,0 +1,48 @@
+import { newId } from "@oneswasth/shared";
+import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
+import { diffChanged, type Fields } from "./audit.diff";
+import { insertAuditEvent } from "./audit.repo";
+
+/** Extend as phases add auditable actions. */
+type AuditAction =
+  | "clinic.created"
+  | "clinic.subscription_changed"
+  | "clinic.suspended"
+  | "clinic.reinstated"
+  | "user.created"
+  | "user.role_added"
+  | "user.password_reset"
+  | "user.password_changed"
+  | "user.deactivated"
+  | "user.reactivated"
+  | "user.updated";
+
+type AuditInput = {
+  action: AuditAction;
+  entityType: string;
+  entityId: string;
+  before?: Fields | null;
+  after?: Fields | null;
+};
+
+/**
+ * Write an audit event inside the caller's transaction, so it commits or rolls back with the
+ * change it describes. Actor, roles, clinic and request id come from `ctx`. `before`/`after` are
+ * reduced to the changed keys; never pass passwords, tokens or note bodies.
+ */
+export async function recordAudit(tx: Tx, ctx: ClinicCtx, input: AuditInput): Promise<void> {
+  const { before, after } = diffChanged(input.before, input.after);
+  await insertAuditEvent(tx, {
+    id: newId(),
+    clinicId: ctx.clinicId,
+    actorUserId: ctx.userId,
+    actorKind: ctx.actorKind,
+    actorRoles: [...ctx.roles],
+    action: input.action,
+    entityType: input.entityType,
+    entityId: input.entityId,
+    before,
+    after,
+    requestId: ctx.requestId ?? null,
+  });
+}
