@@ -1,0 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
+import { api, unwrap } from "../lib/api/client";
+import { useAuth } from "./AuthProvider";
+
+export const ME_KEY = ["me"] as const;
+
+/** The signed-in user, roles and clinic access. Only runs once there is a session. */
+export function useMe() {
+  const auth = useAuth();
+  return useQuery({
+    queryKey: ME_KEY,
+    queryFn: () => unwrap(api.GET("/v1/me")),
+    enabled: auth.status === "signedIn",
+  });
+}

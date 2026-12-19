@@ -1,5 +1,9 @@
 {
-  "app": { "name": "OneSwasth" },
+  "app": {
+    "name": "OneSwasth"
+  },
+  "loading": "Loading…",
+  "retry": "Retry",
   "hello": {
     "title": "Hello from OneSwasth",
     "env": "Environment",
@@ -7,7 +11,11 @@
     "retry": "Retry",
     "loading": "Loading…"
   },
-  "language": { "label": "Language", "en": "English", "hi": "हिन्दी" },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी"
+  },
   "dev": {
     "title": "Components",
     "buttons": "Buttons",

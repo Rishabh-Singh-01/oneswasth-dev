@@ -1,0 +1,70 @@
+import { useTranslation } from "react-i18next";
+import { Navigate, Outlet } from "react-router";
+import { FullPageSpinner } from "../components/FullPageSpinner";
+import { Alert } from "../components/ui/alert";
+import { Button } from "../components/ui/button";
+import { ApiError } from "../lib/api/client";
+import { useAuth } from "./AuthProvider";
+import { currentLogoutPath } from "./logout";
+import { useMe } from "./useMe";
+
+export type GateKind = "ok" | "change-password" | "inactive";
+
+type Resolved =
+  | { kind: "loading" }
+  | { kind: "login" }
+  | { kind: GateKind }
+  | { kind: "error"; retry: () => void };
+
+/**
+ * Where the signed-in state sends you, in the same order as the API pipeline:
+ * no session -> login, then password change, then clinic access, then the app.
+ */
+function useGate(): Resolved {
+  const auth = useAuth();
+  const me = useMe();
+  if (auth.status === "loading") return { kind: "loading" };
+  if (auth.status === "signedOut") return { kind: "login" };
+  if (me.isPending) return { kind: "loading" };
+  if (me.isError) {
+    // 401/403 are handled globally (we are signing out); stay on the spinner meanwhile.
+    const e = me.error;
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return { kind: "loading" };
+    return { kind: "error", retry: () => void me.refetch() };
+  }
+  if (me.data.user.mustChangePassword) return { kind: "change-password" };
+  if (me.data.clinic.access !== "active") return { kind: "inactive" };
+  return { kind: "ok" };
+}
+
+const PATH: Record<"login" | GateKind, string> = {
+  login: "/login",
+  "change-password": "/change-password",
+  inactive: "/inactive",
+  ok: "/",
+};
+
+/** Layout route: renders its children only in the `allow` state, otherwise redirects. */
+export function Gate({ allow }: { allow: GateKind }) {
+  const { t } = useTranslation(["common", "errors"]);
+  const gate = useGate();
+  if (gate.kind === "loading") return <FullPageSpinner />;
+  if (gate.kind === "error") {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-gutter-lg p-page-margin">
+        <Alert
+          variant="error"
+          action={
+            <Button size="sm" variant="secondary" onClick={gate.retry}>
+              {t("common:retry")}
+            </Button>
+          }
+        >
+          {t("errors:internal_error")}
+        </Alert>
+      </main>
+    );
+  }
+  if (gate.kind === allow) return <Outlet />;
+  return <Navigate to={gate.kind === "login" ? currentLogoutPath() : PATH[gate.kind]} replace />;
+}
