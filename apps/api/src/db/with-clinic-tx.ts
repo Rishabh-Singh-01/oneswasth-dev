@@ -1,6 +1,8 @@
 import type { Role } from "@oneswasth/shared";
-import { sql } from "drizzle-orm";
-import { type Db, getDb } from "./client";
+import { getDb } from "./client";
+import { setTxContext, type Tx } from "./tx-context";
+
+export type { Tx };
 
 type ActorKind = "user" | "platform_admin" | "system";
 
@@ -16,7 +18,6 @@ export type ClinicCtx = {
   actorKind: ActorKind;
   requestId?: string;
 };
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /**
  * The only DB entry point for routes. Sets transaction-local (`is_local = true`) context so
@@ -25,10 +26,10 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
  */
 export function withClinicTx<T>(ctx: ClinicCtx, fn: (tx: Tx) => Promise<T>): Promise<T> {
   return getDb().transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.clinic_id', ${ctx.clinicId}, true)`);
-    if (ctx.userId !== null) {
-      await tx.execute(sql`select set_config('app.user_id', ${ctx.userId}, true)`);
-    }
+    await setTxContext(tx, {
+      clinicId: ctx.clinicId,
+      ...(ctx.userId ? { userId: ctx.userId } : {}),
+    });
     return fn(tx);
   });
 }

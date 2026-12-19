@@ -1,7 +1,7 @@
 import { ChangePasswordRequest, MeResponse, Problem, UpdateMeRequest } from "@oneswasth/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { bearerSecurity, bearerToken } from "../../plugins/auth";
+import { anyRole, guardedSchema, ownAccount } from "../../plugins/auth";
 import {
   type AccountAuth,
   changePasswordInAuth,
@@ -11,14 +11,6 @@ import {
 } from "./account.service";
 
 const tags = ["account"];
-const security = bearerSecurity;
-
-/** Own-account routes: usable while the password must be changed and while the clinic is inactive. */
-const ownAccount = {
-  roles: "any",
-  allowPasswordChangeRequired: true,
-  allowInactiveClinic: true,
-} as const;
 
 export const accountRoutes =
   (deps: { auth: AccountAuth }): FastifyPluginAsyncZod =>
@@ -27,12 +19,11 @@ export const accountRoutes =
       "/me",
       {
         config: { access: ownAccount },
-        schema: {
+        schema: guardedSchema({
           tags,
-          security,
           summary: "The signed-in user, their roles and their clinic's access state",
-          response: { 200: MeResponse, 401: Problem, 403: Problem },
-        },
+          response: { 200: MeResponse },
+        }),
       },
       async (req) => toMeResponse(req.auth, req.ctx.roles),
     );
@@ -40,14 +31,13 @@ export const accountRoutes =
     app.patch(
       "/me",
       {
-        config: { access: { roles: "any" } },
-        schema: {
+        config: { access: anyRole },
+        schema: guardedSchema({
           tags,
-          security,
           summary: "Update the signed-in user's own preferences",
           body: UpdateMeRequest,
-          response: { 200: MeResponse, 400: Problem, 401: Problem, 403: Problem },
-        },
+          response: { 200: MeResponse },
+        }),
       },
       async (req) => updateLanguage(req.ctx, req.auth, req.body.preferredLanguage),
     );
@@ -67,27 +57,21 @@ export const accountRoutes =
             keyGenerator: (req) => req.auth?.user.id ?? req.ip,
           },
         },
-        schema: {
+        schema: guardedSchema({
           tags,
-          security,
           summary: "Change the signed-in user's password",
           body: ChangePasswordRequest,
           response: {
             204: z.null().describe("Password changed; other sessions are signed out"),
-            400: Problem,
-            401: Problem,
-            403: Problem,
             422: Problem,
             429: Problem,
           },
-        },
+        }),
       },
       async (req, reply) => {
-        const accessToken = bearerToken(req.headers.authorization);
-        if (!accessToken) throw new Error("unreachable: the pipeline requires a bearer token");
         await changePasswordInAuth(deps.auth, {
           mobileE164: req.auth.user.mobileE164,
-          accessToken,
+          accessToken: req.auth.accessToken,
           body: req.body,
           log: req.log,
         });

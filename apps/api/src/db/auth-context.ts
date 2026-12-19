@@ -1,7 +1,7 @@
 import type { Role } from "@oneswasth/shared";
-import { and, eq, sql } from "drizzle-orm";
-import { getDb } from "./client";
+import { and, eq } from "drizzle-orm";
 import { clinicMemberships, clinics, users } from "./schema";
+import { withUserTx } from "./tx-context";
 
 type UserRow = typeof users.$inferSelect;
 type ClinicRow = typeof clinics.$inferSelect;
@@ -35,9 +35,8 @@ export type AuthContext = {
  * Returns `null` when no `users` row exists for this id.
  */
 export async function loadAuthContext(userId: string): Promise<AuthContext | null> {
-  const rows = await getDb().transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
-    return tx
+  const rows = await withUserTx(userId, (tx) =>
+    tx
       .select({
         user: {
           id: users.id,
@@ -64,8 +63,8 @@ export async function loadAuthContext(userId: string): Promise<AuthContext | nul
         and(eq(clinicMemberships.userId, users.id), eq(clinicMemberships.status, "active")),
       )
       .leftJoin(clinics, eq(clinics.id, clinicMemberships.clinicId))
-      .where(eq(users.id, userId));
-  });
+      .where(eq(users.id, userId)),
+  );
 
   const first = rows[0];
   if (!first) return null;

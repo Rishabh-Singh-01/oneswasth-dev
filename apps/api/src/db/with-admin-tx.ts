@@ -1,5 +1,5 @@
-import { sql } from "drizzle-orm";
 import { getDb } from "./client";
+import { setTxContext } from "./tx-context";
 import { type ClinicCtx, type Tx, withClinicTx } from "./with-clinic-tx";
 
 /**
@@ -37,15 +37,11 @@ export function withAdminLookupTx<T>(
   fn: (tx: Tx) => Promise<T>,
 ): Promise<T> {
   return getDb().transaction(async (tx) => {
-    if (scope.clinicCode) {
-      await tx.execute(sql`select set_config('app.lookup_clinic_code', ${scope.clinicCode}, true)`);
-    }
-    if (scope.mobile) {
-      await tx.execute(sql`select set_config('app.lookup_mobile', ${scope.mobile}, true)`);
-    }
-    if (scope.userId) {
-      await tx.execute(sql`select set_config('app.user_id', ${scope.userId}, true)`);
-    }
+    await setTxContext(tx, {
+      ...(scope.clinicCode ? { lookupClinicCode: scope.clinicCode } : {}),
+      ...(scope.mobile ? { lookupMobile: scope.mobile } : {}),
+      ...(scope.userId ? { userId: scope.userId } : {}),
+    });
     return fn(tx);
   });
 }

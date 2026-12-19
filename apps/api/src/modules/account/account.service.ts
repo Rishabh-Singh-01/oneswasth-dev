@@ -93,7 +93,7 @@ export async function changePasswordInAuth(
     });
   } catch (err) {
     throw mapAuthError(err, {
-      invalid_credentials: () => new AppError("current_password_incorrect", 400),
+      invalid_credentials: () => new AppError("current_password_incorrect"),
     });
   }
 
@@ -101,8 +101,9 @@ export async function changePasswordInAuth(
     await authClient.updatePassword(accessToken, body.newPassword);
   } catch (err) {
     throw mapAuthError(err, {
-      weak_password: () => new AppError("weak_password", 422),
-      same_password: () => new AppError("validation_failed", 400, "New password must differ"),
+      weak_password: () => new AppError("weak_password"),
+      same_password: () =>
+        new AppError("validation_failed", { detail: "New password must differ" }),
     });
   }
 
@@ -136,8 +137,8 @@ function mapAuthError(err: unknown, known: Record<string, () => AppError>): unkn
   if (err instanceof AuthApiError) {
     const mapped = known[err.code];
     if (mapped) return mapped();
-    if (err.code === "user_banned") return new AppError("account_deactivated", 403);
-    if (err.status === 429) return new AppError("rate_limited", 429);
+    if (err.code === "user_banned") return new AppError("account_deactivated");
+    if (err.status === 429) return new AppError("rate_limited");
   }
   return err;
 }

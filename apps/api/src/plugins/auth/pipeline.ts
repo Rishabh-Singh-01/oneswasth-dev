@@ -1,0 +1,75 @@
+import { clinicAccessOf, hasAnyRole } from "@oneswasth/shared";
+import type { FastifyRequest, onRequestAsyncHookHandler } from "fastify";
+import type { AuthContext } from "../../db/auth-context";
+import { AppError } from "../../lib/errors";
+import type { Verifier } from "../../lib/jwt";
+import type { RouteAccess } from "./access";
+
+export type AuthDeps = {
+  verifier: Verifier;
+  /** Injectable for unit tests. */
+  loadAuth?: (userId: string) => Promise<AuthContext | null>;
+};
+
+const unauthorized = () => new AppError("unauthorized");
+const forbidden = () => new AppError("forbidden");
+
+/** The token from an `Authorization: Bearer <token>` header, or null. */
+const bearerToken = (header: string | undefined): string | null => {
+  const m = /^Bearer ([^\s]+)$/i.exec(header ?? "");
+  return m?.[1] ?? null;
+};
+
+/**
+ * The request pipeline (frozen order, ADR §2):
+ * authenticate -> membership -> subscription/suspension -> context -> role.
+ * Runs as a route-level onRequest hook on every non-public /v1 route. Nothing in the request
+ * (header, query, body) can choose the clinic: it always comes from the membership row.
+ */
+export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<AuthDeps>) {
+  const handler: onRequestAsyncHookHandler = async (req: FastifyRequest) => {
+    // 1. Authenticate
+    const token = bearerToken(req.headers.authorization);
+    if (!token) throw unauthorized();
+    let userId: string;
+    try {
+      userId = (await deps.verifier.verify(token)).userId;
+    } catch {
+      throw unauthorized();
+    }
+
+    // 2. Membership (checked on every request, so a deactivated user is blocked despite a valid JWT)
+    const auth = await deps.loadAuth(userId);
+    if (!auth) throw forbidden();
+    if (auth.user.status === "deactivated") throw new AppError("account_deactivated");
+    if (!auth.clinic || auth.roles.length === 0) throw forbidden();
+    if (auth.user.mustChangePassword && !access.allowPasswordChangeRequired) {
+      throw new AppError("password_change_required");
+    }
+
+    // 3. Subscription / suspension
+    const clinicState = clinicAccessOf(auth.clinic);
+    if (clinicState !== "active" && !access.allowInactiveClinic) {
+      throw new AppError("clinic_inactive");
+    }
+
+    // 4. Context
+    req.ctx = {
+      clinicId: auth.clinic.id,
+      userId: auth.user.id,
+      roles: auth.roles,
+      actorKind: "user",
+      requestId: req.id,
+    };
+    req.auth = {
+      user: auth.user,
+      clinic: { ...auth.clinic, access: clinicState },
+      accessToken: token,
+    };
+    req.log = req.log.child({ userId: auth.user.id, clinicId: auth.clinic.id }); // IDs only, no PHI
+
+    // 5. Role
+    if (access.roles !== "any" && !hasAnyRole(auth.roles, access.roles)) throw forbidden();
+  };
+  return handler;
+}

@@ -26,7 +26,7 @@ beforeAll(async () => {
     }),
   );
   app.get("/_t/app-error", async () => {
-    throw new AppError("stale_version", 409, "changed elsewhere");
+    throw new AppError("stale_version", { detail: "changed elsewhere" });
   });
   app.get("/_t/boom", async () => {
     throw new Error("secret internal detail");

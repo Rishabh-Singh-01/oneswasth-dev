@@ -142,6 +142,7 @@ describe("toMeResponse", () => {
       suspendedAt: null,
       access: "active",
     },
+    accessToken: "token",
   });
 
   it("orders roles owner, doctor, receptionist and omits a missing email", () => {

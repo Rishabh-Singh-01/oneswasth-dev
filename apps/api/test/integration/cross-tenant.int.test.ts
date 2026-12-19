@@ -61,7 +61,7 @@ beforeAll(async () => {
               ),
             ),
         );
-        if (!rows[0]) throw new AppError("not_found", 404);
+        if (!rows[0]) throw new AppError("not_found");
         return { id: rows[0].id };
       },
     );
