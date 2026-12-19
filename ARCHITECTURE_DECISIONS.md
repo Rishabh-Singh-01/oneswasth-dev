@@ -42,16 +42,20 @@ Product context is in `PROJECT_SUMMARY.md`, the build order is in `ROADMAP.md`, 
 
 Every protected request runs these steps in Fastify hooks, in the frozen order:
 
-1. **Authenticate.** Verify the Supabase access token **locally** against the project JWKS (`jose`, with the key set cached). Reject with `401`.
-2. **Clinic membership.** **One query** loads the user's active membership (role, user status, `must_change_password`) joined with the clinic's subscription and suspension status. If the user is deactivated or has no membership, return `401/403`. If `must_change_password` is set, only the change-password endpoint is allowed.
-3. **Subscription / suspension.** If the subscription is Inactive or the clinic is Suspended, return `403` with code `clinic_inactive` (the SPA then shows the inactive-clinic screen). No data is touched.
+1. **Authenticate.** Verify the Supabase access token **locally** against the project JWKS (`jose`, with the key set cached; ES256, issuer `{SUPABASE_URL}/auth/v1`, audience `authenticated`). Reject with `401`.
+2. **Clinic membership.** **One user-scoped query** loads the user's row, all their active memberships (roles) and the clinic's subscription and suspension status. It runs inside a transaction that sets only `app.user_id`, and the `users`, `clinic_memberships` and `clinics` RLS policies let a user read their own rows and their own clinic. **There is no security-definer function and no BYPASSRLS role.** A deactivated user returns `403 account_deactivated`. No membership returns `403 forbidden`. If `must_change_password` is set, only the own-account routes are allowed (`403 password_change_required`).
+3. **Subscription / suspension.** If the subscription is Inactive or the clinic is Suspended, return `403` with code `clinic_inactive` (the SPA then shows the inactive-clinic screen). No data is touched. `GET /v1/me` and the change-password route are exempt, so the SPA can still learn the access state and a user can still change their password.
 4. **Clinic-scoped resource.** Every query runs inside `withClinicTx(ctx, fn)`. It:
    - opens a transaction,
    - runs `select set_config('app.clinic_id', $1, true), set_config('app.user_id', $2, true)`,
    - runs `fn` with a Drizzle `tx`.
 
    Repositories always filter on `clinic_id` explicitly. **RLS** policies (`clinic_id = current_setting('app.clinic_id', true)::uuid`) are the backstop. A missing ID gives `404`, never `403`, so no other clinic's ID is leaked.
-5. **Role.** A per-route `requireRole(...)` and permission helpers follow the matrix in PROJECT_SUMMARY §7.
+5. **Role.** A per-route `requireRole(...)` and permission helpers follow the matrix in PROJECT_SUMMARY §7. A user holding several roles passes a route if **any** of their roles is allowed.
+
+**Route access guard (P1).** Every `/v1` route must declare `config.access` (`publicAccess`, `anyRole` or `requireRole(...)`, plus the own-account flags `allowPasswordChangeRequired` and `allowInactiveClinic`). A route without it **fails the app's boot**. The pipeline is attached to each route by an `onRoute` hook, so it cannot be forgotten. The one exemption is `/v1/openapi.json`.
+
+**Directory lookups for support tooling.** The admin CLI takes a clinic code or a mobile number, which RLS would hide. Migration `0003_platform_lookup.sql` adds two transaction-local settings, `app.lookup_clinic_code` and `app.lookup_mobile`. They widen **SELECT only**, for exactly one row each, and only `withAdminLookupTx` (CLI code, enforced by the `admin-tx-cli-only` depcruise rule) sets them. They add no new table reference, so the policies cannot recurse.
 
 Because step 2 checks the user's status on every request, **a deactivated user is blocked immediately**, even with a valid JWT. On deactivation the CLI or owner action also **bans the user in Supabase Auth**, so refresh tokens stop working.
 
@@ -108,10 +112,12 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - The platform admin CLI creates the auth user with a random one-time **temporary password** and creates the `users` and `clinic_memberships` rows with `must_change_password = true`.
   - The admin hands the temporary password **directly to that user** (in person or by phone). The owner never sees it.
 - **First login** forces a password change before anything else can be used.
-- **Change password** is available in Profile/Account and asks for the current password.
+- **Change password** is available in Profile/Account and asks for the current password. The API verifies the current password with a password grant (the mobile comes from the verified membership, never from the request), sets the new one with the caller's own token, **revokes the other sessions** (fail-closed: if that fails the request is a 500 and `must_change_password` stays set), then clears the flag and writes the audit event in one transaction. It is limited to 5 attempts a minute **per user** (in-memory per process; a shared store is needed before the API runs on more than one instance). Passwords are 8 to 72 characters with a letter and a digit, enforced in `packages/shared` and in Supabase Auth (`letters_digits`).
 - **Forgot password:** the user contacts support. The admin CLI issues a new temporary password, sets `must_change_password` and writes an audit entry. **Email/SMS reset is post-MVP.**
-- **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut`. Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit`.
-- **Multi-clinic:** the schema allows many memberships per user across clinics. **MVP provisioning allows one clinic per user**, and there is no clinic switcher. Within that clinic a user can hold several roles (one membership per role). The MVP allowlist for role sets is single roles plus owner + doctor, and extending it is a shared-code change.
+- **Sessions:** a Supabase access token (1h default) with refresh. Logout calls `signOut` and empties the SPA's query cache and `oneswasth.*` storage (except the language). Sign-in is rate-limited by Supabase Auth's built-in limits, and the API has `@fastify/rate-limit` (300 a minute per IP).
+- **Idle timeout:** **2 hours without user input** ends the session (pointer, keyboard and touch only; polling, refetches and tab visibility do not count). The last activity is kept in localStorage so every tab shares one clock, and a stale record found at app start signs the device out before any data is fetched. There is no absolute session cap in the MVP, and server-side session limits (Supabase Pro) are post-MVP.
+- **Keys:** the API holds only the **publishable** key. The Supabase **secret (service-role) key is CLI-only**: it lives on the operator's machine for the admin CLI and in tests, and is never set on Railway or in the API or worker process.
+- **Multi-clinic:** the schema allows many memberships per user across clinics. **MVP provisioning allows one clinic per user**, and there is no clinic switcher. Within that clinic a user can hold several roles (one membership per role). The MVP allowlist for role sets is single roles plus owner + doctor (`ALLOWED_ROLE_SETS` in `packages/shared`), and extending it is a shared-code change. **No acting role is sent on writes in the MVP:** the client sends no role, audit rows store every role the actor held (`actor_roles`), and a capacity, if one is needed later, is derived by the server from the route.
 - The email field on the profile is optional and stored only as contact data.
 
 ---
@@ -162,7 +168,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 ## 8. API conventions
 
 - **Base and versioning:** base `/v1`, JSON only, camelCase in JSON, snake_case in the DB.
-- **Errors:** RFC 9457 `application/problem+json` with a stable `code`, for example `validation_failed`, `not_found`, `forbidden`, `clinic_inactive`, `stale_version`, `invalid_transition`, `doctor_unavailable` and `duplicate_active_visit`. The web app maps each `code` to an i18n message.
+- **Errors:** RFC 9457 `application/problem+json` with a stable `code`, for example `validation_failed`, `not_found`, `unauthorized`, `forbidden`, `clinic_inactive`, `password_change_required`, `account_deactivated`, `current_password_incorrect`, `weak_password`, `stale_version`, `invalid_transition`, `doctor_unavailable`, `duplicate_active_visit`, `rate_limited` and `internal_error`. The last three auth additions in P1 are `account_deactivated`, `current_password_incorrect` and `weak_password`. The web app maps each `code` to an i18n message, and one global handler turns `unauthorized`, `account_deactivated`, `password_change_required` and `clinic_inactive` into sign-out or redirect.
 - **Pagination:** `?page=&pageSize=` (default 20, max 100), and the response has the shape `{ items, page, pageSize, total }`.
 - **Request IDs:** an `x-request-id` is accepted or generated, echoed back, and logged and stored on audit events.
 - **Dates:** `timestamptz`, sent as ISO 8601 UTC. Calendar days are a `clinic_date` (`YYYY-MM-DD`) computed in the clinic's timezone (default `Asia/Kolkata`) on the server.
@@ -172,7 +178,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
 
 ## 9. Audit
 
-- **`audit_events` is append-only** and written **in the same transaction** as the change (application-level, not triggers). It records the actor user, the role, the clinic, the action (e.g. `visit.reassigned`), the entity type and ID, a `before` and `after` JSON diff with no document contents, the request ID and the time.
+- **`audit_events` is append-only** and written **in the same transaction** as the change (application-level, not triggers). It records the actor user, the role, the clinic, the action (e.g. `visit.reassigned`), the entity type and ID, a `before` and `after` JSON diff with no document contents, the request ID and the time. `actor_roles` is an array because a user can hold several roles in the clinic; the diff helper redacts secret-like keys (booleans such as `mustChangePassword` are kept).
 - `UPDATE` and `DELETE` are revoked from all app roles.
 - Domain history tables keep their own detail:
   - `visit_status_events`
@@ -219,7 +225,8 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404.
   - **A role matrix suite** that checks PROJECT_SUMMARY §7.
   - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
-- **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic.
+- **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic. **Deferred from P1** (decided 19 Dec 2026): P1's flows are covered by the integration and web unit suites and by a manual M1 walk-through. Add Playwright at the start of P4, when the first multi-screen flow needs it.
+- **Built in P1:** the cross-tenant harness (`cross-tenant.int.test.ts`: every route with a path parameter needs a fixture or a reasoned exemption, or the test fails; ID tampering; an RLS backstop test) and the role matrix (`roles.int.test.ts`: every `/v1` route × receptionist, doctor, owner, owner + doctor, and every route must have a row). Later phases add a fixture or a matrix row with each new route.
 
 ---
 

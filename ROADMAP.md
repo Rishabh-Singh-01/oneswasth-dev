@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** Phase P0 — ✅ done, except the cloud deploy. WP1–WP8 and WP10 are done, and WP9 is partly done (the deploy config is committed and Supabase staging is verified). The Railway, Cloudflare and Supabase prod setup is deferred and must be done before P1 login work finishes, and no later than P2. **P1 is next** (19 Dec 2026)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. UI parity with the wireframes still needs a visual pass. **P2 (clinic setup) is next**
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -26,13 +26,13 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 ## Milestones
 
-|     | Milestone                   | Reached at end of | What it proves                                                                                                         |
-| --- | --------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work.                                     |
-| ⬜  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo and start internal shadow testing. |
-| ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                      |
-| ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                             |
-| ⬜  | **M5 Pilot live**           | P10               | 3–5 paying clinics are using it daily.                                                                                 |
+|     | Milestone                   | Reached at end of | What it proves                                                                                                                                                        |
+| --- | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P4)._ |
+| ⬜  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo and start internal shadow testing.                                                |
+| ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                                                                     |
+| ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                                                                            |
+| ⬜  | **M5 Pilot live**           | P10               | 3–5 paying clinics are using it daily.                                                                                                                                |
 
 **Total engineering to M4: about 16–20 weeks.**
 
@@ -51,29 +51,35 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ pnpm monorepo: `apps/web`, `apps/api` (API + worker + CLI entrypoints), `packages/shared`, with Biome
 - ✅ Root `CLAUDE.md` with the module template and rules, `withClinicTx()`, and `dependency-cruiser` boundary rules (the patients reference module follows in P3)
 - ✅ GitHub Actions CI: typecheck, lint, unit and integration tests (local Supabase), OpenAPI drift check, migrations. Both jobs are green on GitHub. Dependabot is configured
-- 🟡 Cloud environments: the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
+- 🟡 Cloud environments (deploy deadline moved to **before P4**): the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
 - ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
 - ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
 - ✅ Post-P0 cleanup and maintenance (docs drift, dependencies and knip, refactors, CI tooling): `docs/plans/P0_CLEANUP.md`
 
 **Exit:** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into `ARCHITECTURE_DECISIONS.md`. _Met except the staging deploy, which is deferred (see the cloud environments item)._
 
-### ⬜ P1 — Platform core: tenancy, auth, audit · 1.5–2 wk
+### ✅ P1 — Platform core: tenancy, auth, audit · 1.5–2 wk (built 19 Dec 2026, cloud deploy deferred)
 
 **Goal:** every request is authenticated, clinic-scoped and audited.
+**Detailed plan:** `docs/plans/P1_PLATFORM_CORE.md` (decisions, per-package implementation notes, deviations)
 
-- ⬜ Clinic, user, membership, role and status tables (Active / Deactivated), with `clinic_id` on every clinic-owned row and RLS on
-- ⬜ Auth middleware in the frozen check order, with backend authorization as the authority
-- ⬜ Subscription and suspension gating, plus the **Inactive clinic** screen
-- ⬜ Login with **mobile number + password**, logout and session expiry (Supabase Auth via a derived internal email; no SMS or SMTP)
-- ⬜ Forced password change at first login (temporary password from the platform admin; the owner never knows it)
-- ⬜ Change password in Profile. Forgot password = contact support (admin CLI reset). Email/SMS reset is post-MVP
-- ⬜ Audit-event infrastructure that every later module can call
-- ⬜ Admin CLI scripts: create clinic, create users (temporary password), reset password, set subscription Active/Inactive, suspend/reinstate (each one audited)
-- ⬜ App shell: a 240px left rail, role-based nav for Receptionist, Doctor and Owner, and a language switcher
-- ⬜ Profile/Account screen: view your details, change your password, set your language
+- ✅ Clinic, user, membership, role and status tables (Active / Deactivated), with `clinic_id` on every clinic-owned row and RLS on
+- ✅ Auth middleware in the frozen check order, with backend authorization as the authority
+- ✅ Subscription and suspension gating, plus the **Inactive clinic** screen
+- ✅ Login with **mobile number + password**, logout and session expiry (Supabase Auth via a derived internal email; no SMS or SMTP)
+- ✅ Forced password change at first login (temporary password from the platform admin; the owner never knows it)
+- ✅ Change password in Profile. Forgot password = contact support (admin CLI reset). Email/SMS reset is post-MVP
+- ✅ Audit-event infrastructure that every later module can call
+- ✅ Admin CLI scripts: create clinic, create users (temporary password), reset password, set subscription Active/Inactive, suspend/reinstate (each one audited)
+- ✅ App shell: a 240px left rail, role-based nav for Receptionist, Doctor and Owner, and a language switcher (pages are "Coming soon" placeholders until their phase)
+- ✅ Profile/Account screen: view your details, change your password, set your language
+
+- ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
+- ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
+- 🟡 **UI parity with the wireframes was not verified.** The auth, inactive-clinic, shell and profile screens were built from the wireframe HTML and the design tokens, and only checked by DOM tests, never visually side by side. Known differences are listed in the P1 plan (Deviations and open items). A visual pass is owed (suggested: with P9 polish, or earlier if the pilot demo needs it).
 
 **Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
+_Met locally and in CI: the cross-tenant, role and pipeline suites pass; the deployed part of M1 waits for the cloud deploy._
 
 ### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
 
@@ -209,18 +215,18 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 ## Launch track (non-code, runs in parallel)
 
-|     | Item                                                                                                      | Must finish before             |
-| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                       | P3                             |
-| ⬜  | Hands-on review of competitor products                                                                    | P3                             |
-| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                   | P4                             |
-| ⬜  | Missing wireframes: first-login password, owner setup checklist, duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
-| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                              | start in P0                    |
-| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                             | P8                             |
-| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance          | P10                            |
-| ⬜  | Pricing hypothesis and pilot offer                                                                        | P10                            |
-| ⬜  | Recruit 3–5 paid pilot clinics                                                                            | P10                            |
-| ⬜  | Training material and a quick guide (English and Hindi)                                                   | P10                            |
+|     | Item                                                                                                                                                                               | Must finish before             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                | P3                             |
+| ⬜  | Hands-on review of competitor products                                                                                                                                             | P3                             |
+| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                            | P4                             |
+| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist, duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
+| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                       | start in P0                    |
+| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                      | P8                             |
+| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                   | P10                            |
+| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                 | P10                            |
+| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                     | P10                            |
+| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                            | P10                            |
 
 ## Open decisions register
 

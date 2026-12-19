@@ -8,10 +8,14 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 
 1. **GitHub:** create a private repo, push `main`. Optionally enable Dependabot alerts. Enable branch protection on `main` with both CI checks (`checks`, `integration`) required.
 2. **Supabase** (one project per env: `oneswasth-staging`, `oneswasth-prod`; Free tier, **ap-southeast-1 Singapore**; keep the DB password in a password manager):
-   - Auth: **disable sign-ups**, **email confirmations off**, switch to **asymmetric JWT signing keys** (needed for the P1 JWKS check).
+   - Auth (Authentication settings; local equivalents are in `supabase/config.toml`):
+     - **Sign-ups off** (users are created only by the admin CLI), **email confirmations off**.
+     - **Minimum password length 8** and password requirements **letters and digits** (`letters_digits`). The API and SPA enforce the same rule in `packages/shared`.
+     - **Asymmetric JWT signing keys** (ES256). The API verifies tokens against `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`, so a project still on the legacy shared secret will return 401 for every request.
+     - Leave the rate limits at their defaults (the local config raises sign-in limits only for tests).
    - Data API: confirm schema `app` is **not** exposed.
    - SQL editor: run `apps/api/db/bootstrap/bootstrap.sql`, then the role logins (section 3).
-   - Note down: project ref, project URL, publishable (anon) key, and the pooler host. Note **both** poolers (Project → Connect): the **transaction pooler** (port 6543, used by the API) and the **session pooler** (port 5432, used by the worker and migrations).
+   - Note down: project ref, project URL, **publishable key** and **secret key** (Project Settings → API keys; the secret key is for your laptop's CLI only), and the pooler host. Note **both** poolers (Project → Connect): the **transaction pooler** (port 6543, used by the API) and the **session pooler** (port 5432, used by the worker and migrations).
 3. **Railway:** project in region **Singapore**, source = the GitHub repo, environment `staging`.
    - Service `api`: config path `apps/api/railway.api.json`. Generate a public domain.
    - Service `worker`: config path `apps/api/railway.worker.json`. No public domain.
@@ -31,11 +35,14 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `DATABASE_URL_WORKER` | direct `app_worker` | session pooler 5432, `app_worker.<ref>` | same | worker |
 | `DATABASE_URL_MIGRATE` | direct `app_owner` | session pooler 5432, `app_owner.<ref>` | same | **api** (pre-deploy) |
 | `SUPABASE_URL` | `http://127.0.0.1:54321` | project URL | project URL | api |
+| `SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | api (required) |
+| `SUPABASE_SECRET_KEY` | `supabase status -o env` → `SECRET_KEY` | **laptop only** (CLI) | **laptop only** | **never on Railway**; admin CLI, seed and tests only |
 | `CORS_ORIGINS` | `http://localhost:5173` | Pages URL | app domain | api |
 | `CORS_ORIGIN_PATTERN` | empty | `^https://[a-z0-9-]+\.oneswasth-web\.pages\.dev$` | empty | api |
 | `VITE_API_URL` | `http://localhost:3000` | Railway api URL | api domain | Pages |
 | `VITE_SUPABASE_URL` | local | project URL | project URL | Pages |
-| `VITE_SUPABASE_ANON_KEY` | n/a | publishable key | publishable key | Pages |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | Pages |
+| `VITE_SUPPORT_EMAIL`, `VITE_SUPPORT_PHONE` | optional | optional | set | Pages (shown on the inactive-clinic screen; a row is hidden when empty) |
 | `VITE_APP_ENV` | `local` | `staging` | `prod` | Pages |
 | `VITE_SHOW_DEV_ROUTES` | unset | `1` (optional) | unset | Pages |
 
@@ -66,6 +73,25 @@ ALTER ROLE app_worker LOGIN PASSWORD '<new>';
 2. Update the matching `DATABASE_URL_*` in Railway and redeploy the service.
 3. Existing pooled connections drop on the next restart. Do the worker last (it holds a pg-boss lock).
 
+## 3b. Local development
+
+1. `corepack pnpm db:start` generates the GoTrue signing key (`supabase/signing_keys.json`, **private and gitignored; never commit or share it**) and starts the local stack. Then `db:bootstrap`, `db:migrate`, and `db:seed` for demo data.
+2. `apps/api/.env`: copy `.env.example`, then fill `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `corepack pnpm exec supabase status -o env`. `apps/web/.env.local`: copy `.env.example` and fill `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. `corepack pnpm dev`, then sign in at `http://localhost:5173` (demo users and password are listed in `apps/api/.env.example`).
+4. In CI the integration job exports `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `supabase status -o env` (masked); the signing key comes from `db:start`.
+
+## 3c. Provisioning a clinic with the CLI
+
+Run from a laptop that has `SUPABASE_SECRET_KEY` and the right `DATABASE_URL_MIGRATE` in `apps/api/.env`. Every command is audited with actor `platform_admin`.
+
+1. `corepack pnpm cli clinic:create --code <slug> --name "<Clinic name>"`
+2. `corepack pnpm cli user:create --clinic <slug> --name "<Full name>" --mobile "<98765 43210>" --role owner [--role doctor]`. The one-time temporary password is printed **once**: hand it to that person directly (in person or by phone). The owner never sees other users' passwords. Users must change it at first login.
+3. Repeat for the doctor(s) and the receptionist (one receptionist per clinic). Allowed role sets: a single role, or owner + doctor.
+4. `corepack pnpm cli clinic:subscription --clinic <slug> --status active` (a new clinic is inactive and shows the inactive-clinic screen until this is done).
+5. Check with `corepack pnpm cli clinic:show --clinic <slug>`.
+
+Support actions: `user:reset-password` (new temporary password, forced change, audited), `user:deactivate` / `user:reactivate` (bans or unbans in Supabase Auth; the user's open tab is signed out on its next API call), `clinic:suspend` / `clinic:reinstate`, `clinic:subscription --status inactive|active`, `user:add-role`. Deactivation is database-first and can report a `partial` failure with exit code 2: re-run the same command to finish.
+
 ## 4. Verifying a deploy
 
 - `GET <railway-api>/health` returns `{"status":"ok","db":"ok","version":"<sha>"}` (DB reached through the pooler as `app_api`).
@@ -80,3 +106,5 @@ ALTER ROLE app_worker LOGIN PASSWORD '<new>';
 - Migrations run as Railway's pre-deploy command. A failing migration blocks the deploy; the old version keeps serving.
 - The first `worker` start creates pg-boss tables in the `pgboss` schema (owned by `app_worker`); it needs session-mode pooling (LISTEN/advisory locks). Do not point it at the transaction pooler (port 6543).
 - PR previews on Pages call the **staging** API and DB.
+- **Rate-limit counters are in memory per API process** (300 a minute per IP; 5 password changes a minute per user). Running more than one API instance multiplies the limits; add a shared store before scaling out.
+- **Check once on each new Supabase project:** a password change must revoke the user's other sessions. Local GoTrue does this by itself, and the API also calls the revoke explicitly as defense in depth, but staging and prod have not been verified.

@@ -9,7 +9,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
-- `docs/plans/` — per-phase plans (current: `P0_CLEANUP.md`; P1's plan replaces it later)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan comes next)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -20,7 +20,8 @@ Run pnpm through corepack (no global installs; tooling is project-local):
 - `corepack pnpm install`, `corepack pnpm dev` (api + web)
 - `corepack pnpm typecheck | lint | format | depcruise | knip`
 - `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
-- `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset`
+- `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset | db:seed` (`db:seed` = local demo clinics and users, local only)
+- `corepack pnpm cli <command>` is the platform admin CLI (clinics, users, subscription, suspension; see the ENVIRONMENTS runbook)
 - `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
 
 ## Request pipeline (frozen order; backend authorization is authoritative)
@@ -39,10 +40,14 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-The patients module (P3) becomes the canonical example. Until then `system` is the only module.
+The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `audit`, `platform` (support services, no routes) and `system` are the modules.
 
 ## Hard rules
 
+- Every `/v1` route declares `config: { access: ... }` (`publicAccess`, `anyRole` or `requireRole(...)`); a route without it fails the app's boot. Own-account routes add `allowPasswordChangeRequired` / `allowInactiveClinic`.
+- Write every state change through `recordAudit(tx, ctx, ...)` from `modules/audit`, in the same transaction.
+- `withAdminTx` and `withAdminLookupTx` are for platform services and the CLI only (depcruise `admin-tx-cli-only`). The Supabase secret key is CLI-only and never set on Railway.
+- Every route with a path parameter needs a fixture in `cross-tenant.int.test.ts` (or a reasoned `NO_TENANT_RESOURCE` entry), and every route needs a row in the role matrix (`roles.int.test.ts`); both fail otherwise.
 - `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise).
 - Write the audit event in the same transaction as the change.
 - A foreign clinic's ID returns 404, never 403.

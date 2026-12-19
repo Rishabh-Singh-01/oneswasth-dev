@@ -1,6 +1,6 @@
 # OneSwasth — P1 platform core plan: tenancy, auth, audit
 
-> **Phase:** P1 — Platform core · **Estimate:** 10–11 dev-days (ROADMAP says 1.5–2 wk; this is at the top of that range) · **Status:** ⬜ planned 19 Dec 2026, not started
+> **Phase:** P1 — Platform core · **Estimate:** 10–11 dev-days (ROADMAP says 1.5–2 wk; this is at the top of that range) · **Status:** ✅ built 19 Dec 2026 (WP0 to WP10 committed on the branch). Still owed before the PR merges: the manual M1 walk-through (§4), CI green on the PR, and a visual UI-parity pass (see "Deviations and open items"). Cloud deploy is deferred to before P4.
 > **Branch:** `feat/p1-platform-core` (one branch, one commit or more per work package, one PR at the end)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR) §2, §4, §8, §9, §11, `DATA_MODEL.md` §1 and §9, `PROJECT_SUMMARY.md` §4, §6 and §7, `CLAUDE.md`, the wireframes `auth_login`, `auth_inactive_clinic_access` and `doctor_profile_account`.
 > **Exit (M1, adjusted):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected. All of it is shown **locally and in CI**. The staging deploy is deferred (see §1).
@@ -474,16 +474,16 @@ If step 5 fails after step 3, the password has changed but the flag stays set. T
 
 ## 4. Verification (exit checklist)
 
-- [ ] `lint`, `typecheck`, `depcruise`, `knip`, `test` and `check:drift` are green.
-- [ ] `test:int` is green, including the pipeline, account, platform, audit, RLS, cross-tenant and role suites. Bootstrap and migrate are idempotent.
-- [ ] **M1 locally:** `db:reset` → `cli clinic:create` → `cli user:create` (receptionist, doctor, owner+doctor) → each user logs in at `localhost:5173`, is forced to change the temporary password, then sees their role's nav with empty pages.
-- [ ] `cli clinic:subscription --status inactive` gives the inactive screen on the next request, without signing in again. Setting it back to `active` restores access. `suspend` and `reinstate` behave the same way.
-- [ ] `cli user:deactivate`: the user's open tab is signed out with the "deactivated" state on the next API call, and they can't sign in again.
-- [ ] The language choice survives sign-out and sign-in (stored on the profile), and `<html lang>` follows it.
-- [ ] The idle timeout was checked once by hand with a temporarily short limit, then reverted.
-- [ ] The cross-tenant suite fails when a new ID route has no fixture (check once, then revert).
-- [ ] Both CI jobs are green on the PR.
-- [ ] Every audit row written during the M1 walk-through has the right actor and request ID. Check with a SQL query.
+- [x] `lint`, `typecheck`, `depcruise`, `knip`, `test` and `check:drift` are green. _(19 Dec 2026, local)_
+- [x] `test:int` is green (180 tests), including the pipeline, account, platform, audit, RLS, cross-tenant and role suites. Bootstrap and migrate idempotency is exercised by the CI integration job, which runs both twice.
+- [ ] _(manual, owed)_ **M1 locally:** `db:reset` → `cli clinic:create` → `cli user:create` (receptionist, doctor, owner+doctor) → each user logs in at `localhost:5173`, is forced to change the temporary password, then sees their role's nav with empty pages.
+- [ ] _(manual, owed)_ `cli clinic:subscription --status inactive` gives the inactive screen on the next request, without signing in again. Setting it back to `active` restores access. `suspend` and `reinstate` behave the same way.
+- [ ] _(manual, owed)_ `cli user:deactivate`: the user's open tab is signed out with the "deactivated" state on the next API call, and they can't sign in again.
+- [ ] _(manual, owed)_ The language choice survives sign-out and sign-in (stored on the profile), and `<html lang>` follows it.
+- [ ] _(manual, owed)_ The idle timeout was checked once by hand with a temporarily short limit, then reverted.
+- [x] The cross-tenant suite fails when a new ID route has no fixture. _(Covered by a permanent test, "fails for a new route that has neither", so no manual revert is needed.)_
+- [ ] Both CI jobs are green on the PR. _(Owed: the CI changes in WP9, exporting the Supabase keys, have only been read, not run.)_
+- [ ] _(manual, owed)_ Every audit row written during the M1 walk-through has the right actor and request ID. Check with a SQL query.
 
 ## 5. Risks and mitigations
 
@@ -629,7 +629,39 @@ Run against local Supabase (CLI 3.7.0) with a throwaway script. Nothing from it 
 - **CI**: the integration job exports `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `supabase status -o env` into `GITHUB_ENV` (masked) after `db:start`; the signing key is already generated inside `db:start`. This cannot be run locally; the first CI run is its test.
 - **Counts**: integration 180 (was 129; 14 files), unit 198 across the repo.
 
+### Before and after (19 Dec 2026)
+
+| Metric | Before (WP0) | After (WP10) |
+|---|---|---|
+| Unit tests (`pnpm test`) | 6 files / 24 tests | 20 files / 198 tests |
+| Integration tests (`pnpm test:int`) | 4 files / 16 tests | 14 files / 180 tests |
+| depcruise | 85 modules, 121 dependencies, 0 violations | 181 modules, 423 dependencies, 0 violations |
+| Web bundle | JS 572.22 kB (177.66 kB gzip), CSS 38.65 kB (11.17 kB gzip) | JS 883.77 kB (263.25 kB gzip), CSS 40.84 kB (11.69 kB gzip) |
+| `apps/api/openapi.json` sha256 (first 16) | `9f24a08701345c4f` | `9c341a7f126b0e54` |
+| Migrations | 1 (`0000_app_helpers`) | 4 (`0000_app_helpers` plus `0001_platform_core`, `0002_platform_rls`, `0003_platform_lookup`) |
+| Diff against `main` | n/a | 148 files, +12,847 / -159 |
+
+### WP10 notes (close-out)
+
+- **Docs updated:** ADR §2 (user-scoped RLS step 2, route access guard, directory lookup policy), §4 (multi-role allowlist, no acting role, change-password flow, 2h idle, CLI-only secret key), §8 (ProblemCodes), §9 (`actor_roles`), §11 (Playwright deferred, harness built); `DATA_MODEL.md` (RLS notes without the security-definer sentence, membership rule, `actor_roles`, profile tables are P2); `ROADMAP.md` (P1 items, M1 as 🟡 until deployed, deploy deadline before P4, first-login wireframe note, UI-parity note); `docs/runbooks/ENVIRONMENTS.md` (env matrix, Supabase Auth settings, local setup, "Provisioning a clinic with the CLI", gotchas); `CLAUDE.md` (plan pointer, access guard, audit, admin tx, `db:seed`, harness rules, module list).
+- **Maintenance checklist:** `knip` clean; `pnpm audit --prod` found no known vulnerabilities; `pnpm outdated -r` shows only `knip` 6.56.2 to 6.57.0, `@types/node` 24 to 26 (kept on 24 to match the Node 24 runtime) and `typescript` 6 to 7 (a major; revisit separately); merged branches: none besides this one; doc drift checked ADR vs runbook vs `.env.example` vs code (the `VITE_SUPABASE_ANON_KEY` name was the only drift, now `VITE_SUPABASE_PUBLISHABLE_KEY`).
+- **Bundle size:** the JS bundle grew by about 310 kB (supabase-js, react-hook-form, router and screens) and Vite warns about a chunk over 500 kB. Route-level code splitting is a P9 item.
+
 ### Deviations and open items
 
 - **Idle limit:** the user confirmed **2h** (the auto-memory note that said 8h was stale).
 - **Acting role on writes:** decided, none in the MVP (see §1).
+- **Test seam in production code:** `buildApp` accepts an `onRoute` override (used only by the cross-tenant and role suites to collect routes).
+- **Extra migration `0003_platform_lookup.sql`:** not in the plan. The CLI needed to find a clinic by code or a user by mobile under RLS; solved with two SELECT-only lookup settings instead of a definer function (recorded in ADR §2 and DATA_MODEL).
+- **Fixtures instead of `auth.ts` / `tokenFor`:** tokens are taken once at user creation in `helpers/fixtures.ts`.
+- **`ChangePasswordRequest` is a strict object** (unknown fields rejected), which the plan did not specify. The password route's per-user rate limit runs in `preHandler` (after the auth pipeline) so it can key on the verified user.
+- **Local GoTrue already revokes other sessions on a password change.** The explicit revoke stays as defense in depth; staging and prod are unverified (runbook gotcha).
+- **"A user-triggered API call counts as activity"** (idle timeout) is not a separate rule: every user-triggered call follows an input event.
+- **Sign-out redirect race** (found by a test): the sign-out also flips the session state, so the route gate redirects to `/login` itself. Both now go to the same URL (`currentLogoutPath()`), otherwise the "session expired" notice was lost.
+- **Mobile-only login:** the `auth_login` wireframe says "Email or Mobile Number"; P1 is mobile-only by decision.
+- **Remaining gaps (carried forward):**
+  - **UI parity with the wireframes is unverified.** The screens were built from the wireframe HTML and design tokens and checked only by DOM tests, never visually side by side. Known differences: no "email or mobile" field and no `+91` prefix, no preview-state tabs, "Forgot password?" is plain text instead of a link; the inactive screen shows support contact links only when `VITE_SUPPORT_EMAIL` / `VITE_SUPPORT_PHONE` are set (the wireframe has an expandable "Contact support" button) and lacks the header's account chip; the rail has no queue or follow-up count badges (queue is P4+) and uses my own section labels; the profile is read-only (the wireframe has Save Changes; editing is P2); several nav icon names were picked by hand and not checked against the font; language switcher placement, the mobile off-canvas rail and the "Coming soon" card are not in any wireframe; spacing, widths and focus styling were not measured. A screenshot-based side-by-side pass is owed (see ROADMAP P1 note).
+  - **Hindi text is draft** for native review in P9.
+  - **Rate-limit store is in memory per process:** a shared store is needed before the API runs on more than one instance.
+  - **A JWKS outage surfaces as 401** (may become 503 later).
+  - **Manual M1 walk-through, CI on the PR and the cloud deploy** are not done (see §4 and §6).
