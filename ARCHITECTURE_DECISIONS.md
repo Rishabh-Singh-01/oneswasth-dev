@@ -34,6 +34,8 @@ Product context is in `PROJECT_SUMMARY.md`, the build order is in `ROADMAP.md`, 
 | CI/CD                          | **GitHub Actions**: typecheck, lint, unit and integration tests, migration check. Railway and Cloudflare deploy from `main` (prod) and `staging`                                                                                                                  | A lightweight pipeline                                                                                                 |
 | Guardrails for AI-written code | A root **`CLAUDE.md`** with the module template and rules, a hand-polished **reference module (patients)** to copy, **`withClinicTx()` as the only DB entry point for routes** (enforced by `dependency-cruiser` boundary rules), and the cross-tenant test suite | Consistency comes from written conventions and tests, not from framework ceremony                                      |
 
+> **Toolchain note (19 Dec 2026):** the toolchain is project-local, with no global installs. pnpm runs through **corepack**, pinned by `packageManager` (`pnpm@10.34.10`). Node 24 comes from `devEngines` (`onFail: download`), so `pnpm exec node -v` prints v24.x whatever the machine has. The **Supabase CLI is a devDependency**, and root scripts call `corepack pnpm …`.
+
 ---
 
 ## 2. Request pipeline, tenancy & RLS
@@ -67,6 +69,12 @@ Because step 2 checks the user's status on every request, **a deactivated user i
 | Migrations       | Session pooler                                                                    | `app_owner` (DDL)                            |
 
 The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we always go through the pooler.
+
+**Bootstrap vs migrations (roles and schemas)**
+
+- **Bootstrap** (`apps/api/db/bootstrap/bootstrap.sql`) is run once per environment as `postgres`, and is idempotent. It creates the `NOLOGIN` roles `app_owner`, `app_api` and `app_worker`, the schemas (`app`, `drizzle`, `pgboss`) with their owners, and the grants lockdown. It contains **no passwords**. Locally `pnpm db:bootstrap` sets dev passwords. On staging and prod you paste the file into the Supabase SQL editor, then set each role's login password separately (see `Docs/runbooks/ENVIRONMENTS.md`).
+- **Migrations** run as `app_owner` and hold only app objects: tables, RLS policies, and the `app.current_clinic_id()` and `app.current_user_id()` helpers (`0000_app_helpers.sql`). They never create roles or touch passwords.
+- The pg-boss schema is owned by bootstrap, so the worker starts with `createSchema: false` and `app_worker` has no database-level `CREATE`.
 
 ---
 

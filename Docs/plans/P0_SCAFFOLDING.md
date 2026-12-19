@@ -1,6 +1,6 @@
 # OneSwasth — P0 scaffolding plan
 
-> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** 🟡 in progress (WP1–WP8 done; CI green on GitHub; WP9 code and Supabase staging done, Railway and Cloudflare deploy deferred)
+> **Phase:** P0 — Foundations & decisions (scaffolding half) · **Estimate:** 5–7 dev-days · **Status:** ✅ done except the cloud deploy (WP1–WP8 and WP10 done; CI green on GitHub; WP9 code and Supabase staging done, Railway and Cloudflare deploy deferred)
 > **Sources of truth:** `ARCHITECTURE_DECISIONS.md` (ADR), `DATA_MODEL.md`, `PROJECT_SUMMARY.md` §4 (frozen invariants), `Designs/wireframe_mvp_v1/oneswasth_design_system.md`.
 > **Exit (from ROADMAP):** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into the ADR.
 
@@ -354,7 +354,7 @@
 - [ ] Deliberately importing `db/client` from a module makes `depcruise` fail (check it once, then revert).
 - [ ] CI is green on a PR (both jobs).
 - [ ] Staging: the SPA on `*.pages.dev` shows hello from `*.up.railway.app`, `/health` is ok, and the worker heartbeat is in the logs.
-- [ ] The ROADMAP and ADR are updated (WP10).
+- [x] The ROADMAP and ADR are updated (WP10).
 
 ## 4. Risks & mitigations
 | Risk | Mitigation |
@@ -414,3 +414,8 @@ _Record deviations from this plan here during implementation._
   - **Gotcha hit twice:** a wrong role in a connection URL. First `DATABASE_URL_MIGRATE` connected as `app_worker` (`permission denied for database postgres` on `CREATE SCHEMA drizzle`). Then `DATABASE_URL_WORKER` had the wrong role (`permission denied for schema pgboss`). Each URL needs its own role and password. The runbook now says so.
   - **Deferred:** the Supabase prod project, the Railway project (`api` and `worker`), Cloudflare Pages, the `CORS_*` variables and the WP9 accept checks (Pages shows hello from Railway, `/health` through the pooler, worker heartbeat in Railway logs). Do the deploy before P1 login work finishes, and no later than P2.
   - **Not yet confirmed on staging:** the Supabase Auth settings (sign-ups off, email confirmations off, asymmetric JWT keys) and that `app` is not exposed in the Data API. Check them in the dashboard.
+- **WP10 (19 Dec 2026):**
+  - **ADR:** §1 has the toolchain note, §2 has the bootstrap-vs-migrations split, and §10 already had the branch-model note (from WP9). **DATA_MODEL:** the `app.current_clinic_id()` / `app.current_user_id()` helpers are noted under Conventions. **ROADMAP:** P0 is marked ✅ with the deploy caveat, and P1 is next.
+  - **Exit checklist, re-run:** `lint`, `typecheck`, `depcruise` (79 modules), `test` (23) and `check:drift` pass, and `pnpm exec node -v` prints v24.24.0. The integration, `pnpm dev` and deliberate-`db/client`-import checks were done in earlier WPs and not re-run here. The clean-clone install was not re-run.
+  - **Still open from P0 (not met):** the staging deploy items (Pages shows hello from Railway, `/health` through the pooler, worker heartbeat in Railway logs), the Supabase prod project, and the staging Auth settings and Data API exposure checks. Tracked in the WP9 notes above.
+  - **Deviation:** the plan says P0 → "✅", but the exit criterion "deploys from `main` to staging" is deferred, so the ROADMAP says "done except the cloud deploy".

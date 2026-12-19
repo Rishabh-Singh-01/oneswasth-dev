@@ -13,6 +13,7 @@
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
 - **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes.
 - **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_note_amendments`, `document_visit_link_history`, `communication_events`.
+- **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
 - **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its policy allows the row whose ID equals `app.user_id`, and the auth pipeline reads it through a security-definer function.
 
 ---

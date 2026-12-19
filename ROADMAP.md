@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** Phase P0 — 🟡 in progress. WP1–WP8 are committed (monorepo, API, DB bootstrap, tests, web skeleton, guardrails, CI workflow and Dependabot). CI is green on GitHub (both jobs, via PR). WP9 is partly done: the deploy config is committed and Supabase staging is verified. The Railway and Cloudflare deploy is deferred until more development is done. WP10 (close-out) is next (19 Dec 2026)
+> **Current status:** Phase P0 — ✅ done, except the cloud deploy. WP1–WP8 and WP10 are done, and WP9 is partly done (the deploy config is committed and Supabase staging is verified). The Railway, Cloudflare and Supabase prod setup is deferred and must be done before P1 login work finishes, and no later than P2. **P1 is next** (19 Dec 2026)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -40,7 +40,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 ## Engineering phases
 
-### 🟡 P0 — Foundations & decisions · 1–1.5 wk
+### ✅ P0 — Foundations & decisions (cloud deploy deferred) · 1–1.5 wk
 
 **Goal:** settle the decisions every later phase depends on, and stand up an empty, deployable skeleton.
 **Detailed plan:** `docs/plans/P0_SCAFFOLDING.md`
@@ -55,7 +55,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
 - ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
 
-**Exit:** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into `ARCHITECTURE_DECISIONS.md`.
+**Exit:** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into `ARCHITECTURE_DECISIONS.md`. _Met except the staging deploy, which is deferred (see the cloud environments item)._
 
 ### ⬜ P1 — Platform core: tenancy, auth, audit · 1.5–2 wk
 
