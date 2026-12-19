@@ -8,6 +8,8 @@ import type { ApiEnv } from "./config/env";
 import { closeDb, initDb } from "./db/client";
 import { createVerifier, supabaseAuthUrls } from "./lib/jwt";
 import { loggerOptions } from "./lib/logger";
+import { createAuthClient } from "./lib/supabase-auth";
+import { type AccountAuth, accountModule } from "./modules/account";
 import { systemModule } from "./modules/system";
 import { type AuthDeps, authPlugin } from "./plugins/auth";
 import { errorsPlugin } from "./plugins/errors";
@@ -16,7 +18,9 @@ import { securityPlugin } from "./plugins/security";
 import { swaggerPlugin } from "./plugins/swagger";
 
 /** Factory used by server.ts, integration tests and OpenAPI generation. Does not listen. */
-export async function buildApp(env: ApiEnv, overrides: Partial<AuthDeps> = {}) {
+type Overrides = Partial<AuthDeps> & { authClient?: AccountAuth };
+
+export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   const app = Fastify({
     logger: loggerOptions(env.LOG_LEVEL),
     requestIdHeader: false, // handled by genReqId (validates inbound ids)
@@ -36,13 +40,21 @@ export async function buildApp(env: ApiEnv, overrides: Partial<AuthDeps> = {}) {
   await app.register(errorsPlugin);
   await app.register(swaggerPlugin, { env });
   // After `errors`, before any module: its onRoute hook must see every module's routes.
+  const { authClient, ...authOverrides } = overrides;
   await app.register(authPlugin, {
     verifier: createVerifier(supabaseAuthUrls(env.SUPABASE_URL)),
-    ...overrides,
+    ...authOverrides,
   });
 
   // Modules. Each is a Fastify plugin; versioned routes are prefixed with /v1 inside the module.
   await app.register(systemModule(env));
+  await app.register(
+    accountModule({
+      auth:
+        authClient ??
+        createAuthClient({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }),
+    }),
+  );
 
   return app;
 }

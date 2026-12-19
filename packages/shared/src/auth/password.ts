@@ -21,7 +21,7 @@ export const NewPassword = z
 export type NewPassword = z.infer<typeof NewPassword>;
 
 export const ChangePasswordRequest = z
-  .object({
+  .strictObject({
     currentPassword: z.string().min(1).max(72),
     newPassword: NewPassword,
   })

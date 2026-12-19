@@ -25,7 +25,7 @@ export const anyRole = { roles: "any" } as const satisfies RouteAccess;
 /** Caller must hold at least one of the roles. */
 export const requireRole = (...roles: Role[]) => ({ roles }) as const satisfies RouteAccess;
 
-type AuthSummary = {
+export type AuthSummary = {
   user: AuthContext["user"];
   clinic: NonNullable<AuthContext["clinic"]> & { access: ClinicAccess };
 };
@@ -47,10 +47,14 @@ const EXEMPT = new Set(["/v1/openapi.json"]);
 const unauthorized = () => new AppError("unauthorized", 401);
 const forbidden = () => new AppError("forbidden", 403);
 
-const bearer = (header: string | undefined): string | null => {
+/** The token from an `Authorization: Bearer <token>` header, or null. */
+export const bearerToken = (header: string | undefined): string | null => {
   const m = /^Bearer ([^\s]+)$/i.exec(header ?? "");
   return m?.[1] ?? null;
 };
+
+/** OpenAPI `security` entry for routes behind the pipeline. */
+export const bearerSecurity = [{ bearerAuth: [] }];
 
 const clinicAccess = (c: NonNullable<AuthContext["clinic"]>): ClinicAccess =>
   c.suspendedAt ? "suspended" : c.subscriptionStatus === "active" ? "active" : "inactive";
@@ -70,7 +74,7 @@ export type AuthDeps = {
 function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<AuthDeps>) {
   const handler: onRequestAsyncHookHandler = async (req: FastifyRequest) => {
     // 1. Authenticate
-    const token = bearer(req.headers.authorization);
+    const token = bearerToken(req.headers.authorization);
     if (!token) throw unauthorized();
     let userId: string;
     try {

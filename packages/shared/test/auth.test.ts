@@ -88,6 +88,14 @@ describe("ChangePasswordRequest", () => {
     expect(r.success).toBe(false);
     expect(r.error?.issues[0]?.path).toEqual(["newPassword"]);
   });
+  it("rejects unknown fields instead of ignoring them", () => {
+    const r = ChangePasswordRequest.safeParse({
+      currentPassword: "Temp1234abcd",
+      newPassword: "Fresh5678xy",
+      mustChangePassword: false,
+    });
+    expect(r.success).toBe(false);
+  });
   it("rejects a weak new password and a missing current password", () => {
     expect(
       ChangePasswordRequest.safeParse({ currentPassword: "x", newPassword: "weak" }).success,
