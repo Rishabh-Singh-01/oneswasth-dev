@@ -12,6 +12,8 @@
   "invalid_transition": "That action isn't allowed in the current state.",
   "doctor_unavailable": "The doctor is not available.",
   "duplicate_active_visit": "This patient already has an active visit.",
+  "receptionist_already_active": "This clinic already has an active receptionist. Deactivate them first.",
+  "date_exception_exists": "A holiday or special-hours entry already exists for that date.",
   "rate_limited": "Too many requests. Please wait a moment and try again.",
   "service_unavailable": "The service is temporarily unavailable. Please try again in a moment.",
   "internal_error": "Something went wrong on our side. Please try again."

@@ -14,6 +14,8 @@ export const ProblemCode = z.enum([
   "invalid_transition",
   "doctor_unavailable",
   "duplicate_active_visit",
+  "receptionist_already_active",
+  "date_exception_exists",
   "rate_limited",
   "service_unavailable",
   "internal_error",

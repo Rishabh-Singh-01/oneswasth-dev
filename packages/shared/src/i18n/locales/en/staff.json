@@ -1,0 +1,7 @@
+{
+  "status": {
+    "active": "Active",
+    "deactivated": "Deactivated"
+  },
+  "slotMinutes": "{{count}} min"
+}

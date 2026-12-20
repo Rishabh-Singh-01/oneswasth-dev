@@ -1,0 +1,48 @@
+{
+  "weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "reminderChannels": {
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "phone": "Phone call",
+    "none": "No reminders"
+  },
+  "setup": {
+    "title": "Setup summary",
+    "items": {
+      "clinic_profile": "Clinic profile",
+      "owner_account": "Owner account",
+      "doctor": "A doctor with a weekly schedule",
+      "receptionist": "A receptionist",
+      "clinic_hours": "Operating hours"
+    },
+    "status": {
+      "setup_incomplete": "Setup incomplete",
+      "pending_activation": "Pending activation",
+      "active": "Active"
+    },
+    "done": "Done",
+    "todo": "To do"
+  },
+  "dateExceptionKinds": {
+    "closed": "Closed",
+    "modified_hours": "Special hours"
+  },
+  "validation": {
+    "end_before_start": "The end time must be after the start time.",
+    "overlap": "Time blocks on the same day can't overlap.",
+    "too_many_blocks": "Too many time blocks on one day.",
+    "time_step": "Use 5-minute steps.",
+    "invalid_date": "Enter a valid date.",
+    "times_required": "Enter opening and closing times.",
+    "times_not_allowed": "A closed day has no times.",
+    "empty_update": "Change at least one field."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": {
+    "active": "सक्रिय",
+    "deactivated": "निष्क्रिय"
+  },
+  "slotMinutes": "{{count}} मिनट"
+}

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { MobileE164 } from "../auth/mobile";
 import { NewPassword } from "../auth/password";
 import { Role } from "../auth/roles";
+import { MobileE164 } from "../domain/phone";
 import type { SubscriptionStatus } from "../domain/status";
 import { Language } from "../language";
 
