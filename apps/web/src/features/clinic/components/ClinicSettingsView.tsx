@@ -66,6 +66,23 @@ export function ContactView({ clinic }: { clinic: ClinicResponse }) {
         <dl className="grid gap-gutter-lg sm:grid-cols-2">
           <Detail label={t("contact.receptionPhone")} value={landline(s.receptionPhoneE164)} />
           <Detail label={t("contact.whatsapp")} value={mobile(s.whatsappNumberE164)} />
+          <div className="flex flex-col gap-gutter-xs sm:col-span-2">
+            <dt className="text-label-sm text-on-surface-variant">{t("contact.locationLabel")}</dt>
+            <dd className="text-body-md">
+              {s.locationUrl ? (
+                <a
+                  className="text-primary hover:underline"
+                  href={s.locationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("contact.locationOpen")}
+                </a>
+              ) : (
+                t("notSet")
+              )}
+            </dd>
+          </div>
           <Detail
             label={t("contact.channel")}
             value={t(`reminderChannels.${s.defaultReminderChannel}`)}

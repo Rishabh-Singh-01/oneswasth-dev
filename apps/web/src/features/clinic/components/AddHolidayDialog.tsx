@@ -133,7 +133,7 @@ function AddHolidayForm({ onDone }: { onDone: () => void }) {
         <Button type="button" variant="secondary" onClick={onDone}>
           {t("common:cancel")}
         </Button>
-        <Button type="submit" disabled={add.isPending}>
+        <Button type="submit" loading={add.isPending}>
           {t("clinic:holidays.submit")}
         </Button>
       </DialogFooter>

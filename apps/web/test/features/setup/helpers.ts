@@ -30,7 +30,12 @@ export const CLINIC: ClinicResponse = {
   timezone: "Asia/Kolkata",
   setupStatus: "setup_incomplete",
   version: 3,
-  settings: { defaultReminderChannel: "sms", receptionPhoneE164: "+912012345679", version: 2 },
+  settings: {
+    defaultReminderChannel: "sms",
+    receptionPhoneE164: "+912012345679",
+    locationUrl: "https://maps.app.goo.gl/abc123",
+    version: 2,
+  },
 };
 
 export const HOURS: ClinicHoursResponse = {

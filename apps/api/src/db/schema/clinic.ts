@@ -28,6 +28,7 @@ export const clinicSettings = app.table("clinic_settings", {
     .references(() => clinics.id),
   receptionPhoneE164: text("reception_phone_e164"),
   whatsappNumberE164: text("whatsapp_number_e164"),
+  locationUrl: text("location_url"),
   defaultReminderChannel: reminderChannel("default_reminder_channel").notNull().default("whatsapp"),
   version: integer("version").notNull().default(1),
   hoursVersion: integer("hours_version").notNull().default(1),

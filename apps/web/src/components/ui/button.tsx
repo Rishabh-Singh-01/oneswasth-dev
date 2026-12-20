@@ -3,6 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-gutter-sm whitespace-nowrap rounded-lg font-label text-label-lg transition-colors duration-state-change ease-state disabled:pointer-events-none disabled:opacity-50",
@@ -35,6 +36,8 @@ type ButtonProps = ComponentProps<"button"> &
     leadingIcon?: string;
     /** Material Symbols name rendered after the label (e.g. `arrow_forward`). */
     trailingIcon?: string;
+    /** A request is running: shows a spinner, disables the button (no double submit) and sets `aria-busy`. */
+    loading?: boolean;
   };
 
 export function Button({
@@ -44,22 +47,27 @@ export function Button({
   asChild,
   leadingIcon,
   trailingIcon,
+  loading = false,
+  disabled,
   children,
   type = "button",
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
+  const lead = loading ? <Spinner /> : leadingIcon && <Icon name={leadingIcon} />;
   return (
     <Comp
       className={cn(buttonVariants({ variant, size }), className)}
       {...(asChild ? {} : { type })}
+      {...(loading ? { "aria-busy": true } : {})}
+      disabled={asChild ? disabled : disabled || loading}
       {...props}
     >
       {asChild ? (
         children
       ) : (
         <>
-          {leadingIcon ? <Icon name={leadingIcon} /> : null}
+          {lead}
           {children}
           {trailingIcon ? <Icon name={trailingIcon} /> : null}
         </>

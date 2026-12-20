@@ -15,9 +15,18 @@ import { CursorQuery, cursorPage } from "../pagination";
 const Version = z.number().int().min(1);
 const text = (max: number) => z.string().trim().min(1).max(max);
 
+/** A link to the clinic on a map (Google Maps, Apple Maps, …): a full `http(s)` address. */
+export const LocationUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .pipe(z.url({ protocol: /^https?$/ }));
+export type LocationUrl = z.infer<typeof LocationUrl>;
+
 export const ClinicSettings = z.object({
   receptionPhoneE164: z.string().optional(),
   whatsappNumberE164: z.string().optional(),
+  locationUrl: z.string().optional(),
   defaultReminderChannel: ReminderChannel,
   version: Version,
 });
@@ -60,6 +69,7 @@ export const UpdateClinicSettingsRequest = z
     expectedVersion: Version,
     receptionPhoneE164: IndianPhoneE164.nullable().optional(),
     whatsappNumberE164: MobileE164.nullable().optional(),
+    locationUrl: LocationUrl.nullable().optional(),
     defaultReminderChannel: ReminderChannel.optional(),
   })
   .refine(atLeastOne, { message: "empty_update" });

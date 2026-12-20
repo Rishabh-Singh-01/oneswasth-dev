@@ -52,6 +52,7 @@ const toClinicResponse = (c: ClinicRow, s: SettingsRow): ClinicResponse => ({
 const toSettingsResponse = (s: SettingsRow): ClinicResponse["settings"] => ({
   ...(s.receptionPhoneE164 ? { receptionPhoneE164: s.receptionPhoneE164 } : {}),
   ...(s.whatsappNumberE164 ? { whatsappNumberE164: s.whatsappNumberE164 } : {}),
+  ...(s.locationUrl ? { locationUrl: s.locationUrl } : {}),
   defaultReminderChannel: s.defaultReminderChannel,
   version: s.version,
 });
@@ -169,6 +170,7 @@ export function updateClinicSettings(
     const before = {
       receptionPhoneE164: settings.receptionPhoneE164,
       whatsappNumberE164: settings.whatsappNumberE164,
+      locationUrl: settings.locationUrl,
       defaultReminderChannel: settings.defaultReminderChannel,
     };
     const after = { ...before, ...definedFields(patch) };

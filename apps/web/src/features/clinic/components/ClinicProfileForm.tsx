@@ -8,7 +8,7 @@ import {
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { validationKey } from "../../../components/field-error";
+import { fieldErrorKey } from "../../../components/field-error";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import {
@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from "../../../components/ui/card";
 import { Field } from "../../../components/ui/field";
-import { changedFields, requestResolver } from "../../../lib/form";
+import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateClinic } from "../api";
 
 type Values = Record<"name" | "address" | "city" | "primaryPhoneE164" | "email", string>;
@@ -55,13 +55,16 @@ export function ClinicProfileForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: requestResolver<Values>(UpdateClinicRequest, toRequest(clinic)),
     // The server's copy is the source: after a save the refetched clinic resets the form.
     values: valuesOf(clinic),
   });
-  const err = (f: keyof Values) => (errors[f] ? t(validationKey(errors[f]?.message)) : undefined);
+  useClearOnEdit(watch, save.reset);
+  const err = (f: keyof Values) =>
+    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
 
   return (
     <form
@@ -74,6 +77,7 @@ export function ClinicProfileForm({
           <CardDescription>{t("clinic:profile.description")}</CardDescription>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
+          <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
           <Field
             className="sm:col-span-2"
             label={t("clinic:profile.name")}
@@ -116,8 +120,7 @@ export function ClinicProfileForm({
               {t("common:saved")}
             </Alert>
           ) : null}
-          <FormProblem error={save.error} onReload={onReload} />
-          <Button type="submit" disabled={!isDirty || save.isPending}>
+          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
             {save.isPending ? t("common:saving") : t("common:save")}
           </Button>
         </CardFooter>

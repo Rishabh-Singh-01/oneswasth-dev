@@ -44,7 +44,7 @@ function ConfirmDialog({ person, onClose }: { person: ReceptionistSummary; onClo
           </Button>
           <Button
             variant={action === "deactivate" ? "destructive" : "primary"}
-            disabled={change.isPending}
+            loading={change.isPending}
             onClick={() => change.mutate(action, { onSuccess: onClose })}
           >
             {t(`staff:${action}.button`)}

@@ -53,7 +53,7 @@ export function CancelHolidayDialog({
           </Button>
           <Button
             variant="destructive"
-            disabled={cancel.isPending}
+            loading={cancel.isPending}
             onClick={() => exception && cancel.mutate(exception.id, { onSuccess: onClose })}
           >
             {t("clinic:holidays.cancelConfirm")}

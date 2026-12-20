@@ -2,13 +2,13 @@ import { type DoctorDetail, UpdateDoctorRequest } from "@oneswasth/shared";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { validationKey } from "../../../components/field-error";
+import { fieldErrorKey } from "../../../components/field-error";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Select } from "../../../components/ui/select";
-import { changedFields, requestResolver } from "../../../lib/form";
+import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateDoctor } from "../api";
 
 type Values = Record<"specialization" | "registrationNumber" | "room" | "slotMinutes", string>;
@@ -44,12 +44,15 @@ export function DoctorProfileForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: requestResolver<Values>(UpdateDoctorRequest, toRequest(doctor)),
     values: valuesOf(doctor),
   });
-  const err = (f: keyof Values) => (errors[f] ? t(validationKey(errors[f]?.message)) : undefined);
+  useClearOnEdit(watch, save.reset);
+  const err = (f: keyof Values) =>
+    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
   return (
     <form
       noValidate
@@ -60,6 +63,7 @@ export function DoctorProfileForm({
           <CardTitle>{t("staff:doctor.profileTitle")}</CardTitle>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
+          <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
           <Field
             label={t("staff:doctor.specialization")}
             error={err("specialization")}
@@ -89,8 +93,7 @@ export function DoctorProfileForm({
               {t("common:saved")}
             </Alert>
           ) : null}
-          <FormProblem error={save.error} onReload={onReload} />
-          <Button type="submit" disabled={!isDirty || save.isPending}>
+          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
             {save.isPending ? t("common:saving") : t("common:save")}
           </Button>
         </CardFooter>

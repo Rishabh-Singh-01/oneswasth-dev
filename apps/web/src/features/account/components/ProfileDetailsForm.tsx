@@ -1,7 +1,7 @@
 import { formatIndianMobile, type MeResponse, UpdateMeRequest } from "@oneswasth/shared";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { validationKey } from "../../../components/field-error";
+import { fieldErrorKey } from "../../../components/field-error";
 import { Alert } from "../../../components/ui/alert";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
@@ -15,7 +15,7 @@ import {
 } from "../../../components/ui/card";
 import { Field } from "../../../components/ui/field";
 import { errorKey } from "../../../lib/api/client";
-import { requestResolver } from "../../../lib/form";
+import { requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateProfile } from "../api";
 
 type Values = { fullName: string; email: string };
@@ -41,12 +41,15 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: requestResolver<Values>(UpdateMeRequest, toRequest(me)),
     values: valuesOf(me),
   });
-  const err = (f: keyof Values) => (errors[f] ? t(validationKey(errors[f]?.message)) : undefined);
+  useClearOnEdit(watch, save.reset);
+  const err = (f: keyof Values) =>
+    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
 
   return (
     <form
@@ -59,6 +62,11 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
           <CardDescription>{t("profile:detailsNote")}</CardDescription>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
+          {save.error ? (
+            <Alert variant="error" className="sm:col-span-2">
+              {t(errorKey(save.error))}
+            </Alert>
+          ) : null}
           <Field
             label={t("profile:nameField")}
             required
@@ -93,8 +101,7 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
               {t("common:saved")}
             </Alert>
           ) : null}
-          {save.error ? <Alert variant="error">{t(errorKey(save.error))}</Alert> : null}
-          <Button type="submit" disabled={!isDirty || save.isPending}>
+          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
             {save.isPending ? t("common:saving") : t("common:save")}
           </Button>
         </CardFooter>

@@ -95,6 +95,7 @@ export interface paths {
                             settings: {
                                 /** @enum {string} */
                                 defaultReminderChannel: "whatsapp" | "sms" | "phone" | "none";
+                                locationUrl?: string;
                                 receptionPhoneE164?: string;
                                 version: number;
                                 whatsappNumberE164?: string;
@@ -218,6 +219,7 @@ export interface paths {
                             settings: {
                                 /** @enum {string} */
                                 defaultReminderChannel: "whatsapp" | "sms" | "phone" | "none";
+                                locationUrl?: string;
                                 receptionPhoneE164?: string;
                                 version: number;
                                 whatsappNumberE164?: string;
@@ -1115,6 +1117,7 @@ export interface paths {
                         /** @enum {string} */
                         defaultReminderChannel?: "whatsapp" | "sms" | "phone" | "none";
                         expectedVersion: number;
+                        locationUrl?: string | null;
                         receptionPhoneE164?: string | null;
                         whatsappNumberE164?: string | null;
                     };
@@ -1139,6 +1142,7 @@ export interface paths {
                             settings: {
                                 /** @enum {string} */
                                 defaultReminderChannel: "whatsapp" | "sms" | "phone" | "none";
+                                locationUrl?: string;
                                 receptionPhoneE164?: string;
                                 version: number;
                                 whatsappNumberE164?: string;

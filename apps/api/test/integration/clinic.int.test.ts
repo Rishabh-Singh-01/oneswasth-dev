@@ -178,6 +178,35 @@ describe("PATCH /v1/clinic/settings", () => {
     });
     expect(res.json().settings).not.toHaveProperty("whatsappNumberE164");
   });
+
+  it("saves a map link, audits it and returns it, and null clears it", async () => {
+    const url = "https://maps.app.goo.gl/abc123";
+    const saved = await owner(setup, "PATCH", "/v1/clinic/settings", {
+      expectedVersion: 3,
+      locationUrl: ` ${url} `,
+    });
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().settings.locationUrl).toBe(url);
+    const events = await audits(setup, "clinic.settings_updated");
+    expect(events.at(-1)?.after).toMatchObject({ locationUrl: url });
+
+    const cleared = await owner(setup, "PATCH", "/v1/clinic/settings", {
+      expectedVersion: 4,
+      locationUrl: null,
+    });
+    expect(cleared.json().settings).not.toHaveProperty("locationUrl");
+  });
+
+  it.each(["maps.google.com/xyz", "javascript:alert(1)", "ftp://files.example/x", "not a link"])(
+    "rejects %s as a map link",
+    async (locationUrl) => {
+      const res = await owner(setup, "PATCH", "/v1/clinic/settings", {
+        expectedVersion: 5,
+        locationUrl,
+      });
+      expect(res.statusCode).toBe(400);
+    },
+  );
 });
 
 describe("clinic hours", () => {

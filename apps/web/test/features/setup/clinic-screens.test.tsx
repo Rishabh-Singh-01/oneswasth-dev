@@ -96,7 +96,11 @@ describe("/setup/profile", () => {
     await userEvent.clear(phone);
     await userEvent.type(phone, "12345");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByText("Check this value.")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+      ),
+    ).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
   });
 
@@ -245,5 +249,91 @@ describe("/setup/hours", () => {
     await userEvent.type(within(dialog).getByLabelText(/^Date/), "2026-12-25");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add day" }));
     expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("saving feedback", () => {
+  it("the Save button shows it is busy and cannot be pressed twice while the request runs", async () => {
+    let calls = 0;
+    let current = CLINIC;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      mockApi.patch("/v1/clinic", async () => {
+        calls += 1;
+        await gate;
+        current = { ...CLINIC, city: "Mumbai", version: 4 };
+        return current;
+      }),
+      mockApi.get("/v1/clinic", () => current),
+    );
+    openAs("/setup/profile");
+    const city = await screen.findByLabelText(/^City/);
+    await userEvent.clear(city);
+    await userEvent.type(city, "Mumbai");
+    const save = screen.getByRole("button", { name: "Save changes" });
+    await userEvent.click(save);
+
+    const busy = await screen.findByRole("button", { name: "Saving…" });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(busy);
+    await userEvent.click(busy);
+    release();
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(calls).toBe(1);
+  });
+
+  it("a failed save says so at the top of the form, and the message goes away when you edit", async () => {
+    server.use(mockApi.patch("/v1/clinic", () => problem("internal_error", 500)));
+    openAs("/setup/profile");
+    const city = await screen.findByLabelText(/^City/);
+    await userEvent.type(city, "x");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    const form = city.closest("form") as HTMLElement;
+    expect(await within(form).findByRole("alert")).toHaveTextContent("Something went wrong");
+    await userEvent.type(city, "y");
+    await waitFor(() => expect(within(form).queryByRole("alert")).toBeNull());
+  });
+});
+
+describe("/setup/contact location link", () => {
+  it("saves a map link, and says what is wrong with a link that is not one", async () => {
+    let body: unknown;
+    server.use(
+      mockApi.patch("/v1/clinic/settings", ({ body: b }) => {
+        body = b;
+        return CLINIC;
+      }),
+    );
+    openAs("/setup/contact");
+    const link = await screen.findByLabelText("Location link (optional)");
+    await userEvent.clear(link);
+    await userEvent.type(link, "maps.google.com/xyz");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(
+      await screen.findByText("Enter the full link, starting with https://"),
+    ).toBeInTheDocument();
+    expect(body).toBeUndefined();
+
+    await userEvent.clear(link);
+    await userEvent.type(link, "https://maps.app.goo.gl/new456");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(body).toEqual({ expectedVersion: 2, locationUrl: "https://maps.app.goo.gl/new456" }),
+    );
+  });
+
+  it("a bad reception phone gets a message that names the fix", async () => {
+    openAs("/setup/contact");
+    await userEvent.type(await screen.findByLabelText("Reception phone"), "not a number");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(
+      await screen.findByText(
+        "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+      ),
+    ).toBeInTheDocument();
   });
 });

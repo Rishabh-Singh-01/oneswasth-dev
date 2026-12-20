@@ -21,6 +21,7 @@ const profileColumns = {
 const settingsColumns = {
   receptionPhoneE164: clinicSettings.receptionPhoneE164,
   whatsappNumberE164: clinicSettings.whatsappNumberE164,
+  locationUrl: clinicSettings.locationUrl,
   defaultReminderChannel: clinicSettings.defaultReminderChannel,
   version: clinicSettings.version,
   hoursVersion: clinicSettings.hoursVersion,

@@ -12,7 +12,7 @@ import {
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { validationKey } from "../../../components/field-error";
+import { fieldErrorKey } from "../../../components/field-error";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import {
@@ -25,11 +25,11 @@ import {
 } from "../../../components/ui/card";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Select } from "../../../components/ui/select";
-import { changedFields, requestResolver } from "../../../lib/form";
+import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateSettings } from "../api";
 
 type Values = Record<
-  "receptionPhoneE164" | "whatsappNumberE164" | "defaultReminderChannel",
+  "receptionPhoneE164" | "whatsappNumberE164" | "locationUrl" | "defaultReminderChannel",
   string
 >;
 
@@ -40,12 +40,14 @@ const valuesOf = ({ settings: s }: ClinicResponse): Values => ({
   whatsappNumberE164: s.whatsappNumberE164
     ? formatIndianMobile(s.whatsappNumberE164 as MobileE164)
     : "",
+  locationUrl: s.locationUrl ?? "",
   defaultReminderChannel: s.defaultReminderChannel,
 });
 
 const textsOf = (v: Values) => ({
   receptionPhoneE164: v.receptionPhoneE164,
   whatsappNumberE164: v.whatsappNumberE164,
+  locationUrl: v.locationUrl,
 });
 
 const toRequest = (clinic: ClinicResponse) => (v: Values) => {
@@ -75,12 +77,15 @@ export function ContactForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: requestResolver<Values>(UpdateClinicSettingsRequest, toRequest(clinic)),
     values: valuesOf(clinic),
   });
-  const err = (f: keyof Values) => (errors[f] ? t(validationKey(errors[f]?.message)) : undefined);
+  useClearOnEdit(watch, save.reset);
+  const err = (f: keyof Values) =>
+    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
 
   return (
     <form
@@ -95,6 +100,7 @@ export function ContactForm({
           <CardDescription>{t("clinic:contact.description")}</CardDescription>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
+          <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
           <Field
             label={t("clinic:contact.receptionPhone")}
             inputMode="tel"
@@ -108,6 +114,15 @@ export function ContactForm({
             helper={t("clinic:contact.whatsappHelp")}
             error={err("whatsappNumberE164")}
             {...register("whatsappNumberE164")}
+          />
+          <Field
+            className="sm:col-span-2"
+            label={t("clinic:contact.location")}
+            type="url"
+            inputMode="url"
+            helper={t("clinic:contact.locationHelp")}
+            error={err("locationUrl")}
+            {...register("locationUrl")}
           />
           <FieldShell label={t("clinic:contact.channel")} className="sm:col-span-2">
             {(a11y) => (
@@ -127,8 +142,7 @@ export function ContactForm({
               {t("common:saved")}
             </Alert>
           ) : null}
-          <FormProblem error={save.error} onReload={onReload} />
-          <Button type="submit" disabled={!isDirty || save.isPending}>
+          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
             {save.isPending ? t("common:saving") : t("common:save")}
           </Button>
         </CardFooter>

@@ -54,12 +54,16 @@ export function HoursCard({
         <CardTitle>{t("clinic:hours.weeklyTitle")}</CardTitle>
         <CardDescription>{t("clinic:hours.weeklyHelp")}</CardDescription>
       </CardHeader>
-      <CardBody>
+      <CardBody className="flex flex-col gap-gutter-lg">
+        <FormProblem error={save.error} onReload={onReload} />
         <WeekEditor
           kind="hours"
           rows={current.rows}
           problem={problem}
-          onChange={(rows) => setDraft({ base: saved, rows })}
+          onChange={(rows) => {
+            save.reset();
+            setDraft({ base: saved, rows });
+          }}
         />
       </CardBody>
       <CardFooter>
@@ -68,9 +72,9 @@ export function HoursCard({
             {t("common:saved")}
           </Alert>
         ) : null}
-        <FormProblem error={save.error} onReload={onReload} />
         <Button
-          disabled={!dirty || save.isPending}
+          loading={save.isPending}
+          disabled={!dirty}
           onClick={() => {
             setAttempted(true);
             if (parsed.success) {

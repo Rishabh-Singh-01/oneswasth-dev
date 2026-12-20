@@ -135,6 +135,9 @@
                           ],
                           "type": "string"
                         },
+                        "locationUrl": {
+                          "type": "string"
+                        },
                         "receptionPhoneE164": {
                           "type": "string"
                         },
@@ -555,6 +558,9 @@
                             "phone",
                             "none"
                           ],
+                          "type": "string"
+                        },
+                        "locationUrl": {
                           "type": "string"
                         },
                         "receptionPhoneE164": {
@@ -3432,6 +3438,17 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "locationUrl": {
+                    "anyOf": [
+                      {
+                        "maxLength": 500,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "receptionPhoneE164": {
                     "anyOf": [
                       {
@@ -3504,6 +3521,9 @@
                             "phone",
                             "none"
                           ],
+                          "type": "string"
+                        },
+                        "locationUrl": {
                           "type": "string"
                         },
                         "receptionPhoneE164": {

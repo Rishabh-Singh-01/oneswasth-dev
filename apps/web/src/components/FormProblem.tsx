@@ -7,7 +7,15 @@ import { Button } from "./ui/button";
  * What a failed save says (FE-FORM-1). `stale_version` (someone else saved first) offers a reload
  * of the record; any other problem shows its message.
  */
-export function FormProblem({ error, onReload }: { error: unknown; onReload: () => void }) {
+export function FormProblem({
+  error,
+  onReload,
+  className,
+}: {
+  error: unknown;
+  onReload: () => void;
+  className?: string;
+}) {
   const { t } = useTranslation(["common", "errors"]);
   if (!error) {
     return null;
@@ -16,6 +24,7 @@ export function FormProblem({ error, onReload }: { error: unknown; onReload: () 
   return (
     <Alert
       variant={stale ? "warning" : "error"}
+      className={className}
       action={
         stale ? (
           <Button size="sm" variant="secondary" onClick={onReload}>

@@ -65,6 +65,7 @@ export function DoctorScheduleCard({
         <CardDescription>{t("staff:doctor.scheduleHelp")}</CardDescription>
       </CardHeader>
       <CardBody className="flex flex-col gap-gutter-lg">
+        <FormProblem error={save.error} onReload={onReload} />
         {current.rows.some(outside) ? (
           <Alert variant="warning">{t("staff:doctor.outsideNote")}</Alert>
         ) : null}
@@ -73,7 +74,10 @@ export function DoctorScheduleCard({
           rows={current.rows}
           problem={problem}
           isOutside={outside}
-          onChange={(rows) => setDraft({ base: saved, rows })}
+          onChange={(rows) => {
+            save.reset();
+            setDraft({ base: saved, rows });
+          }}
         />
       </CardBody>
       <CardFooter>
@@ -82,9 +86,9 @@ export function DoctorScheduleCard({
             {t("common:saved")}
           </Alert>
         ) : null}
-        <FormProblem error={save.error} onReload={onReload} />
         <Button
-          disabled={!dirty || save.isPending}
+          loading={save.isPending}
+          disabled={!dirty}
           onClick={() => {
             setTried(true);
             if (parsed.success) {

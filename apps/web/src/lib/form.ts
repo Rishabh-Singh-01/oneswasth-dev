@@ -1,4 +1,5 @@
-import type { FieldValues, Resolver } from "react-hook-form";
+import { useEffect } from "react";
+import type { FieldValues, Resolver, UseFormWatch } from "react-hook-form";
 import type { z } from "zod";
 
 /**
@@ -41,4 +42,20 @@ export function changedFields<K extends string>(
     }
   }
   return out;
+}
+
+/**
+ * Runs `clear` when the user edits a field, so an old "could not save" or "Saved." message goes
+ * away as soon as they start changing things again (a subscription, so an effect is right here).
+ * Values replaced by the server's copy after a save are not edits.
+ */
+export function useClearOnEdit<V extends FieldValues>(watch: UseFormWatch<V>, clear: () => void) {
+  useEffect(() => {
+    const subscription = watch((_values, info) => {
+      if (info.type === "change") {
+        clear();
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, clear]);
 }

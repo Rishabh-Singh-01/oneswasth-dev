@@ -1,0 +1,1 @@
+ALTER TABLE "app"."clinic_settings" ADD COLUMN "location_url" text;

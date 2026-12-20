@@ -60,6 +60,10 @@ describe("/clinic-settings (view-only, doctor and receptionist)", () => {
 
     await userEvent.click(screen.getByRole("link", { name: "Contact" }));
     expect(await screen.findByText("+91 20123 45679")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open in maps" })).toHaveAttribute(
+      "href",
+      "https://maps.app.goo.gl/abc123",
+    );
     expect(screen.getByText("SMS")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("link", { name: "Doctors" }));
@@ -123,7 +127,10 @@ describe("/profile edits", () => {
     await userEvent.clear(name);
     await userEvent.type(screen.getByLabelText("Email (optional)"), "not-an-email");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findAllByText("Check this value.")).toHaveLength(2);
+    expect(await screen.findByText("Enter your name.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Enter a valid email address, e.g. name@example.com."),
+    ).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
   });
 

@@ -73,7 +73,8 @@ export function DoctorStatusDialog({
           </Button>
           <Button
             variant={action === "deactivate" ? "destructive" : "primary"}
-            disabled={change.isPending || action === null}
+            loading={change.isPending}
+            disabled={action === null}
             onClick={() => action && change.mutate(action, { onSuccess: onClose })}
           >
             {t(`staff:${action ?? "deactivate"}.confirm`)}

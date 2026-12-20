@@ -72,7 +72,11 @@
     "receptionPhone": "Reception phone",
     "whatsapp": "WhatsApp number",
     "whatsappHelp": "A mobile number, e.g. 98765 43210.",
-    "channel": "Default reminder channel"
+    "channel": "Default reminder channel",
+    "location": "Location link (optional)",
+    "locationHelp": "A link to the clinic on a map, e.g. from Google Maps (Share, then Copy link).",
+    "locationOpen": "Open in maps",
+    "locationLabel": "Location link"
   },
   "hours": {
     "title": "Operating hours & holidays",
@@ -82,7 +86,7 @@
   },
   "holidays": {
     "title": "Holidays & special days",
-    "help": "Upcoming days only.",
+    "help": "Days the clinic is closed or runs different hours, such as festivals. These save as soon as you add or cancel one; the weekly hours above need Save changes.",
     "add": "Add a day",
     "emptyTitle": "No holidays or special days coming up",
     "emptyBody": "Add a day when the clinic is closed or runs different hours.",
@@ -112,5 +116,19 @@
     "reception": "Reception",
     "label": "Clinic settings sections"
   },
-  "timezone": "Time zone"
+  "timezone": "Time zone",
+  "fieldErrors": {
+    "name": "Enter the clinic name.",
+    "address": "Enter the clinic's address.",
+    "city": "Enter the city.",
+    "primaryPhoneE164": "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+    "receptionPhoneE164": "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+    "whatsappNumberE164": "Enter a 10-digit Indian mobile number, e.g. 98765 43210.",
+    "email": "Enter a valid email address, e.g. name@example.com.",
+    "locationUrl": "Enter the full link, starting with https://",
+    "specialization": "Enter the specialization (up to 100 characters).",
+    "registrationNumber": "Use up to 50 characters.",
+    "room": "Use up to 50 characters.",
+    "fullName": "Enter your name."
+  }
 }
