@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. UI parity with the wireframes still needs a visual pass. **P2 (clinic setup) is next**
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are in place (code complete; the visual side-by-side pass is the last open item). **P2 (clinic setup) is next**
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -77,7 +77,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
 - ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
 - ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
-- 🟡 **UI parity with the wireframes was not verified.** The auth, inactive-clinic, shell and profile screens were built from the wireframe HTML and the design tokens, and only checked by DOM tests, never visually side by side. Known differences are listed in the P1 plan (Deviations and open items). A visual pass is owed (suggested: with P9 polish, or earlier if the pilot demo needs it).
+- ✅ UI parity was rebuilt on the v2 design system (see the block below). 🟡 The visual side-by-side check against `Designs/wireframe_mvp_v2/` is the one open item (UI foundation WP7); differences found go into the deviations list in `docs/design/DESIGN_SYSTEM.md`.
 
 **Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
 _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the deployed part of M1 waits for the cloud deploy._
@@ -92,6 +92,18 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 - ✅ MSW with typed handlers for web tests
 - ✅ CI guards: bundle-size budget, PR-title check, PR template
 - 🟡 User steps on GitHub: squash merge only, then make the PR-title check required
+
+### 🟡 UI foundation (between standards and P2)
+
+**Detailed plan:** `docs/plans/UI_FOUNDATION.md`; the spec is `docs/design/DESIGN_SYSTEM.md`. Branch `fix/ui-parity-roadmap`.
+
+- ✅ Wireframes: v2 is the only reference; v1 moved to `Designs/wireframe_mvp_v1_legacy/`
+- ✅ Foundation fixes: 16px root, `rounded` = 8px, `cn()` knows the type tokens, token aliases and layout tokens
+- ✅ Primitives (button, field, input, select, badge, count badge, alert, card, table, tabs, dialog, avatar, empty state, segmented control …) and layout (`AuthSplitLayout`, `BrandPanel`, `PageHeader`/`PageBody`, `SideNav*`)
+- ✅ `/dev/components` catalog (lazy, dev-only)
+- ✅ P1 screens rebuilt on it: login, forced change-password, inactive clinic, shell and rail, profile, coming soon
+- ✅ `docs/design/DESIGN_SYSTEM.md`, standards `FE-DS-1` and `FE-DS-2`
+- 🟡 Visual side-by-side check (1440px and 768px), keyboard pass and Hindi pass (WP7)
 
 ### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
 
