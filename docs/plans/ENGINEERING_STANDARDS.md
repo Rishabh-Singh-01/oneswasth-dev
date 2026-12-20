@@ -476,4 +476,18 @@ Update the knip entry/project globs if needed. Update CLAUDE.md's web layering r
 3. **`useFilenamingConvention` reports 0 findings with its default options**, so the plan's custom options (kebab-case + PascalCase for `.tsx`) must be set and re-counted in WP2. The web files that are camelCase today (for example `useMe.ts`) will appear then.
 4. **`noExcessiveLinesPerFunction` default limit flags 27 functions.** The plan sets it to `warn` at 60; confirm the option name and count at that threshold in WP2.
 
-*(WP1 onwards: filled in during implementation)*
+### WP1 — standards documents (done)
+
+Ten files in `docs/standards/` (README plus nine areas), about 100 rules, each with an ID, Why, Do/Don't, Exceptions and an enforcement tag. Tags for tooling that a later WP adds carry a dagger (`†`) and are `[review]` until it lands (README explains).
+
+Deviations from the plan text, found by checking the code while writing:
+- **`GEN-CONST-1`:** the plan says enums are "`as const` arrays plus a Zod enum". The code (`packages/shared/src/domain/status.ts`) uses `z.enum([...])` plus the inferred type with the same name. The standard documents what the code does.
+- **`BE-LAYER-1`:** the plan says a route calls one service function. `POST /me/password` calls two (`changePasswordInAuth`, then `markPasswordChanged`), because the GoTrue call must stay outside the DB transaction (`BE-TX-2`). Recorded as an exception on the rule.
+- **`FE-I18N-2`:** the plan names `apps/web/test/i18n.test.tsx` as the en/hi parity test. That test covers init and switching only; the parity test is in `packages/shared/test/shared.test.ts`, and the resources live in `packages/shared/src/i18n/locales`. The standard cites the real test.
+- **Tags downgraded to `[review]`** because the cited test covers only part of the rule: `BE-LOG-1`, `SEC-PHI-1` (`security.test.ts` checks only that the request log drops the query string), `SEC-SECRET-1` (`env.test.ts` checks env parsing, not logging of config), `GEN-TYPE-2` (`satisfies never` is a convention; `tsc` enforces it only where used).
+- The web app has no `@/` import alias, so examples use relative imports.
+- `PERF-WEB-1` states the long-term 200 KB target but no starting number, pending the bundle-budget decision above.
+
+Final check of tags against existing tools happens in WP8 (plan verification step 7).
+
+*(WP2 onwards: filled in during implementation)*

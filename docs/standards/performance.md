@@ -1,0 +1,55 @@
+# Performance (`PERF-`)
+
+Target device: a low-end Android tablet on 4G at the front desk.
+
+## Web
+
+### PERF-WEB-1 · Initial JS budget  `[ci]` `check:bundle`†
+**Rule.** The gzipped initial JS must not exceed the budget in `apps/web/bundle-budget.json`; CI fails above it. The long-term target is ≤ 200 KB gzip. The WP0 baseline is 264.7 KB, so the starting budget is set in WP6 (see the plan's *Findings that change the plan*) and lowered as routes become lazy.
+**Why.** Load time on 4G is the first thing a clinic notices.
+**Do / Don't.** Check `dist` sizes before adding a heavy dependency.
+**Exceptions.** none.
+
+### PERF-WEB-2 · Lazy routes  `[review]`
+**Rule.** Every page except login and the shell is a lazy route chunk (`React.lazy` / router `lazy`). New pages follow this from the start; existing pages move in WP6 or when next touched.
+**Why.** A page's code loads only when it is used.
+**Do / Don't.** `lazy: () => import("../pages/patients/PatientListPage")` / a static import in `router.tsx`.
+**Exceptions.** none.
+
+### PERF-WEB-3 · Large lists  `[review]`
+**Rule.** Lists over 100 rows are virtualized or paginated.
+**Why.** Hundreds of DOM rows make a low-end tablet stutter.
+**Do / Don't.** Cursor-paginated list / render 2,000 rows.
+**Exceptions.** none.
+
+### PERF-WEB-4 · Memoize only with a measurement  `[review]`
+**Rule.** `memo`, `useMemo` and `useCallback` only with a measured reason, stated in a comment.
+**Why.** Premature memoization adds code and stale-closure bugs.
+**Do / Don't.** Profile first.
+**Exceptions.** Stable references that a hook's dependency list requires.
+
+### PERF-WEB-5 · Images  `[review]`
+**Rule.** Images have width and height and load lazily.
+**Why.** Avoids layout shift and wasted bandwidth.
+**Do / Don't.** `<img loading="lazy" width height>`.
+**Exceptions.** The logo above the fold.
+
+## API
+
+### PERF-API-1 · Latency targets  `[review]`
+**Rule.** p95 ≤ 300 ms for reads and ≤ 500 ms for writes on staging data volume. Tagged `[review]` until monitoring lands.
+**Why.** A queue screen must feel instant.
+**Do / Don't.** Measure new list endpoints on seeded data.
+**Exceptions.** none.
+
+### PERF-API-2 · Queries are indexed and keyset-paged  `[review]`
+**Rule.** Every new list query has an index for its filter and sort, with `EXPLAIN` output in the PR. Use the keyset predicate `(sort_key, id) < ($1, $2)`, not `OFFSET`. No N+1 (BE-QRY-2).
+**Why.** Seq scans and `OFFSET` degrade as clinics grow.
+**Do / Don't.** `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3`.
+**Exceptions.** Tables that stay tiny.
+
+### PERF-RT-1 · Realtime payloads are IDs and versions  `[review]` (P4)
+**Rule.** Realtime messages carry IDs and versions only; the client refetches.
+**Why.** No PHI on the wire and no stale data embedded in events.
+**Do / Don't.** `{ queueDayId, version }` / the patient's name.
+**Exceptions.** none.
