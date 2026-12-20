@@ -1,0 +1,57 @@
+import { useTranslation } from "react-i18next";
+import { PasswordField } from "../../../components/PasswordField";
+import { Field, FieldShell } from "../../../components/ui/field";
+import { Icon } from "../../../components/ui/icon";
+import { Select } from "../../../components/ui/select";
+import { Textarea } from "../../../components/ui/textarea";
+import { Sample, Section } from "./Section";
+
+export function FormsSection() {
+  const { t } = useTranslation("dev");
+  return (
+    <Section id="forms" title={t("forms.title")} note={t("forms.note")}>
+      <div className="grid gap-gutter-xl md:grid-cols-2">
+        <Sample label={t("forms.states")}>
+          <div className="flex flex-col gap-gutter-lg">
+            <Field label={t("forms.name")} helper={t("forms.helper")} required />
+            <Field label={t("forms.name")} error={t("forms.error")} defaultValue="98765" />
+            <Field label={t("forms.name")} disabled defaultValue={t("forms.disabled")} />
+          </div>
+        </Sample>
+        <Sample label={t("forms.adornments")}>
+          <div className="flex flex-col gap-gutter-lg">
+            <Field
+              label={t("forms.mobile")}
+              mono
+              inputMode="numeric"
+              leading={
+                <>
+                  <Icon name="smartphone" size="md" />
+                  <span className="font-mono text-mono-sm">{"+91"}</span>
+                </>
+              }
+              placeholder={t("forms.mobilePlaceholder")}
+            />
+            <PasswordField label={t("forms.password")} />
+            <Field size="lg" label={t("forms.large")} placeholder={t("forms.large")} />
+          </div>
+        </Sample>
+        <Sample label={t("forms.controls")}>
+          <div className="flex flex-col gap-gutter-lg">
+            <FieldShell label={t("forms.gender")}>
+              {(a11y) => (
+                <Select {...a11y} defaultValue="f">
+                  <option value="f">{t("forms.female")}</option>
+                  <option value="m">{t("forms.male")}</option>
+                </Select>
+              )}
+            </FieldShell>
+            <FieldShell label={t("forms.notes")}>
+              {(a11y) => <Textarea {...a11y} placeholder={t("forms.notes")} />}
+            </FieldShell>
+          </div>
+        </Sample>
+      </div>
+    </Section>
+  );
+}

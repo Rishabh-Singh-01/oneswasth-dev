@@ -25,7 +25,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 **Exceptions.** none.
 
 ### FE-LAYOUT-2 · Layering  `[depcruise: web-lib-is-leaf, web-ui-primitives, web-pages-are-leaves, web-components-generic]`
-**Rule.** `lib/` imports only `lib/` and `shared`. `components/ui/` imports only `lib/`. `components/` (non-ui) never imports `features/`. Only `app/router.tsx` imports `pages/`, and a page never imports another page. Features never import `pages/` or `app/`. Read `import.meta.env` only in `src/config.ts`.
+**Rule.** `lib/` imports only `lib/` and `shared`. `components/ui/` imports only `lib/`. `components/` (non-ui) never imports `features/`. Only `app/router.tsx` imports `pages/`, and a page never imports another area's page (it may split itself into files inside its own `pages/<area>/` folder, e.g. `pages/dev/catalog/`). Features never import `pages/` or `app/`. Read `import.meta.env` only in `src/config.ts`.
 **Why.** Dependencies point inward, so there are no cycles and primitives stay reusable.
 **Do / Don't.** Shared pieces go to a feature or `components/`, never a page.
 **Exceptions.** none.
@@ -91,10 +91,22 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 ## Styling
 
 ### FE-STYLE-1 · Tokens, `cva`, `cn`  `[review]`
-**Rule.** Tailwind with the tokens from `src/styles/tokens.css`. No raw hex values, no pixel arbitrary values (`[13px]`), no inline `style`. Variants through `cva`; class merging through `cn()` (`lib/utils.ts`). Primitives come from `components/ui/`.
+**Rule.** Tailwind with the tokens from `src/styles/tokens.css`. No raw hex values, no pixel arbitrary values (`[13px]`), no inline `style`. Widths and icon sizes are tokens too: `w-rail`, `max-w-page|settings|narrow`, `text-icon-sm…2xl`, `text-display`. Variants through `cva`; class merging through `cn()` (`lib/utils.ts`). Primitives come from `components/ui/`.
 **Why.** The design system changes in one place.
 **Do / Don't.** `className="bg-primary text-sm"` / `className="bg-[#1a73e8] text-[13px]"`.
 **Exceptions.** Values computed at runtime (a progress width) may use inline `style`.
+
+### FE-DS-1 · Screens compose the design system  `[review]`
+**Rule.** Pages and feature components build from `components/ui/` and `components/layout/` (`PageHeader` + `PageBody`, `Card`, `Field`, `Badge` …) and do not restyle a primitive with ad-hoc classes. A visual pattern needed twice is added to the system and to the `/dev/components` catalog first, then used. Spec: `docs/design/DESIGN_SYSTEM.md`.
+**Why.** One visual language, changed in one place, and every screen matches the wireframes by construction.
+**Do / Don't.** `<Badge variant="warning" dot>` / a hand-written pill `<span className="rounded-full bg-warning-container …">`.
+**Exceptions.** One-off layout classes (grid, gap, width) on a wrapper are fine; a status, a button or a card look is not a layout class.
+
+### FE-DS-2 · The wireframe reference is v2  `[review]`
+**Rule.** `Designs/wireframe_mvp_v2/` is the only wireframe reference; `wireframe_mvp_v1_legacy/` is history. A deliberate difference from v2 is recorded in the deviations list of `docs/design/DESIGN_SYSTEM.md` in the same PR.
+**Why.** An undocumented difference looks like a bug at the next review.
+**Do / Don't.** Add a row to the deviations table / quietly ship a different layout.
+**Exceptions.** none.
 
 ## i18n
 

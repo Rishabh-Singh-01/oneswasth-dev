@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic Settings — Owner / Admin — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Refined Clinic Owner / Admin Settings Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 lg:min-h-[1024px] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs px-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary tracking-tight min-w-0" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-sm" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Owner</span>
+        </div>
+
+        <nav aria-label="Clinic settings navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <button type="button" onclick="showSection(&#39;summary&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-info-container/70 text-primary font-label text-label-lg text-left whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg">Setup &amp; Summary</span>
+          </button>
+          <button type="button" onclick="showSection(&#39;profile&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg text-left whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg">Clinic Profile</span>
+          </button>
+          <button type="button" onclick="showSection(&#39;hours&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg text-left whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-lg">Operating Hours &amp; Holidays</span>
+          </button>
+          <button type="button" onclick="showSection(&#39;comms&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg text-left whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="label-lg">Contact &amp; Communication</span>
+          </button>
+          <button type="button" onclick="showSection(&#39;doctors&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg text-left whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stethoscope</span>
+            <span data-design-text-token="label-lg">Manage Doctors</span>
+          </button>
+          <button type="button" onclick="showSection(&#39;receptionists&#39;, this)" class="settings-nav flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg text-left whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Manage Receptionists</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+        <a href="../receptionist-dashboard-premium/ReceptionistDashboardPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to Clinic</span>
+        </a>
+        <div class="flex items-center gap-gutter-md px-gutter-xs">
+          <div class="w-9 h-9 rounded-full bg-info-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</div>
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Clinic Owner / Admin</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Clinic Settings</h1>
+          <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+            Configuration &amp; onboarding for Arogya Clinic, Pune
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          Clinic Active
+        </span>
+      </header>
+
+      <main class="flex-1 p-page-margin pb-24 flex flex-col gap-gutter-xl max-w-[1040px] w-full">
+
+        <!-- 1. Setup & Configuration Summary -->
+        <section id="sec-summary" class="settings-sec flex flex-col gap-gutter-lg">
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+            <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Mandatory Activation Checklist</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+                All four mandatory items are complete. Optional clinic details (logo, photos) never block activation.
+              </p>
+            </div>
+            <div class="divide-y divide-outline-variant">
+              <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm flex items-center justify-center shrink-0">1</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Clinic Profile &amp; Address</span>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Complete</span>
+              </div>
+              <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm flex items-center justify-center shrink-0">2</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Owner / Admin Account</span>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Complete</span>
+              </div>
+              <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm flex items-center justify-center shrink-0">3</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">At Least One Doctor &amp; Schedule</span>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">2 Doctors Active</span>
+              </div>
+              <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm flex items-center justify-center shrink-0">4</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Front-Desk Receptionist Account</span>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Priya Nair Active</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-info-container/45 border border-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+            <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+              Permission boundary: Clinic Owner manages clinic configuration and staff accounts, and does not automatically receive permission to edit clinical consultation notes.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. Clinic Profile -->
+        <section id="sec-profile" hidden class="settings-sec bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Clinic Profile</h2>
+          </div>
+          <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Clinic Name <span class="text-error">*</span></span>
+                <input type="text" value="Arogya Clinic" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">City / Locality</span>
+                <input type="text" value="Kothrud, Pune" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Clinic Address</span>
+                <input type="text" value="Shop 4, Paud Road, Near Karve Statue, Kothrud, Pune 411038" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" class="px-gutter-lg py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-primary-container transition-colors duration-state-change" data-design-text-token="label-lg">Save Clinic Profile</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Operating Hours & Holidays -->
+        <section id="sec-hours" hidden class="settings-sec bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Operating Hours &amp; Holidays</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+              Changing clinic hours recalculates future availability and flags affected appointments for Reception without silently cancelling them.
+            </p>
+          </div>
+          <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="divide-y divide-outline-variant border border-outline-variant rounded-lg overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Monday – Friday</span>
+                <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">09:00 AM – 08:00 PM</span>
+              </div>
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Saturday</span>
+                <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">09:00 AM – 02:00 PM</span>
+              </div>
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between bg-surface-container-low/50">
+                <span class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">Sunday</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Closed</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Upcoming Holiday: 25 Dec 2026 (Christmas)</span>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-sm hover:bg-surface-container-low" data-design-text-token="label-sm">+ Add Holiday</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Contact & Communication Settings -->
+        <section id="sec-comms" hidden class="settings-sec bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Contact &amp; Communication Settings</h2>
+          </div>
+          <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Reception Phone</span>
+                <input type="tel" value="+91 20 2543 8810" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Default Follow-up Channel</span>
+                <select class="rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+                  <option selected>WhatsApp (Preferred)</option>
+                  <option>SMS</option>
+                  <option>Phone call (Manual)</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" class="px-gutter-lg py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-primary-container transition-colors duration-state-change" data-design-text-token="label-lg">Save Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Manage Doctors -->
+        <section id="sec-doctors" hidden class="settings-sec bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50 flex items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Manage Doctors</h2>
+            <button type="button" class="px-gutter-md py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-sm shadow-sm hover:bg-primary-container transition-colors duration-state-change" data-design-text-token="label-sm">+ Add Doctor</button>
+          </div>
+          <div class="divide-y divide-outline-variant">
+            <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-9 h-9 rounded-full bg-info-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</div>
+                <div>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">General Physician • Room 1 • Owner</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+            </div>
+            <div class="px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm flex items-center justify-center shrink-0">SD</div>
+                <div>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dr. Sneha Deshmukh</p>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">General Physician • Room 2</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Manage Receptionists (Single receptionist in MVP) -->
+        <section id="sec-receptionists" hidden class="settings-sec bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low/50">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Manage Receptionists</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+              MVP supports one active receptionist account per clinic. Multiple concurrent receptionists are post-MVP.
+            </p>
+          </div>
+          <div class="p-gutter-xl">
+            <div class="border border-outline-variant rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm flex items-center justify-center shrink-0">PN</div>
+                <div>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Priya Nair</p>
+                  <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">+91 98230 11002 • Front Desk</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showSection(id, btn) {
+      document.querySelectorAll('.settings-sec').forEach(function (sec) {
+        sec.hidden = sec.id !== 'sec-' + id;
+      });
+      document.querySelectorAll('.settings-nav').forEach(function (n) {
+        n.classList.remove('bg-info-container/70', 'text-primary');
+        n.classList.add('text-on-surface-variant');
+      });
+      btn.classList.remove('text-on-surface-variant');
+      btn.classList.add('bg-info-container/70', 'text-primary');
+    }
+  </script>
+
+
+</body></html>

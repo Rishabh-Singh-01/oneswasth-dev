@@ -5,14 +5,14 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Navigate, useSearchParams } from "react-router";
 import { z } from "zod";
-import { AuthCard } from "../../components/AuthCard";
-import { PasswordField } from "../../components/PasswordField";
+import { AuthBrandPanel } from "../../components/AuthBrandPanel";
+import { AuthSplitLayout } from "../../components/layout/AuthSplitLayout";
 import { Alert } from "../../components/ui/alert";
-import { Button } from "../../components/ui/button";
-import { Field } from "../../components/ui/input";
+import { Icon } from "../../components/ui/icon";
 import { LanguageSwitcher } from "../../features/account";
 import { clearLogoutReason, touchActivity, useAuth } from "../../features/auth";
 import { getSupabase } from "../../lib/supabase";
+import { LoginFields } from "./LoginFields";
 
 const LoginForm = z.object({
   mobile: z.string().refine((v) => normalizeIndianMobile(v) !== null, "invalidMobile"),
@@ -84,35 +84,38 @@ export function LoginPage() {
   });
 
   return (
-    <AuthCard
+    <AuthSplitLayout
+      brand={<AuthBrandPanel variant="login" />}
+      topBar={
+        <>
+          <span className="font-label text-label-sm text-on-surface-variant">
+            {t("login.staffAuth")}
+          </span>
+          <LanguageSwitcher />
+        </>
+      }
       title={t("login.title")}
       subtitle={t("login.subtitle")}
-      toolbar={<LanguageSwitcher />}
+      footer={t("login.footer")}
     >
       {notice ? (
-        <Alert variant={notice === "expired" ? "warning" : "error"}>{t(`notice.${notice}`)}</Alert>
+        <Alert
+          variant={notice === "expired" ? "warning" : "error"}
+          title={t(`noticeTitle.${notice}`)}
+        >
+          {t(`notice.${notice}`)}
+        </Alert>
       ) : null}
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-gutter-lg">
-        <Field
-          label={t("login.mobileLabel")}
-          helper={t("login.mobileHint")}
-          error={errors.mobile ? t("login.invalidMobile") : undefined}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="username"
-          {...register("mobile")}
-        />
-        <PasswordField
-          label={t("login.passwordLabel")}
-          error={errors.password ? t("login.passwordRequired") : undefined}
-          autoComplete="current-password"
-          {...register("password")}
-        />
-        <p className="text-body-sm text-on-surface-variant">{t("login.forgotHelp")}</p>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? t("login.submitting") : t("login.submit")}
-        </Button>
-      </form>
-    </AuthCard>
+      <LoginFields
+        onSubmit={onSubmit}
+        register={register}
+        errors={errors}
+        isSubmitting={isSubmitting}
+      />
+      <p className="flex items-start gap-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-sm text-on-surface-variant">
+        <Icon name="info" size="md" className="shrink-0" />
+        {t("login.provisioning")}
+      </p>
+    </AuthSplitLayout>
   );
 }

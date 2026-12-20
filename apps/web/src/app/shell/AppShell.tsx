@@ -4,14 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
-import { Button } from "../../components/ui/button";
-import { Icon } from "../../components/ui/icon";
+import { IconButton } from "../../components/ui/icon-button";
 import { useMe } from "../../features/auth";
 import { LeftRail } from "./LeftRail";
 import { navFor } from "./nav";
 
 /**
- * The signed-in frame. From 1024px up the rail is fixed on the left; below that it becomes a top
+ * The signed-in frame. From 1024px up the 256px rail is fixed on the left; below that it becomes a top
  * bar with a menu button that opens the rail off-canvas (the full tablet pass is P9).
  */
 export function AppShell() {
@@ -28,7 +27,7 @@ export function AppShell() {
   const nav = navFor(me.data.roles);
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
-      <aside className="hidden w-60 shrink-0 border-r border-outline-variant bg-surface-container-low lg:block">
+      <aside className="hidden shrink-0 lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">
           <LeftRail me={me.data} nav={nav} />
         </div>
@@ -38,26 +37,21 @@ export function AppShell() {
         <Logo />
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Trigger asChild>
-            <Button variant="ghost" size="icon" aria-label={t("menu")}>
-              <Icon name="menu" />
-            </Button>
+            <IconButton icon="menu" label={t("menu")} />
           </DialogPrimitive.Trigger>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 bg-inverse-surface/40" />
-            <DialogPrimitive.Content className="fixed inset-y-0 left-0 w-60 overflow-y-auto bg-surface-container-low shadow-[0_8px_24px_rgb(25_27_33/0.12)]">
+            <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-inverse-surface/60" />
+            <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 w-rail overflow-y-auto bg-surface-container-lowest shadow-lg">
               <DialogPrimitive.Title className="sr-only">{t("primary")}</DialogPrimitive.Title>
               <DialogPrimitive.Description className="sr-only">
                 {me.data.clinic.name}
               </DialogPrimitive.Description>
               <DialogPrimitive.Close asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("close")}
+                <IconButton
+                  icon="close"
+                  label={t("close")}
                   className="absolute top-gutter-sm right-gutter-sm"
-                >
-                  <Icon name="close" />
-                </Button>
+                />
               </DialogPrimitive.Close>
               <LeftRail me={me.data} nav={nav} onNavigate={() => setOpen(false)} />
             </DialogPrimitive.Content>
@@ -65,7 +59,7 @@ export function AppShell() {
         </DialogPrimitive.Root>
       </header>
 
-      <main className="min-w-0 flex-1 p-page-margin">
+      <main className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
     </div>

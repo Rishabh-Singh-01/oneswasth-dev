@@ -69,8 +69,16 @@ module.exports = {
       comment:
         "Only app/router.tsx imports pages/**. A page never imports another page; shared pieces live in features/ or components/.",
       severity: "error",
-      from: { path: "^apps/web/src/", pathNot: "^apps/web/src/app/router\\.tsx$" },
+      from: { path: "^apps/web/src/", pathNot: "^apps/web/src/(app/router\\.tsx$|pages/)" },
       to: { path: "^apps/web/src/pages/" },
+    },
+    {
+      name: "web-pages-own-area-only",
+      comment:
+        "A page may import files inside its own area folder (pages/<area>/**, e.g. the dev catalog sections), never another area's.",
+      severity: "error",
+      from: { path: "^apps/web/src/pages/([^/]+)/" },
+      to: { path: "^apps/web/src/pages/", pathNot: "^apps/web/src/pages/$1/" },
     },
     {
       name: "web-feature-public-api",

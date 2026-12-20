@@ -1,72 +1,43 @@
-import { type ComponentProps, type ReactNode, useId } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { controlVariants } from "./control";
 
-/** @public Base primitive; also used directly by P1 forms. */
-export function Input({ className, ...props }: ComponentProps<"input">) {
+const adornedVariants = cva(
+  "flex w-full items-center gap-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low/40 px-gutter-md text-on-surface transition-colors duration-state-change hover:border-outline focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 has-[input[aria-invalid=true]]:border-error has-[input:disabled]:opacity-50",
+  {
+    variants: { size: { md: "h-10", lg: "h-12" } },
+    defaultVariants: { size: "md" },
+  },
+);
+
+type InputProps = Omit<ComponentProps<"input">, "size"> &
+  VariantProps<typeof controlVariants> & {
+    /** Icon or text (e.g. a `+91` prefix) shown inside the field, before the value. */
+    leading?: ReactNode;
+    /** Action or icon shown inside the field, after the value (e.g. a show/hide button). */
+    trailing?: ReactNode;
+  };
+
+export function Input({ className, size, mono, leading, trailing, ...props }: InputProps) {
+  if (!leading && !trailing) {
+    return <input className={cn(controlVariants({ size, mono }), className)} {...props} />;
+  }
   return (
-    <input
-      className={cn(
-        "h-10 w-full rounded-base border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md text-on-surface placeholder:text-outline transition-colors duration-(--duration-state) hover:border-outline focus-visible:border-primary-container aria-[invalid=true]:border-error disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-type ShellProps = { label: string; helper?: string | undefined; error?: string | undefined };
-
-/**
- * The frame shared by every form field: label, the control, and helper/error text. `children`
- * renders the control and receives the props that wire it to the label and the text
- * (`id`, `aria-invalid`, `aria-describedby`).
- */
-export function FieldShell({
-  label,
-  helper,
-  error,
-  className,
-  children,
-}: ShellProps & {
-  className?: string | undefined;
-  children: (a11y: {
-    id: string;
-    "aria-invalid": true | undefined;
-    "aria-describedby": string | undefined;
-  }) => ReactNode;
-}) {
-  const id = useId();
-  const descId = `${id}-desc`;
-  const text = error ?? helper;
-  return (
-    <div className={cn("flex flex-col gap-gutter-xs", className)}>
-      <label htmlFor={id} className="text-label-lg">
-        {label}
-      </label>
-      {children({
-        id,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": text ? descId : undefined,
-      })}
-      {text ? (
-        <p
-          id={descId}
-          className={cn("text-body-sm", error ? "text-error" : "text-on-surface-variant")}
-        >
-          {text}
-        </p>
+    <div className={cn(adornedVariants({ size }), className)}>
+      {leading ? (
+        <span className="flex shrink-0 items-center text-on-surface-variant">{leading}</span>
+      ) : null}
+      <input
+        className={cn(
+          "h-full min-w-0 flex-1 bg-transparent text-body-md placeholder:text-outline focus:outline-none",
+          mono && "font-mono tabular",
+        )}
+        {...props}
+      />
+      {trailing ? (
+        <span className="flex shrink-0 items-center text-on-surface-variant">{trailing}</span>
       ) : null}
     </div>
-  );
-}
-
-type FieldProps = ShellProps & Omit<ComponentProps<"input">, "id">;
-
-/** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
-export function Field({ label, helper, error, className, ...props }: FieldProps) {
-  return (
-    <FieldShell label={label} helper={helper} error={error} className={className}>
-      {(a11y) => <Input {...a11y} {...props} />}
-    </FieldShell>
   );
 }

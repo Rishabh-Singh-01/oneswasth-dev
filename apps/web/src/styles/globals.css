@@ -13,11 +13,11 @@
 @layer base {
   html {
     font-family: var(--font-body);
-    font-size: 14px;
     color: var(--color-on-surface);
     background: var(--color-surface);
   }
   body {
+    @apply bg-surface text-body-md text-on-surface antialiased;
     margin: 0;
     min-height: 100vh;
   }
@@ -25,6 +25,16 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+@utility duration-state-change {
+  transition-duration: var(--duration-state);
+}
+@utility duration-surface-enter {
+  transition-duration: var(--duration-enter);
+}
+@utility duration-surface-exit {
+  transition-duration: var(--duration-exit);
 }
 
 @utility tabular {

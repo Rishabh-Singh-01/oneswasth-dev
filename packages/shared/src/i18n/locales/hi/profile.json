@@ -1,5 +1,5 @@
 {
-  "title": "प्रोफ़ाइल और खाता",
+  "title": "प्रोफ़ाइल / खाता",
   "details": "विवरण",
   "fullName": "पूरा नाम",
   "mobile": "मोबाइल नंबर",
@@ -10,6 +10,14 @@
   "language": "भाषा",
   "languageHelp": "पूरे ऐप में उपयोग होती है और आपके खाते में सहेजी जाती है।",
   "languageSaveFailed": "आपकी भाषा सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।",
-  "security": "सुरक्षा",
-  "signOut": "साइन आउट"
+  "signOut": "साइन आउट",
+  "description": "आपकी पहचान और खाते की सुरक्षा",
+  "accessTitle": "खाता और एक्सेस",
+  "accessDescription": "क्लिनिक सदस्यता, भाषा और साइन-इन",
+  "membership": "क्लिनिक सदस्यता",
+  "membershipBody": "{{clinic}} में {{role}}",
+  "changePassword": "पासवर्ड बदलें",
+  "passwordBody": "नया पासवर्ड चुनें। अन्य डिवाइस साइन आउट हो जाएँगे।",
+  "signOutBody": "इस डिवाइस पर OneSwasth से साइन आउट करें।",
+  "openSettings": "क्लिनिक सेटिंग्स खोलें"
 }

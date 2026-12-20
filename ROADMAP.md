@@ -1,0 +1,292 @@
+# OneSwasth — MVP Roadmap
+
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) is next**
+> **Next milestone:** M1 Walking skeleton
+
+This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
+
+Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_DECISIONS.md` (finalised 18 Dec 2026), and the schema draft is in `DATA_MODEL.md`. The frozen invariants in `PROJECT_SUMMARY.md` §4 apply to every phase.
+
+## How to use this roadmap
+
+- **Status legend:** ⬜ not started · 🟡 in progress · ✅ done · ⏭️ deferred or moved
+- Update the **Current status** line and the phase and item markers as you go.
+- When a phase starts, write its detailed plan (data model, API, screens and tests). If the scope changes, edit this file so it stays the source of truth.
+- Estimates assume **one developer** working on it full time. Use them to spot drift, not as deadlines. If a phase runs more than 50% over its estimate, stop and re-plan.
+- At the start of each phase, check the **Launch track** and the **Open decisions** sections for anything that blocks it.
+
+## Sequencing rationale
+
+1. **Tenancy, auth and audit come first.** Every module depends on clinic scoping, the authorization check order (authenticate → membership → subscription/suspension → clinic-scoped resource → role) and audit logging. All of these are expensive to retrofit.
+2. **Queue before appointments.** The walk-in → queue → consult → complete loop is the core value. It also tests the riskiest PRD hypothesis: will receptionists keep the queue updated? A walk-in-only build is enough to demo and shadow-test. Appointments then plug into the existing Visit model through _Confirm Arrival_.
+3. **i18n and design tokens start at the scaffold.** Strings are externalised from day one, and the Hindi translation is filled in later.
+4. **WhatsApp has a long external lead time** (business verification and template approval). That work starts in P0 on the launch track. The code runs against a stub provider until approval arrives.
+
+---
+
+## Milestones
+
+|     | Milestone                   | Reached at end of | What it proves                                                                                                                                                        |
+| --- | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P4)._ |
+| ⬜  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo and start internal shadow testing.                                                |
+| ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                                                                     |
+| ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                                                                            |
+| ⬜  | **M5 Pilot live**           | P10               | 3–5 paying clinics are using it daily.                                                                                                                                |
+
+**Total engineering to M4: about 16–20 weeks.**
+
+---
+
+## Engineering phases
+
+### ✅ P0 — Foundations & decisions (cloud deploy deferred) · 1–1.5 wk
+
+**Goal:** settle the decisions every later phase depends on, and stand up an empty, deployable skeleton.
+**Detailed plan:** `docs/plans/P0_SCAFFOLDING.md`
+
+- ✅ Close the open architecture items (the RLS and connection model, region, concurrency, the first-login password flow, the deactivated-user check). See `ARCHITECTURE_DECISIONS.md`
+- ✅ Core data model draft in `DATA_MODEL.md` (refine it while writing the Drizzle schema)
+- ✅ Conventions: API shape, error format, audit-event design, testing strategy, environments, secrets handling
+- ✅ pnpm monorepo: `apps/web`, `apps/api` (API + worker + CLI entrypoints), `packages/shared`, with Biome
+- ✅ Root `CLAUDE.md` with the module template and rules, `withClinicTx()`, and `dependency-cruiser` boundary rules (the patients reference module follows in P3)
+- ✅ GitHub Actions CI: typecheck, lint, unit and integration tests (local Supabase), OpenAPI drift check, migrations. Both jobs are green on GitHub. Dependabot is configured
+- 🟡 Cloud environments (deploy deadline moved to **before P4**): the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
+- ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
+- ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
+- ✅ Post-P0 cleanup and maintenance (docs drift, dependencies and knip, refactors, CI tooling): `docs/plans/P0_CLEANUP.md`
+
+**Exit:** a "hello" API and SPA deploy from `main` to staging, CI is green, and the decisions are written into `ARCHITECTURE_DECISIONS.md`. _Met except the staging deploy, which is deferred (see the cloud environments item)._
+
+### ✅ P1 — Platform core: tenancy, auth, audit · 1.5–2 wk (built 19 Dec 2026, cloud deploy deferred)
+
+**Goal:** every request is authenticated, clinic-scoped and audited.
+**Detailed plan:** `docs/plans/P1_PLATFORM_CORE.md` (decisions, per-package implementation notes, deviations)
+
+- ✅ Clinic, user, membership, role and status tables (Active / Deactivated), with `clinic_id` on every clinic-owned row and RLS on
+- ✅ Auth middleware in the frozen check order, with backend authorization as the authority
+- ✅ Subscription and suspension gating, plus the **Inactive clinic** screen
+- ✅ Login with **mobile number + password**, logout and session expiry (Supabase Auth via a derived internal email; no SMS or SMTP)
+- ✅ Forced password change at first login (temporary password from the platform admin; the owner never knows it)
+- ✅ Change password in Profile. Forgot password = contact support (admin CLI reset). Email/SMS reset is post-MVP
+- ✅ Audit-event infrastructure that every later module can call
+- ✅ Admin CLI scripts: create clinic, create users (temporary password), reset password, set subscription Active/Inactive, suspend/reinstate (each one audited)
+- ✅ App shell: a 240px left rail, role-based nav for Receptionist, Doctor and Owner, and a language switcher (pages are "Coming soon" placeholders until their phase)
+- ✅ Profile/Account screen: view your details, change your password, set your language
+
+- ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
+- ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
+- ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
+- ✅ UI parity was rebuilt on the v2 design system (see the block below). ✅ The visual side-by-side check against `Designs/wireframe_mvp_v2/` is done.
+
+**Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
+_Met locally and in CI: the cross-tenant, role and pipeline suites pass; the deployed part of M1 waits for the cloud deploy._
+
+### ✅ Engineering standards (between P1 and P2)
+
+**Detailed plan:** `docs/plans/ENGINEERING_STANDARDS.md`; the standards themselves are in `docs/standards/`.
+
+- ✅ Numbered coding standards for backend, API design, web, testing, security, performance, domain and git workflow
+- ✅ Biome tightened, and the web code moved into `src/features/<name>/`, both enforced by lint and depcruise
+- ✅ Cursor (keyset) pagination contract replaces offset pagination
+- ✅ MSW with typed handlers for web tests
+- ✅ CI guards: bundle-size budget, PR-title check, PR template
+- 🟡 User steps on GitHub: squash merge only, then make the PR-title check required
+
+### ✅ UI foundation (between standards and P2)
+
+**Detailed plan:** `docs/plans/UI_FOUNDATION.md`; the spec is `docs/design/DESIGN_SYSTEM.md`. Branch `fix/ui-parity-roadmap`.
+
+- ✅ Wireframes: v2 is the only reference; v1 moved to `Designs/wireframe_mvp_v1_legacy/`
+- ✅ Foundation fixes: 16px root, `rounded` = 8px, `cn()` knows the type tokens, token aliases and layout tokens
+- ✅ Primitives (button, field, input, select, badge, count badge, alert, card, table, tabs, dialog, avatar, empty state, segmented control …) and layout (`AuthSplitLayout`, `BrandPanel`, `PageHeader`/`PageBody`, `SideNav*`)
+- ✅ `/dev/components` catalog (lazy, dev-only)
+- ✅ P1 screens rebuilt on it: login, forced change-password, inactive clinic, shell and rail, profile, coming soon
+- ✅ `docs/design/DESIGN_SYSTEM.md`, standards `FE-DS-1` and `FE-DS-2`
+- ✅ Visual side-by-side check against v2 done by the user on the local stack (tablet pass stays in P9)
+
+### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
+
+**Builds on:** the standards above and the `features/` layout. P2 also builds the shared helpers the standards specify but nobody has written yet: `<QueryState>`, `db-errors.ts` and the clinic-timezone formatters.
+
+**Goal:** an owner can configure a clinic until it is ready to operate.
+
+- ⬜ Clinic profile
+- ⬜ Operating hours and holidays
+- ⬜ Contact and communication settings
+- ⬜ Manage doctors: profile, weekly schedule, deactivate or reactivate with an **impact preview**
+- ⬜ Manage the receptionist: one account, deactivate or reactivate
+- ⬜ Setup and configuration summary or checklist
+- ⬜ View-only Clinic Settings for the receptionist and doctors
+
+**Exit:** a fresh clinic can be fully configured through the UI, and every change shows up in the audit log.
+
+### ⬜ P3 — Patients · 1.5 wk
+
+**Goal:** reliable registration and lookup without duplicates.
+
+- ⬜ Full-screen registration (name required; age or DOB; mobile preferred; gender optional)
+- ⬜ Search by name or mobile: partial match, debounced, paginated
+- ⬜ Possible-duplicate prompt during registration (never auto-merge or overwrite)
+- ⬜ Patient list (receptionist) and Patient Search (doctor)
+- ⬜ Shared Patient Profile: Overview tab, with the other tabs filled in by later phases
+- ⬜ Receptionist edits registration details. A doctor can **suggest a correction**.
+
+**Exit:** a receptionist registers and finds patients quickly. A likely duplicate is always surfaced.
+
+### ⬜ P4 — Queue & visits (core) · 3 wk
+
+**Goal:** run a full walk-in clinic day. This is the heart of the product.
+
+- ⬜ Visit state machine: Registered → Waiting → Consulting → Completed / Cancelled, with no automatic transitions
+- ⬜ Walk-in flow: register or find a patient → create a visit (Registered) → add it to a doctor's queue (Waiting)
+- ⬜ A queue per doctor: FCFS, manual up/down reorder, reassign Waiting patients (receptionist only, audited)
+- ⬜ Mark Consulting (receptionist primary, doctor secondary), which auto-completes that doctor's previous Consulting visit
+- ⬜ Complete, cancel, and correct a wrong status while keeping the original transition
+- ⬜ Only one active visit per patient per clinic
+- ⬜ Concurrency safety on queue and visit changes, so the queue state never corrupts
+- ⬜ Realtime change signal (no PHI), a live or reconnecting indicator, refetch on reconnect and on tab focus, and a stale-data banner with Refresh
+- ⬜ Live doctor availability (Available / Delayed / Temporarily Unavailable / Absent). The last two block new assignments.
+- ⬜ Screens: the receptionist **Queue** and the doctor **My Queue** (read-only plus Mark Consulting) and **My Availability**
+- ⬜ **Close Clinic Day**: lists unresolved items but never blocks. Previous-day unfinished visits stay visible for reconciliation.
+
+**Exit (M2):** a simulated clinic day with 2 doctors and about 40 walk-ins runs end to end on staging. Concurrent updates from two browsers stay consistent.
+
+### ⬜ P5 — Visit detail & consultation notes · 1 wk
+
+**Goal:** a record of what happened in each encounter.
+
+- ⬜ Shared Visit Detail: Visit Info, plus slots for notes, documents and follow-up
+- ⬜ Consultation notes: doctor only and optional, with amendments that keep the original, the actor and the time. The receptionist can only view them.
+- ⬜ Visit History tab on the Patient Profile (doctors see all of the clinic's history)
+
+**Exit:** a doctor can add and amend notes on a visit, and the full history is visible.
+
+### ⬜ P6 — Appointments · 1.5 wk
+
+**Goal:** expected arrivals that feed into the existing queue.
+
+- ⬜ Book, edit and cancel an appointment against the doctor's schedule
+- ⬜ Statuses: Scheduled, Arrived, Completed, Cancelled, No-show (all manual)
+- ⬜ **Confirm Arrival** creates a Registered visit. The patient joins the queue only when the receptionist adds them.
+- ⬜ Changes to a schedule or availability **flag** the affected appointments and never cancel them silently
+- ⬜ Screens: receptionist **Appointments** and doctor **My Appointments** (read-only)
+
+**Exit:** a mixed day of appointments and walk-ins works, with no automatic priority given to either.
+
+### ⬜ P7 — Follow-ups & documents · 2 wk
+
+**Goal:** close the loop after a visit, and attach paper records.
+
+- ⬜ Follow-ups: create, edit and cancel (doctor and receptionist), active on save, no slot reserved
+- ⬜ A follow-up is marked Completed when its resulting visit completes
+- ⬜ Reminder-channel preference: WhatsApp / SMS (preference only) / Phone (manual) / None
+- ⬜ Screens: receptionist **Follow-ups**, doctor **My Follow-ups**, and the Follow-ups tab on the Profile and on Visit Detail
+- ⬜ Documents: photo or file upload (phone camera through the browser) to a private bucket, with type and size validation and no DB record if the upload fails
+- ⬜ Types: Prescription / Medical Report / Other, with a document date and an upload date and the original file kept
+- ⬜ Short-lived signed URLs issued by the API after authorization
+- ⬜ Optional visit link (never auto-linked to today's visit), and doctor correction of that link with history kept
+- ⬜ Documents tab on the Patient Profile, plus the Prescriptions and Medical Reports sections on Visit Detail
+
+**Exit (M3):** every in-scope workflow is usable end to end on staging.
+
+### ⬜ P8 — Notifications (WhatsApp) · 1–1.5 wk
+
+**Goal:** asynchronous reminders that can never break a workflow.
+
+- ⬜ Worker process and a pg-boss job queue
+- ⬜ Provider interface, with a stub or log provider for dev and staging
+- ⬜ Consent and opt-out checks before sending
+- ⬜ Appointment reminder and follow-up reminder jobs
+- ⬜ Communication events and server-side failure logging (no retry engine, no dashboard)
+- ⬜ The UI shows "reminder scheduled" and never implies the message was delivered
+- ⬜ Real provider integration once the templates are approved (see the launch track)
+
+**Exit:** reminders fire on schedule through the stub. A provider failure never rolls back the action that triggered it.
+
+### ⬜ P9 — Dashboards, Hindi, polish & hardening · 2 wk
+
+**Goal:** something a clinic can rely on without the founders in the room.
+
+- ⬜ Receptionist **Dashboard** and Doctor **Dashboard**
+- ⬜ Full Hindi translation, reviewed by a native speaker
+- ⬜ Error, empty, loading and Retry/Refresh states everywhere. A failed action is never shown as saved.
+- ⬜ Tablet layout pass and PWA install
+- ⬜ Security pass: cross-clinic tampering test suite, role-permission matrix tests, dependency audit
+- ⬜ Backups: upgrade prod Supabase to **Pro** before the first pilot clinic and confirm daily backups are running (PITR and a restore drill are post-MVP)
+- ⬜ Error monitoring and uptime alerts for the API and worker
+- ⬜ Usage-metric queries for the PRD activation and usage signals (patients per day, queue updates, consultations completed, follow-ups, documents)
+- ⬜ Production environment, plus a runbook for clinic provisioning and support
+
+**Exit (M4):** the production stack is live and a full test clinic has been provisioned from the runbook.
+
+### ⬜ P10 — Pilot · ongoing
+
+- ⬜ Onboard pilot clinics with the CLI and runbook, then train the receptionist and doctors on site
+- ⬜ Run a weekly feedback and bug-fix loop. Re-prioritise this roadmap based on what clinics actually do.
+- ⬜ Track activation, usage and retention at 30/60/90 days, and whether clinics keep using it **without founder help**
+
+**Exit (M5):** 3–5 clinics are paying and using it on most operating days.
+
+---
+
+## Maintenance checklist (end of every phase)
+
+- `corepack pnpm knip` is clean
+- `corepack pnpm audit --prod` reviewed
+- `corepack pnpm outdated -r` triaged (Dependabot PRs merged or consciously deferred)
+- Merged branches deleted, local and remote
+- Doc drift checked: ADR vs runbook vs `.env.example` vs the code
+- The finished phase's plan status header updated
+
+## Launch track (non-code, runs in parallel)
+
+|     | Item                                                                                                                                                                               | Must finish before             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                | P3                             |
+| ⬜  | Hands-on review of competitor products                                                                                                                                             | P3                             |
+| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                            | P4                             |
+| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist, duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
+| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                       | start in P0                    |
+| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                      | P8                             |
+| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                   | P10                            |
+| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                 | P10                            |
+| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                     | P10                            |
+| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                            | P10                            |
+
+## Open decisions register
+
+|     | Decision                                                                                                                                                                        | Blocks             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| ✅  | Concurrency strategy for queue and visits: row lock per doctor-day, version column, partial unique indexes                                                                      | P0 (applied in P4) |
+| ✅  | RLS and API connection model: `app` schema, non-BYPASSRLS role, `set_config` per transaction                                                                                    | P0                 |
+| ✅  | First-login password flow: temporary password from the admin, forced change, support-led reset                                                                                  | P0 (built in P1)   |
+| ✅  | Region: Singapore (Supabase + Railway), Supabase Free until pilot then Pro. India residency is deferred                                                                         | P0                 |
+| ✅  | Doctor-requested queue priority changes: post-MVP. Doctors can't reorder, reassign or add to the queue                                                                          | P4                 |
+| ✅  | QR check-in: out of the MVP                                                                                                                                                     | P6                 |
+| ✅  | Unassigned follow-ups: the receptionist's list until someone claims them                                                                                                        | P7                 |
+| ✅  | Documents: receptionist and doctor upload and view; any clinic doctor can view; both correct the visit association (history kept); no hard delete, replacement is a new version | P7                 |
+| ✅  | Role combinations: the model allows any; MVP allowlist is single roles plus owner + doctor                                                                                      | P1                 |
+| ✅  | Session: 2-hour idle timeout on user activity; no absolute cap in the MVP                                                                                                       | P1                 |
+| ✅  | Reminder setting: clinic-level, set by the owner                                                                                                                                | P8                 |
+| ⬜  | Reminder timing and templates                                                                                                                                                   | P8                 |
+| ⬜  | WhatsApp provider                                                                                                                                                               | P8                 |
+
+## Post-MVP parking lot
+
+Not in this roadmap. Only reconsider these if pilot feedback demands them.
+
+- Invitations (WhatsApp and email), self-service password reset (email/SMS), self-service onboarding, platform admin UI, subscription UI
+- PITR, off-site backup dumps and restore drills. India data residency (move to Mumbai hosting) if pilots or legal review require it
+- Multi-clinic users with a clinic switcher (the schema already supports it)
+- QR check-in, WhatsApp queue-status notifications
+- Doctor-requested queue priority changes (doctors can't reorder the queue in MVP)
+- Treating-doctor-only document visibility (MVP lets any clinic doctor view)
+- Server-side session limits (absolute cap, Supabase time-box or inactivity)
+- Sentry error tracking (API, worker and web)
+- SMS and email reminders, a retry engine and delivery dashboard
+- Multiple receptionists, multi-branch, an owner-facing activity log, MFA
+- Analytics and reporting, export tools, offline-first
+- Payments and billing, EMR and digital prescriptions, OCR and AI
+- Auto-merge of duplicates, cross-clinic records, ABDM/ABHA
+- Specialty verticals (dental, derm, physio)

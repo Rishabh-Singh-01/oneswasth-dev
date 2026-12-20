@@ -1,5 +1,8 @@
 import type { Role } from "@oneswasth/shared";
 
+/** The signed-in user's own account page; reachable by every role, not part of the sections. */
+export const PROFILE_PATH = "/profile";
+
 type NavItem = {
   /** Route path, also the key used to look the item up from the URL. */
   path: string;
@@ -17,6 +20,7 @@ type NavItem = {
     | "patientSearch"
     | "myFollowUps"
     | "myAvailability"
+    | "profile"
     | "setupSummary"
     | "clinicProfile"
     | "hours"
@@ -43,6 +47,7 @@ const DOCTOR: NavItem[] = [
   { path: "/patient-search", icon: "person_search", label: "patientSearch" },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
   { path: "/my-availability", icon: "schedule", label: "myAvailability" },
+  { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
 ];
 
 const OWNER: NavItem[] = [
@@ -53,9 +58,6 @@ const OWNER: NavItem[] = [
   { path: "/setup/doctors", icon: "stethoscope", label: "manageDoctors" },
   { path: "/setup/receptionists", icon: "badge", label: "manageReceptionists" },
 ];
-
-/** The signed-in user's own account page; reachable by every role, not part of the sections. */
-export const PROFILE_PATH = "/profile";
 
 export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
 

@@ -9,7 +9,7 @@ These standards say what good code looks like in this repo. They are for the peo
 | [`general.md`](general.md) | Clean code, both apps | `GEN-` |
 | [`backend.md`](backend.md) | `apps/api` layers, DB, errors, logging | `BE-` |
 | [`api-design.md`](api-design.md) | HTTP contract semantics | `API-` |
-| [`frontend.md`](frontend.md) | `apps/web` layout, state, forms, styling, i18n | `FE-` |
+| [`frontend.md`](frontend.md) | `apps/web` layout, state, forms, styling, design system (`FE-DS-`), i18n | `FE-` |
 | [`testing.md`](testing.md) | What to test and how | `TEST-` |
 | [`security.md`](security.md) | Security coding rules beyond tenancy | `SEC-` |
 | [`performance.md`](performance.md) | Budgets and query rules | `PERF-` |

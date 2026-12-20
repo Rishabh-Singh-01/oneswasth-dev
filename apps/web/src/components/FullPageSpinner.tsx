@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Icon } from "./ui/icon";
+import { Spinner } from "./ui/spinner";
 
 export function FullPageSpinner() {
   const { t } = useTranslation("common");
@@ -8,7 +8,7 @@ export function FullPageSpinner() {
       role="status"
       className="flex min-h-screen items-center justify-center gap-gutter-md text-on-surface-variant"
     >
-      <Icon name="progress_activity" className="animate-spin" />
+      <Spinner />
       <span>{t("loading")}</span>
     </div>
   );

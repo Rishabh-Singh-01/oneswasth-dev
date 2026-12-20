@@ -1,104 +1,130 @@
 import { formatIndianMobile } from "@oneswasth/shared";
-import { languages } from "@oneswasth/shared/i18n";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { PageBody } from "../../components/layout/PageBody";
+import { PageHeader } from "../../components/layout/PageHeader";
 import { Alert } from "../../components/ui/alert";
+import { Avatar } from "../../components/ui/avatar";
 import { Button } from "../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { ChangePasswordForm } from "../../features/account";
-import { logout, roleLabel, useChangeLanguage, useMe } from "../../features/auth";
+import {
+  Card,
+  CardBody,
+  CardDescription,
+  CardHeader,
+  CardRow,
+  CardTitle,
+} from "../../components/ui/card";
+import { Dialog, DialogBody, DialogContent, DialogHeader } from "../../components/ui/dialog";
+import { ChangePasswordForm, LanguageSwitcher } from "../../features/account";
+import { logout, roleLabel, useMe } from "../../features/auth";
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-gutter-xs">
+      <dt className="text-label-sm text-on-surface-variant">{label}</dt>
+      <dd className="text-body-md">{children}</dd>
+    </div>
+  );
+}
 
 export function ProfilePage() {
-  const { t, i18n } = useTranslation(["profile", "nav", "auth", "common"]);
+  const { t } = useTranslation(["profile", "nav", "auth", "common"]);
   const me = useMe().data;
-  const change = useChangeLanguage();
-  const [passwordChanged, setPasswordChanged] = useState(0);
-  const langId = useId();
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
   if (!me) {
     return null;
   }
+  const role = t(`nav:roles.${roleLabel(me.roles)}`);
+  const isOwner = me.roles.includes("owner");
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-gutter-xl">
-      <h1 className="font-headline text-headline-lg">{t("profile:title")}</h1>
+    <>
+      <PageHeader title={t("profile:title")} description={t("profile:description")} />
+      <PageBody width="narrow">
+        <Card>
+          <CardHeader actions={<Avatar size="xl" name={me.user.fullName} />}>
+            <CardTitle>{t("profile:details")}</CardTitle>
+            <CardDescription>{t("profile:detailsNote")}</CardDescription>
+          </CardHeader>
+          <CardBody>
+            <dl className="grid gap-gutter-lg sm:grid-cols-2">
+              <Detail label={t("profile:fullName")}>{me.user.fullName}</Detail>
+              <Detail label={t("profile:mobile")}>
+                <span className="font-mono text-mono-sm tabular">
+                  {formatIndianMobile(me.user.mobileE164)}
+                </span>
+              </Detail>
+              {me.user.email ? <Detail label={t("profile:email")}>{me.user.email}</Detail> : null}
+              <Detail label={t("profile:clinic")}>{me.clinic.name}</Detail>
+              <Detail label={t("profile:roles")}>{role}</Detail>
+            </dl>
+          </CardBody>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("profile:details")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-gutter-md">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-gutter-xl gap-y-gutter-sm text-body-md">
-            <dt className="text-on-surface-variant">{t("profile:fullName")}</dt>
-            <dd>{me.user.fullName}</dd>
-            <dt className="text-on-surface-variant">{t("profile:mobile")}</dt>
-            <dd className="font-mono text-mono-sm">{formatIndianMobile(me.user.mobileE164)}</dd>
-            {me.user.email ? (
-              <>
-                <dt className="text-on-surface-variant">{t("profile:email")}</dt>
-                <dd>{me.user.email}</dd>
-              </>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("profile:accessTitle")}</CardTitle>
+            <CardDescription>{t("profile:accessDescription")}</CardDescription>
+          </CardHeader>
+          <CardRow>
+            <div>
+              <p className="font-label text-label-lg">{t("profile:membership")}</p>
+              <p className="text-body-sm text-on-surface-variant">
+                {t("profile:membershipBody", { role, clinic: me.clinic.name })}
+              </p>
+            </div>
+            {isOwner ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/setup">{t("profile:openSettings")}</Link>
+              </Button>
             ) : null}
-            <dt className="text-on-surface-variant">{t("profile:clinic")}</dt>
-            <dd>{me.clinic.name}</dd>
-            <dt className="text-on-surface-variant">{t("profile:roles")}</dt>
-            <dd>{t(`nav:roles.${roleLabel(me.roles)}`)}</dd>
-          </dl>
-          <p className="text-body-sm text-on-surface-variant">{t("profile:detailsNote")}</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("profile:language")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-gutter-sm">
-          <label htmlFor={langId} className="sr-only">
-            {t("profile:language")}
-          </label>
-          <select
-            id={langId}
-            value={i18n.language}
-            disabled={change.isPending}
-            onChange={(e) => {
-              const lng = languages.find((l) => l === e.target.value);
-              if (lng) {
-                change.mutate(lng);
-              }
-            }}
-            className="h-10 w-full max-w-xs rounded-base border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md"
-          >
-            {languages.map((lng) => (
-              <option key={lng} value={lng}>
-                {t(`common:language.${lng}`)}
-              </option>
-            ))}
-          </select>
-          <p className="text-body-sm text-on-surface-variant">{t("profile:languageHelp")}</p>
-          {change.isError ? <Alert variant="error">{t("profile:languageSaveFailed")}</Alert> : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("profile:security")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex max-w-md flex-col gap-gutter-lg">
-          {passwordChanged > 0 ? (
-            <Alert variant="success">{t("auth:changePassword.success")}</Alert>
+          </CardRow>
+          <CardRow>
+            <div>
+              <p className="font-label text-label-lg">{t("profile:language")}</p>
+              <p className="text-body-sm text-on-surface-variant">{t("profile:languageHelp")}</p>
+            </div>
+            <LanguageSwitcher />
+          </CardRow>
+          <CardRow>
+            <div>
+              <p className="font-label text-label-lg">{t("auth:changePassword.submit")}</p>
+              <p className="text-body-sm text-on-surface-variant">{t("profile:passwordBody")}</p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => setPasswordOpen(true)}>
+              {t("profile:changePassword")}
+            </Button>
+          </CardRow>
+          {passwordChanged ? (
+            <div className="px-gutter-xl py-gutter-lg">
+              <Alert variant="success">{t("auth:changePassword.success")}</Alert>
+            </div>
           ) : null}
-          <ChangePasswordForm
-            key={passwordChanged}
-            forced={false}
-            onDone={() => setPasswordChanged((n) => n + 1)}
-          />
-        </CardContent>
-      </Card>
+          <CardRow>
+            <p className="text-body-sm text-on-surface-variant">{t("profile:signOutBody")}</p>
+            <Button variant="danger" size="sm" leadingIcon="logout" onClick={() => void logout()}>
+              {t("profile:signOut")}
+            </Button>
+          </CardRow>
+        </Card>
+      </PageBody>
 
-      <div>
-        <Button variant="secondary" leadingIcon="logout" onClick={() => void logout()}>
-          {t("profile:signOut")}
-        </Button>
-      </div>
-    </div>
+      <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
+        <DialogContent>
+          <DialogHeader title={t("auth:changePassword.title")} closeLabel={t("common:close")} />
+          <DialogBody>
+            <ChangePasswordForm
+              forced={false}
+              onDone={() => {
+                setPasswordOpen(false);
+                setPasswordChanged(true);
+              }}
+            />
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Profile & Account",
+  "title": "Profile / Account",
   "details": "Details",
   "fullName": "Full name",
   "mobile": "Mobile number",
@@ -10,6 +10,14 @@
   "language": "Language",
   "languageHelp": "Used across the app and saved to your account.",
   "languageSaveFailed": "Could not save your language. Please try again.",
-  "security": "Security",
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "description": "Your identity and account security",
+  "accessTitle": "Account and access",
+  "accessDescription": "Clinic membership, language and sign-in",
+  "membership": "Clinic membership",
+  "membershipBody": "{{role}} at {{clinic}}",
+  "changePassword": "Change password",
+  "passwordBody": "Choose a new password. Other devices are signed out.",
+  "signOutBody": "Sign out of OneSwasth on this device.",
+  "openSettings": "Open clinic settings"
 }
