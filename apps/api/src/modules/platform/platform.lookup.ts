@@ -23,13 +23,17 @@ export type PlatformCtx = {
 
 export async function clinicByCode(code: string) {
   const clinic = await withAdminLookupTx({ clinicCode: code }, (tx) => repo.clinicByCode(tx, code));
-  if (!clinic) throw new PlatformError("not_found", `No clinic with code "${code}"`);
+  if (!clinic) {
+    throw new PlatformError("not_found", `No clinic with code "${code}"`);
+  }
   return clinic;
 }
 
 export function mobileOrThrow(input: string): MobileE164 {
   const m = normalizeIndianMobile(input);
-  if (!m) throw new PlatformError("invalid", `"${input}" is not a valid Indian mobile number`);
+  if (!m) {
+    throw new PlatformError("invalid", `"${input}" is not a valid Indian mobile number`);
+  }
   return m;
 }
 
@@ -37,7 +41,9 @@ export function mobileOrThrow(input: string): MobileE164 {
 export async function resolveUser(mobileInput: string) {
   const mobile = mobileOrThrow(mobileInput);
   const user = await withAdminLookupTx({ mobile }, (tx) => repo.userByMobile(tx, mobile));
-  if (!user) throw new PlatformError("not_found", `No user with mobile ${mobile}`);
+  if (!user) {
+    throw new PlatformError("not_found", `No user with mobile ${mobile}`);
+  }
   const rows = await withAdminLookupTx({ userId: user.id }, (tx) =>
     repo.membershipsWithClinic(tx, user.id),
   );
@@ -53,6 +59,8 @@ export async function resolveUser(mobileInput: string) {
 }
 
 export const needClinic = (r: Awaited<ReturnType<typeof resolveUser>>) => {
-  if (!r.clinic) throw new PlatformError("conflict", `User ${r.mobile} has no clinic membership`);
+  if (!r.clinic) {
+    throw new PlatformError("conflict", `User ${r.mobile} has no clinic membership`);
+  }
   return r.clinic;
 };

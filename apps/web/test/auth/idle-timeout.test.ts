@@ -75,7 +75,9 @@ describe("idle timeout", () => {
   it("writes the activity time at most once every 30 seconds", () => {
     start();
     const spy = vi.spyOn(Storage.prototype, "setItem");
-    for (let i = 0; i < 10; i++) window.dispatchEvent(new Event("pointerdown"));
+    for (let i = 0; i < 10; i++) {
+      window.dispatchEvent(new Event("pointerdown"));
+    }
     expect(spy).toHaveBeenCalledTimes(0); // the first write happened at start
     vi.advanceTimersByTime(31_000);
     window.dispatchEvent(new Event("pointerdown"));

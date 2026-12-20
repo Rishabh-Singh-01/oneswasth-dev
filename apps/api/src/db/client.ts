@@ -15,7 +15,9 @@ let db: Db | undefined;
 
 /** Idempotent. `prepare: false` because the API sits behind Supavisor in transaction mode. */
 export function initDb(url: string, opts: { max?: number } = {}): void {
-  if (sql) return;
+  if (sql) {
+    return;
+  }
   sql = postgres(url, {
     prepare: false,
     max: opts.max ?? 5,
@@ -26,12 +28,16 @@ export function initDb(url: string, opts: { max?: number } = {}): void {
 }
 
 export function getSql(): Sql {
-  if (!sql) throw new Error("DB not initialised: call initDb(url) first");
+  if (!sql) {
+    throw new Error("DB not initialised: call initDb(url) first");
+  }
   return sql;
 }
 
 export function getDb(): Db {
-  if (!db) throw new Error("DB not initialised: call initDb(url) first");
+  if (!db) {
+    throw new Error("DB not initialised: call initDb(url) first");
+  }
   return db;
 }
 

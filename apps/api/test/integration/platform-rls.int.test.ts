@@ -282,8 +282,9 @@ describe("lockdown", () => {
     const rows = await admin`select relname, relrowsecurity, relforcerowsecurity from pg_class
       where relnamespace = 'app'::regnamespace and relname in ${admin([...tables])}`;
     expect(rows).toHaveLength(4);
-    for (const r of rows)
+    for (const r of rows) {
       expect([r.relname, r.relrowsecurity, r.relforcerowsecurity]).toEqual([r.relname, true, true]);
+    }
   });
 });
 

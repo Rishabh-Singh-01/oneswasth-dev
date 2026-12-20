@@ -21,7 +21,9 @@ const sign = (
 ) => {
   const jwt = new SignJWT({}).setProtectedHeader({ alg: o.alg ?? "ES256", kid: "k1" });
   jwt.setIssuer(o.iss ?? ISSUER).setAudience(o.aud ?? "authenticated");
-  if (o.sub !== null) jwt.setSubject(o.sub ?? sub);
+  if (o.sub !== null) {
+    jwt.setSubject(o.sub ?? sub);
+  }
   return jwt
     .setIssuedAt()
     .setExpirationTime(o.exp ?? "1h")

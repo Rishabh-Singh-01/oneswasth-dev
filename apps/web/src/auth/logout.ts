@@ -20,7 +20,9 @@ export const loginPath = (reason?: LogoutReason): string =>
 function clearAppStorage(storage: Storage): void {
   for (let i = storage.length - 1; i >= 0; i--) {
     const key = storage.key(i);
-    if (key?.startsWith(APP_PREFIX) && !KEEP.has(key)) storage.removeItem(key);
+    if (key?.startsWith(APP_PREFIX) && !KEEP.has(key)) {
+      storage.removeItem(key);
+    }
   }
 }
 
@@ -43,14 +45,18 @@ export const clearLogoutReason = (): void => {
  * go to the login page. Safe to call many times at once (several failing requests can each ask).
  */
 export function performLogout(deps: LogoutDeps, reason?: LogoutReason): Promise<void> {
-  if (inFlight) return inFlight;
+  if (inFlight) {
+    return inFlight;
+  }
   pendingReason = reason;
   inFlight = (async () => {
     try {
       await deps.queryClient.cancelQueries();
       await deps.signOut().catch(() => undefined); // local sign-out; storage is cleared regardless
       deps.queryClient.clear();
-      for (const s of deps.storages) clearAppStorage(s);
+      for (const s of deps.storages) {
+        clearAppStorage(s);
+      }
       deps.navigate(loginPath(reason), { replace: true });
     } finally {
       inFlight = null;

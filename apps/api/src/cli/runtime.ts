@@ -16,7 +16,9 @@ export async function runCommand(
 ): Promise<void> {
   try {
     const env = loadCliEnv();
-    if (opts.mutating) await confirmTarget(env, opts.yes);
+    if (opts.mutating) {
+      await confirmTarget(env, opts.yes);
+    }
     initDb(env.DATABASE_URL_API, { max: 2 });
     const auth = createAuthClient({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
     const platform = createPlatform({ auth: auth.admin, requestId: `cli-${newId()}` });

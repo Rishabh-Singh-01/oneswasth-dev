@@ -17,7 +17,9 @@ export function ProfilePage() {
   const change = useChangeLanguage();
   const [passwordChanged, setPasswordChanged] = useState(0);
   const langId = useId();
-  if (!me) return null;
+  if (!me) {
+    return null;
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-gutter-xl">
@@ -62,7 +64,9 @@ export function ProfilePage() {
             disabled={change.isPending}
             onChange={(e) => {
               const lng = languages.find((l) => l === e.target.value);
-              if (lng) change.mutate(lng);
+              if (lng) {
+                change.mutate(lng);
+              }
             }}
             className="h-10 w-full max-w-xs rounded-base border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md"
           >

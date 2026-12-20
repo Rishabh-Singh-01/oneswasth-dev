@@ -30,6 +30,8 @@ export function useChangeLanguage() {
 export function useLanguageSync(): void {
   const preferred = useMe().data?.user.preferredLanguage;
   useEffect(() => {
-    if (preferred && preferred !== i18n.language) void setLanguage(preferred);
+    if (preferred && preferred !== i18n.language) {
+      void setLanguage(preferred);
+    }
   }, [preferred]);
 }

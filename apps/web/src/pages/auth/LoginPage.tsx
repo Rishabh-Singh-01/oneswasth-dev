@@ -25,10 +25,18 @@ type Notice = "invalidCredentials" | "deactivated" | "expired" | "rateLimited" |
 
 /** Maps a Supabase sign-in failure to one of our notices (never reveals which part was wrong). */
 function noticeFor(error: { status?: number; code?: string } | null): Notice | null {
-  if (!error) return null;
-  if (error.code === "user_banned") return "deactivated";
-  if (error.status === 429 || error.code === "over_request_rate_limit") return "rateLimited";
-  if (error.status === 0 || error.status === undefined) return "network";
+  if (!error) {
+    return null;
+  }
+  if (error.code === "user_banned") {
+    return "deactivated";
+  }
+  if (error.status === 429 || error.code === "over_request_rate_limit") {
+    return "rateLimited";
+  }
+  if (error.status === 0 || error.status === undefined) {
+    return "network";
+  }
   return "invalidCredentials";
 }
 
@@ -50,20 +58,26 @@ export function LoginPage() {
     defaultValues: { mobile: "", password: "" },
   });
 
-  if (auth.status === "signedIn") return <Navigate to="/" replace />;
+  if (auth.status === "signedIn") {
+    return <Navigate to="/" replace />;
+  }
 
   const onSubmit = handleSubmit(async ({ mobile, password }) => {
     setSubmitError(null);
     clearLogoutReason();
     const e164 = normalizeIndianMobile(mobile);
-    if (!e164) return;
+    if (!e164) {
+      return;
+    }
     try {
       const { error } = await getSupabase().auth.signInWithPassword({
         email: loginEmailFor(e164),
         password,
       });
       // On success the auth listener flips the state and this page redirects.
-      if (!error) touchActivity(localStorage, Date.now()); // the 2-hour idle clock starts now
+      if (!error) {
+        touchActivity(localStorage, Date.now()); // the 2-hour idle clock starts now
+      }
       setSubmitError(noticeFor(error));
     } catch {
       setSubmitError("network");

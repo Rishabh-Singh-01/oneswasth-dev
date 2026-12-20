@@ -83,10 +83,14 @@ export function createFixtures() {
         token,
         membershipIds: rows.map((r) => r.id),
       };
-      if (spec.status === "deactivated") await platform.deactivateUser({ mobile });
+      if (spec.status === "deactivated") {
+        await platform.deactivateUser({ mobile });
+      }
     }
 
-    if (opts.suspended) await platform.suspend({ clinicCode: code, reason: "fixture" });
+    if (opts.suspended) {
+      await platform.suspend({ clinicCode: code, reason: "fixture" });
+    }
     return { id, code, users };
   }
 

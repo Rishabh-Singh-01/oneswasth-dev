@@ -28,10 +28,12 @@ const Form = z
     confirm: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (v.confirm !== v.newPassword)
+    if (v.confirm !== v.newPassword) {
       ctx.addIssue({ code: "custom", path: ["confirm"], message: "mismatch" });
-    if (v.currentPassword && v.currentPassword === v.newPassword)
+    }
+    if (v.currentPassword && v.currentPassword === v.newPassword) {
       ctx.addIssue({ code: "custom", path: ["newPassword"], message: "sameAsCurrent" });
+    }
   });
 type Form = z.infer<typeof Form>;
 
@@ -61,7 +63,9 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
       // refresh token survives, so trade it for a fresh access token before the next request.
       try {
         const { error } = await getSupabase().auth.refreshSession();
-        if (!error) return true;
+        if (!error) {
+          return true;
+        }
       } catch {
         // treated like a refresh error below
       }
@@ -69,7 +73,9 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
       return false;
     },
     onSuccess: (refreshed) => {
-      if (refreshed) onDone();
+      if (refreshed) {
+        onDone();
+      }
     },
     onError: (e) => {
       const error = e instanceof ApiError ? e : new ApiError("internal_error", 0);

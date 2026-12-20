@@ -11,7 +11,9 @@ await initI18n();
 setNavigator((to, opts) => void router.navigate(to, opts));
 
 const root = document.getElementById("root");
-if (!root) throw new Error("#root missing");
+if (!root) {
+  throw new Error("#root missing");
+}
 createRoot(root).render(
   <StrictMode>
     <Providers>

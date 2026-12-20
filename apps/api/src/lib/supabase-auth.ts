@@ -52,7 +52,9 @@ export function createAuthClient(cfg: AuthClientConfig) {
     init: { method: string; key: string | undefined; bearer?: string; body?: unknown },
     schema: S,
   ): Promise<S extends z.ZodType ? z.infer<S> : null> {
-    if (!init.key) throw new AuthApiError("missing_key", 0, "Supabase key not configured");
+    if (!init.key) {
+      throw new AuthApiError("missing_key", 0, "Supabase key not configured");
+    }
     let res: Response;
     try {
       res = await fetch(`${base}${path}`, {
@@ -83,7 +85,9 @@ export function createAuthClient(cfg: AuthClientConfig) {
 
   /** Admin paths embed the id: refuse anything that is not a UUID, and encode it regardless. */
   const adminPath = (id: string): string => {
-    if (!Uuid.safeParse(id).success) throw new AuthApiError("invalid_id", 0, "Not a valid user id");
+    if (!Uuid.safeParse(id).success) {
+      throw new AuthApiError("invalid_id", 0, "Not a valid user id");
+    }
     return `/admin/users/${encodeURIComponent(id)}`;
   };
 
@@ -167,7 +171,9 @@ export function createAuthClient(cfg: AuthClientConfig) {
           const r = await request(adminPath(id), { method: "GET", ...admin }, UserBody);
           return { id: r.id };
         } catch (e) {
-          if (e instanceof AuthApiError && e.status === 404) return null;
+          if (e instanceof AuthApiError && e.status === 404) {
+            return null;
+          }
           throw e;
         }
       },

@@ -25,11 +25,21 @@ function send(reply: FastifyReply, body: Problem) {
 }
 
 function fromStatus(status: number): ProblemCode {
-  if (status === 401) return "unauthorized";
-  if (status === 403) return "forbidden";
-  if (status === 404) return "not_found";
-  if (status === 429) return "rate_limited";
-  if (status >= 400 && status < 500) return "validation_failed";
+  if (status === 401) {
+    return "unauthorized";
+  }
+  if (status === 403) {
+    return "forbidden";
+  }
+  if (status === 404) {
+    return "not_found";
+  }
+  if (status === 429) {
+    return "rate_limited";
+  }
+  if (status >= 400 && status < 500) {
+    return "validation_failed";
+  }
   return "internal_error";
 }
 

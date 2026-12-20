@@ -22,7 +22,9 @@ export function AppShell() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: close the drawer whenever the route changes
   useEffect(() => setOpen(false), [pathname]);
 
-  if (!me.data) return <FullPageSpinner />;
+  if (!me.data) {
+    return <FullPageSpinner />;
+  }
   const nav = navFor(me.data.roles);
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">

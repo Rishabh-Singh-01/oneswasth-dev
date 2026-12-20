@@ -61,7 +61,9 @@ export function registerClinicCommands(program: Command): void {
             `  ${m.mobileE164}  ${m.fullName}  [${roles.join(", ")}]${flags.length ? `  <${flags.join(", ")}>` : ""}`,
           );
         }
-        if (missingAuth.length) process.exitCode = 1;
+        if (missingAuth.length) {
+          process.exitCode = 1;
+        }
       }),
     );
 

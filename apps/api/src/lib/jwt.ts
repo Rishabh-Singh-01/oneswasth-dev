@@ -60,12 +60,18 @@ export function createVerifier(opts: {
           algorithms: ["ES256", "RS256"],
         }));
       } catch (err) {
-        if (TOKEN_FAULTS.some((fault) => err instanceof fault)) throw new InvalidTokenError(err);
+        if (TOKEN_FAULTS.some((fault) => err instanceof fault)) {
+          throw new InvalidTokenError(err);
+        }
         throw new VerifierUnavailableError(err);
       }
       const sub = Uuid.safeParse(payload.sub);
-      if (!sub.success) throw new InvalidTokenError("token has no valid sub");
-      if (typeof payload.iat !== "number") throw new InvalidTokenError("token has no iat");
+      if (!sub.success) {
+        throw new InvalidTokenError("token has no valid sub");
+      }
+      if (typeof payload.iat !== "number") {
+        throw new InvalidTokenError("token has no iat");
+      }
       return { userId: sub.data, issuedAt: payload.iat };
     },
   };

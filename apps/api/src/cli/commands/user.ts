@@ -5,7 +5,9 @@ import { runCommand } from "../runtime";
 
 const roleArg = (value: string): Role => {
   const r = Role.safeParse(value);
-  if (!r.success) throw new InvalidArgumentError(`must be one of: ${Role.options.join(", ")}`);
+  if (!r.success) {
+    throw new InvalidArgumentError(`must be one of: ${Role.options.join(", ")}`);
+  }
   return r.data;
 };
 const collectRole = (value: string, previous: Role[]): Role[] => [...previous, roleArg(value)];

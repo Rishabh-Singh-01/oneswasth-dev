@@ -13,7 +13,9 @@ export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
   await app.register(cors, {
     origin: (origin, cb) => {
       // No Origin header = same-origin / server-to-server; CORS doesn't apply.
-      if (!origin) return cb(null, true);
+      if (!origin) {
+        return cb(null, true);
+      }
       cb(null, env.CORS_ORIGINS.includes(origin) || (pattern?.test(origin) ?? false));
     },
     credentials: false, // bearer tokens only: the API never reads cookies

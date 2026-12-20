@@ -76,7 +76,8 @@
             "requireAscii": true,
             "filenameCases": ["kebab-case"]
           }
-        }
+        },
+        "useBlockStatements": "error"
       }
     }
   },

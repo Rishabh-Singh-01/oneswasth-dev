@@ -17,11 +17,15 @@ export function normalizeIndianMobile(input: string): MobileE164 | null {
   const s = input.trim();
   const plus = /^\(?\s*\+/.test(s);
   const body = plus ? s.replace(/^\(?\s*\+/, "") : s;
-  if (!/^[\d\s\-()]+$/.test(body)) return null;
+  if (!/^[\d\s\-()]+$/.test(body)) {
+    return null;
+  }
   const digits = body.replace(/\D/g, "");
   let subscriber: string;
   if (plus) {
-    if (!digits.startsWith("91")) return null;
+    if (!digits.startsWith("91")) {
+      return null;
+    }
     subscriber = digits.slice(2);
   } else if (digits.length === 12 && digits.startsWith("91")) {
     subscriber = digits.slice(2);

@@ -38,7 +38,9 @@ export function useApiSuite(
   return {
     fx,
     get app() {
-      if (!app) throw new Error("useApiSuite: the app is only available inside tests and hooks");
+      if (!app) {
+        throw new Error("useApiSuite: the app is only available inside tests and hooks");
+      }
       return app;
     },
     get routes() {

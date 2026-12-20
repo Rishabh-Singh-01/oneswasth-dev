@@ -49,7 +49,9 @@ export const SuspensionReason = name("Suspension reason", 500);
 /** Parses `value`, throwing `PlatformError("invalid", <first message>)`. */
 export function parseInput<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> {
   const r = schema.safeParse(value);
-  if (!r.success) throw new PlatformError("invalid", r.error.issues[0]?.message ?? "Invalid input");
+  if (!r.success) {
+    throw new PlatformError("invalid", r.error.issues[0]?.message ?? "Invalid input");
+  }
   return r.data;
 }
 

@@ -81,7 +81,9 @@ describe("changePasswordInAuth", () => {
     const { auth } = fakeAuth();
     (auth.logout as ReturnType<typeof vi.fn>).mockImplementation(
       async (_t: string, scope: string) => {
-        if (scope === "others") throw err("unexpected_failure", 500);
+        if (scope === "others") {
+          throw err("unexpected_failure", 500);
+        }
       },
     );
     await expect(run(auth)).rejects.toBeInstanceOf(AuthApiError);

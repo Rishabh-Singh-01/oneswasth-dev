@@ -34,7 +34,9 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
     trustProxy: (_address, hop) => hop < env.TRUST_PROXY_HOPS,
   }).withTypeProvider<ZodTypeProvider>();
 
-  if (overrides.onRoute) app.addHook("onRoute", overrides.onRoute);
+  if (overrides.onRoute) {
+    app.addHook("onRoute", overrides.onRoute);
+  }
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);

@@ -13,7 +13,9 @@ export const clinicAccessOf = (c: {
   subscriptionStatus: SubscriptionStatus;
   suspendedAt: Date | null;
 }): ClinicAccess => {
-  if (c.suspendedAt) return "suspended";
+  if (c.suspendedAt) {
+    return "suspended";
+  }
   return c.subscriptionStatus === "active" ? "active" : "inactive";
 };
 

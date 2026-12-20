@@ -35,9 +35,12 @@ export const gotrue = {
         email_confirm: true,
       }),
     });
-    if (r.status !== 200)
+    if (r.status !== 200) {
       throw new Error(`createUser failed: ${r.status} ${JSON.stringify(r.body)}`);
-    if (!r.body.id) throw new Error("createUser: no id in response");
+    }
+    if (!r.body.id) {
+      throw new Error("createUser: no id in response");
+    }
     return r.body.id;
   },
   async signIn(mobile: string, password = TEMP_PASSWORD): Promise<string> {
@@ -45,8 +48,12 @@ export const gotrue = {
       method: "POST",
       body: JSON.stringify({ email: loginEmailFor(mobile as MobileE164), password }),
     });
-    if (r.status !== 200) throw new Error(`signIn failed: ${r.status} ${JSON.stringify(r.body)}`);
-    if (!r.body.access_token) throw new Error("signIn: no access_token in response");
+    if (r.status !== 200) {
+      throw new Error(`signIn failed: ${r.status} ${JSON.stringify(r.body)}`);
+    }
+    if (!r.body.access_token) {
+      throw new Error("signIn: no access_token in response");
+    }
     return r.body.access_token;
   },
   async deleteUser(id: string): Promise<void> {

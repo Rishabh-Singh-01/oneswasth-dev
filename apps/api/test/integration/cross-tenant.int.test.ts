@@ -54,7 +54,9 @@ const suite = useApiSuite({
               ),
             ),
         );
-        if (!rows[0]) throw new AppError("not_found");
+        if (!rows[0]) {
+          throw new AppError("not_found");
+        }
         return { id: rows[0].id };
       },
     );

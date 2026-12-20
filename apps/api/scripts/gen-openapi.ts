@@ -14,8 +14,12 @@ const env = loadApiEnv({
 });
 
 const sortKeys = (v: unknown): unknown => {
-  if (Array.isArray(v)) return v.map(sortKeys);
-  if (!v || typeof v !== "object") return v;
+  if (Array.isArray(v)) {
+    return v.map(sortKeys);
+  }
+  if (!v || typeof v !== "object") {
+    return v;
+  }
   return Object.fromEntries(
     Object.entries(v)
       .sort(([a], [b]) => a.localeCompare(b))

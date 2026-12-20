@@ -72,8 +72,9 @@ export function rawSeed() {
         await admin`delete from app.clinic_memberships where user_id in ${admin(ids.users)}`;
         await admin`delete from app.users where id in ${admin(ids.users)}`;
       }
-      if (ids.clinics.length)
+      if (ids.clinics.length) {
         await admin`delete from app.clinics where id in ${admin(ids.clinics)}`;
+      }
       await admin.end({ timeout: 2 });
     },
   };

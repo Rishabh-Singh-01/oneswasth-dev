@@ -33,12 +33,16 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
   const handler: onRequestAsyncHookHandler = async (req: FastifyRequest) => {
     // 1. Authenticate
     const token = bearerToken(req.headers.authorization);
-    if (!token) throw unauthorized();
+    if (!token) {
+      throw unauthorized();
+    }
     let verified: { userId: string; issuedAt: number };
     try {
       verified = await deps.verifier.verify(token);
     } catch (err) {
-      if (err instanceof InvalidTokenError) throw unauthorized();
+      if (err instanceof InvalidTokenError) {
+        throw unauthorized();
+      }
       // Could not decide (JWKS outage, ...): deny as 503, never 401, so clients don't sign out.
       req.log.error({ err }, "access token could not be verified");
       throw new AppError("service_unavailable");
@@ -46,7 +50,9 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
 
     // 2. Membership (checked on every request, so a deactivated user is blocked despite a valid JWT)
     const auth = await deps.loadAuth(verified.userId);
-    if (!auth) throw forbidden();
+    if (!auth) {
+      throw forbidden();
+    }
 
     // 1b. Revocation: a password change or reset invalidates access tokens issued before it
     // (GoTrue's logout only revokes refresh tokens). The leeway absorbs clock skew between GoTrue
@@ -59,8 +65,12 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
     ) {
       throw unauthorized();
     }
-    if (auth.user.status === "deactivated") throw new AppError("account_deactivated");
-    if (!auth.clinic || auth.roles.length === 0) throw forbidden();
+    if (auth.user.status === "deactivated") {
+      throw new AppError("account_deactivated");
+    }
+    if (!auth.clinic || auth.roles.length === 0) {
+      throw forbidden();
+    }
     if (auth.user.mustChangePassword && !access.allowPasswordChangeRequired) {
       throw new AppError("password_change_required");
     }
@@ -87,7 +97,9 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
     req.log = req.log.child({ userId: auth.user.id, clinicId: auth.clinic.id }); // IDs only, no PHI
 
     // 5. Role
-    if (access.roles !== "any" && !hasAnyRole(auth.roles, access.roles)) throw forbidden();
+    if (access.roles !== "any" && !hasAnyRole(auth.roles, access.roles)) {
+      throw forbidden();
+    }
   };
   return handler;
 }

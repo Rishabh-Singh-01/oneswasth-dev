@@ -29,7 +29,9 @@ function uniqueViolation(err: unknown): string | null {
       constraint?: string;
       cause?: unknown;
     };
-    if (o.code === "23505") return o.constraint_name ?? o.constraint ?? "unknown";
+    if (o.code === "23505") {
+      return o.constraint_name ?? o.constraint ?? "unknown";
+    }
     e = o.cause;
   }
   return null;

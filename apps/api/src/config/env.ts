@@ -28,7 +28,9 @@ const base = z.object({
     .string()
     .optional()
     .refine((v) => {
-      if (!v) return true;
+      if (!v) {
+        return true;
+      }
       try {
         new RegExp(v);
         return true;

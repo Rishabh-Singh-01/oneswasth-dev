@@ -38,13 +38,17 @@ export const authPlugin = fp<AuthDeps>(async (app: FastifyInstance, opts) => {
   app.decorateRequest("auth");
 
   app.addHook("onRoute", (route) => {
-    if (!route.url.startsWith("/v1") || EXEMPT.has(route.url)) return;
+    if (!route.url.startsWith("/v1") || EXEMPT.has(route.url)) {
+      return;
+    }
     const access = route.config?.access;
     if (!access) {
       const methods = [route.method].flat().join(",");
       throw new Error(`Route ${methods} ${route.url} has no access config`);
     }
-    if (access === "public") return;
+    if (access === "public") {
+      return;
+    }
     const existing = route.onRequest ? [route.onRequest].flat() : [];
     route.onRequest = [...existing, pipeline(access, deps)];
   });

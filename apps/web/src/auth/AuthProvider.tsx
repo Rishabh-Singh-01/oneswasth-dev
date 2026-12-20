@@ -21,7 +21,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     const { auth } = getSupabase();
     let active = true;
     const apply = (session: Session | null) => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       setState(session ? { status: "signedIn", session } : { status: "signedOut" });
     };
     void auth.getSession().then(({ data }) => {
@@ -34,7 +36,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     });
     // Only synchronous work in this callback (supabase-js can deadlock on awaited calls here).
     const { data } = auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") queryClient.clear();
+      if (event === "SIGNED_OUT") {
+        queryClient.clear();
+      }
       apply(session);
     });
     return () => {
@@ -45,7 +49,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
 
   const signedIn = state.status === "signedIn";
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn) {
+      return;
+    }
     return startIdleMonitor({ onExpired: () => void logout("expired") });
   }, [signedIn]);
 

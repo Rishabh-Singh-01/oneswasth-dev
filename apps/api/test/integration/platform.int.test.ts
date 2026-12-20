@@ -47,8 +47,9 @@ async function clinic(subscription: "active" | "inactive" = "active") {
   const code = `p${run}-${++n}`;
   const { id } = await platform.createClinic({ code, name: `Clinic ${code}` });
   seed.track("clinic", id);
-  if (subscription === "active")
+  if (subscription === "active") {
     await platform.setSubscription({ clinicCode: code, status: "active" });
+  }
   return { code, id };
 }
 const mobile = () => seed.nextMobile();

@@ -117,9 +117,15 @@ export async function markPasswordChanged(ctx: ClinicCtx, auth: AuthSummary): Pr
 function mapAuthError(err: unknown, known: Record<string, () => AppError>): unknown {
   if (err instanceof AuthApiError) {
     const mapped = known[err.code];
-    if (mapped) return mapped();
-    if (err.code === "user_banned") return new AppError("account_deactivated");
-    if (err.status === 429) return new AppError("rate_limited");
+    if (mapped) {
+      return mapped();
+    }
+    if (err.code === "user_banned") {
+      return new AppError("account_deactivated");
+    }
+    if (err.status === 429) {
+      return new AppError("rate_limited");
+    }
   }
   return err;
 }

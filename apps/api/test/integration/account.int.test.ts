@@ -50,7 +50,9 @@ async function clinic(sub: "active" | "inactive" = "active") {
   const code = `a${run}-${++n}`;
   const { id } = await platform.createClinic({ code, name: `Clinic ${code}` });
   seed.track("clinic", id);
-  if (sub === "active") await platform.setSubscription({ clinicCode: code, status: "active" });
+  if (sub === "active") {
+    await platform.setSubscription({ clinicCode: code, status: "active" });
+  }
   return { code, id };
 }
 /** With `password` the user is ready to use; without it they must change a temp password. */
@@ -347,8 +349,9 @@ describe("POST /v1/me/password", () => {
   it("invalid bodies do not use up the attempts", async () => {
     const c = await clinic();
     const u = await person(c.code, ["doctor"], "Known1234pw");
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < 8; i++) {
       expect((await change(u.token, "Known1234pw", "weak")).statusCode).toBe(400);
+    }
     expect((await change(u.token, "Known1234pw", "Fresh5678xyz")).statusCode).toBe(204);
   });
 
@@ -369,7 +372,9 @@ describe("POST /v1/me/password", () => {
       authClient: {
         ...userAuth,
         logout: async (t, scope) => {
-          if (scope === "others") throw new Error("gotrue hiccup");
+          if (scope === "others") {
+            throw new Error("gotrue hiccup");
+          }
           return userAuth.logout(t, scope);
         },
       },
