@@ -490,4 +490,6 @@ Deviations from the plan text, found by checking the code while writing:
 
 Final check of tags against existing tools happens in WP8 (plan verification step 7).
 
+**Decision (20 Dec 2026): bundle budget = option (a).** WP6 sets `initialJsGzipKb` to the baseline + 10% (264.73 KB × 1.1 ≈ 291), re-measured at WP6 time, and the budget is only ever lowered as routes become lazy. The "capped at 200 KB" wording in WP6 and PERF-WEB-1 is superseded: 200 KB stays the long-term target.
+
 *(WP2 onwards: filled in during implementation)*
