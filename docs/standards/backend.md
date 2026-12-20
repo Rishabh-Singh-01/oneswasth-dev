@@ -170,7 +170,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 
 ## Config and jobs
 
-### BE-CFG-1 · Env is read in one place  `[biome: style/noProcessEnv]†`
+### BE-CFG-1 · Env is read in one place  `[biome: style/noProcessEnv]`
 **Rule.** Environment variables are read only through `apps/api/src/config/env.ts` (and `packages/shared/src/env.ts`). Never read `process.env` elsewhere.
 **Why.** One validated config object; no surprise variables.
 **Do / Don't.** `config.databaseUrl` / `process.env.DATABASE_URL` in a service.

@@ -492,4 +492,22 @@ Final check of tags against existing tools happens in WP8 (plan verification ste
 
 **Decision (20 Dec 2026): bundle budget = option (a).** WP6 sets `initialJsGzipKb` to the baseline + 10% (264.73 KB × 1.1 ≈ 291), re-measured at WP6 time, and the budget is only ever lowered as routes become lazy. The "capped at 200 KB" wording in WP6 and PERF-WEB-1 is superseded: 200 KB stays the long-term target.
 
-*(WP2 onwards: filled in during implementation)*
+### WP2 — Biome tightened (done)
+
+Three commits: `e270056` (rules, overrides, fixes), then `style: braces on all blocks`, then this docs update. Gates green after each; `test:int` 181/181; `db:generate` produced no migration; the contract hashes equal WP0.
+
+- **Rules enabled (error):** `noDefaultExport`, `useFilenamingConvention`, `noExcessiveCognitiveComplexity` (15), `noNonNullAssertion`, `noParameterAssign`, `useBlockStatements`, `noEmptyBlockStatements`, `noNestedTernary`, `useConsistentArrayType` (shorthand), `noUnused{Variables,Imports,FunctionParameters}`, `noProcessEnv`. **`noExcessiveLinesPerFunction`** is `warn` at 60.
+- **Overrides:** `*.config.ts` (default export, `process.env`); `apps/api/src/config/**`, `packages/shared/src/env.ts`, `apps/*/scripts/**` (`process.env`); `**/test/**` (`!`, `process.env`, lines per function); `*.d.ts` (file names); `*.tsx` allows PascalCase as well as kebab-case.
+- **Fixed by hand:**
+  - `noDefaultExport`: `global-setup.ts` now uses the named `setup` export that Vitest accepts.
+  - `noNestedTernary` (5): `gen-openapi.ts`, `clinicAccessOf`, `utf8Bytes` (new `utf8Length` helper), `db:ping` (lookup table).
+  - `noEmptyBlockStatements` (12): `() => {}` became `() => undefined`.
+  - `noProcessEnv`: `db:ping` read `process.env` directly; it now uses a new `loadApiDbEnv` in `config/env.ts`.
+  - `useFilenamingConvention`: `auth/useMe.ts` → `use-me.ts` (imports updated; it moves again in WP3).
+- **Fixed automatically:** `useBlockStatements`, 145 findings in 61 files, in its own commit.
+- **Excepted with a reason (5 `biome-ignore`, all `GEN-FN-1`):** `pipeline.ts` (frozen order, complexity 26), `platform.users.ts` `createUser` (21), `supabase-auth.ts` `request` (18), `clinic.ts` show command (16), and the test fixture `seedClinic` (16). Splitting the first three is a behaviour-sensitive refactor for a later PR, not a lint change.
+- **Still warning (6, not failing CI):** functions over 60 lines: `cli/commands/clinic.ts`, `cli/commands/user.ts`, `lib/supabase-auth.ts`, `platform.clinics.ts`, `platform.users.ts`, `web/components/ChangePasswordForm.tsx`. Deliberately left as warnings; address when each file is next touched.
+- **No unit test needed for `process.env`:** Biome expresses the rule, so the fallback test the plan allowed for is not added.
+- **Standards docs:** the dagger is removed from every `[biome: …]` tag; `GEN-FN-3` now cites `useBlockStatements`, and its example uses braces.
+
+*(WP3 onwards: filled in during implementation)*

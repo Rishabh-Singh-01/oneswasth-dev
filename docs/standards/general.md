@@ -40,7 +40,7 @@ const todaysList = await getList(tx, docId, day);                         // Don
 
 ## Functions
 
-### GEN-FN-1 · One thing at one level of abstraction  `[biome: complexity/noExcessiveCognitiveComplexity]†`
+### GEN-FN-1 · One thing at one level of abstraction  `[biome: complexity/noExcessiveCognitiveComplexity]`
 **Rule.** A function does one thing. Guidance: ≤ 40 lines (Biome warns at 60), cognitive complexity ≤ 15. Split by responsibility, not to hit a number.
 **Why.** Long functions hide the second thing they do and are hard to test.
 **Do / Don't.** A service function reads like a recipe: validate, load, decide, write, audit, map. Don't mix HTTP, SQL and formatting in one body.
@@ -52,12 +52,14 @@ const todaysList = await getList(tx, docId, day);                         // Don
 **Do / Don't.** `listPatients(tx, { clinicId, limit })` / `listPatients(tx, clinicId, 50, true, false)`.
 **Exceptions.** Framework signatures (Fastify hooks, React callbacks).
 
-### GEN-FN-3 · Guard clauses, shallow nesting  `[biome: style/noNestedTernary]†`
-**Rule.** Return early on the failing case. Keep nesting to 3 levels. No nested ternaries.
+### GEN-FN-3 · Guard clauses, shallow nesting  `[biome: style/noNestedTernary, style/useBlockStatements]`
+**Rule.** Return early on the failing case. Keep nesting to 3 levels. No nested ternaries. Every `if`, `else` and loop body has braces.
 **Why.** The happy path stays on the left edge and is easy to follow.
 **Do / Don't.**
 ```ts
-if (!patient) throw new AppError("not_found");
+if (!patient) {
+  throw new AppError("not_found");
+}
 return toPatientResponse(patient);
 // Don't wrap the whole body in `if (patient) { ... } else { throw ... }`
 ```
@@ -75,7 +77,7 @@ return toPatientResponse(patient);
 **Do / Don't.** A state-transition table in `shared/domain` plus a thin service call. Don't read the clock or the DB inside a rule.
 **Exceptions.** none.
 
-### GEN-FN-6 · Do not reassign parameters  `[biome: style/noParameterAssign]†`
+### GEN-FN-6 · Do not reassign parameters  `[biome: style/noParameterAssign]`
 **Rule.** Never assign to a parameter; copy to a local.
 **Why.** The caller's mental model of the argument breaks.
 **Do / Don't.** `const name = input.name.trim()` / `input.name = input.name.trim()`.
@@ -99,7 +101,7 @@ type Slot = { kind: string; startsAt?: string };                       // Don't
 **Do / Don't.** See `satisfies never` above; don't use a silent `default: return null`.
 **Exceptions.** none.
 
-### GEN-TYPE-3 · No casts and no `!` without a reason  `[biome: style/noNonNullAssertion]†`
+### GEN-TYPE-3 · No casts and no `!` without a reason  `[biome: style/noNonNullAssertion]`
 **Rule.** No `as X` and no `!` outside boundary code (parsing, test setup). Each one needs a comment saying why it is safe. `as const` and `satisfies` are fine.
 **Why.** A cast turns the compiler off exactly where bugs live.
 **Do / Don't.** Parse with Zod and use the inferred type / `JSON.parse(x) as Patient`.
@@ -111,7 +113,7 @@ type Slot = { kind: string; startsAt?: string };                       // Don't
 **Do / Don't.** `export const Problem = z.object(...); export type Problem = z.infer<typeof Problem>;`
 **Exceptions.** none.
 
-### GEN-TYPE-5 · `readonly` inputs, `T[]` arrays  `[biome: style/useConsistentArrayType]†`
+### GEN-TYPE-5 · `readonly` inputs, `T[]` arrays  `[biome: style/useConsistentArrayType]`
 **Rule.** Mark input collections `readonly` (`readonly Role[]`). Write arrays as `T[]` (shorthand).
 **Why.** The function cannot mutate the caller's data, and style stays uniform.
 **Do / Don't.** `roles: readonly Role[]` / `roles: Array<Role>`.
@@ -119,7 +121,7 @@ type Slot = { kind: string; startsAt?: string };                       // Don't
 
 ## Errors
 
-### GEN-ERR-1 · Fail fast, never swallow  `[biome: suspicious/noEmptyBlockStatements]†`
+### GEN-ERR-1 · Fail fast, never swallow  `[biome: suspicious/noEmptyBlockStatements]`
 **Rule.** `catch` only to translate (into `AppError` or `ApiError`), retry or clean up. An empty `catch {}` needs a comment saying why ignoring is right.
 **Why.** A swallowed error becomes a silent data bug.
 **Do / Don't.** `catch (e) { throw new AppError("service_unavailable", { detail: "auth upstream" }); }` / `catch {}`.
@@ -167,7 +169,7 @@ type Slot = { kind: string; startsAt?: string };                       // Don't
 **Do / Don't.** `import { recordAudit } from "../audit"` / `from "../audit/audit.service"`.
 **Exceptions.** none.
 
-### GEN-MOD-2 · Named exports only  `[biome: style/noDefaultExport]†`
+### GEN-MOD-2 · Named exports only  `[biome: style/noDefaultExport]`
 **Rule.** No default exports.
 **Why.** Named exports keep renames and auto-imports consistent and greppable.
 **Do / Don't.** `export function PatientList()` / `export default function () {}`.
@@ -179,7 +181,7 @@ type Slot = { kind: string; startsAt?: string };                       // Don't
 **Do / Don't.** Move pure helpers out of a long service file; don't create `utils2.ts`.
 **Exceptions.** Generated files, schema and contract files that are one long list.
 
-### GEN-MOD-4 · Consistent file names  `[biome: style/useFilenamingConvention]†`
+### GEN-MOD-4 · Consistent file names  `[biome: style/useFilenamingConvention]`
 **Rule.** API and shared: kebab-case with dot-separated parts (`account.routes.ts`). Web: PascalCase for component `.tsx` files, kebab-case for everything else (`use-me.ts`); `components/ui/*` stays lowercase.
 **Why.** One scheme means no search for "was it useMe or use-me".
 **Do / Don't.** `PatientList.tsx`, `use-patients.ts` / `patientList.tsx`, `usePatients.ts`.

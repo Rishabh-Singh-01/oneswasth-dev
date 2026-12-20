@@ -30,7 +30,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts`. A feature imp
 **Do / Don't.** Shared pieces go to a feature or `components/`, never a page.
 **Exceptions.** none.
 
-### FE-FILE-1 · File names  `[biome: style/useFilenamingConvention]†`
+### FE-FILE-1 · File names  `[biome: style/useFilenamingConvention]`
 **Rule.** PascalCase for component `.tsx` files, kebab-case for all others (`use-me.ts`, `query-keys.ts`). `components/ui/*` stays lowercase.
 **Why.** See GEN-MOD-4.
 **Do / Don't.** `PatientList.tsx`, `use-patients.ts`.
@@ -38,7 +38,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts`. A feature imp
 
 ## Components
 
-### FE-COMP-1 · Small named function components  `[biome: style/noDefaultExport]†`
+### FE-COMP-1 · Small named function components  `[biome: style/noDefaultExport]`
 **Rule.** Function components with named exports, one exported component per file, props type named `<Name>Props`. Guidance: ≤ 150 lines; extract subcomponents, not render helpers. Prefer composition (children, slots) over boolean prop switches.
 **Why.** Small components are testable and reviewable.
 **Do / Don't.** `<Card><CardHeader/></Card>` / `<Card showHeader isCompact withFooter />`.
