@@ -4,14 +4,14 @@ import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
 const alertVariants = cva(
-  "flex items-start gap-gutter-md rounded border p-gutter-lg text-body-md",
+  "flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-outline-variant px-gutter-lg py-gutter-md text-body-md",
   {
     variants: {
       variant: {
-        info: "border-info/30 bg-info-container text-on-info-container",
-        success: "border-success/30 bg-success-container text-on-success-container",
-        warning: "border-warning/30 bg-warning-container text-on-warning-container",
-        error: "border-error/30 bg-error-container text-on-error-container",
+        info: "bg-info-container text-on-info-container",
+        success: "bg-success-container text-on-success-container",
+        warning: "bg-warning-container text-on-warning-container",
+        error: "bg-error-container text-on-error-container",
       },
     },
     defaultVariants: { variant: "info" },
@@ -39,10 +39,12 @@ export function Alert({ className, variant, title, action, children, ...props }:
       className={cn(alertVariants({ variant }), className)}
       {...props}
     >
-      <Icon name={icons[variant ?? "info"]} />
-      <div className="flex-1">
-        {title ? <p className="text-title-md">{title}</p> : null}
-        {children ? <div>{children}</div> : null}
+      <div className="flex min-w-0 flex-1 items-start gap-gutter-md">
+        <Icon name={icons[variant ?? "info"]} className="shrink-0" />
+        <div className="min-w-0 flex-1">
+          {title ? <p className="font-label text-label-lg">{title}</p> : null}
+          {children ? <div>{children}</div> : null}
+        </div>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

@@ -9,7 +9,7 @@ import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
-import { Field } from "../../components/ui/input";
+import { Field } from "../../components/ui/field";
 import { LanguageSwitcher } from "../../features/account";
 import { clearLogoutReason, touchActivity, useAuth } from "../../features/auth";
 import { getSupabase } from "../../lib/supabase";

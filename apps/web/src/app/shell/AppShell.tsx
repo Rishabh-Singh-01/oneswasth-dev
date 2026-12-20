@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
-import { Button } from "../../components/ui/button";
-import { Icon } from "../../components/ui/icon";
+import { IconButton } from "../../components/ui/icon-button";
 import { useMe } from "../../features/auth";
 import { LeftRail } from "./LeftRail";
 import { navFor } from "./nav";
@@ -38,9 +37,7 @@ export function AppShell() {
         <Logo />
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Trigger asChild>
-            <Button variant="ghost" size="icon" aria-label={t("menu")}>
-              <Icon name="menu" />
-            </Button>
+            <IconButton icon="menu" label={t("menu")} />
           </DialogPrimitive.Trigger>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 bg-inverse-surface/40" />
@@ -50,14 +47,11 @@ export function AppShell() {
                 {me.data.clinic.name}
               </DialogPrimitive.Description>
               <DialogPrimitive.Close asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("close")}
+                <IconButton
+                  icon="close"
+                  label={t("close")}
                   className="absolute top-gutter-sm right-gutter-sm"
-                >
-                  <Icon name="close" />
-                </Button>
+                />
               </DialogPrimitive.Close>
               <LeftRail me={me.data} nav={nav} onNavigate={() => setOpen(false)} />
             </DialogPrimitive.Content>

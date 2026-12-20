@@ -3,17 +3,19 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
+import { CountBadge } from "../../components/ui/count-badge";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogTitle,
+  DialogHeader,
   DialogTrigger,
 } from "../../components/ui/dialog";
-import { Field } from "../../components/ui/input";
+import { Field } from "../../components/ui/field";
+import { IconButton } from "../../components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -47,7 +49,7 @@ export function ComponentsPage() {
           <Button variant="destructive">{t("destructive")}</Button>
           <Button leadingIcon="refresh">{t("withIcon")}</Button>
           <Button size="sm">{t("primary")}</Button>
-          <Button size="icon" variant="secondary" leadingIcon="add" aria-label={t("withIcon")} />
+          <IconButton variant="secondary" icon="add" label={t("withIcon")} />
         </div>
       </Section>
 
@@ -64,9 +66,7 @@ export function ComponentsPage() {
           </Badge>
           <Badge variant="error">{t("cancelled")}</Badge>
           <Badge variant="neutral">{t("available")}</Badge>
-          <Badge variant="info" numeric>
-            {t("sampleCount")}
-          </Badge>
+          <CountBadge count={Number(t("sampleCount"))} />
         </div>
       </Section>
 
@@ -96,7 +96,7 @@ export function ComponentsPage() {
           <CardHeader>
             <CardTitle>{t("card")}</CardTitle>
           </CardHeader>
-          <CardContent>{t("cardBody")}</CardContent>
+          <CardBody>{t("cardBody")}</CardBody>
         </Card>
       </Section>
 
@@ -138,8 +138,12 @@ export function ComponentsPage() {
             <Button variant="secondary">{t("openDialog")}</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogTitle>{t("dialogTitle")}</DialogTitle>
-            <DialogDescription>{t("dialogBody")}</DialogDescription>
+            <DialogHeader
+              title={t("dialogTitle")}
+              description={t("dialogBody")}
+              closeLabel={t("close")}
+            />
+            <DialogBody>{t("dialogBody")}</DialogBody>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="ghost">{t("cancel")}</Button>

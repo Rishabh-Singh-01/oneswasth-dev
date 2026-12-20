@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 import { ChangePasswordForm } from "../../features/account";
 import { logout, roleLabel, useChangeLanguage, useMe } from "../../features/auth";
 
@@ -26,7 +26,7 @@ export function ProfilePage() {
         <CardHeader>
           <CardTitle>{t("profile:details")}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-gutter-md">
+        <CardBody className="flex flex-col gap-gutter-md">
           <dl className="grid grid-cols-[auto_1fr] gap-x-gutter-xl gap-y-gutter-sm text-body-md">
             <dt className="text-on-surface-variant">{t("profile:fullName")}</dt>
             <dd>{me.user.fullName}</dd>
@@ -44,14 +44,14 @@ export function ProfilePage() {
             <dd>{t(`nav:roles.${roleLabel(me.roles)}`)}</dd>
           </dl>
           <p className="text-body-sm text-on-surface-variant">{t("profile:detailsNote")}</p>
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle>{t("profile:language")}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-gutter-sm">
+        <CardBody className="flex flex-col gap-gutter-sm">
           <label htmlFor={langId} className="sr-only">
             {t("profile:language")}
           </label>
@@ -75,14 +75,14 @@ export function ProfilePage() {
           </select>
           <p className="text-body-sm text-on-surface-variant">{t("profile:languageHelp")}</p>
           {change.isError ? <Alert variant="error">{t("profile:languageSaveFailed")}</Alert> : null}
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle>{t("profile:security")}</CardTitle>
         </CardHeader>
-        <CardContent className="flex max-w-md flex-col gap-gutter-lg">
+        <CardBody className="flex max-w-md flex-col gap-gutter-lg">
           {passwordChanged > 0 ? (
             <Alert variant="success">{t("auth:changePassword.success")}</Alert>
           ) : null}
@@ -91,7 +91,7 @@ export function ProfilePage() {
             forced={false}
             onDone={() => setPasswordChanged((n) => n + 1)}
           />
-        </CardContent>
+        </CardBody>
       </Card>
 
       <div>

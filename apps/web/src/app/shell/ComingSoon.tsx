@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 
 /** Placeholder for a nav item whose feature ships in a later phase. */
 export function ComingSoon({ title }: { title: string }) {
@@ -11,9 +11,9 @@ export function ComingSoon({ title }: { title: string }) {
         <CardHeader>
           <CardTitle>{t("comingSoon.title")}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardBody>
           <p className="text-on-surface-variant">{t("comingSoon.body")}</p>
-        </CardContent>
+        </CardBody>
       </Card>
     </div>
   );

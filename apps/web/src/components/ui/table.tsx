@@ -1,24 +1,24 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
+    <div className="overflow-x-auto">
       <table className={cn("w-full border-collapse text-body-md", className)} {...props} />
     </div>
   );
 }
-export function TableHeader(props: ComponentProps<"thead">) {
-  return <thead {...props} />;
+export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
+  return <thead className={cn("bg-surface-container-low/50", className)} {...props} />;
 }
-export function TableBody(props: ComponentProps<"tbody">) {
-  return <tbody {...props} />;
+export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
+  return <tbody className={cn("divide-y divide-outline-variant", className)} {...props} />;
 }
 export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "border-b border-outline-variant/60 last:border-0 transition-colors duration-state-change hover:bg-surface-container-low",
+        "transition-colors duration-state-change hover:bg-surface-container-low/60",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-10 bg-surface-container-low px-gutter-lg text-left text-label-sm text-on-surface-variant",
+        "border-b border-outline-variant px-gutter-lg py-gutter-md text-left font-label text-label-sm text-on-surface-variant",
         className,
       )}
       {...props}
@@ -38,5 +38,37 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   );
 }
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("h-11 px-gutter-lg", className)} {...props} />;
+  return <td className={cn("px-gutter-lg py-gutter-md", className)} {...props} />;
+}
+
+/** Footer under a table: a summary on the left, paging controls (children) on the right. */
+export function TablePagination({
+  summary,
+  children,
+  className,
+}: {
+  summary: ReactNode;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-lg py-gutter-md",
+        className,
+      )}
+    >
+      <p className="text-body-sm text-on-surface-variant tabular">{summary}</p>
+      {children ? <div className="flex items-center gap-gutter-sm">{children}</div> : null}
+    </div>
+  );
+}
+
+/** A full-width empty row; pass an `EmptyState` as children. */
+export function TableEmpty({ colSpan, children }: { colSpan: number; children: ReactNode }) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={colSpan}>{children}</TableCell>
+    </TableRow>
+  );
 }
