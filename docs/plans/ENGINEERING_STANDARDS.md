@@ -445,4 +445,35 @@ Update the knip entry/project globs if needed. Update CLAUDE.md's web layering r
 
 ## Implementation notes
 
-*(filled in during implementation)*
+### WP0 — baseline (20 Dec 2026, branch `chore/engineering-standards` at `c41deba`)
+
+- **Gates:** `lint` (213 files), `typecheck`, `depcruise` (204 modules, 469 dependencies), `knip` and `check:drift` are all green. knip prints one existing hint (`.css` excluded in `apps/web`), not a failure.
+- **Unit tests:** 256 in total: shared 51 (2 files), api-unit 120 (13 files), web 85 (10 files).
+- **`test:int`:** 181 tests in 14 files, green on the local DB (`db:start`, then `db:bootstrap`).
+- **Contract hashes (sha256):**
+  - `apps/api/openapi.json`: `35972e5f14a1878a52170e6e05420e4b6cf04c5baf4241faf89f087d625409ef`
+  - `apps/web/src/lib/api/schema.d.ts`: `ee5d2a0577eefc42dc86c21b0e566bee5c0d715b11bd08359d08ec4f2a0e094e`
+- **Web build:** one JS chunk, `index-*.js` at 890.42 KB raw / **264.73 KB gzip**, and one CSS file at 40.69 KB raw / 11.66 KB gzip. The build warns about chunks over 500 KB. There are no lazy route chunks today. Fonts and the 4 MB Material Symbols woff2 are static assets, not counted in the JS budget.
+- **Biome findings with the WP2 rules on** (`biome lint --only=<rule> apps packages`, before overrides):
+
+  | Rule | Findings | Files |
+  |---|---|---|
+  | `style/useBlockStatements` | 145 | 58 |
+  | `complexity/noExcessiveLinesPerFunction` (default limit) | 27 | 24 |
+  | `style/noProcessEnv` | 19 | 8 |
+  | `suspicious/noEmptyBlockStatements` | 12 | 8 |
+  | `style/noDefaultExport` | 5 | 5 |
+  | `complexity/noExcessiveCognitiveComplexity` (default limit) | 5 | 5 |
+  | `style/noNestedTernary` | 5 | 4 |
+  | `useFilenamingConvention`, `noNonNullAssertion`, `noParameterAssign`, `useConsistentArrayType`, `noUnused{Variables,Imports,FunctionParameters}`, `noRestrictedGlobals` | 0 | 0 |
+
+  All 15 rules exist in Biome 2.6.11 (in `style`, `complexity`, `correctness` and `suspicious`), so none is dropped. `noProcessEnv` is in `style/`, not `nursery/`. Counts are before the planned overrides (tests, config modules, scripts) and thresholds.
+
+### Findings that change the plan (decide before WP2 / WP6)
+
+1. **The bundle budget cannot be "baseline + 10%, capped at 200 KB".** The baseline is already 264.73 KB gzip, above the cap. Options: (a) budget = baseline + 10% (about 291 KB) now, lowered once lazy routes land; (b) make WP6 also add lazy route chunks so the initial chunk fits under 200 KB; (c) keep the 200 KB target as `[review]` only. This also affects PERF-WEB-1 ("every page except login and the shell is a lazy route chunk"), which the code doesn't meet today.
+2. **`useBlockStatements` is 145 findings in 58 files**, by far the largest item in WP2. It is auto-fixable and mechanical, but the diff is big and hurts review. Option: land it as its own commit (`style: braces on all blocks`), or drop the rule and leave brace-less single-line `if` allowed.
+3. **`useFilenamingConvention` reports 0 findings with its default options**, so the plan's custom options (kebab-case + PascalCase for `.tsx`) must be set and re-counted in WP2. The web files that are camelCase today (for example `useMe.ts`) will appear then.
+4. **`noExcessiveLinesPerFunction` default limit flags 27 functions.** The plan sets it to `warn` at 60; confirm the option name and count at that threshold in WP2.
+
+*(WP1 onwards: filled in during implementation)*
