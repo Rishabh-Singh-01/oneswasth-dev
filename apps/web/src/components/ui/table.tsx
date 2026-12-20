@@ -18,7 +18,7 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "border-b border-outline-variant/60 last:border-0 transition-colors duration-(--duration-state) hover:bg-surface-container-low",
+        "border-b border-outline-variant/60 last:border-0 transition-colors duration-state-change hover:bg-surface-container-low",
         className,
       )}
       {...props}

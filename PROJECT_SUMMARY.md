@@ -7,7 +7,7 @@
 - **All invitations (WhatsApp/email) are out of the MVP.** Accounts are created by the platform admin CLI, so the invitation parts of sections 5 and 6 below and the activation wireframe are not built in the MVP.
 - **Login is the mobile number + password** (not email). The platform admin gives a one-time temporary password and the user must change it at first login. Forgot password = contact support. Email/SMS reset is post-MVP.
 
-Condensed from `docs/` (PRD, IA, Workflow, MVP Platform Pre-Reqs) and `Designs/wireframe_mvp_v1/`. Read this first; open the source docs only for exact detail. Status: see `ROADMAP.md`.
+Condensed from `docs/` (PRD, IA, Workflow, MVP Platform Pre-Reqs) and `Designs/wireframe_mvp_v2/`. Read this first; open the source docs only for exact detail. Status: see `ROADMAP.md`.
 
 **Naming:** "HealthOS" is the **legacy name**; **OneSwasth is the current name**. Use OneSwasth everywhere in code, UI and docs (source docs in `docs/` still say HealthOS).
 
@@ -92,16 +92,16 @@ Basic security, backups and data integrity are required from day one.
 
 Document rules: the receptionist and the doctor upload and view. Any doctor in the clinic can view any patient's documents. Both roles can correct the visit association, with history kept. Content is never edited, and a replacement creates a new version.
 
-## 8. Design (Designs/wireframe_mvp_v1)
+## 8. Design (Designs/wireframe_mvp_v2)
 
 - **Brand:** the logo is two interlocking blue links. It is in `Designs/logos/`.
 - **Screens (19 static `code.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings). There are no wireframes yet for Close Clinic Day, onboarding or duplicate-match flows.
 - **Tech in the mockups:** Tailwind via CDN with a Material-style token config, Material Symbols icons. Use these as visual reference rather than production code.
 - **Look:** a calm, minimalist, light-only theme. Primary `#004395` / `#1E5BB8`, canvas `#F9F9FF`, cards `#FFF`, hairline `#C3C6D4` borders rather than shadows. Status colours are semantic only (success `#166534`, warning `#92400E`, error `#BA1A1A`, info `#1E5BB8`, each with a tinted container).
 - **Type:** Red Hat Display for headings, Commissioner for UI, Source Code Pro (tabular-nums) for IDs, times, queue numbers and phone numbers.
-- **Layout:** desktop-first with a 240px left rail, collapsing on tablet. 4/8px spacing. Radius 8px, pills fully rounded. Motion is 100–200ms and functional only.
+- **Layout:** desktop-first with a 256px left rail (collapsing on tablet) and a split brand-panel layout for auth screens. 4/8px spacing. Radius 8px, pills fully rounded. Motion is 100–200ms and functional only.
 - **Copy:** direct action labels ("Mark Consulting", "Confirm Arrival", "Close Clinic Day"). Sentence case in tables, Title Case in nav and buttons. Dates are `DD MMM YYYY`, 12-hour time, `+91` mobiles. Failures and stale data get a Retry or Refresh action.
-- The design-system doc references a `components/` sticker-sheet folder (alert, badge, button, card, table) that is **not present** in the repo.
+- The design system is specified in `docs/design/DESIGN_SYSTEM.md`; the live catalog is the dev-only `/dev/components` page. `Designs/wireframe_mvp_v1_legacy/` is history only.
 
 ## 9. Resolved decisions (confirmed by the user)
 

@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
 const alertVariants = cva(
-  "flex items-start gap-gutter-md rounded-base border p-gutter-lg text-body-md",
+  "flex items-start gap-gutter-md rounded border p-gutter-lg text-body-md",
   {
     variants: {
       variant: {

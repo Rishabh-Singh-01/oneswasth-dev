@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-gutter-sm whitespace-nowrap rounded-base text-label-lg font-body transition-colors duration-(--duration-state) ease-state disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-gutter-sm whitespace-nowrap rounded text-label-lg font-body transition-colors duration-state-change ease-state disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

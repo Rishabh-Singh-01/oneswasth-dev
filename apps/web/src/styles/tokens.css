@@ -1,4 +1,4 @@
-/* Generated from Designs/wireframe_mvp_v1/oneswasth_design_system.md. Light mode only. */
+/* Mirrors the tailwind config in the code.html files in Designs/wireframe_mvp_v2; spec in docs/design/DESIGN_SYSTEM.md. Light mode only. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -43,7 +43,7 @@
   --color-on-info-container: #002e6a;
 
   --radius-sm: 4px;
-  --radius-base: 8px;
+  --radius: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-full: 9999px;
@@ -57,7 +57,9 @@
   --spacing-page-margin: 24px;
 
   --font-headline: "Red Hat Display", "Noto Sans Devanagari", sans-serif;
+  --font-title: "Commissioner", "Noto Sans Devanagari", sans-serif;
   --font-body: "Commissioner", "Noto Sans Devanagari", sans-serif;
+  --font-label: "Commissioner", "Noto Sans Devanagari", sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, monospace;
 
   --text-headline-lg: 24px;
@@ -89,12 +91,28 @@
   --text-mono-sm--line-height: 16px;
   --text-mono-sm--font-weight: 500;
 
+  /* Icon sizes (Material Symbols) */
+  --text-icon-sm: 16px;
+  --text-icon-md: 18px;
+  --text-icon-lg: 20px;
+  --text-icon-xl: 22px;
+  --text-icon-2xl: 32px;
+
+  /* Layout */
+  --spacing-rail: 256px;
+  --container-page: 1200px;
+  --container-settings: 1040px;
+  --container-narrow: 960px;
+
   --ease-state: ease-out;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
-/* Motion durations (not Tailwind theme keys). */
+/* Motion durations (named utilities below; vars feed the keyframes). */
 :root {
   --duration-state: 100ms;
   --duration-enter: 200ms;
@@ -111,5 +129,4 @@
   --primary-foreground: var(--color-on-primary);
   --destructive: var(--color-error);
   --ring: var(--color-primary-container);
-  --radius: 8px;
 }

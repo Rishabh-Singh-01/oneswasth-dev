@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 import { type Nav, PROFILE_PATH } from "./nav";
 
 const link =
-  "flex items-center gap-gutter-md rounded px-gutter-md py-gutter-sm text-label-lg text-on-surface-variant transition-colors duration-(--duration-state) hover:bg-surface-container hover:text-on-surface aria-[current=page]:bg-secondary-container aria-[current=page]:text-on-secondary-container";
+  "flex items-center gap-gutter-md rounded px-gutter-md py-gutter-sm text-label-lg text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container hover:text-on-surface aria-[current=page]:bg-secondary-container aria-[current=page]:text-on-secondary-container";
 
 /** The 240px left rail: clinic, role, role-based navigation, then the user block. */
 export function LeftRail({

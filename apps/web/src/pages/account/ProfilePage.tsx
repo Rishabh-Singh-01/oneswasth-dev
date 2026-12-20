@@ -65,7 +65,7 @@ export function ProfilePage() {
                 change.mutate(lng);
               }
             }}
-            className="h-10 w-full max-w-xs rounded-base border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md"
+            className="h-10 w-full max-w-xs rounded border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md"
           >
             {languages.map((lng) => (
               <option key={lng} value={lng}>

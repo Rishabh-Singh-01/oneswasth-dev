@@ -10,7 +10,7 @@ describe("Button", () => {
       </Button>,
     );
     const btn = screen.getByRole("button", { name: /remove/i });
-    expect(btn).toHaveClass("bg-error", "text-on-error", "rounded-base");
+    expect(btn).toHaveClass("bg-error", "text-on-error", "rounded");
     expect(btn).toHaveAttribute("type", "button");
     expect(btn.querySelector("[aria-hidden='true']")).toHaveTextContent("delete");
   });
