@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) is next**
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) is in progress** (plan: `docs/plans/P2_CLINIC_SETUP.md`)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -105,7 +105,9 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 - ✅ `docs/design/DESIGN_SYSTEM.md`, standards `FE-DS-1` and `FE-DS-2`
 - ✅ Visual side-by-side check against v2 done by the user on the local stack (tablet pass stays in P9)
 
-### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
+### 🟡 P2 — Clinic setup (Owner) · 1–1.5 wk
+
+**Detailed plan:** `docs/plans/P2_CLINIC_SETUP.md` (branch `feat/p2-clinic-setup`)
 
 **Builds on:** the standards above and the `features/` layout. P2 also builds the shared helpers the standards specify but nobody has written yet: `<QueryState>`, `db-errors.ts` and the clinic-timezone formatters.
 

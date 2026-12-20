@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system (tokens, primitives, layout, screen map); wireframe reference is `Designs/wireframe_mvp_v2/` only (`wireframe_mvp_v1_legacy/` is history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan comes next)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
