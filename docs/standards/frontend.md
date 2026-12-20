@@ -4,7 +4,7 @@
 
 ## Folder layout
 
-### FE-LAYOUT-1 · Features own their code  `[depcruise: web-feature-public-api]†`
+### FE-LAYOUT-1 · Features own their code  `[depcruise: web-feature-public-api, web-features-isolated, web-features-layering]`
 **Rule.**
 ```
 src/app/         router, providers, shell (composition root)
@@ -19,7 +19,7 @@ src/components/  app-wide composites with no feature knowledge (FullPageSpinner,
 src/components/ui/   design-system primitives (shadcn, lowercase)
 src/lib/         framework plumbing (api client, query client, utils)
 ```
-Code outside `features/<x>/` imports only `features/<x>/index.ts`. A feature imports another feature only through its `index.ts`, and only `auth` (cross-cutting) is allowed as a dependency for now.
+Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `apps/web/test` may unit-test internals). A feature imports another feature only through its `index.ts`, and only `auth` (cross-cutting) is allowed as a dependency for now.
 **Why.** A feature can change inside without breaking others, and pages stay thin.
 **Do / Don't.** `import { useMe } from "../features/auth"` / `from "../features/auth/use-me"`.
 **Exceptions.** none.

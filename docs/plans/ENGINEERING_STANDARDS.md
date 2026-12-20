@@ -510,4 +510,19 @@ Three commits: `e270056` (rules, overrides, fixes), then `style: braces on all b
 - **No unit test needed for `process.env`:** Biome expresses the rule, so the fallback test the plan allowed for is not added.
 - **Standards docs:** the dagger is removed from every `[biome: …]` tag; `GEN-FN-3` now cites `useBlockStatements`, and its example uses braces.
 
-*(WP3 onwards: filled in during implementation)*
+### WP3 — web `features/` layout (done)
+
+Code commit: `refactor(web): move auth and account code into features/ and enforce the layout with depcruise`. All gates green; `test:int` 181/181; no migration; `openapi.json` / `schema.d.ts` hashes equal WP0; unit tests unchanged (256) and the web tests changed only in paths; web bundle 264.90 KB gzip vs 264.73 KB (+0.06%).
+
+- **Moves (`git mv`, history kept):** `src/auth/*` → `src/features/auth/` (`AuthProvider` and `Gate` in `components/`); `ChangePasswordForm`, `LanguageSwitcher` → `src/features/account/components/`; `ProfilePage` → `pages/account/`; `test/auth/*` → `test/features/auth/`. A script resolved and rewrote every relative import (and `vi.mock` path) and built each `index.ts` from exactly what outside code imports (nothing speculative; knip is clean).
+- **depcruise:** `web-feature-public-api`, `web-features-isolated` (only `auth` may be depended on), `web-features-layering`, `web-components-generic`; `web-lib-is-leaf` and `web-pages-are-leaves` updated. Proven by temporarily adding violations (deep import from a page, feature → page, feature → another feature's internals and index, `components/` → feature, `lib/` → feature, an import cycle): each failed `depcruise`, then was reverted. Tests under `apps/web/test` are exempt from the public-API rule so they can unit-test internals.
+- **Deviations from the plan:**
+  1. **`PasswordField` stays in `components/`** (the plan moved it). It is a generic input that depends only on `ui/`, and `LoginPage` uses it too.
+  2. **`AuthCard` takes a `toolbar` slot** and the two pages pass `<LanguageSwitcher />`, because `components/` may not import `features/` and `AuthCard` embedded the switcher. Layout unchanged.
+  3. **`app/navigation.ts` moved to `lib/navigation.ts`.** `auth/session.ts` imported it, and features may not import `app/`. It is plumbing (a holder for the router's `navigate`).
+  4. **`useChangeLanguage` stays in `features/auth`** (the plan put the `PATCH /me` mutation in `account/api.ts`). `AuthProvider` runs `useLanguageSync` from the same file, and moving it would make `auth` depend on `account` (a cycle). `features/account/api.ts` holds the password mutation (`useChangePassword`), pulled out of the form with the same callbacks and behaviour.
+- **Process slip, no effect on the code:** the first docs commit (`b1dd762`) was made after a doc-edit script failed partway, so it holds only part of the docs changes; this follow-up commit completes them.
+- **Not done here:** the manual browser run (verification step 6: sign in, change language, change password, inactive-clinic redirect). The `auth-flow` and `shell` tests cover these flows through the DOM and pass unchanged. CLAUDE.md's web layering rule is updated; the rest of CLAUDE.md is WP7.
+- **Pages are not yet thin:** `ProfilePage` still holds its own layout and logic; slimming it is not a move and is left to when it is next touched.
+
+*(WP4 onwards: filled in during implementation)*
