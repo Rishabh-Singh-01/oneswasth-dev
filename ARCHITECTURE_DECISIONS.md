@@ -227,6 +227,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - **An automatic cross-tenant suite.** For every registered route, it calls with clinic A's token and clinic B's resource IDs and expects 404.
   - **A role matrix suite** that checks PROJECT_SUMMARY §7.
   - **Concurrency tests:** parallel Mark Consulting, reorder and reassign calls on the same queue, which must keep the invariants.
+- **Web (Vitest + Testing Library + MSW):** component and flow tests mock the network with MSW handlers typed from the generated OpenAPI `paths`, so a contract change breaks the mock at typecheck. An unhandled request fails the test. Reference: `apps/web/test/features/auth/auth-flow.test.tsx`; rules in `docs/standards/testing.md`.
 - **E2E (Playwright):** the M2 walk-in day (register → queue → consult → complete → Close Clinic Day), login and first-login password change, and the inactive clinic. **Deferred from P1** (decided 19 Dec 2026): P1's flows are covered by the integration and web unit suites and by a manual M1 walk-through. Add Playwright at the start of P4, when the first multi-screen flow needs it.
 - **Built in P1:** the cross-tenant harness (`cross-tenant.int.test.ts`: every route with a path parameter needs a fixture or a reasoned exemption, or the test fails; ID tampering; an RLS backstop test) and the role matrix (`roles.int.test.ts`: every `/v1` route × receptionist, doctor, owner, owner + doctor, and every route must have a row). Later phases add a fixture or a matrix row with each new route.
 

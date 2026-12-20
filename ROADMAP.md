@@ -82,7 +82,20 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 **Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
 _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the deployed part of M1 waits for the cloud deploy._
 
+### ✅ Engineering standards (between P1 and P2)
+
+**Detailed plan:** `docs/plans/ENGINEERING_STANDARDS.md`; the standards themselves are in `docs/standards/`.
+
+- ✅ Numbered coding standards for backend, API design, web, testing, security, performance, domain and git workflow
+- ✅ Biome tightened, and the web code moved into `src/features/<name>/`, both enforced by lint and depcruise
+- ✅ Cursor (keyset) pagination contract replaces offset pagination
+- ✅ MSW with typed handlers for web tests
+- ✅ CI guards: bundle-size budget, PR-title check, PR template
+- 🟡 User steps on GitHub: squash merge only, then make the PR-title check required
+
 ### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
+
+**Builds on:** the standards above and the `features/` layout. P2 also builds the shared helpers the standards specify but nobody has written yet: `<QueryState>`, `db-errors.ts` and the clinic-timezone formatters.
 
 **Goal:** an owner can configure a clinic until it is ready to operate.
 

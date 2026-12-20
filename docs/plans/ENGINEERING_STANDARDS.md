@@ -552,4 +552,11 @@ Code commit: `refactor(web): move auth and account code into features/ and enfor
 - `biome.json`: `scripts/**` joins the `noConsole`-off override. The three YAML files parse; the workflow itself can only run on GitHub.
 - **User steps still pending (GitHub settings, not done by me):** (1) allow **squash merge only**, with the default commit message = PR title; (2) after the first PR has run the `PR title / pr-title` check, add it as a **required status check** on `main`. Until the PR exists the check name is not selectable.
 
-*(WP7 onwards: filled in during implementation)*
+### WP7 — wired into the workflow (done)
+
+- **CLAUDE.md:** `docs/standards/` added to the doc map; a "read the standards file for the area you touch, cite rule IDs" line with the precedence note; the web layering bullet shortened to a summary that points at `FE-LAYOUT-1` / `FE-LAYOUT-2`. The module template already covered `features/` (WP3). **Not trimmed:** the other hard rules stay as the short checklist; removing them would make CLAUDE.md depend on a second file for rules that must never be missed.
+- **ROADMAP.md:** "Engineering standards" added as ✅ between P1 and P2, with the GitHub user steps as 🟡. P2's entry says it builds on `features/` and builds the helpers the standards specify but nobody has written yet (`<QueryState>`, `db-errors.ts`, the clinic-timezone formatters); those do not exist in the code today.
+- **ADR §11:** MSW bullet added (§8 was done in WP4).
+- **Memory:** `coding-standards-decisions` updated to point at the committed docs.
+
+*(WP8: filled in during close-out)*

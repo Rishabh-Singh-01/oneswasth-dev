@@ -9,9 +9,12 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `Designs/wireframe_mvp_v1/oneswasth_design_system.md` — UI design system
+- `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
 - `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan comes next)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
+
+**Before writing code, read the standards file for the area you touch** (backend → `backend.md`, `api-design.md`; web → `frontend.md`; tests → `testing.md`; money, phone, dates → `domain.md`). Cite rule IDs (for example `BE-SVC-1`) in PRs and reviews. Where this file and the standards disagree, this file wins and the standard gets fixed (precedence: `docs/standards/README.md`).
 
 ## Commands
 
@@ -51,7 +54,7 @@ The patients module (P3) becomes the canonical example. Until then `account` (ow
 - `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
 - One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
 - New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
-- Web layering (depcruise): `lib/` imports only `lib/` and `shared` (no `features`, `app`, `pages`, `components`); `components/ui/` imports only `lib/`; `components/` (outside `ui/`) never imports `features/`; code outside `features/<x>/` imports only `features/<x>/index.ts`, features use each other only through `index.ts` (and only `auth` may be depended on), and never import `pages/` or `app/`; only `app/router.tsx` imports `pages/`, and a page never imports another page. Web code lives in `src/features/<name>/` (see `docs/standards/frontend.md`). Read `import.meta.env` only in `src/config.ts`.
+- Web layering is enforced by depcruise (rules and reasons: `FE-LAYOUT-1`, `FE-LAYOUT-2`). In short: code lives in `src/features/<name>/`; outside a feature, import only its `index.ts`; features use each other only through `index.ts` (and only `auth` may be depended on); `lib/` is a leaf; only `app/router.tsx` imports `pages/`. Read `import.meta.env` only in `src/config.ts`.
 - Write the audit event in the same transaction as the change.
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
