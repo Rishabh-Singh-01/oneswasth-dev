@@ -215,3 +215,11 @@ _(filled in per WP during the build)_
 - Platform services: `createClinic` inserts the settings row; `createUser` and `addRole` insert the doctor profile (`repo.insertStaffMemberships`, same transaction).
 - `rawSeed().cleanup()` now clears the five new tables first (`SETUP_TABLES`).
 - Integration tests: 200 passing, including the new RLS, grants and platform cases.
+
+**WP3 (API foundations).**
+- `allowInactiveFor` and `setupAccess(...roles)` are in `plugins/auth/access.ts`. Pipeline step 3 moved into `assertClinicOpen`, and step 1 into `authenticate`, to stay under the line limit; the order is unchanged. An inactive clinic admits only a caller holding a role in `allowInactiveFor`; a suspended clinic never does; step 5 still enforces the route's own roles.
+- Mutation check done: forcing the setup gate open, or letting a suspended clinic through, fails the unit tests.
+- `lib/db-errors.ts` has `mapDbError(err, byConstraint)`. It returns the mapped `AppError`, or the original error, so callers write `throw mapDbError(...)`. It handles 23505 and 23503.
+- `lib/cursor.ts` adds `pageOf(rows, limit, sortKeyOf)` on top of encode/decode. Queries fetch `limit + 1` rows.
+- `lib/clinic-date.ts` has `clinicToday(tx, timezone)`, which reads the DB clock.
+

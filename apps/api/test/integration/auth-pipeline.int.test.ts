@@ -3,7 +3,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
-import { anyRole, publicAccess, requireRole } from "../../src/plugins/auth";
+import { anyRole, publicAccess, requireRole, setupAccess } from "../../src/plugins/auth";
 import { URLS } from "./env";
 import { gotrue } from "./helpers/gotrue";
 import { rawSeed } from "./helpers/raw-seed";
@@ -35,6 +35,12 @@ beforeAll(async () => {
   app.get("/v1/_t/any", { config: { access: anyRole } }, echo);
   app.get("/v1/_t/owner", { config: { access: requireRole("owner") } }, echo);
   app.get("/v1/_t/doctor", { config: { access: requireRole("doctor") } }, echo);
+  app.get(
+    "/v1/_t/setup",
+    { config: { access: setupAccess("owner", "receptionist", "doctor") } },
+    echo,
+  );
+  app.get("/v1/_t/setup-owner", { config: { access: setupAccess("owner") } }, echo);
   app.get(
     "/v1/_t/me",
     {
@@ -188,6 +194,61 @@ describe("3. inactive and suspended clinics", () => {
 
     await setClinic(clinic, "active");
     expect((await get("/v1/_t/any", u.token)).statusCode).toBe(200);
+  });
+});
+
+describe("3. setup access while the clinic is inactive", () => {
+  const blocked = async (url: string, token: string) => {
+    const res = await get(url, token);
+    return [res.statusCode, code(res)];
+  };
+
+  it("lets the owner (also owner + doctor) in, and keeps every other role out", async () => {
+    const clinic = await seed.clinic({ subscription: "inactive" });
+    const owner = await person({ clinic, roles: ["owner"] });
+    const ownerDoctor = await person({ clinic, roles: ["owner", "doctor"] });
+    const doctor = await person({ clinic, roles: ["doctor"] });
+    const receptionist = await person({ clinic, roles: ["receptionist"] });
+
+    for (const u of [owner, ownerDoctor]) {
+      const res = await get("/v1/_t/setup", u.token);
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toMatchObject({ clinicId: clinic, access: "inactive" });
+    }
+    for (const u of [doctor, receptionist]) {
+      expect(await blocked("/v1/_t/setup", u.token)).toEqual([403, "clinic_inactive"]);
+    }
+  });
+
+  it("still applies the route's own roles after the inactive check", async () => {
+    const clinic = await seed.clinic({ subscription: "inactive" });
+    const ownerDoctor = await person({ clinic, roles: ["owner", "doctor"] });
+    // setupAccess("doctor") would admit a doctor role, but only the owner passes the inactive gate.
+    const doctorOnly = await person({ clinic, roles: ["doctor"] });
+    expect((await get("/v1/_t/setup-owner", ownerDoctor.token)).statusCode).toBe(200);
+    expect(await blocked("/v1/_t/setup-owner", doctorOnly.token)).toEqual([403, "clinic_inactive"]);
+  });
+
+  it("never admits anyone to a suspended clinic, and a normal route stays blocked for the owner", async () => {
+    const clinic = await seed.clinic({ subscription: "inactive" });
+    const owner = await person({ clinic, roles: ["owner"] });
+    expect(await blocked("/v1/_t/any", owner.token)).toEqual([403, "clinic_inactive"]);
+
+    await setClinic(clinic, "inactive", true);
+    expect(await blocked("/v1/_t/setup", owner.token)).toEqual([403, "clinic_inactive"]);
+
+    await setClinic(clinic, "active", true);
+    expect(await blocked("/v1/_t/setup", owner.token)).toEqual([403, "clinic_inactive"]);
+
+    await setClinic(clinic, "active");
+    expect((await get("/v1/_t/setup", owner.token)).statusCode).toBe(200);
+  });
+
+  it("an active clinic needs no special case: roles decide", async () => {
+    const clinic = await seed.clinic({ subscription: "active" });
+    const receptionist = await person({ clinic, roles: ["receptionist"] });
+    expect((await get("/v1/_t/setup", receptionist.token)).statusCode).toBe(200);
+    expect(code(await get("/v1/_t/setup-owner", receptionist.token))).toBe("forbidden");
   });
 });
 

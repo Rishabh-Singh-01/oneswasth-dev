@@ -4,7 +4,13 @@ import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
 import type { AuthContext } from "../../src/db/auth-context";
 import { InvalidTokenError, VerifierUnavailableError } from "../../src/lib/jwt";
-import { anyRole, publicAccess, type RouteAccess, requireRole } from "../../src/plugins/auth";
+import {
+  anyRole,
+  publicAccess,
+  type RouteAccess,
+  requireRole,
+  setupAccess,
+} from "../../src/plugins/auth";
 
 const USER = newId();
 const CLINIC = newId();
@@ -72,6 +78,9 @@ const routes: Record<string, RouteAccess> = {
     allowPasswordChangeRequired: true,
     allowInactiveClinic: true,
   },
+  "/v1/_t/setup": setupAccess("owner", "receptionist", "doctor"),
+  "/v1/_t/setup-owner": setupAccess("owner"),
+  "/v1/_t/setup-doctor": setupAccess("doctor"),
   "/v1/_t/pw-only": { roles: "any", allowPasswordChangeRequired: true },
 };
 
@@ -229,6 +238,30 @@ describe("pipeline", () => {
     expect((await get("/v1/_t/own-account")).json()).toMatchObject({ access: "inactive" });
     current = { clinic: "suspended" };
     expect((await get("/v1/_t/own-account")).json()).toMatchObject({ access: "suspended" });
+  });
+
+  it("3. setup routes admit only the owner while the clinic is inactive", async () => {
+    current = { clinic: "inactive", roles: ["owner"] };
+    expect((await get("/v1/_t/setup")).statusCode).toBe(200);
+    current = { clinic: "inactive", roles: ["owner", "doctor"] };
+    expect((await get("/v1/_t/setup")).statusCode).toBe(200);
+    for (const roles of [["receptionist"], ["doctor"]] as Role[][]) {
+      current = { clinic: "inactive", roles };
+      expect(code(await get("/v1/_t/setup"))).toBe("clinic_inactive");
+    }
+  });
+  it("3. setup routes never admit anyone to a suspended clinic", async () => {
+    current = { clinic: "suspended", roles: ["owner"] };
+    expect(code(await get("/v1/_t/setup"))).toBe("clinic_inactive");
+  });
+  it("3. an inactive-clinic owner is still held to the route's roles", async () => {
+    current = { clinic: "inactive", roles: ["owner"] };
+    const res = await get("/v1/_t/setup-doctor"); // owner passes the inactive gate, not the role check
+    expect([res.statusCode, code(res)]).toEqual([403, "forbidden"]);
+  });
+  it("3. non-setup routes do not open for the owner of an inactive clinic", async () => {
+    current = { clinic: "inactive", roles: ["owner"] };
+    expect(code(await get("/v1/_t/owner"))).toBe("clinic_inactive");
   });
 
   it("4. context: clinic and roles come from the membership, never the request", async () => {
