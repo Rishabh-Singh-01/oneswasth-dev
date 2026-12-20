@@ -56,7 +56,7 @@ export function createFixtures() {
     const { id } = await platform.createClinic({ code, name: `Fixture ${code}` });
     seed.track("clinic", id);
     if ((opts.subscription ?? "active") === "active") {
-      await platform.setSubscription({ clinicCode: code, status: "active" });
+      await platform.setSubscription({ clinicCode: code, status: "active", force: true });
     }
 
     const users = {} as Record<K, FixtureUser>;

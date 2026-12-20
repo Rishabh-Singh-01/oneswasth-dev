@@ -69,20 +69,32 @@ export function registerClinicCommands(program: Command): void {
 
   program
     .command("clinic:subscription")
-    .description("Set a clinic's subscription status")
+    .description(
+      "Set a clinic's subscription status (activating needs the owner's setup to be complete)",
+    )
     .requiredOption("--clinic <code>")
     .addOption(
       new Option("--status <status>").choices(["active", "inactive"]).makeOptionMandatory(),
     )
+    .option("--force", "activate even though the setup checklist is incomplete")
     .addOption(yesOption())
     .action((o) =>
       runCommand({ mutating: true, yes: o.yes }, async (p) => {
-        const r = await p.setSubscription({ clinicCode: o.clinic, status: o.status });
+        const r = await p.setSubscription({
+          clinicCode: o.clinic,
+          status: o.status,
+          force: Boolean(o.force),
+        });
         console.log(
           r.changed
             ? `Subscription of ${o.clinic} is now ${o.status}`
             : `Already ${o.status}; nothing changed`,
         );
+        if (r.forced) {
+          console.log(
+            `WARNING: activated with setup incomplete (missing: ${r.missing.join(", ")})`,
+          );
+        }
       }),
     );
 

@@ -90,10 +90,23 @@ describe("admin CLI (real process)", () => {
     expect(r.out).toContain("must-change-password");
   });
 
+  it("clinic:subscription active refuses an incomplete setup and says why", async () => {
+    const r = await cli(["clinic:subscription", "--clinic", code, "--status", "active"]);
+    expect(r.code).not.toBe(0);
+    expect(r.err + r.out).toMatch(/Setup is incomplete \(missing: .*clinic_profile.*--force/);
+  });
+
   it("clinic:subscription, suspend and reinstate report what changed", async () => {
-    expect(
-      (await cli(["clinic:subscription", "--clinic", code, "--status", "active"])).out,
-    ).toMatch(/now active/);
+    const forced = await cli([
+      "clinic:subscription",
+      "--clinic",
+      code,
+      "--status",
+      "active",
+      "--force",
+    ]);
+    expect(forced.out).toMatch(/now active/);
+    expect(forced.out).toMatch(/WARNING: activated with setup incomplete/);
     expect(
       (await cli(["clinic:subscription", "--clinic", code, "--status", "active"])).out,
     ).toMatch(/nothing changed/);

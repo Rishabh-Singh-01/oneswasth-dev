@@ -60,6 +60,60 @@ const MATRIX: Row[] = [
     expect: ownerOnly(404),
   },
   { method: "GET", url: "/v1/clinic/setup", expect: ownerOnly(200) },
+  // P2 staff. Commands and edits address an id that does not exist, so an allowed caller gets 404
+  // (past the pipeline and validation); everyone else is stopped by the role check first.
+  { method: "GET", url: "/v1/doctors", expect: everyone(200) },
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: everyone(404),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/doctors/:doctorId",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    payload: { expectedVersion: 1, room: "R1" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/doctors/:doctorId/schedule",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    payload: { expectedVersion: 1, blocks: [] },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId/deactivation-impact",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/deactivate",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/reactivate",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  { method: "GET", url: "/v1/receptionists", expect: everyone(200) },
+  {
+    method: "POST",
+    url: "/v1/receptionists/:receptionistId/deactivate",
+    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/receptionists/:receptionistId/reactivate",
+    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",

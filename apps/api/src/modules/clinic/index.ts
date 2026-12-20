@@ -3,7 +3,7 @@ import { dateExceptionRoutes } from "./clinic.exceptions.routes";
 import { hoursRoutes } from "./clinic.hours.routes";
 import { clinicRoutes } from "./clinic.routes";
 
-export { refreshSetupStatus } from "./clinic.setup";
+export { loadSetupFacts, lockClinicForSetup, refreshSetupStatus } from "./clinic.setup";
 
 /** The clinic module's public surface: `/v1/clinic*`, plus the setup helpers other modules need. */
 export const clinicModule: FastifyPluginAsyncZod = async (app) => {

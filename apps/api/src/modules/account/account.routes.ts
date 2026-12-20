@@ -7,7 +7,7 @@ import {
   changePasswordInAuth,
   markPasswordChanged,
   toMeResponse,
-  updateLanguage,
+  updateMe,
 } from "./account.service";
 
 const tags = ["account"];
@@ -34,12 +34,12 @@ export const accountRoutes =
         config: { access: anyRole },
         schema: guardedSchema({
           tags,
-          summary: "Update the signed-in user's own preferences",
+          summary: "Update the signed-in user's own language, name and email",
           body: UpdateMeRequest,
           response: { 200: MeResponse },
         }),
       },
-      async (req) => updateLanguage(req.ctx, req.auth, req.body.preferredLanguage),
+      async (req) => updateMe(req.ctx, req.auth, req.body),
     );
 
     app.post(

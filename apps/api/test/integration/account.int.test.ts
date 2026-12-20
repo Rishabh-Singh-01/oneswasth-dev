@@ -51,7 +51,7 @@ async function clinic(sub: "active" | "inactive" = "active") {
   const { id } = await platform.createClinic({ code, name: `Clinic ${code}` });
   seed.track("clinic", id);
   if (sub === "active") {
-    await platform.setSubscription({ clinicCode: code, status: "active" });
+    await platform.setSubscription({ clinicCode: code, status: "active", force: true });
   }
   return { code, id };
 }
@@ -133,7 +133,7 @@ describe("GET /v1/me", () => {
     const c = await clinic("inactive");
     const u = await person(c.code, ["receptionist"], "Known1234pw");
     expect((await req("GET", "/v1/me", u.token)).json().clinic.access).toBe("inactive");
-    await platform.setSubscription({ clinicCode: c.code, status: "active" });
+    await platform.setSubscription({ clinicCode: c.code, status: "active", force: true });
     await platform.suspend({ clinicCode: c.code, reason: "test" });
     const res = await req("GET", "/v1/me", u.token);
     expect([res.statusCode, res.json().clinic.access]).toEqual([200, "suspended"]);
@@ -166,6 +166,48 @@ describe("PATCH /v1/me", () => {
     expect(ev?.request_id).toBeTruthy();
   });
 
+  it("edits own name and email; the audit row names the fields but never holds the values", async () => {
+    const c = await clinic();
+    const u = await person(c.code, ["receptionist"], "Known1234pw");
+    const res = await req("PATCH", "/v1/me", u.token, {
+      fullName: "  Meera   Rao ",
+      email: " meera@example.com ",
+    });
+    expect(res.statusCode).toBe(200);
+    expect(MeResponse.parse(res.json()).user).toMatchObject({
+      fullName: "Meera Rao",
+      email: "meera@example.com",
+    });
+    expect(await dbUser(u.id)).toMatchObject({
+      full_name: "Meera Rao",
+      email: "meera@example.com",
+    });
+    // a later GET reads the stored values
+    expect(MeResponse.parse((await req("GET", "/v1/me", u.token)).json()).user.fullName).toBe(
+      "Meera Rao",
+    );
+    const [event] = await audits(c.id, "user.updated");
+    expect(event?.after).toEqual({ changedFields: ["fullName", "email"] });
+    expect(JSON.stringify(event)).not.toMatch(/Meera|meera@/);
+  });
+
+  it("language and name together: the language value is audited, the name only by field", async () => {
+    const c = await clinic();
+    const u = await person(c.code, ["doctor"], "Known1234pw");
+    await req("PATCH", "/v1/me", u.token, { preferredLanguage: "hi", fullName: "Dr New" });
+    const [event] = await audits(c.id, "user.updated");
+    expect(event?.before).toEqual({ preferredLanguage: "en" });
+    expect(event?.after).toEqual({ preferredLanguage: "hi", changedFields: ["fullName"] });
+  });
+
+  it("a user cannot change anyone else's name: only the caller's own row is touched", async () => {
+    const c = await clinic();
+    const a = await person(c.code, ["owner"], "Known1234pw");
+    const b = await person(c.code, ["receptionist"], "Known1234pw");
+    await req("PATCH", "/v1/me", a.token, { fullName: "Changed By A" });
+    expect((await dbUser(b.id))?.full_name).toBe("Asha Verma");
+  });
+
   it("an unchanged language writes no audit row", async () => {
     const c = await clinic();
     const u = await person(c.code, ["doctor"], "Known1234pw");
@@ -173,6 +215,19 @@ describe("PATCH /v1/me", () => {
       200,
     );
     expect(await audits(c.id, "user.updated")).toHaveLength(0);
+  });
+
+  it("rejects an empty body, a blank name and a bad email", async () => {
+    const c = await clinic();
+    const u = await person(c.code, ["receptionist"], "Known1234pw");
+    for (const payload of [
+      { fullName: "   " },
+      { email: "not-an-email" },
+      { mobileE164: "+919000000001" },
+    ]) {
+      expect(code(await req("PATCH", "/v1/me", u.token, payload))).toBe("validation_failed");
+    }
+    expect((await dbUser(u.id))?.full_name).toBe("Asha Verma");
   });
 
   it("rejects an unsupported language and unknown fields, and nothing reaches the DB", async () => {

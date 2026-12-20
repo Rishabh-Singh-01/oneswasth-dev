@@ -55,7 +55,7 @@ describe("GET /v1/clinic", () => {
         id: active.id,
         code: active.code,
         timezone: "Asia/Kolkata",
-        setupStatus: "setup_incomplete",
+        setupStatus: "active",
         version: expect.any(Number),
         settings: { defaultReminderChannel: "whatsapp", version: 1 },
       });

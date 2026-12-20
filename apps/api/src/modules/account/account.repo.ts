@@ -4,10 +4,14 @@ import { users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 
 /** `users` has no clinic_id; RLS limits updates to the caller's own row (id = app.user_id). */
-export const setPreferredLanguage = (tx: Tx, userId: string, language: Language) =>
+export const updateOwnProfile = (
+  tx: Tx,
+  userId: string,
+  set: { preferredLanguage?: Language; fullName?: string; email?: string },
+) =>
   tx
     .update(users)
-    .set({ preferredLanguage: language, updatedAt: new Date() })
+    .set({ ...set, updatedAt: new Date() })
     .where(eq(users.id, userId));
 
 /** Also revokes every access token issued before now (`tokens_valid_after`, DB clock). */

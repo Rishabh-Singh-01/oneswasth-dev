@@ -53,7 +53,7 @@ try {
       }
       await platform.createClinic({ code: c.code, name: c.name });
     }
-    await platform.setSubscription({ clinicCode: c.code, status: c.subscription });
+    await platform.setSubscription({ clinicCode: c.code, status: c.subscription, force: true });
     for (const u of c.users) {
       try {
         await platform.createUser({

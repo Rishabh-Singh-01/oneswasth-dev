@@ -4,9 +4,11 @@ import {
   type MeResponse,
   type Role,
   sortRoles,
+  type UpdateMeRequest,
 } from "@oneswasth/shared";
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
+import { definedFields } from "../../lib/service-utils";
 import { AuthApiError, type AuthClient } from "../../lib/supabase-auth";
 import type { AuthSummary } from "../../plugins/auth";
 import { recordAudit } from "../audit";
@@ -15,20 +17,24 @@ import * as repo from "./account.repo";
 /** The user-level GoTrue calls the account routes need (publishable key; no admin calls). */
 export type AccountAuth = Pick<AuthClient, "updatePassword" | "logout">;
 
+/** Own fields just changed, which the auth context loaded earlier in the request does not have yet. */
+type OwnChanges = { preferredLanguage?: Language; fullName?: string; email?: string };
+
 /** `GET /v1/me`, built from what the auth pipeline already loaded. No further queries. */
 export function toMeResponse(
   auth: AuthSummary,
   roles: readonly Role[],
-  language: Language = auth.user.preferredLanguage,
+  changes: OwnChanges = {},
 ): MeResponse {
-  const { user, clinic } = auth;
+  const { clinic } = auth;
+  const user = { ...auth.user, ...definedFields(changes) };
   return {
     user: {
       id: user.id,
       fullName: user.fullName,
       mobileE164: user.mobileE164,
       ...(user.email ? { email: user.email } : {}),
-      preferredLanguage: language,
+      preferredLanguage: user.preferredLanguage,
       mustChangePassword: user.mustChangePassword,
     },
     roles: sortRoles(roles),
@@ -42,24 +48,42 @@ export function toMeResponse(
   };
 }
 
-export async function updateLanguage(
+/**
+ * Update the caller's own language, name and/or email. The audit row keeps the language value but
+ * only the *names* of the name and email fields that changed, never their values (user data).
+ */
+export async function updateMe(
   ctx: ClinicCtx,
   auth: AuthSummary,
-  language: Language,
+  body: UpdateMeRequest,
 ): Promise<MeResponse> {
-  if (language !== auth.user.preferredLanguage) {
+  // DOM-NAME-1: one fullName, whitespace collapsed (the schema has already trimmed it).
+  const next = definedFields({
+    ...body,
+    ...(body.fullName ? { fullName: body.fullName.replace(/\s+/g, " ") } : {}),
+  });
+  const changes = Object.fromEntries(
+    Object.entries(next).filter(([k, v]) => auth.user[k as keyof typeof auth.user] !== v),
+  ) as OwnChanges;
+  if (Object.keys(changes).length > 0) {
+    const personal = (["fullName", "email"] as const).filter((k) => k in changes);
     await withClinicTx(ctx, async (tx) => {
-      await repo.setPreferredLanguage(tx, auth.user.id, language);
+      await repo.updateOwnProfile(tx, auth.user.id, changes);
       await recordAudit(tx, ctx, {
         action: "user.updated",
         entityType: "user",
         entityId: auth.user.id,
-        before: { preferredLanguage: auth.user.preferredLanguage },
-        after: { preferredLanguage: language },
+        ...(changes.preferredLanguage
+          ? { before: { preferredLanguage: auth.user.preferredLanguage } }
+          : {}),
+        after: {
+          ...(changes.preferredLanguage ? { preferredLanguage: changes.preferredLanguage } : {}),
+          ...(personal.length ? { changedFields: personal } : {}),
+        },
       });
     });
   }
-  return toMeResponse(auth, ctx.roles, language);
+  return toMeResponse(auth, ctx.roles, changes);
 }
 
 /**

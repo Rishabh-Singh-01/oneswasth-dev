@@ -12,7 +12,7 @@ import { useApiSuite } from "./helpers/suite";
 import { coverageProblems, hasParams } from "./helpers/tenant-harness";
 import type { CollectedRoute } from "./helpers/test-app";
 
-type Users = "owner" | "other";
+type Users = "owner" | "other" | "reception";
 type Clinic = FixtureClinic<Users>;
 
 /**
@@ -31,7 +31,30 @@ const CROSS_TENANT_FIXTURES: Record<
   "POST /v1/clinic/date-exceptions/:exceptionId/cancel": () => ({
     params: { exceptionId: exceptionOfB },
   }),
+  "GET /v1/doctors/:doctorId": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "PATCH /v1/doctors/:doctorId": (b) => ({
+    params: { doctorId: doctorOf(b) },
+    body: { expectedVersion: 1, room: "Hijacked" },
+  }),
+  "PATCH /v1/doctors/:doctorId/schedule": (b) => ({
+    params: { doctorId: doctorOf(b) },
+    body: { expectedVersion: 1, blocks: [] },
+  }),
+  "GET /v1/doctors/:doctorId/deactivation-impact": (b) => ({
+    params: { doctorId: doctorOf(b) },
+  }),
+  "POST /v1/doctors/:doctorId/deactivate": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "POST /v1/doctors/:doctorId/reactivate": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "POST /v1/receptionists/:receptionistId/deactivate": (b) => ({
+    params: { receptionistId: b.users.reception.membershipIds[0] ?? "" },
+  }),
+  "POST /v1/receptionists/:receptionistId/reactivate": (b) => ({
+    params: { receptionistId: b.users.reception.membershipIds[0] ?? "" },
+  }),
 };
+
+/** The doctor id (= the doctor membership id) of a fixture clinic's doctor user. */
+const doctorOf = (c: Clinic): string => c.users.other.membershipIds[0] ?? "";
 
 /** Clinic B's date exception, seeded in `beforeAll`. */
 let exceptionOfB = "";
@@ -72,7 +95,11 @@ const suite = useApiSuite({
 const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
 
 beforeAll(async () => {
-  const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
+  const users = {
+    owner: { roles: ["owner" as const] },
+    other: { roles: ["doctor" as const] },
+    reception: { roles: ["receptionist" as const] },
+  };
   [a, b] = await Promise.all([suite.fx.seedClinic({ users }), suite.fx.seedClinic({ users })]);
   exceptionOfB = newId();
   await suite.fx
@@ -138,6 +165,16 @@ describe("another clinic's IDs", () => {
   it("the same call with the owner's own clinic ID succeeds (the 404 is about tenancy)", async () => {
     const own = a.users.owner.membershipIds[0] as string;
     expect((await get(`/v1/_test/memberships/${own}`, a.users.owner.token)).statusCode).toBe(200);
+  });
+
+  it("none of those calls changed clinic B's doctor or receptionist", async () => {
+    const rows = await suite.fx.admin`
+      select role, status from app.clinic_memberships
+      where clinic_id = ${b.id} and role in ('doctor', 'receptionist')`;
+    expect(rows.map((r) => r.status)).toEqual(["active", "active"]);
+    const [profile] = await suite.fx
+      .admin`select room, version from app.doctor_profiles where clinic_id = ${b.id}`;
+    expect(profile).toMatchObject({ room: null, version: 1 });
   });
 
   it("clinic B's date exception is untouched by A's attempt, and A can cancel its own", async () => {
