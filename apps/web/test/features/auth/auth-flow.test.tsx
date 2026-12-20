@@ -2,31 +2,19 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initI18n, setLanguage } from "../../../src/i18n";
-import { api } from "../../../src/lib/api/client";
 import { getSupabase } from "../../../src/lib/supabase";
+import { mockApi, noContent, problem } from "../../msw/http";
+import { server } from "../../msw/server";
 import { makeSupabase, me, renderApp, SESSION } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
   isSupabaseConfigured: () => true,
 }));
-vi.mock("../../../src/lib/api/client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../src/lib/api/client")>();
-  return { ...actual, api: { GET: vi.fn(), POST: vi.fn() } };
-});
 
-const GET = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>;
-const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
-const ok = (data: unknown) => ({ data, response: new Response() });
-const problem = (code: string, status: number) => ({
-  error: { type: "about:blank", title: code, status, code, requestId: "req-1" },
-  response: new Response(null, { status }),
-});
-const routeGet = (handlers: Record<string, () => unknown>) =>
-  GET.mockImplementation(async (path: string) => {
-    const h = handlers[path];
-    return h ? h() : ok({ message: "hello", env: "local", version: "v1" });
-  });
+/** Serve `GET /v1/me` for this test; `reply` may be a body, a function, or `problem(...)`. */
+const serveMe = (reply: Parameters<typeof mockApi.get<"/v1/me">>[1]) =>
+  server.use(mockApi.get("/v1/me", reply));
 
 let supa: ReturnType<typeof makeSupabase>;
 const useSupabase = (session: unknown) => {
@@ -38,8 +26,6 @@ beforeAll(async () => {
   await initI18n("en");
 });
 beforeEach(async () => {
-  GET.mockReset();
-  POST.mockReset();
   await setLanguage("en");
 });
 
@@ -53,14 +39,14 @@ describe("session gates", () => {
 
   it("shows the app for an active, ready user", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({})) });
+    serveMe(() => me({}));
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
   });
 
   it("forces the change-password screen, and nothing else is reachable", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({ mustChangePassword: true })) });
+    serveMe(() => me({ mustChangePassword: true }));
     const { router } = renderApp("/");
     expect(
       await screen.findByRole("heading", { name: "Change your password" }),
@@ -71,7 +57,7 @@ describe("session gates", () => {
 
   it("must-change wins over an inactive clinic (same order as the API)", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({ mustChangePassword: true, access: "inactive" })) });
+    serveMe(() => me({ mustChangePassword: true, access: "inactive" }));
     const { router } = renderApp("/inactive");
     await screen.findByRole("heading", { name: "Change your password" });
     expect(router.state.location.pathname).toBe("/change-password");
@@ -79,7 +65,7 @@ describe("session gates", () => {
 
   it("shows the inactive-clinic gate without nav, and no suspension reason", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({ access: "suspended" })) });
+    serveMe(() => me({ access: "suspended" }));
     const { router } = renderApp("/");
     expect(
       await screen.findByRole("heading", { name: "Clinic access is suspended" }),
@@ -92,7 +78,7 @@ describe("session gates", () => {
   it("'Check again' lets the user in once the clinic is active", async () => {
     useSupabase(SESSION);
     let access: "inactive" | "active" = "inactive";
-    routeGet({ "/v1/me": () => ok(me({ access })) });
+    serveMe(() => me({ access }));
     renderApp("/inactive");
     await screen.findByRole("heading", { name: "Clinic access is paused" });
     access = "active";
@@ -102,7 +88,7 @@ describe("session gates", () => {
 
   it("an active user cannot sit on /inactive or /change-password", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({})) });
+    serveMe(() => me({}));
     const { router } = renderApp("/inactive");
     await screen.findByRole("heading", { name: "Setup Summary" });
     expect(router.state.location.pathname).toBe("/setup");
@@ -110,7 +96,7 @@ describe("session gates", () => {
 
   it("shows a retry (not a sign-out) when /me fails on the server", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => problem("internal_error", 500) });
+    serveMe(() => problem("internal_error", 500));
     renderApp("/");
     expect(await screen.findByRole("alert")).toHaveTextContent(/something went wrong/i);
     expect(supa.fake.auth.signOut).not.toHaveBeenCalled();
@@ -118,7 +104,7 @@ describe("session gates", () => {
 
   it("shows a retry (not a sign-out) when /me answers service_unavailable (auth outage)", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => problem("service_unavailable", 503) });
+    serveMe(() => problem("service_unavailable", 503));
     renderApp("/");
     expect(await screen.findByRole("alert")).toHaveTextContent(/temporarily unavailable/i);
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
@@ -127,7 +113,7 @@ describe("session gates", () => {
 
   it("signs out with the expired notice when /me answers unauthorized", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => problem("unauthorized", 401) });
+    serveMe(() => problem("unauthorized", 401));
     const { router } = renderApp("/");
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(supa.fake.auth.signOut).toHaveBeenCalled();
@@ -138,7 +124,7 @@ describe("session gates", () => {
 
   it("a deactivated account is signed out with the deactivated notice", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => problem("account_deactivated", 403) });
+    serveMe(() => problem("account_deactivated", 403));
     const { router } = renderApp("/");
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(await screen.findByText(/has been deactivated/)).toBeInTheDocument();
@@ -196,7 +182,7 @@ describe("login", () => {
 
   it("redirects away when already signed in", async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({})) });
+    serveMe(() => me({}));
     const { router } = renderApp("/login");
     await screen.findByRole("heading", { name: "Setup Summary" });
     expect(router.state.location.pathname).toBe("/setup");
@@ -210,9 +196,20 @@ describe("login", () => {
 });
 
 describe("forced change-password", () => {
+  /** Serve `POST /v1/me/password`; every request body it receives is recorded in `received`. */
+  const received = vi.fn();
+  const servePassword = (reply: () => Response = noContent) =>
+    server.use(
+      mockApi.post("/v1/me/password", ({ body }) => {
+        received(body);
+        return reply();
+      }),
+    );
+  beforeEach(() => received.mockReset());
+
   const open = async () => {
     useSupabase(SESSION);
-    routeGet({ "/v1/me": () => ok(me({ mustChangePassword: true })) });
+    serveMe(() => me({ mustChangePassword: true }));
     const { router } = renderApp("/change-password");
     await screen.findByRole("heading", { name: "Change your password" });
     return router;
@@ -226,28 +223,31 @@ describe("forced change-password", () => {
 
   it("checks the confirmation locally and sends nothing", async () => {
     await open();
+    servePassword();
     await type("Temp12345", "Newpass123", "Newpass124");
     expect(await screen.findByText("The passwords do not match.")).toBeInTheDocument();
-    expect(POST).not.toHaveBeenCalled();
+    expect(received).not.toHaveBeenCalled();
   });
 
   it("rejects a weak or unchanged password locally", async () => {
     await open();
+    servePassword();
     await type("Temp12345", "short", "short");
     expect(
       await screen.findByText(/8 to 72 characters/, { selector: "p.text-error" }),
     ).toBeInTheDocument();
-    expect(POST).not.toHaveBeenCalled();
+    expect(received).not.toHaveBeenCalled();
   });
 
   it("sends the change, then opens the app once /me no longer says must-change", async () => {
     await open();
-    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
-    routeGet({ "/v1/me": () => ok(me({ mustChangePassword: false })) });
+    servePassword();
+    serveMe(() => me({ mustChangePassword: false }));
     await type("Temp12345", "Newpass123", "Newpass123");
     await waitFor(() =>
-      expect(POST).toHaveBeenCalledWith("/v1/me/password", {
-        body: { currentPassword: "Temp12345", newPassword: "Newpass123" },
+      expect(received).toHaveBeenCalledWith({
+        currentPassword: "Temp12345",
+        newPassword: "Newpass123",
       }),
     );
     expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
@@ -257,7 +257,7 @@ describe("forced change-password", () => {
 
   it("signs out with the expired notice when the session cannot be refreshed after the change", async () => {
     const router = await open();
-    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    servePassword();
     supa.fake.auth.refreshSession.mockResolvedValueOnce({
       data: { session: null },
       error: { message: "refresh_token_not_found" },
@@ -272,14 +272,14 @@ describe("forced change-password", () => {
 
   it("puts a wrong current password on its own field", async () => {
     await open();
-    POST.mockResolvedValue(problem("current_password_incorrect", 400));
+    servePassword(() => problem("current_password_incorrect", 400));
     await type("Wrong12345", "Newpass123", "Newpass123");
     expect(await screen.findByText("The current password is incorrect.")).toBeInTheDocument();
   });
 
   it("shows other problems (e.g. rate limit) as an alert", async () => {
     await open();
-    POST.mockResolvedValue(problem("rate_limited", 429));
+    servePassword(() => problem("rate_limited", 429));
     await type("Temp12345", "Newpass123", "Newpass123");
     expect(await screen.findByRole("alert")).toHaveTextContent(/too many requests/i);
   });

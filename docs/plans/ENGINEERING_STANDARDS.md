@@ -532,4 +532,15 @@ Code commit: `refactor(web): move auth and account code into features/ and enfor
 - ADR §8 "Pagination" bullet rewritten as cursor/keyset; offset pagination added to §15 with the reason. `API-LIST-1` now cites the real test.
 - The API cursor encode/decode helper is not built (no list endpoint yet); it is specified in `api-design.md` and `ADR §8` for P3.
 
-*(WP5 onwards: filled in during implementation)*
+### WP5 — MSW for web tests (done)
+
+- **Dependency:** `msw@3.0.12` as a devDependency of `apps/web` only (MIT, no install script). `corepack pnpm --filter … add` failed because this shell runs Node 22.14.0 and `jsdom@31.3.0` needs ≥ 22.22.2 under `engine-strict`; the project pins Node 24 (`.node-version`, `devEngines`). I added the line to `apps/web/package.json` by hand and ran `corepack pnpm install`, which worked; `engine-strict` was not turned off. **Local note:** this machine's default Node (Homebrew 22.14) is below the project's; CI uses Node 24. The lockfile also deduped two vitest peer variants (a side effect of the install).
+- **New files:** `test/msw/server.ts` (`setupServer()`), `test/msw/http.ts` (`mockApi.get/post/patch`, `problem(code, status)`, `noContent()`), `test/setup.ts` starts and resets the server. Handler path, request body and response body types come from the generated `paths`, so a contract change breaks the mock at typecheck. `vitest.config.ts` sets `VITE_API_URL=http://api.test` for the web project (Node cannot fetch a relative base URL).
+- **Findings that differ from the plan:**
+  1. msw 3 renamed the option: `onUnhandledRequest` → **`onUnhandledFrame`**. The standard says so.
+  2. `server.listen()` must run at the **top level** of `setup.ts`, not in `beforeAll`: `openapi-fetch` captures `globalThis.fetch` when its module is imported, before `beforeAll` runs, so a late `listen()` never intercepts. This is commented in `setup.ts`.
+- **Migrated:** `test/features/auth/auth-flow.test.tsx` now uses MSW (the `lib/supabase` fake stays). Its `me()` fixture is typed as the shared `MeResponse`. `shell.test.tsx` still uses `vi.mock` of the client and moves when next touched (as planned). Web tests: 85 passed, same count as before.
+- **Proof (plan check 5):** renaming a field in the `me()` fixture fails `typecheck` (`'full_name' does not exist … Did you mean 'fullName'?`); an unmocked request fails the test with MSW's "no matching request handler" error. Both reverted.
+- ADR §11 mention of MSW is left to WP7.
+
+*(WP6 onwards: filled in during implementation)*

@@ -1,3 +1,4 @@
+import type { MeResponse } from "@oneswasth/shared";
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
@@ -41,10 +42,10 @@ export const SESSION = { access_token: "tok", user: { id: "u1" } };
 
 export const me = (over: {
   mustChangePassword?: boolean;
-  access?: "active" | "inactive" | "suspended";
-  roles?: string[];
-  language?: "en" | "hi";
-}) => ({
+  access?: MeResponse["clinic"]["access"];
+  roles?: MeResponse["roles"];
+  language?: MeResponse["user"]["preferredLanguage"];
+}): MeResponse => ({
   user: {
     id: "00000000-0000-7000-8000-000000000001",
     fullName: "Priya Nair",
