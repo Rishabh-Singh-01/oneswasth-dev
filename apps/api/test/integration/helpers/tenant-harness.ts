@@ -18,16 +18,23 @@ export function coverageProblems(
   );
   const problems: string[] = [];
   for (const key of parameterised) {
-    if (!(key in fixtures) && !(key in exempt))
+    if (!(key in fixtures) && !(key in exempt)) {
       problems.push(`${key} has no cross-tenant fixture and no NO_TENANT_RESOURCE entry`);
+    }
   }
   for (const [key, reason] of Object.entries(exempt)) {
-    if (!reason.trim()) problems.push(`${key} is exempt without a reason`);
-    if (key in fixtures) problems.push(`${key} is both fixtured and exempt`);
+    if (!reason.trim()) {
+      problems.push(`${key} is exempt without a reason`);
+    }
+    if (key in fixtures) {
+      problems.push(`${key} is both fixtured and exempt`);
+    }
   }
   const known = new Set(parameterised);
   for (const key of [...Object.keys(fixtures), ...Object.keys(exempt)]) {
-    if (!known.has(key)) problems.push(`${key} is listed but is not a parameterised route`);
+    if (!known.has(key)) {
+      problems.push(`${key} is listed but is not a parameterised route`);
+    }
   }
   return problems;
 }

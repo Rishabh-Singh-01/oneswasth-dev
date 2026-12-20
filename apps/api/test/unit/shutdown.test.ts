@@ -31,7 +31,7 @@ describe("onShutdown", () => {
   });
 
   it("forces exit 1 when stop hangs", async () => {
-    onShutdown(log, () => new Promise(() => {}), 10_000);
+    onShutdown(log, () => new Promise(() => undefined), 10_000);
     process.emit("SIGTERM");
     await vi.advanceTimersByTimeAsync(9_999);
     expect(exit).not.toHaveBeenCalled();

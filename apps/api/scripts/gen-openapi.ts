@@ -13,16 +13,19 @@ const env = loadApiEnv({
   SUPABASE_PUBLISHABLE_KEY: "unused",
 });
 
-const sortKeys = (v: unknown): unknown =>
-  Array.isArray(v)
-    ? v.map(sortKeys)
-    : v && typeof v === "object"
-      ? Object.fromEntries(
-          Object.entries(v)
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([k, x]) => [k, sortKeys(x)]),
-        )
-      : v;
+const sortKeys = (v: unknown): unknown => {
+  if (Array.isArray(v)) {
+    return v.map(sortKeys);
+  }
+  if (!v || typeof v !== "object") {
+    return v;
+  }
+  return Object.fromEntries(
+    Object.entries(v)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, x]) => [k, sortKeys(x)]),
+  );
+};
 
 const app = await buildApp(env);
 await app.ready();

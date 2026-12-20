@@ -10,7 +10,9 @@ export function onShutdown(
   let started = false;
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
-      if (started) return;
+      if (started) {
+        return;
+      }
       started = true;
       log.info({ signal }, "shutting down");
       setTimeout(() => process.exit(1), forceAfterMs).unref();

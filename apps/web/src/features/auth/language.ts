@@ -1,11 +1,11 @@
 import type { Language } from "@oneswasth/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { i18n, setLanguage } from "../i18n";
-import { api, unwrap } from "../lib/api/client";
+import { i18n, setLanguage } from "../../i18n";
+import { api, unwrap } from "../../lib/api/client";
 import { useAuth } from "./auth-context";
 import { ME_KEY } from "./query-keys";
-import { useMe } from "./useMe";
+import { useMe } from "./use-me";
 
 /**
  * Changes the UI language. Signed in: save to the account first and switch only after the save
@@ -30,6 +30,8 @@ export function useChangeLanguage() {
 export function useLanguageSync(): void {
   const preferred = useMe().data?.user.preferredLanguage;
   useEffect(() => {
-    if (preferred && preferred !== i18n.language) void setLanguage(preferred);
+    if (preferred && preferred !== i18n.language) {
+      void setLanguage(preferred);
+    }
   }, [preferred]);
 }

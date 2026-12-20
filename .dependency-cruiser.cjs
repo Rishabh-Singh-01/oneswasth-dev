@@ -51,10 +51,10 @@ module.exports = {
     {
       name: "web-lib-is-leaf",
       comment:
-        "apps/web/src/lib/** is plumbing: it imports only lib/ and @oneswasth/shared, never auth, app, pages or components.",
+        "apps/web/src/lib/** is plumbing: it imports only lib/ and @oneswasth/shared, never features, app, pages or components.",
       severity: "error",
       from: { path: "^apps/web/src/lib/" },
-      to: { path: "^apps/web/src/(auth|app|pages|components)/" },
+      to: { path: "^apps/web/src/(features|app|pages|components)/" },
     },
     {
       name: "web-ui-primitives",
@@ -67,10 +67,48 @@ module.exports = {
     {
       name: "web-pages-are-leaves",
       comment:
-        "Only app/router.tsx imports pages/**. A page never imports another page; shared pieces live in components/ or auth/.",
+        "Only app/router.tsx imports pages/**. A page never imports another page; shared pieces live in features/ or components/.",
       severity: "error",
       from: { path: "^apps/web/src/", pathNot: "^apps/web/src/app/router\\.tsx$" },
       to: { path: "^apps/web/src/pages/" },
+    },
+    {
+      name: "web-feature-public-api",
+      comment:
+        "Code outside a feature imports only features/<x>/index.ts. Tests (apps/web/test) may unit-test internals.",
+      severity: "error",
+      from: { path: "^apps/web/src/", pathNot: "^apps/web/src/features/" },
+      to: {
+        path: "^apps/web/src/features/[^/]+/",
+        pathNot: "^apps/web/src/features/[^/]+/index\\.ts$",
+      },
+    },
+    {
+      name: "web-features-isolated",
+      comment:
+        "A feature imports another feature only through its index.ts, and only auth (cross-cutting) may be depended on. Revisit when a real need appears.",
+      severity: "error",
+      from: { path: "^apps/web/src/features/([^/]+)/" },
+      to: {
+        path: "^apps/web/src/features/(?!auth/)[^/]+/",
+        pathNot: "^apps/web/src/features/$1/",
+      },
+    },
+    {
+      name: "web-features-layering",
+      comment:
+        "Features import lib/, components/, components/ui/, shared and (auth's) index, never pages/ or app/.",
+      severity: "error",
+      from: { path: "^apps/web/src/features/" },
+      to: { path: "^apps/web/src/(pages|app)/" },
+    },
+    {
+      name: "web-components-generic",
+      comment:
+        "src/components/ (outside ui/) has no feature knowledge: it never imports features/.",
+      severity: "error",
+      from: { path: "^apps/web/src/components/", pathNot: "^apps/web/src/components/ui/" },
+      to: { path: "^apps/web/src/features/" },
     },
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
     {

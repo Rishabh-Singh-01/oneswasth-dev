@@ -30,9 +30,13 @@ export async function setTxContext(tx: Tx, ctx: TxContext): Promise<void> {
   const calls: SQL[] = [];
   for (const [key, name] of SETTINGS) {
     const value = ctx[key];
-    if (value) calls.push(sql`set_config(${name}, ${value}, true)`);
+    if (value) {
+      calls.push(sql`set_config(${name}, ${value}, true)`);
+    }
   }
-  if (calls.length === 0) return;
+  if (calls.length === 0) {
+    return;
+  }
   await tx.execute(sql`select ${sql.join(calls, sql`, `)}`);
 }
 

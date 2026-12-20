@@ -1,7 +1,7 @@
 import { languages } from "@oneswasth/shared/i18n";
 import { useTranslation } from "react-i18next";
-import { useChangeLanguage } from "../auth/language";
-import { Button } from "./ui/button";
+import { Button } from "../../../components/ui/button";
+import { useChangeLanguage } from "../../auth";
 
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation(["common", "profile"]);

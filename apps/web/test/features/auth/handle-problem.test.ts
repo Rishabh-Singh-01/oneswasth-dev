@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { routeProblem } from "../../src/auth/handle-problem";
-import { ApiError } from "../../src/lib/api/client";
+import { routeProblem } from "../../../src/features/auth/handle-problem";
+import { ApiError } from "../../../src/lib/api/client";
 
 const deps = () => ({ logout: vi.fn(), navigate: vi.fn(), refreshMe: vi.fn() });
 

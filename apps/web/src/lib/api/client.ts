@@ -10,10 +10,14 @@ export const api = createClient<paths>({ baseUrl: config.apiUrl });
 // and roles come from the membership, never from anything the browser sends.
 api.use({
   async onRequest({ request }) {
-    if (!isSupabaseConfigured()) return request;
+    if (!isSupabaseConfigured()) {
+      return request;
+    }
     const { data } = await getSupabase().auth.getSession();
     const token = data.session?.access_token;
-    if (token) request.headers.set("Authorization", `Bearer ${token}`);
+    if (token) {
+      request.headers.set("Authorization", `Bearer ${token}`);
+    }
     return request;
   },
 });
@@ -57,7 +61,9 @@ export async function unwrap<T>(
   result: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<T> {
   const res = await settle(result);
-  if (res.error !== undefined || res.data === undefined) throw toApiError(res);
+  if (res.error !== undefined || res.data === undefined) {
+    throw toApiError(res);
+  }
   return res.data;
 }
 
@@ -66,5 +72,7 @@ export async function expectNoContent(
   result: Promise<{ error?: unknown; response: Response }>,
 ): Promise<void> {
   const res = await settle(result);
-  if (res.error !== undefined || !res.response.ok) throw toApiError(res);
+  if (res.error !== undefined || !res.response.ok) {
+    throw toApiError(res);
+  }
 }

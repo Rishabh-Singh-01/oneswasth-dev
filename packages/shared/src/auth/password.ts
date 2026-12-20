@@ -1,11 +1,21 @@
 import { z } from "zod";
 
 /** UTF-8 byte length without TextEncoder (the shared package has no DOM or Node lib types). */
+const utf8Length = (codePoint: number): number => {
+  if (codePoint < 0x80) {
+    return 1;
+  }
+  if (codePoint < 0x800) {
+    return 2;
+  }
+  return codePoint < 0x10000 ? 3 : 4;
+};
+
 const utf8Bytes = (s: string): number => {
   let n = 0;
   for (const ch of s) {
     const cp = ch.codePointAt(0) ?? 0;
-    n += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    n += utf8Length(cp);
   }
   return n;
 };

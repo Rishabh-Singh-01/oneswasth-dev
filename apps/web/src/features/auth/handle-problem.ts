@@ -1,4 +1,4 @@
-import { ApiError } from "../lib/api/client";
+import { ApiError } from "../../lib/api/client";
 import type { LogoutReason } from "./logout";
 
 export type ProblemDeps = {
@@ -17,7 +17,9 @@ export function routeProblem(
   ctx: { isMeQuery?: boolean },
   deps: ProblemDeps,
 ): void {
-  if (!(error instanceof ApiError)) return;
+  if (!(error instanceof ApiError)) {
+    return;
+  }
   switch (error.code) {
     case "unauthorized":
       deps.logout("expired");
@@ -26,7 +28,9 @@ export function routeProblem(
       deps.logout("deactivated");
       return;
     case "forbidden":
-      if (ctx.isMeQuery) deps.logout("deactivated");
+      if (ctx.isMeQuery) {
+        deps.logout("deactivated");
+      }
       return;
     case "password_change_required":
       deps.refreshMe();

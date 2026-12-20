@@ -6,7 +6,9 @@ const REDACTED = "[redacted]";
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 const redact = (o: Fields | undefined): Fields | undefined => {
-  if (!o) return o;
+  if (!o) {
+    return o;
+  }
   return Object.fromEntries(
     Object.entries(o).map(([k, v]) => [
       k,
@@ -26,11 +28,12 @@ export function diffChanged(
   before: Fields | null | undefined,
   after: Fields | null | undefined,
 ): { before: Fields | null; after: Fields | null } {
-  if (!before || !after)
+  if (!before || !after) {
     return {
       before: redact(before ?? undefined) ?? null,
       after: redact(after ?? undefined) ?? null,
     };
+  }
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
     (k) => !same(before[k], after[k]),
   );

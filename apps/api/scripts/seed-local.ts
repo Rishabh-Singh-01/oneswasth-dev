@@ -48,7 +48,9 @@ try {
     try {
       await platform.showClinic({ clinicCode: c.code });
     } catch (e) {
-      if (!(e instanceof PlatformError && e.kind === "not_found")) throw e;
+      if (!(e instanceof PlatformError && e.kind === "not_found")) {
+        throw e;
+      }
       await platform.createClinic({ code: c.code, name: c.name });
     }
     await platform.setSubscription({ clinicCode: c.code, status: c.subscription });
@@ -63,7 +65,9 @@ try {
         });
         console.log(`created ${c.code}: ${u.mobile}  ${u.roles.join("+")}`);
       } catch (e) {
-        if (!(e instanceof PlatformError && e.reason === "mobile_registered")) throw e;
+        if (!(e instanceof PlatformError && e.reason === "mobile_registered")) {
+          throw e;
+        }
         console.log(`exists  ${c.code}: ${u.mobile}`);
       }
     }

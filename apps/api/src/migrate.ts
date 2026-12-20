@@ -6,7 +6,11 @@ import { loadMigrateEnv } from "./config/env";
 
 /** Railway pre-deploy / `pnpm db:migrate`. Runtime only: needs drizzle-orm, not drizzle-kit. */
 const env = loadMigrateEnv();
-const sql = postgres(env.DATABASE_URL_MIGRATE, { max: 1, prepare: false, onnotice: () => {} });
+const sql = postgres(env.DATABASE_URL_MIGRATE, {
+  max: 1,
+  prepare: false,
+  onnotice: () => undefined,
+});
 
 try {
   await migrate(drizzle(sql), {

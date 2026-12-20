@@ -28,7 +28,9 @@ const base = z.object({
     .string()
     .optional()
     .refine((v) => {
-      if (!v) return true;
+      if (!v) {
+        return true;
+      }
       try {
         new RegExp(v);
         return true;
@@ -56,6 +58,8 @@ const cliSchema = base.extend({
   SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().min(1),
 });
+/** `db:ping` needs only the API's DB URL, not the Supabase settings the other loaders require. */
+const apiDbSchema = z.object({ DATABASE_URL_API: dbUrl });
 const workerSchema = base.extend({ DATABASE_URL_WORKER: dbUrl });
 const migrateSchema = base.extend({ DATABASE_URL_MIGRATE: dbUrl });
 
@@ -83,6 +87,7 @@ export const loadApiEnv = (source: NodeJS.ProcessEnv = process.env) =>
   withVersion(parse(apiSchema, source));
 export const loadCliEnv = (source: NodeJS.ProcessEnv = process.env) =>
   withVersion(parse(cliSchema, source));
+export const loadApiDbEnv = (source: NodeJS.ProcessEnv = process.env) => parse(apiDbSchema, source);
 export const loadWorkerEnv = (source: NodeJS.ProcessEnv = process.env) =>
   withVersion(parse(workerSchema, source));
 export const loadMigrateEnv = (source: NodeJS.ProcessEnv = process.env) =>

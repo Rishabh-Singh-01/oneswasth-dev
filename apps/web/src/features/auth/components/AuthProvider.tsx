@@ -2,11 +2,11 @@ import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Outlet } from "react-router";
-import { getSupabase } from "../lib/supabase";
-import { AuthContext, type AuthState } from "./auth-context";
-import { isIdleExpired, startIdleMonitor } from "./idle-timeout";
-import { useLanguageSync } from "./language";
-import { logout } from "./session";
+import { getSupabase } from "../../../lib/supabase";
+import { AuthContext, type AuthState } from "../auth-context";
+import { isIdleExpired, startIdleMonitor } from "../idle-timeout";
+import { useLanguageSync } from "../language";
+import { logout } from "../session";
 
 /**
  * Tracks the Supabase session. The session proves who you are; everything else (roles, clinic,
@@ -21,7 +21,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     const { auth } = getSupabase();
     let active = true;
     const apply = (session: Session | null) => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       setState(session ? { status: "signedIn", session } : { status: "signedOut" });
     };
     void auth.getSession().then(({ data }) => {
@@ -34,7 +36,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     });
     // Only synchronous work in this callback (supabase-js can deadlock on awaited calls here).
     const { data } = auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") queryClient.clear();
+      if (event === "SIGNED_OUT") {
+        queryClient.clear();
+      }
       apply(session);
     });
     return () => {
@@ -45,7 +49,9 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
 
   const signedIn = state.status === "signedIn";
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn) {
+      return;
+    }
     return startIdleMonitor({ onExpired: () => void logout("expired") });
   }, [signedIn]);
 

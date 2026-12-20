@@ -1,16 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NewPassword } from "@oneswasth/shared";
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { logout } from "../auth/session";
-import { ApiError, api, errorKey, expectNoContent } from "../lib/api/client";
-import { getSupabase } from "../lib/supabase";
-import { PasswordField } from "./PasswordField";
-import { Alert } from "./ui/alert";
-import { Button } from "./ui/button";
+import { PasswordField } from "../../../components/PasswordField";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import { ApiError, errorKey } from "../../../lib/api/client";
+import { useChangePassword } from "../api";
 
 /** Form error code -> i18n key, so the messages are data, not nested ternaries. */
 const CURRENT_ERROR: Record<string, "errors:current_password_incorrect"> = {
@@ -28,10 +26,12 @@ const Form = z
     confirm: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (v.confirm !== v.newPassword)
+    if (v.confirm !== v.newPassword) {
       ctx.addIssue({ code: "custom", path: ["confirm"], message: "mismatch" });
-    if (v.currentPassword && v.currentPassword === v.newPassword)
+    }
+    if (v.currentPassword && v.currentPassword === v.newPassword) {
       ctx.addIssue({ code: "custom", path: ["newPassword"], message: "sameAsCurrent" });
+    }
   });
 type Form = z.infer<typeof Form>;
 
@@ -52,24 +52,11 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
     defaultValues: { currentPassword: "", newPassword: "", confirm: "" },
   });
 
-  const change = useMutation({
-    mutationFn: async ({ currentPassword, newPassword }: Form): Promise<boolean> => {
-      await expectNoContent(
-        api.POST("/v1/me/password", { body: { currentPassword, newPassword } }),
-      );
-      // The change revoked every access token issued before it, including this device's. Our
-      // refresh token survives, so trade it for a fresh access token before the next request.
-      try {
-        const { error } = await getSupabase().auth.refreshSession();
-        if (!error) return true;
-      } catch {
-        // treated like a refresh error below
-      }
-      void logout("expired"); // the password did change: the user signs in again with the new one
-      return false;
-    },
+  const change = useChangePassword({
     onSuccess: (refreshed) => {
-      if (refreshed) onDone();
+      if (refreshed) {
+        onDone();
+      }
     },
     onError: (e) => {
       const error = e instanceof ApiError ? e : new ApiError("internal_error", 0);

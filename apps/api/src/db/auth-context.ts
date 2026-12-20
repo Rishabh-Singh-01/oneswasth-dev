@@ -69,7 +69,9 @@ export async function loadAuthContext(userId: string): Promise<AuthContext | nul
   );
 
   const first = rows[0];
-  if (!first) return null;
+  if (!first) {
+    return null;
+  }
 
   const clinicIds = new Set(rows.flatMap((r) => (r.clinic?.id ? [r.clinic.id] : [])));
   if (clinicIds.size > 1) {

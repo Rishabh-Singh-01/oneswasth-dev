@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router";
-import { useMe } from "../../auth/useMe";
+import { useMe } from "../../features/auth";
 import { ComingSoon } from "./ComingSoon";
 import { navFor } from "./nav";
 
@@ -13,9 +13,13 @@ export function ShellRoute() {
   const { t } = useTranslation("nav");
   const { pathname } = useLocation();
   const me = useMe();
-  if (!me.data) return null;
+  if (!me.data) {
+    return null;
+  }
   const nav = navFor(me.data.roles);
   const item = nav.items.find((i) => i.path === pathname);
-  if (!item) return <Navigate to={nav.home} replace />;
+  if (!item) {
+    return <Navigate to={nav.home} replace />;
+  }
   return <ComingSoon title={t(`items.${item.label}`)} />;
 }

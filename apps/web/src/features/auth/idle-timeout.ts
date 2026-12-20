@@ -50,22 +50,32 @@ export function startIdleMonitor({
   let lastWrite = 0;
   const record = () => {
     const t = now();
-    if (t - lastWrite < WRITE_THROTTLE_MS) return;
+    if (t - lastWrite < WRITE_THROTTLE_MS) {
+      return;
+    }
     lastWrite = t;
     touchActivity(storage, t);
   };
   const check = () => {
-    if (isIdleExpired(storage, now(), limit)) onExpired();
+    if (isIdleExpired(storage, now(), limit)) {
+      onExpired();
+    }
   };
 
   // Upgrade case: a session exists but no activity was ever recorded. Start the clock now.
-  if (storage.getItem(ACTIVITY_KEY) === null) record();
+  if (storage.getItem(ACTIVITY_KEY) === null) {
+    record();
+  }
 
-  for (const e of ACTIVITY_EVENTS) target.addEventListener(e, record, { passive: true });
+  for (const e of ACTIVITY_EVENTS) {
+    target.addEventListener(e, record, { passive: true });
+  }
   target.addEventListener("focus", check);
   const timer = setInterval(check, CHECK_EVERY_MS);
   return () => {
-    for (const e of ACTIVITY_EVENTS) target.removeEventListener(e, record);
+    for (const e of ACTIVITY_EVENTS) {
+      target.removeEventListener(e, record);
+    }
     target.removeEventListener("focus", check);
     clearInterval(timer);
   };

@@ -46,6 +46,7 @@ export function createFixtures() {
   let n = 0;
   const authIds: string[] = [];
 
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — test fixture builder; linear setup steps
   async function seedClinic<K extends string>(opts: {
     subscription?: SubscriptionStatus;
     suspended?: boolean;
@@ -82,10 +83,14 @@ export function createFixtures() {
         token,
         membershipIds: rows.map((r) => r.id),
       };
-      if (spec.status === "deactivated") await platform.deactivateUser({ mobile });
+      if (spec.status === "deactivated") {
+        await platform.deactivateUser({ mobile });
+      }
     }
 
-    if (opts.suspended) await platform.suspend({ clinicCode: code, reason: "fixture" });
+    if (opts.suspended) {
+      await platform.suspend({ clinicCode: code, reason: "fixture" });
+    }
     return { id, code, users };
   }
 

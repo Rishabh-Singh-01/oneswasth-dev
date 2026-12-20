@@ -7,8 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bootstrapLocal } from "../../scripts/lib/local-db";
 import { URLS } from "./env";
 
-const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => {} });
-const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} }); // superuser: seeds + cleans
+const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => undefined });
+const admin = postgres(URLS.admin, { max: 1, onnotice: () => undefined }); // superuser: seeds + cleans
 
 type Ctx = { clinic?: string; user?: string };
 /** Run `fn` as app_api with transaction-local context, like withClinicTx does. */
@@ -282,8 +282,9 @@ describe("lockdown", () => {
     const rows = await admin`select relname, relrowsecurity, relforcerowsecurity from pg_class
       where relnamespace = 'app'::regnamespace and relname in ${admin([...tables])}`;
     expect(rows).toHaveLength(4);
-    for (const r of rows)
+    for (const r of rows) {
       expect([r.relname, r.relrowsecurity, r.relforcerowsecurity]).toEqual([r.relname, true, true]);
+    }
   });
 });
 
@@ -291,7 +292,7 @@ describe("idempotency", () => {
   it("bootstrap and migrate can run twice without error or drift", async () => {
     await bootstrapLocal(admin);
     await bootstrapLocal(admin);
-    const owner = postgres(URLS.owner, { max: 1, prepare: false, onnotice: () => {} });
+    const owner = postgres(URLS.owner, { max: 1, prepare: false, onnotice: () => undefined });
     try {
       for (let i = 0; i < 2; i++) {
         await migrate(drizzle(owner), {

@@ -66,16 +66,26 @@ export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
 export function navFor(roles: readonly Role[]): Nav {
   const has = (r: Role) => roles.includes(r);
   const wanted: [NavSection["key"], NavItem[]][] = [];
-  if (has("receptionist")) wanted.push(["reception", RECEPTION]);
-  if (has("doctor")) wanted.push(["doctor", DOCTOR]);
-  if (has("owner")) wanted.push(["clinicSetup", OWNER]);
+  if (has("receptionist")) {
+    wanted.push(["reception", RECEPTION]);
+  }
+  if (has("doctor")) {
+    wanted.push(["doctor", DOCTOR]);
+  }
+  if (has("owner")) {
+    wanted.push(["clinicSetup", OWNER]);
+  }
 
   const seen = new Set<string>();
   const sections: NavSection[] = [];
   for (const [key, items] of wanted) {
     const fresh = items.filter((i) => !seen.has(i.path));
-    for (const i of fresh) seen.add(i.path);
-    if (fresh.length) sections.push({ key, items: fresh });
+    for (const i of fresh) {
+      seen.add(i.path);
+    }
+    if (fresh.length) {
+      sections.push({ key, items: fresh });
+    }
   }
   const items = sections.flatMap((s) => s.items);
   const home = has("receptionist") || has("doctor") ? "/dashboard" : "/setup";

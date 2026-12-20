@@ -12,7 +12,9 @@ export const needsConfirmation = (t: Target, yes: boolean | undefined): boolean 
 type Ask = (prompt: string) => Promise<string>;
 
 const askTerminal: Ask = async (prompt) => {
-  if (!process.stdin.isTTY) return ""; // never block or guess in a pipe or CI
+  if (!process.stdin.isTTY) {
+    return ""; // never block or guess in a pipe or CI
+  }
   const rl = createInterface({ input: process.stdin, output: process.stderr });
   try {
     return await rl.question(prompt);
@@ -30,8 +32,12 @@ export async function confirmTarget(
   yes: boolean | undefined,
   ask: Ask = askTerminal,
 ): Promise<void> {
-  if (!needsConfirmation(t, yes)) return;
+  if (!needsConfirmation(t, yes)) {
+    return;
+  }
   process.stderr.write(`Target: ${describeTarget(t)}\n`);
   const answer = await ask(`Type "${t.APP_ENV}" to continue (or pass --yes): `);
-  if (answer.trim() !== t.APP_ENV) throw new Error("Aborted: target not confirmed");
+  if (answer.trim() !== t.APP_ENV) {
+    throw new Error("Aborted: target not confirmed");
+  }
 }

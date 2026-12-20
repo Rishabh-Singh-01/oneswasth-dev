@@ -9,5 +9,7 @@ export default defineConfig({
     include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
     css: false,
+    // An absolute base URL: Node cannot fetch a relative one, and MSW matches on it.
+    env: { VITE_API_URL: "http://api.test" },
   },
 });

@@ -13,7 +13,9 @@ const pick = (alphabet: string): string => alphabet.charAt(randomInt(alphabet.le
  */
 export function generateTempPassword(): string {
   const chars = [pick(LETTERS), pick(DIGITS)];
-  while (chars.length < LENGTH) chars.push(pick(LETTERS + DIGITS));
+  while (chars.length < LENGTH) {
+    chars.push(pick(LETTERS + DIGITS));
+  }
   for (let i = chars.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
     [chars[i], chars[j]] = [chars[j] as string, chars[i] as string];

@@ -72,14 +72,18 @@ export function createClinics({ auth, scope }: PlatformCtx) {
     const { id } = await clinicByCode(code);
     return withAdminTx(scope(id), async (tx, ctx) => {
       const clinic = await repo.lockClinic(tx, id);
-      if (!clinic) throw new PlatformError("not_found", `No clinic with code "${code}"`);
+      if (!clinic) {
+        throw new PlatformError("not_found", `No clinic with code "${code}"`);
+      }
       return fn(tx, ctx, clinic);
     });
   }
 
   const setSubscription = (input: { clinicCode: string; status: SubscriptionStatus }) =>
     changeClinic(input.clinicCode, async (tx, ctx, clinic) => {
-      if (clinic.subscriptionStatus === input.status) return { changed: false };
+      if (clinic.subscriptionStatus === input.status) {
+        return { changed: false };
+      }
       await repo.updateClinic(tx, clinic.id, { subscriptionStatus: input.status });
       await recordAudit(tx, ctx, {
         action: "clinic.subscription_changed",
@@ -94,8 +98,9 @@ export function createClinics({ auth, scope }: PlatformCtx) {
   const suspend = (input: { clinicCode: string; reason: string }) =>
     changeClinic(input.clinicCode, async (tx, ctx, clinic) => {
       const reason = parseInput(SuspensionReason, input.reason);
-      if (clinic.suspendedAt)
+      if (clinic.suspendedAt) {
         throw new PlatformError("conflict", `Clinic "${input.clinicCode}" is already suspended`);
+      }
       const now = new Date();
       await repo.updateClinic(tx, clinic.id, { suspendedAt: now, suspensionReason: reason });
       await recordAudit(tx, ctx, {
@@ -110,7 +115,9 @@ export function createClinics({ auth, scope }: PlatformCtx) {
 
   const reinstate = (input: { clinicCode: string }) =>
     changeClinic(input.clinicCode, async (tx, ctx, clinic) => {
-      if (!clinic.suspendedAt) return { changed: false };
+      if (!clinic.suspendedAt) {
+        return { changed: false };
+      }
       await repo.updateClinic(tx, clinic.id, { suspendedAt: null, suspensionReason: null });
       await recordAudit(tx, ctx, {
         action: "clinic.reinstated",
@@ -131,7 +138,9 @@ export function createClinics({ auth, scope }: PlatformCtx) {
       clinic: await repo.clinicById(tx, id),
       rows: await repo.clinicMembers(tx, id),
     }));
-    if (!clinic) throw new PlatformError("not_found", `No clinic with code "${input.clinicCode}"`);
+    if (!clinic) {
+      throw new PlatformError("not_found", `No clinic with code "${input.clinicCode}"`);
+    }
     const byUser = new Map<
       string,
       (typeof rows)[number] & { roles: { role: Role; status: string }[] }
@@ -147,7 +156,11 @@ export function createClinics({ auth, scope }: PlatformCtx) {
     }));
     // The app has no FK to auth.users (by design); flag drift here instead.
     const missingAuth: string[] = [];
-    for (const m of members) if (!(await auth.getUser(m.userId))) missingAuth.push(m.userId);
+    for (const m of members) {
+      if (!(await auth.getUser(m.userId))) {
+        missingAuth.push(m.userId);
+      }
+    }
     return { clinic, members, missingAuth };
   }
 

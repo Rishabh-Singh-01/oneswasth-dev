@@ -9,8 +9,11 @@ const FORBIDDEN = /set_config|lookup_clinic_code|lookup_mobile/;
 function* sources(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sources(path);
-    else if (/\.(ts|tsx|sql)$/.test(entry.name)) yield path;
+    if (entry.isDirectory()) {
+      yield* sources(path);
+    } else if (/\.(ts|tsx|sql)$/.test(entry.name)) {
+      yield path;
+    }
   }
 }
 

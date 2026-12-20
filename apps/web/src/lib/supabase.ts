@@ -13,7 +13,9 @@ export const isSupabaseConfigured = (): boolean => config.supabase.isConfigured;
  * pages and tests that never sign in do not need the Supabase settings.
  */
 export function getSupabase(): SupabaseClient {
-  if (client) return client;
+  if (client) {
+    return client;
+  }
   const { url, publishableKey: key } = config.supabase;
   if (!url || !key) {
     throw new Error("VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY must be set");

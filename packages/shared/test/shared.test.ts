@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { newId, PaginationQuery, ProblemCode, paginated, Uuid } from "../src";
+import { CursorQuery, cursorPage, newId, ProblemCode, Uuid } from "../src";
 import { namespaces, resources } from "../src/i18n";
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
@@ -22,19 +22,29 @@ describe("i18n", () => {
   });
 });
 
-describe("pagination", () => {
-  it("applies defaults", () => {
-    expect(PaginationQuery.parse({})).toEqual({ page: 1, pageSize: 20 });
+describe("cursor pagination", () => {
+  it("applies the default limit and no cursor", () => {
+    expect(CursorQuery.parse({})).toEqual({ limit: 50 });
   });
-  it("coerces strings and enforces limits", () => {
-    expect(PaginationQuery.parse({ page: "3", pageSize: "50" })).toEqual({ page: 3, pageSize: 50 });
-    expect(PaginationQuery.safeParse({ page: 0 }).success).toBe(false);
-    expect(PaginationQuery.safeParse({ pageSize: 101 }).success).toBe(false);
-    expect(PaginationQuery.safeParse({ pageSize: 0 }).success).toBe(false);
+  it("coerces the limit from a query string and keeps the cursor", () => {
+    expect(CursorQuery.parse({ cursor: "abc", limit: "25" })).toEqual({ cursor: "abc", limit: 25 });
   });
-  it("paginated wraps items", () => {
-    const s = paginated(z.string());
-    expect(s.parse({ items: ["a"], page: 1, pageSize: 20, total: 1 }).items).toEqual(["a"]);
+  it("accepts the limit bounds and rejects values outside them", () => {
+    expect(CursorQuery.safeParse({ limit: 1 }).success).toBe(true);
+    expect(CursorQuery.safeParse({ limit: 100 }).success).toBe(true);
+    expect(CursorQuery.safeParse({ limit: 0 }).success).toBe(false);
+    expect(CursorQuery.safeParse({ limit: 101 }).success).toBe(false);
+    expect(CursorQuery.safeParse({ limit: 1.5 }).success).toBe(false);
+  });
+  it("rejects a cursor longer than 512 characters", () => {
+    expect(CursorQuery.safeParse({ cursor: "a".repeat(512) }).success).toBe(true);
+    expect(CursorQuery.safeParse({ cursor: "a".repeat(513) }).success).toBe(false);
+  });
+  it("cursorPage wraps items and omits nextCursor on the last page", () => {
+    const page = cursorPage(z.string());
+    expect(page.parse({ items: ["a"] })).toEqual({ items: ["a"] });
+    expect(page.parse({ items: ["a"], nextCursor: "next" }).nextCursor).toBe("next");
+    expect(page.safeParse({ items: [1] }).success).toBe(false);
   });
 });
 

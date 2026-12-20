@@ -47,6 +47,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
    * password and `must_change_password = false`. Otherwise a temp password is generated and the
    * user must change it at first login.
    */
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — sequential validation and create steps for one use case; a later WP may split it
   async function createUser(input: {
     clinicCode: string;
     fullName: string;
@@ -64,12 +65,16 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
 
     const clinic = await clinicByCode(input.clinicCode);
     const existing = await withAdminLookupTx({ mobile }, (tx) => repo.userByMobile(tx, mobile));
-    if (existing) throw mobileRegistered(mobile);
+    if (existing) {
+      throw mobileRegistered(mobile);
+    }
     if (roles.includes("receptionist")) {
       const taken = await withAdminTx(scope(clinic.id), (tx) =>
         repo.activeReceptionist(tx, clinic.id),
       );
-      if (taken) throw receptionistTaken(clinic.code);
+      if (taken) {
+        throw receptionistTaken(clinic.code);
+      }
     }
 
     const password = input.initialPassword ?? newPassword();
@@ -128,10 +133,13 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
   async function addRole(input: { mobile: string; role: Role }): Promise<{ changed: boolean }> {
     const r = await resolveUser(input.mobile);
     const clinic = needClinic(r);
-    if (r.user.status === "deactivated")
+    if (r.user.status === "deactivated") {
       throw new PlatformError("conflict", `User ${r.mobile} is deactivated`);
+    }
     const active = r.memberships.filter((m) => m.status === "active").map((m) => m.role);
-    if (active.includes(input.role)) return { changed: false };
+    if (active.includes(input.role)) {
+      return { changed: false };
+    }
     const next = [...active, input.role];
     if (!isAllowedRoleSet(next)) {
       throw new PlatformError("invalid", `Role set [${next.join(", ")}] is not allowed`);
@@ -139,12 +147,13 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
     const previous = r.memberships.some((m) => m.role === input.role); // a deactivated row exists
     try {
       await withAdminTx(scope(clinic.id), async (tx, ctx) => {
-        if (previous)
+        if (previous) {
           await repo.setMembershipsStatus(tx, clinic.id, r.user.id, "active", input.role);
-        else
+        } else {
           await repo.insertMemberships(tx, [
             { id: newId(), clinicId: clinic.id, userId: r.user.id, role: input.role },
           ]);
+        }
         await recordAudit(tx, ctx, {
           action: "user.role_added",
           entityType: "user",
@@ -170,8 +179,9 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
   async function resetPassword(input: { mobile: string }): Promise<{ tempPassword: string }> {
     const r = await resolveUser(input.mobile);
     const clinic = needClinic(r);
-    if (r.user.status === "deactivated")
+    if (r.user.status === "deactivated") {
       throw new PlatformError("conflict", `User ${r.mobile} is deactivated`);
+    }
     const password = newPassword();
     await withAdminTx(scope(clinic.id, r.user.id), async (tx, ctx) => {
       await repo.updateUser(tx, r.user.id, { mustChangePassword: true });

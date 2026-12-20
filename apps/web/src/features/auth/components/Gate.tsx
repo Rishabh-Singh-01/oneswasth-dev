@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet } from "react-router";
-import { FullPageSpinner } from "../components/FullPageSpinner";
-import { Alert } from "../components/ui/alert";
-import { Button } from "../components/ui/button";
-import { ApiError, errorKey } from "../lib/api/client";
-import { useAuth } from "./auth-context";
-import { currentLogoutPath } from "./logout";
-import { useMe } from "./useMe";
+import { FullPageSpinner } from "../../../components/FullPageSpinner";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import { ApiError, errorKey } from "../../../lib/api/client";
+import { useAuth } from "../auth-context";
+import { currentLogoutPath } from "../logout";
+import { useMe } from "../use-me";
 
 export type GateKind = "ok" | "change-password" | "inactive";
 
@@ -23,17 +23,29 @@ type Resolved =
 function useGate(): Resolved {
   const auth = useAuth();
   const me = useMe();
-  if (auth.status === "loading") return { kind: "loading" };
-  if (auth.status === "signedOut") return { kind: "login" };
-  if (me.isPending) return { kind: "loading" };
+  if (auth.status === "loading") {
+    return { kind: "loading" };
+  }
+  if (auth.status === "signedOut") {
+    return { kind: "login" };
+  }
+  if (me.isPending) {
+    return { kind: "loading" };
+  }
   if (me.isError) {
     // 401/403 are handled globally (we are signing out); stay on the spinner meanwhile.
     const e = me.error;
-    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return { kind: "loading" };
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+      return { kind: "loading" };
+    }
     return { kind: "error", error: e, retry: () => void me.refetch() };
   }
-  if (me.data.user.mustChangePassword) return { kind: "change-password" };
-  if (me.data.clinic.access !== "active") return { kind: "inactive" };
+  if (me.data.user.mustChangePassword) {
+    return { kind: "change-password" };
+  }
+  if (me.data.clinic.access !== "active") {
+    return { kind: "inactive" };
+  }
   return { kind: "ok" };
 }
 
@@ -48,7 +60,9 @@ const PATH: Record<"login" | GateKind, string> = {
 export function Gate({ allow }: { allow: GateKind }) {
   const { t } = useTranslation(["common", "errors"]);
   const gate = useGate();
-  if (gate.kind === "loading") return <FullPageSpinner />;
+  if (gate.kind === "loading") {
+    return <FullPageSpinner />;
+  }
   if (gate.kind === "error") {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-gutter-lg p-page-margin">
@@ -65,6 +79,8 @@ export function Gate({ allow }: { allow: GateKind }) {
       </main>
     );
   }
-  if (gate.kind === allow) return <Outlet />;
+  if (gate.kind === allow) {
+    return <Outlet />;
+  }
   return <Navigate to={gate.kind === "login" ? currentLogoutPath() : PATH[gate.kind]} replace />;
 }

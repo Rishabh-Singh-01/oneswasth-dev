@@ -18,7 +18,9 @@ type Opts = {
   tokensValidAfter?: Date | null;
 };
 const authFor = (o: Opts): AuthContext | null => {
-  if (o.unknownUser) return null;
+  if (o.unknownUser) {
+    return null;
+  }
   const c = o.clinic ?? "active";
   return {
     user: {
@@ -51,8 +53,12 @@ let current: Opts = {};
 let issuedAt = Math.floor(Date.now() / 1000);
 const loadAuth = vi.fn(async () => authFor(current));
 const verify = vi.fn(async (t: string) => {
-  if (t === "outage") throw new VerifierUnavailableError(new Error("jwks down"));
-  if (t !== "good") throw new InvalidTokenError("bad token");
+  if (t === "outage") {
+    throw new VerifierUnavailableError(new Error("jwks down"));
+  }
+  if (t !== "good") {
+    throw new InvalidTokenError("bad token");
+  }
   return { userId: USER, issuedAt };
 });
 
