@@ -121,11 +121,28 @@ describe("role navigation", () => {
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 
-  it("Sign out ends the session and returns to login", async () => {
+  it("the rail has no sign-out or language controls; the user block links to Profile", async () => {
     signIn({ roles: ["receptionist"] });
-    const { router } = renderApp("/");
+    renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    await userEvent.click(screen.getAllByRole("button", { name: "Sign out" })[0] as HTMLElement);
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "हिन्दी" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Priya Nair/ })).toHaveAttribute("href", "/profile");
+  });
+
+  it("a doctor's rail ends with Profile / Account", async () => {
+    signIn({ roles: ["doctor"] });
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Dashboard" });
+    const links = within(rail()).getAllByRole("link").map(label);
+    expect(links.at(-1)).toBe("Profile / Account");
+  });
+
+  it("Sign out (on Profile) ends the session and returns to login", async () => {
+    signIn({ roles: ["receptionist"] });
+    const { router } = renderApp("/profile");
+    await screen.findByRole("heading", { name: "Profile / Account" });
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(supa.fake.auth.signOut).toHaveBeenCalled();
   });
@@ -141,10 +158,10 @@ describe("language", () => {
 
   it("the switcher saves to the account, then switches", async () => {
     signIn({ roles: ["receptionist"] });
-    renderApp("/");
-    await screen.findByRole("heading", { name: "Dashboard" });
+    renderApp("/profile");
+    await screen.findByRole("heading", { name: "Profile / Account" });
     PATCH.mockResolvedValue(ok(me({ roles: ["receptionist"], language: "hi" })));
-    await userEvent.click(screen.getAllByRole("button", { name: "हिन्दी" })[0] as HTMLElement);
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledWith("/v1/me", { body: { preferredLanguage: "hi" } });
     expect(localStorage.getItem("oneswasth.lang")).toBe("hi");
@@ -152,16 +169,16 @@ describe("language", () => {
 
   it("a failed save leaves the language unchanged and says so", async () => {
     signIn({ roles: ["receptionist"] });
-    renderApp("/");
-    await screen.findByRole("heading", { name: "Dashboard" });
+    renderApp("/profile");
+    await screen.findByRole("heading", { name: "Profile / Account" });
     PATCH.mockResolvedValue(problem("internal_error", 500));
-    await userEvent.click(screen.getAllByRole("button", { name: "हिन्दी" })[0] as HTMLElement);
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     expect(
       await screen.findByText("Could not save your language. Please try again."),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
     expect(localStorage.getItem("oneswasth.lang")).toBe("en");
-    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile / Account" })).toBeInTheDocument();
   });
 });
 
@@ -169,19 +186,19 @@ describe("profile", () => {
   it("shows the user's details, formatted, and no edit controls", async () => {
     signIn({ roles: ["owner", "doctor"] });
     renderApp("/profile");
-    expect(await screen.findByRole("heading", { name: "Profile & Account" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Profile / Account" })).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByText("Priya Nair")).toBeInTheDocument();
     expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByText("Arogya Clinic")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
   });
 
-  it("changes language from the select through PATCH", async () => {
+  it("changes language from the toggle through PATCH", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile & Account" });
+    await screen.findByRole("heading", { name: "Profile / Account" });
     PATCH.mockResolvedValue(ok(me({ roles: ["doctor"], language: "hi" })));
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Language" }), "hi");
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledTimes(1);
   });
@@ -189,10 +206,11 @@ describe("profile", () => {
   it("changes the password in place and confirms it", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile & Account" });
+    await screen.findByRole("heading", { name: "Profile / Account" });
     const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
     POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
-    await userEvent.type(screen.getByLabelText("Current password"), "Old12345pw");
+    await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+    await userEvent.type(await screen.findByLabelText("Current password"), "Old12345pw");
     await userEvent.type(screen.getByLabelText("New password"), "Newpass123");
     await userEvent.type(screen.getByLabelText("Confirm new password"), "Newpass123");
     await userEvent.click(screen.getByRole("button", { name: "Change password" }));
@@ -225,7 +243,8 @@ describe("idle sign-out in the app", () => {
     const { router } = renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
     expect(router.state.location.pathname).toBe("/dashboard");
-    await userEvent.click(screen.getAllByRole("button", { name: "Sign out" })[0] as HTMLElement);
+    await userEvent.click(screen.getByRole("link", { name: /Priya Nair/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(localStorage.getItem("oneswasth.lastActivity")).toBeNull();
     expect(localStorage.getItem("oneswasth.lang")).toBe("en");

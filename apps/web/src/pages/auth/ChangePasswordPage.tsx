@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { AuthCard } from "../../components/AuthCard";
+import { AuthBrandPanel } from "../../components/AuthBrandPanel";
+import { AuthSplitLayout } from "../../components/layout/AuthSplitLayout";
 import { Button } from "../../components/ui/button";
 import { ChangePasswordForm, LanguageSwitcher } from "../../features/account";
 import { logout, ME_KEY } from "../../features/auth";
@@ -12,10 +13,23 @@ export function ChangePasswordPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   return (
-    <AuthCard
+    <AuthSplitLayout
+      brand={<AuthBrandPanel variant="login" />}
+      topBar={
+        <>
+          <span className="font-label text-label-sm text-on-surface-variant">
+            {t("changePassword.topLabel")}
+          </span>
+          <div className="flex items-start gap-gutter-md">
+            <LanguageSwitcher />
+            <Button variant="ghost" onClick={() => void logout()}>
+              {t("changePassword.signOut")}
+            </Button>
+          </div>
+        </>
+      }
       title={t("changePassword.title")}
       subtitle={t("changePassword.forcedIntro")}
-      toolbar={<LanguageSwitcher />}
     >
       <ChangePasswordForm
         forced
@@ -26,9 +40,6 @@ export function ChangePasswordPage() {
             .then(() => navigate("/", { replace: true }));
         }}
       />
-      <Button variant="ghost" onClick={() => void logout()}>
-        {t("changePassword.signOut")}
-      </Button>
-    </AuthCard>
+    </AuthSplitLayout>
   );
 }

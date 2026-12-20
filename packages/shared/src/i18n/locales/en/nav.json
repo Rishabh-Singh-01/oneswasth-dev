@@ -26,7 +26,8 @@
     "hours": "Operating Hours & Holidays",
     "contact": "Contact & Communication",
     "manageDoctors": "Manage Doctors",
-    "manageReceptionists": "Manage Receptionists"
+    "manageReceptionists": "Manage Receptionists",
+    "profile": "Profile / Account"
   },
   "roles": {
     "owner": "Clinic Owner",
@@ -34,8 +35,6 @@
     "doctor": "Doctor",
     "ownerDoctor": "Doctor & Clinic Owner"
   },
-  "profile": "Profile",
-  "signOut": "Sign out",
   "comingSoon": {
     "title": "Coming soon",
     "body": "Available in a later release."

@@ -284,3 +284,48 @@ describe("forced change-password", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/too many requests/i);
   });
 });
+
+describe("auth screens (v2 split layout)", () => {
+  it("login: brand panel, language toggle, +91 prefix, no activation link", async () => {
+    useSupabase(null);
+    renderApp("/login");
+    expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /Digitise the friction/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "हिन्दी" })).toBeInTheDocument();
+    expect(screen.getByText("+91")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /activat/i })).toBeNull();
+  });
+
+  it("login: 'Forgot password?' toggles the help text", async () => {
+    useSupabase(null);
+    renderApp("/login");
+    const toggle = await screen.findByRole("button", { name: "Forgot password?" });
+    expect(screen.queryByText(/Ask your clinic administrator/)).toBeNull();
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/Ask your clinic administrator/)).toBeInTheDocument();
+  });
+
+  it("login: a notice banner has a title and a body", async () => {
+    useSupabase(null);
+    renderApp("/login?reason=expired");
+    expect(await screen.findByText("Session expired")).toBeInTheDocument();
+    expect(screen.getByText("Your session expired. Please sign in again.")).toBeInTheDocument();
+  });
+
+  it("inactive: user chip, contact-support toggle and signed-in footer (no reference code)", async () => {
+    useSupabase(SESSION);
+    serveMe(() => me({ access: "inactive" }));
+    renderApp("/inactive");
+    await screen.findByRole("heading", { level: 1, name: "Clinic access is paused" });
+    expect(screen.getByText("Account active")).toBeInTheDocument();
+    expect(screen.getByText(/Signed in as .* · Arogya Clinic/)).toBeInTheDocument();
+    expect(screen.queryByText(/REF:/)).toBeNull();
+    const contact = screen.getByRole("button", { name: "Contact OneSwasth support" });
+    expect(screen.queryByRole("region", { name: "Support details" })).toBeNull();
+    await userEvent.click(contact);
+    expect(screen.getByRole("region", { name: "Support details" })).toBeInTheDocument();
+  });
+});

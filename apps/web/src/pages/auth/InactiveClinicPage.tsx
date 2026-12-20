@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Logo } from "../../components/Logo";
+import { AuthBrandPanel } from "../../components/AuthBrandPanel";
+import { AuthSplitLayout } from "../../components/layout/AuthSplitLayout";
+import { Avatar } from "../../components/ui/avatar";
+import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
 import { config } from "../../config";
@@ -12,54 +16,72 @@ const { email: supportEmail, phone: supportPhone } = config.support;
 export function InactiveClinicPage() {
   const { t } = useTranslation("auth");
   const me = useMe();
+  const [showSupport, setShowSupport] = useState(false);
   const clinic = me.data?.clinic;
-  const suspended = clinic?.access === "suspended";
-  const kind = suspended ? "Suspended" : "Inactive";
+  const userName = me.data?.user.fullName ?? "";
+  const kind = clinic?.access === "suspended" ? "Suspended" : "Inactive";
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <header className="flex items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface-container-lowest px-gutter-xl py-gutter-lg">
-        <Logo />
-        <div className="flex items-center gap-gutter-md">
-          <LanguageSwitcher />
-          <Button variant="secondary" leadingIcon="logout" onClick={() => void logout()}>
-            {t("inactive.signOut")}
-          </Button>
-        </div>
-      </header>
-      <main className="flex flex-1 items-center justify-center p-gutter-xl">
-        <section
-          aria-labelledby="inactive-heading"
-          className="flex w-full max-w-lg flex-col gap-gutter-xl rounded-lg border border-outline-variant bg-surface-container-lowest p-section"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
-            <div>
-              <p className="text-label-sm text-on-surface-variant">{t("inactive.clinicLabel")}</p>
-              <p className="text-title-md">{clinic?.name}</p>
+    <AuthSplitLayout
+      brand={<AuthBrandPanel variant="inactive" />}
+      topBar={
+        <>
+          <div className="flex items-center gap-gutter-sm">
+            <Avatar name={userName} />
+            <div className="min-w-0">
+              <p className="truncate font-title text-title-md">{userName}</p>
+              <p className="flex items-center gap-gutter-xs text-body-sm text-on-surface-variant">
+                <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+                {t("inactive.accountActive")}
+              </p>
             </div>
-            <span className="inline-flex items-center gap-gutter-xs rounded-full bg-warning-container px-gutter-md py-gutter-xs text-label-sm text-on-warning-container">
-              <Icon name="pause_circle" className="text-[16px]" />
-              {t(`inactive.status${kind}`)}
-            </span>
           </div>
-          <div className="flex flex-col gap-gutter-md">
-            <h1 id="inactive-heading" className="font-headline text-headline-lg">
-              {t(`inactive.title${kind}`)}
-            </h1>
-            <p className="text-body-md text-on-surface-variant">
-              {t(`inactive.explain${kind}`, { clinic: clinic?.name })}
-            </p>
+          <div className="flex items-start gap-gutter-md">
+            <LanguageSwitcher />
+            <Button variant="secondary" leadingIcon="logout" onClick={() => void logout()}>
+              {t("inactive.signOut")}
+            </Button>
           </div>
-          <div className="flex flex-col gap-gutter-md rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
-            <p className="flex items-start gap-gutter-md text-body-sm">
-              <Icon name="verified_user" className="text-primary" />
-              {t("inactive.dataPreserved")}
-            </p>
-            <p className="flex items-start gap-gutter-md text-body-sm">
-              <Icon name="sync" className="text-primary" />
-              {t(`inactive.accessReturns${kind}`)}
-            </p>
+        </>
+      }
+      aboveTitle={
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low/50 px-gutter-lg py-gutter-md">
+          <div className="min-w-0">
+            <p className="text-label-sm text-on-surface-variant">{t("inactive.clinicLabel")}</p>
+            <p className="truncate font-title text-title-md">{clinic?.name}</p>
           </div>
-          <div className="flex flex-col gap-gutter-md">
+          <Badge variant="warning" icon="pause_circle">
+            {t(`inactive.status${kind}`)}
+          </Badge>
+        </div>
+      }
+      title={t(`inactive.title${kind}`)}
+      subtitle={t(`inactive.explain${kind}`, { clinic: clinic?.name })}
+      footer={t("inactive.signedInAs", { name: userName, clinic: clinic?.name })}
+    >
+      <div className="flex flex-col gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low px-gutter-lg py-gutter-md">
+        <p className="flex items-start gap-gutter-md text-body-sm">
+          <Icon name="verified_user" className="text-primary" />
+          {t("inactive.dataPreserved")}
+        </p>
+        <p className="flex items-start gap-gutter-md text-body-sm">
+          <Icon name="sync" className="text-primary" />
+          {t(`inactive.accessReturns${kind}`)}
+        </p>
+      </div>
+      <div className="flex flex-col gap-gutter-md">
+        <Button
+          size="lg"
+          leadingIcon="support_agent"
+          aria-expanded={showSupport}
+          onClick={() => setShowSupport((v) => !v)}
+        >
+          {t("inactive.contactSupport")}
+        </Button>
+        {showSupport ? (
+          <section
+            aria-label={t("inactive.supportDetails")}
+            className="flex flex-col gap-gutter-sm rounded-lg border border-outline-variant px-gutter-lg py-gutter-md"
+          >
             <p className="text-body-sm text-on-surface-variant">{t("inactive.supportPrompt")}</p>
             {supportEmail ? (
               <a
@@ -77,22 +99,18 @@ export function InactiveClinicPage() {
                 {t("inactive.supportPhone", { value: supportPhone })}
               </a>
             ) : null}
-            <Button
-              variant="secondary"
-              leadingIcon="refresh"
-              disabled={me.isFetching}
-              onClick={() => void me.refetch()}
-            >
-              {me.isFetching ? t("inactive.checking") : t("inactive.checkAgain")}
-            </Button>
-            {clinic ? (
-              <p className="font-mono text-mono-sm text-on-surface-variant">
-                {t("inactive.ref", { code: clinic.code })}
-              </p>
-            ) : null}
-          </div>
-        </section>
-      </main>
-    </div>
+          </section>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="lg"
+          leadingIcon="refresh"
+          disabled={me.isFetching}
+          onClick={() => void me.refetch()}
+        >
+          {me.isFetching ? t("inactive.checking") : t("inactive.checkAgain")}
+        </Button>
+      </div>
+    </AuthSplitLayout>
   );
 }

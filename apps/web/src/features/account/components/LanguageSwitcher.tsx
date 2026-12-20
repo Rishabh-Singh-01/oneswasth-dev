@@ -1,33 +1,27 @@
 import { languages } from "@oneswasth/shared/i18n";
 import { useTranslation } from "react-i18next";
-import { Button } from "../../../components/ui/button";
+import { SegmentedControl } from "../../../components/ui/segmented-control";
 import { useChangeLanguage } from "../../auth";
 
+/** The language toggle. A failed save leaves the language unchanged and says so (never shown as saved). */
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation(["common", "profile"]);
   const change = useChangeLanguage();
+  const current = languages.find((l) => l === i18n.language) ?? languages[0];
   return (
-    <fieldset className="m-0 flex flex-col gap-gutter-xs border-0 p-0">
-      <legend className="sr-only">{t("common:language.label")}</legend>
-      <div className="flex items-center gap-gutter-sm">
-        {languages.map((lng) => (
-          <Button
-            key={lng}
-            size="sm"
-            variant={i18n.language === lng ? "primary" : "secondary"}
-            aria-pressed={i18n.language === lng}
-            disabled={change.isPending}
-            onClick={() => change.mutate(lng)}
-          >
-            {t(`common:language.${lng}`)}
-          </Button>
-        ))}
-      </div>
+    <div className="flex flex-col items-end gap-gutter-xs">
+      <SegmentedControl
+        label={t("common:language.label")}
+        value={current}
+        options={languages.map((lng) => ({ value: lng, label: t(`common:language.${lng}`) }))}
+        disabled={change.isPending}
+        onValueChange={(lng) => change.mutate(lng)}
+      />
       {change.isError ? (
         <p role="alert" className="text-body-sm text-error">
           {t("profile:languageSaveFailed")}
         </p>
       ) : null}
-    </fieldset>
+    </div>
   );
 }

@@ -27,6 +27,7 @@ describe("navFor", () => {
       "/patient-search",
       "/my-follow-ups",
       "/my-availability",
+      "/profile",
     ]);
     expect(navFor(["doctor"]).home).toBe("/dashboard");
   });
