@@ -29,6 +29,7 @@ const bearerToken = (header: string | undefined): string | null => {
  * (header, query, body) can choose the clinic: it always comes from the membership row.
  */
 export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<AuthDeps>) {
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — the frozen pipeline order (ADR §2) is deliberately one linear function
   const handler: onRequestAsyncHookHandler = async (req: FastifyRequest) => {
     // 1. Authenticate
     const token = bearerToken(req.headers.authorization);

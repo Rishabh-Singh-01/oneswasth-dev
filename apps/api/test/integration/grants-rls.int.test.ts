@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { URLS } from "./env";
 
 // owner creates the probe; api connects as the runtime role; admin is used for SET ROLE checks.
-const owner = postgres(URLS.owner, { max: 1, onnotice: () => {} });
-const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => {} });
-const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} });
+const owner = postgres(URLS.owner, { max: 1, onnotice: () => undefined });
+const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => undefined });
+const admin = postgres(URLS.admin, { max: 1, onnotice: () => undefined });
 
 const clinicA = newId();
 const clinicB = newId();

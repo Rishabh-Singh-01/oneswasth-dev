@@ -7,7 +7,7 @@ import { URLS } from "../env";
  * bind every other role). `fixtures.ts` builds on it for the suites that provision real users.
  */
 export function rawSeed() {
-  const admin = postgres(URLS.admin, { max: 1, onnotice: () => {} });
+  const admin = postgres(URLS.admin, { max: 1, onnotice: () => undefined });
   const run = Math.floor(Math.random() * 1e6)
     .toString()
     .padStart(6, "0");

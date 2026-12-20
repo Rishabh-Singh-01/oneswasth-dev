@@ -12,8 +12,10 @@ export type ClinicAccess = z.infer<typeof ClinicAccess>;
 export const clinicAccessOf = (c: {
   subscriptionStatus: SubscriptionStatus;
   suspendedAt: Date | null;
-}): ClinicAccess =>
-  c.suspendedAt ? "suspended" : c.subscriptionStatus === "active" ? "active" : "inactive";
+}): ClinicAccess => {
+  if (c.suspendedAt) return "suspended";
+  return c.subscriptionStatus === "active" ? "active" : "inactive";
+};
 
 export const MeResponse = z.object({
   user: z.object({

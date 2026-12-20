@@ -1,7 +1,7 @@
 import postgres from "postgres";
 import { URLS } from "./env";
 
-export default async function setup() {
+export async function setup() {
   const sql = postgres(URLS.api, { max: 1, connect_timeout: 5 });
   try {
     await sql`select 1`;

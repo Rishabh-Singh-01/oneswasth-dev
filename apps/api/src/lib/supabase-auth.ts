@@ -46,6 +46,7 @@ export type AuthClientConfig = {
 export function createAuthClient(cfg: AuthClientConfig) {
   const base = `${cfg.url.replace(/\/$/, "")}/auth/v1`;
 
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — one HTTP call with network, status, and body error mapping in sequence
   async function request<S extends z.ZodType | null>(
     path: string,
     init: { method: string; key: string | undefined; bearer?: string; body?: unknown },

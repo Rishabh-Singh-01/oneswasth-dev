@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useChangeLanguage } from "../auth/language";
 import { roleLabel } from "../auth/roles";
 import { logout } from "../auth/session";
-import { useMe } from "../auth/useMe";
+import { useMe } from "../auth/use-me";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";

@@ -5,7 +5,7 @@ import { i18n, setLanguage } from "../i18n";
 import { api, unwrap } from "../lib/api/client";
 import { useAuth } from "./auth-context";
 import { ME_KEY } from "./query-keys";
-import { useMe } from "./useMe";
+import { useMe } from "./use-me";
 
 /**
  * Changes the UI language. Signed in: save to the account first and switch only after the save

@@ -13,7 +13,7 @@ beforeAll(async () => {
     createSchema: false,
     application_name: "oneswasth-worker-test",
   });
-  boss.on("error", () => {});
+  boss.on("error", () => undefined);
   await boss.start();
 });
 afterAll(async () => {

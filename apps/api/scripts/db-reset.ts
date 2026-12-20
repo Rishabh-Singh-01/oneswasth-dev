@@ -6,7 +6,7 @@ import { assertLocal, bootstrapLocal, LOCAL_ADMIN_URL } from "./lib/local-db";
 
 assertLocal(LOCAL_ADMIN_URL);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sql = postgres(LOCAL_ADMIN_URL, { max: 1, onnotice: () => {} });
+const sql = postgres(LOCAL_ADMIN_URL, { max: 1, onnotice: () => undefined });
 try {
   await sql.unsafe("DROP SCHEMA IF EXISTS app, drizzle, pgboss CASCADE");
   await bootstrapLocal(sql);

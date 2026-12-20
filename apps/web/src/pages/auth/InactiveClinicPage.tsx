@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { logout } from "../../auth/session";
-import { useMe } from "../../auth/useMe";
+import { useMe } from "../../auth/use-me";
 import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";

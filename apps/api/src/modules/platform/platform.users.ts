@@ -47,6 +47,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
    * password and `must_change_password = false`. Otherwise a temp password is generated and the
    * user must change it at first login.
    */
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — sequential validation and create steps for one use case; a later WP may split it
   async function createUser(input: {
     clinicCode: string;
     fullName: string;

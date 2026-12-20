@@ -33,6 +33,7 @@ export function registerClinicCommands(program: Command): void {
     .description("Show a clinic's status and members (read-only)")
     .requiredOption("--clinic <code>")
     .action((o) =>
+      // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — one linear print of the clinic summary; splitting would only move the branches
       runCommand({ mutating: false }, async (p) => {
         const { clinic, members, missingAuth } = await p.showClinic({ clinicCode: o.clinic });
         const state = clinicAccessOf(clinic);

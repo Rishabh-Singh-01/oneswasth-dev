@@ -6,7 +6,7 @@ import { Button } from "../components/ui/button";
 import { ApiError, errorKey } from "../lib/api/client";
 import { useAuth } from "./auth-context";
 import { currentLogoutPath } from "./logout";
-import { useMe } from "./useMe";
+import { useMe } from "./use-me";
 
 export type GateKind = "ok" | "change-password" | "inactive";
 
