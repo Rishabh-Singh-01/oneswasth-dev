@@ -26,7 +26,7 @@
 
 ### clinic_settings (1:1 with clinic)
 
-`clinic_id` (primary key), `reception_phone?`, `whatsapp_number?`, `default_reminder_channel` enum `whatsapp | sms | phone | none`, `version` (optimistic lock), `hours_version` (optimistic lock of the weekly hours), `updated_by?`. The reminder offsets (`appointment_reminder_offset_minutes?`, `followup_reminder_offset_minutes?`) arrive in P8.
+`clinic_id` (primary key), `reception_phone?`, `whatsapp_number?`, `location_url?` (a map link, http or https), `default_reminder_channel` enum `whatsapp | sms | phone | none`, `version` (optimistic lock), `hours_version` (optimistic lock of the weekly hours), `updated_by?`. The reminder offsets (`appointment_reminder_offset_minutes?`, `followup_reminder_offset_minutes?`) arrive in P8.
 
 ### users
 
