@@ -1,6 +1,6 @@
 # Frontend (`FE-`)
 
-`apps/web`: Vite + React SPA, TanStack Query, react-hook-form, Tailwind, i18next. The layout below is reached in WP3 of the standards plan; until then existing code under `src/auth/` and `src/components/` migrates into it.
+`apps/web`: Vite + React SPA, TanStack Query, react-hook-form, Tailwind, i18next. Existing code follows this layout (`features/auth`, `features/account`).
 
 ## Folder layout
 
@@ -24,7 +24,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts`. A feature imp
 **Do / Don't.** `import { useMe } from "../features/auth"` / `from "../features/auth/use-me"`.
 **Exceptions.** none.
 
-### FE-LAYOUT-2 · Layering  `[depcruise: web-lib-is-leaf, web-ui-primitives, web-pages-are-leaves, web-components-generic†]`
+### FE-LAYOUT-2 · Layering  `[depcruise: web-lib-is-leaf, web-ui-primitives, web-pages-are-leaves, web-components-generic]`
 **Rule.** `lib/` imports only `lib/` and `shared`. `components/ui/` imports only `lib/`. `components/` (non-ui) never imports `features/`. Only `app/router.tsx` imports `pages/`, and a page never imports another page. Features never import `pages/` or `app/`. Read `import.meta.env` only in `src/config.ts`.
 **Why.** Dependencies point inward, so there are no cycles and primitives stay reusable.
 **Do / Don't.** Shared pieces go to a feature or `components/`, never a page.

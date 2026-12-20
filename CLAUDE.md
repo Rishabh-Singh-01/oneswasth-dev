@@ -51,7 +51,7 @@ The patients module (P3) becomes the canonical example. Until then `account` (ow
 - `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
 - One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
 - New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
-- Web layering (depcruise): `lib/` imports only `lib/` and `shared` (no `auth`, `app`, `pages`, `components`); `components/ui/` imports only `lib/`; only `app/router.tsx` imports `pages/`, and a page never imports another page. Read `import.meta.env` only in `src/config.ts`.
+- Web layering (depcruise): `lib/` imports only `lib/` and `shared` (no `features`, `app`, `pages`, `components`); `components/ui/` imports only `lib/`; `components/` (outside `ui/`) never imports `features/`; code outside `features/<x>/` imports only `features/<x>/index.ts`, features use each other only through `index.ts` (and only `auth` may be depended on), and never import `pages/` or `app/`; only `app/router.tsx` imports `pages/`, and a page never imports another page. Web code lives in `src/features/<name>/` (see `docs/standards/frontend.md`). Read `import.meta.env` only in `src/config.ts`.
 - Write the audit event in the same transaction as the change.
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
