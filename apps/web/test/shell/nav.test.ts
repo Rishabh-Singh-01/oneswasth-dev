@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { navFor } from "../../src/app/shell/nav";
-import { roleLabel } from "../../src/auth/roles";
+import { roleLabel } from "../../src/features/auth/roles";
 
 const paths = (roles: Parameters<typeof navFor>[0]) => navFor(roles).items.map((i) => i.path);
 

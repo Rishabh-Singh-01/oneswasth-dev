@@ -1,8 +1,8 @@
 import type { Language } from "@oneswasth/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { i18n, setLanguage } from "../i18n";
-import { api, unwrap } from "../lib/api/client";
+import { i18n, setLanguage } from "../../i18n";
+import { api, unwrap } from "../../lib/api/client";
 import { useAuth } from "./auth-context";
 import { ME_KEY } from "./query-keys";
 import { useMe } from "./use-me";

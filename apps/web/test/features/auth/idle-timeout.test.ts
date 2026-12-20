@@ -4,7 +4,7 @@ import {
   IDLE_LIMIT_MS,
   isIdleExpired,
   startIdleMonitor,
-} from "../../src/auth/idle-timeout";
+} from "../../../src/features/auth/idle-timeout";
 
 const H = 60 * 60 * 1000;
 const MIN = 60 * 1000;

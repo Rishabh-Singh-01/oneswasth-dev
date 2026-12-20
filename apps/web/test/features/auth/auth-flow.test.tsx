@@ -1,17 +1,17 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initI18n, setLanguage } from "../../src/i18n";
-import { api } from "../../src/lib/api/client";
-import { getSupabase } from "../../src/lib/supabase";
+import { initI18n, setLanguage } from "../../../src/i18n";
+import { api } from "../../../src/lib/api/client";
+import { getSupabase } from "../../../src/lib/supabase";
 import { makeSupabase, me, renderApp, SESSION } from "./helpers";
 
-vi.mock("../../src/lib/supabase", () => ({
+vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
   isSupabaseConfigured: () => true,
 }));
-vi.mock("../../src/lib/api/client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/lib/api/client")>();
+vi.mock("../../../src/lib/api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../src/lib/api/client")>();
   return { ...actual, api: { GET: vi.fn(), POST: vi.fn() } };
 });
 

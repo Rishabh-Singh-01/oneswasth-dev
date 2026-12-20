@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { navigateTo } from "../app/navigation";
-import { createQueryClient } from "../lib/query-client";
-import { getSupabase } from "../lib/supabase";
+import { navigateTo } from "../../lib/navigation";
+import { createQueryClient } from "../../lib/query-client";
+import { getSupabase } from "../../lib/supabase";
 import { routeProblem } from "./handle-problem";
 import { type LogoutReason, performLogout } from "./logout";
 import { ME_KEY } from "./query-keys";

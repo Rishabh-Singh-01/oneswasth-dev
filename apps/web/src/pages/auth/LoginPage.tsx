@@ -5,14 +5,13 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Navigate, useSearchParams } from "react-router";
 import { z } from "zod";
-import { useAuth } from "../../auth/auth-context";
-import { touchActivity } from "../../auth/idle-timeout";
-import { clearLogoutReason } from "../../auth/logout";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { Field } from "../../components/ui/input";
+import { LanguageSwitcher } from "../../features/account";
+import { clearLogoutReason, touchActivity, useAuth } from "../../features/auth";
 import { getSupabase } from "../../lib/supabase";
 
 const LoginForm = z.object({
@@ -85,7 +84,11 @@ export function LoginPage() {
   });
 
   return (
-    <AuthCard title={t("login.title")} subtitle={t("login.subtitle")}>
+    <AuthCard
+      title={t("login.title")}
+      subtitle={t("login.subtitle")}
+      toolbar={<LanguageSwitcher />}
+    >
       {notice ? (
         <Alert variant={notice === "expired" ? "warning" : "error"}>{t(`notice.${notice}`)}</Alert>
       ) : null}

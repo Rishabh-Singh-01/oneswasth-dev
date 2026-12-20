@@ -2,11 +2,11 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
-import { useMe } from "../../auth/use-me";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
+import { useMe } from "../../features/auth";
 import { LeftRail } from "./LeftRail";
 import { navFor } from "./nav";
 

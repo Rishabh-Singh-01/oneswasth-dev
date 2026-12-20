@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet } from "react-router";
-import { FullPageSpinner } from "../components/FullPageSpinner";
-import { Alert } from "../components/ui/alert";
-import { Button } from "../components/ui/button";
-import { ApiError, errorKey } from "../lib/api/client";
-import { useAuth } from "./auth-context";
-import { currentLogoutPath } from "./logout";
-import { useMe } from "./use-me";
+import { FullPageSpinner } from "../../../components/FullPageSpinner";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import { ApiError, errorKey } from "../../../lib/api/client";
+import { useAuth } from "../auth-context";
+import { currentLogoutPath } from "../logout";
+import { useMe } from "../use-me";
 
 export type GateKind = "ok" | "change-password" | "inactive";
 

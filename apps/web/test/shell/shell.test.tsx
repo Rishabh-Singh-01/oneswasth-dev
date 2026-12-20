@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initI18n, setLanguage } from "../../src/i18n";
 import { api } from "../../src/lib/api/client";
 import { getSupabase } from "../../src/lib/supabase";
-import { makeSupabase, me, renderApp, SESSION } from "../auth/helpers";
+import { makeSupabase, me, renderApp, SESSION } from "../features/auth/helpers";
 
 vi.mock("../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),

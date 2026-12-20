@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, unwrap } from "../lib/api/client";
+import { api, unwrap } from "../../lib/api/client";
 import { useAuth } from "./auth-context";
 import { ME_KEY } from "./query-keys";
 

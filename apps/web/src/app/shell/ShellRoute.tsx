@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router";
-import { useMe } from "../../auth/use-me";
+import { useMe } from "../../features/auth";
 import { ComingSoon } from "./ComingSoon";
 import { navFor } from "./nav";
 

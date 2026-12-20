@@ -1,12 +1,11 @@
 import { createBrowserRouter } from "react-router";
-import { AuthProvider } from "../auth/AuthProvider";
-import { Gate } from "../auth/Gate";
 import { config } from "../config";
+import { AuthProvider, Gate } from "../features/auth";
+import { ProfilePage } from "../pages/account/ProfilePage";
 import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
 import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { ComponentsPage } from "../pages/dev/ComponentsPage";
-import { ProfilePage } from "../pages/ProfilePage";
 import { AppShell } from "./shell/AppShell";
 import { ShellRoute } from "./shell/ShellRoute";
 

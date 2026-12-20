@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { loginPath, performLogout } from "../../src/auth/logout";
+import { loginPath, performLogout } from "../../../src/features/auth/logout";
 
 function memoryStorage(entries: Record<string, string>): Storage {
   const m = new Map(Object.entries(entries));

@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { logout } from "../../auth/session";
-import { useMe } from "../../auth/use-me";
-import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
 import { config } from "../../config";
+import { LanguageSwitcher } from "../../features/account";
+import { logout, useMe } from "../../features/auth";
 
 const { email: supportEmail, phone: supportPhone } = config.support;
 

@@ -1,12 +1,11 @@
 import type { MeResponse } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
-import { roleLabel } from "../../auth/roles";
-import { logout } from "../../auth/session";
-import { LanguageSwitcher } from "../../components/LanguageSwitcher";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
+import { LanguageSwitcher } from "../../features/account";
+import { logout, roleLabel } from "../../features/auth";
 import { cn } from "../../lib/utils";
 import { type Nav, PROFILE_PATH } from "./nav";
 

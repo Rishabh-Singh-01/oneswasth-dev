@@ -1,10 +1,10 @@
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
-import { setNavigator } from "../../src/app/navigation";
-import { Providers } from "../../src/app/providers";
-import { routes } from "../../src/app/router";
-import { createAppQueryClient } from "../../src/auth/session";
+import { Providers } from "../../../src/app/providers";
+import { routes } from "../../../src/app/router";
+import { createAppQueryClient } from "../../../src/features/auth/session";
+import { setNavigator } from "../../../src/lib/navigation";
 
 export type Listener = (event: string, session: unknown) => void;
 
