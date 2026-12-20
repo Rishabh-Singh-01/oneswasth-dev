@@ -27,6 +27,7 @@ jobs:
       - run: pnpm check:drift
       - run: pnpm audit --prod --audit-level high
       - run: pnpm --filter @oneswasth/web build
+      - run: pnpm --filter @oneswasth/web check:bundle
 
   integration:
     needs: checks

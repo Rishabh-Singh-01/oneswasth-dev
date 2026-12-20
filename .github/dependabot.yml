@@ -7,7 +7,12 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # PR titles must be Conventional Commits (GIT-PR-1): "deps: Bump ..."
+    commit-message:
+      prefix: deps
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    commit-message:
+      prefix: ci

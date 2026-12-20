@@ -93,7 +93,12 @@
       }
     },
     {
-      "includes": ["apps/api/src/cli/**", "apps/api/scripts/**", "apps/web/scripts/**"],
+      "includes": [
+        "scripts/**",
+        "apps/api/src/cli/**",
+        "apps/api/scripts/**",
+        "apps/web/scripts/**"
+      ],
       "linter": {
         "rules": {
           "suspicious": {
@@ -132,6 +137,7 @@
     },
     {
       "includes": [
+        "scripts/**",
         "apps/api/src/config/**",
         "packages/shared/src/env.ts",
         "apps/api/scripts/**",

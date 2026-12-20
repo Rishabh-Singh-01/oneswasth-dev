@@ -1,0 +1,28 @@
+name: PR title
+
+# Separate from ci.yml because it must also run when the title is edited (`edited`), which would
+# otherwise re-run the whole CI on every title or description change.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-title-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node scripts/check-pr-title.mjs --self-test
+      - name: Check the PR title is a Conventional Commit
+        # The title goes in through `env:` and is quoted in the shell: it is never interpolated
+        # into the script text, so a crafted title cannot inject commands.
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-pr-title.mjs "$TITLE"

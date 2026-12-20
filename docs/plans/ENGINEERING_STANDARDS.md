@@ -543,4 +543,13 @@ Code commit: `refactor(web): move auth and account code into features/ and enfor
 - **Proof (plan check 5):** renaming a field in the `me()` fixture fails `typecheck` (`'full_name' does not exist … Did you mean 'fullName'?`); an unmocked request fails the test with MSW's "no matching request handler" error. Both reverted.
 - ADR §11 mention of MSW is left to WP7.
 
-*(WP6 onwards: filled in during implementation)*
+### WP6 — CI guards (done locally; GitHub settings are a user step)
+
+- **Bundle budget:** `apps/web/scripts/check-bundle-size.ts` (logic and unit tests in `bundle-size.ts` / `test/bundle-size.test.ts`, 5 tests) reads the initial scripts and modulepreloads from `dist/index.html`, gzips each and sums them, and fails above `apps/web/bundle-budget.json`. `pnpm --filter @oneswasth/web check:bundle` runs in `ci.yml` after the build step. **Budget = 289 kB gzip** (option (a): this check's own measurement of 262.1 kB + 10%, rounded up). Its measurement differs from Vite's report (264.9 kB) because gzip settings differ, so the budget is set against what CI actually checks. Proof: at 289 it passes; at 261 it fails with exit status 1.
+- **PR title check:** `scripts/check-pr-title.mjs` (regex for the types and a kebab-case scope, ≤ 100 characters, no trailing period; `--self-test` covers 6 valid and 10 invalid titles). It runs from a **separate workflow**, `.github/workflows/pr-title.yml`, not a job in `ci.yml` as the plan said: it must also run on the `edited` event, and adding `edited` to `ci.yml` would re-run the whole CI on every title or description change. The title enters through `env:` and is passed quoted, never interpolated into the script text; a title with shell metacharacters just fails the match. The planned PR title (`chore(standards): …`) passes; `update stuff` fails.
+- **Dependabot:** its default titles ("Bump x from a to b") would fail the check, so `dependabot.yml` now sets `commit-message.prefix` to `deps` (npm) and `ci` (actions).
+- **PR template:** `.github/pull_request_template.md` (what and why, standards IDs touched, screenshots, migration and env notes, the definition-of-done checklist).
+- `biome.json`: `scripts/**` joins the `noConsole`-off override. The three YAML files parse; the workflow itself can only run on GitHub.
+- **User steps still pending (GitHub settings, not done by me):** (1) allow **squash merge only**, with the default commit message = PR title; (2) after the first PR has run the `PR title / pr-title` check, add it as a **required status check** on `main`. Until the PR exists the check name is not selectable.
+
+*(WP7 onwards: filled in during implementation)*

@@ -49,7 +49,7 @@ An ID is never reused. A retired rule is struck through (`~~BE-SVC-3~~`), not de
 | `[ci]` | A CI step or script |
 | `[review]` | No tool checks it; reviewers (and Claude's self-review) do |
 
-A tag with a dagger, such as `[ci]` `check:bundle`†, names tooling this plan adds in a later work package (WP2 Biome rules, WP3 depcruise rules, WP5 MSW, WP6 CI scripts). Until that work package lands, treat the rule as `[review]`. The dagger is removed when the tool is live.
+A tag with a dagger, such as `[ci]` `check:bundle`†, names tooling this plan adds in a later work package (any item left in the plan's later work packages). Until that work package lands, treat the rule as `[review]`. The dagger is removed when the tool is live.
 
 ## Exceptions
 

@@ -4,8 +4,8 @@ Target device: a low-end Android tablet on 4G at the front desk.
 
 ## Web
 
-### PERF-WEB-1 · Initial JS budget  `[ci]` `check:bundle`†
-**Rule.** The gzipped initial JS must not exceed the budget in `apps/web/bundle-budget.json`; CI fails above it. The long-term target is ≤ 200 KB gzip. The WP0 baseline is 264.7 KB gzip, so the starting budget is baseline + 10% (about 291 KB), set in WP6 (decision of 20 Dec 2026). Lower it, never raise it, as routes become lazy.
+### PERF-WEB-1 · Initial JS budget  `[ci]` `apps/web` `check:bundle`
+**Rule.** The gzipped initial JS must not exceed the budget in `apps/web/bundle-budget.json`; CI fails above it. The long-term target is ≤ 200 KB gzip. The check measures with its own gzip (`scripts/bundle-size.ts`, kB of 1000 bytes), which reads about 262 KB today (Vite's report shows 264.9 KB: a different gzip setting), so the starting budget is 289 KB (that measurement + 10%, decision of 20 Dec 2026). Lower it, never raise it, as routes become lazy.
 **Why.** Load time on 4G is the first thing a clinic notices.
 **Do / Don't.** Check `dist` sizes before adding a heavy dependency.
 **Exceptions.** none.

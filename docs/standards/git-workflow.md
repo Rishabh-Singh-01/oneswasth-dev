@@ -6,12 +6,12 @@
 **Do / Don't.** `fix/queue-stale-version` / `rishabh-work`.
 **Exceptions.** none.
 
-### GIT-PR-1 · PR titles are Conventional Commits  `[ci]` `scripts/check-pr-title.mjs`†
+### GIT-PR-1 · PR titles are Conventional Commits  `[ci]` `scripts/check-pr-title.mjs`
 **Rule.** `type(scope): subject`.
 - Types: `feat fix refactor perf test docs chore ci build deps`.
 - Scopes: `api web shared db ci docs deps`, or a module name (`patients`, `queue`).
 - `!` marks a breaking change.
-**Why.** With squash merge the PR title becomes the commit on `main`, so history stays readable.
+**Why.** With squash merge the PR title becomes the commit on `main`, so history stays readable. The `PR title` workflow (`.github/workflows/pr-title.yml`) checks it on open, edit and push; Dependabot PRs get the `deps:` / `ci:` prefix from `dependabot.yml`. A merge-queue or `Revert "…"` title does not match: retitle it.
 **Do / Don't.** `feat(patients): register a patient` / `update stuff`.
 **Exceptions.** none.
 
@@ -27,7 +27,7 @@
 **Do / Don't.** A migration PR and a feature PR / one PR for a whole phase.
 **Exceptions.** Mechanical changes (a rename, a formatter rule), in a PR of their own.
 
-### GIT-PR-3 · PR description  `[ci]` `.github/pull_request_template.md`†
+### GIT-PR-3 · PR description  `[review]` `.github/pull_request_template.md`
 **Rule.** Use the template: what and why, the standards IDs touched, screenshots for UI, migration and env notes, and the definition-of-done checklist from `CLAUDE.md`.
 **Why.** Reviewers see the intent and the checks at once.
 **Do / Don't.** Fill every section or write "n/a".
