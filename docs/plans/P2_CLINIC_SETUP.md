@@ -223,3 +223,13 @@ _(filled in per WP during the build)_
 - `lib/cursor.ts` adds `pageOf(rows, limit, sortKeyOf)` on top of encode/decode. Queries fetch `limit + 1` rows.
 - `lib/clinic-date.ts` has `clinicToday(tx, timezone)`, which reads the DB clock.
 
+**WP4 (`clinic` module).**
+- Routes are split over three plugins (`clinic.routes.ts`, `clinic.hours.routes.ts`, `clinic.exceptions.routes.ts`) to stay under the function-length lint limit; one module, one `index.ts`.
+- Lock order is simpler than planned: every setup mutation locks the **clinic row first** (`repo.lockClinic`), then settings. That also serialises setup edits per clinic, which is fine at this volume, and makes `refreshSetupStatus` deadlock-free.
+- `clinics.version` is bumped by the CLI's `setSubscription` too (existing `updateClinic`), so a clinic's profile `version` is not always 1 on a fresh clinic. The web form must read it from `GET /v1/clinic`, never assume 1.
+- `refreshSetupStatus` is already called from the platform `createUser`, `addRole`, `deactivateUser` and `reactivateUser` (moved up from WP5 so the export is used). `loadSetupFacts` stays internal until `staff` needs it (deactivation impact).
+- Response phone fields are plain strings (lenient), request fields are strict E.164: a row created by the CLI with a free-text phone must not break `GET /v1/clinic`.
+- Added `lib/service-utils.ts` (`definedFields`, `actorOf`) for PATCH handling, and the P2 audit actions to `AuditAction`.
+- `cross-tenant` gets a fixture for the cancel route; the role matrix has a row for every clinic route (the matrix learned `:param` substitution). Inactive-clinic rows come in WP6.
+- Tests: 287 integration (43 in `clinic.int.test.ts`), 357 unit.
+

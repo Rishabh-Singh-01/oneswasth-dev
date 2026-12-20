@@ -16,8 +16,8 @@ const Version = z.number().int().min(1);
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 export const ClinicSettings = z.object({
-  receptionPhoneE164: IndianPhoneE164.optional(),
-  whatsappNumberE164: MobileE164.optional(),
+  receptionPhoneE164: z.string().optional(),
+  whatsappNumberE164: z.string().optional(),
   defaultReminderChannel: ReminderChannel,
   version: Version,
 });
@@ -29,7 +29,8 @@ export const ClinicResponse = z.object({
   name: z.string(),
   address: z.string().optional(),
   city: z.string().optional(),
-  primaryPhoneE164: IndianPhoneE164.optional(),
+  /** Lenient on output: rows created by the CLI may hold a number that is not strict E.164. */
+  primaryPhoneE164: z.string().optional(),
   email: z.string().optional(),
   timezone: z.string(),
   setupStatus: SetupStatus,

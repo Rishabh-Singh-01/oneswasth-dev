@@ -13,6 +13,8 @@ type Row = {
   method: "GET" | "PATCH" | "POST";
   url: string;
   payload?: object;
+  /** Values for `:param` placeholders in `url`. */
+  path?: Record<string, string>;
   /** What each role gets. `"forbidden"` is 403 with code `forbidden`. A number is the status. */
   expect: Record<Who, Expect>;
 };
@@ -20,6 +22,14 @@ type Row = {
 const everyone = (status: number): Record<Who, Expect> => ({
   receptionist: status,
   doctor: status,
+  owner: status,
+  ownerDoctor: status,
+});
+
+/** Owner and owner + doctor get `status`; receptionist and doctor-only are forbidden. */
+const ownerOnly = (status: number): Record<Who, Expect> => ({
+  receptionist: "forbidden",
+  doctor: "forbidden",
   owner: status,
   ownerDoctor: status,
 });
@@ -34,6 +44,22 @@ const MATRIX: Row[] = [
   { method: "GET", url: "/v1/me", expect: everyone(200) },
   { method: "PATCH", url: "/v1/me", payload: { preferredLanguage: "en" }, expect: everyone(200) },
   { method: "POST", url: "/v1/me/password", payload: {}, expect: everyone(400) },
+  // P2 clinic setup. Owner-only writes are sent an empty body, so they stop at validation (400):
+  // getting past the pipeline is the point, not changing the clinic.
+  { method: "GET", url: "/v1/clinic", expect: everyone(200) },
+  { method: "PATCH", url: "/v1/clinic", payload: {}, expect: ownerOnly(400) },
+  { method: "PATCH", url: "/v1/clinic/settings", payload: {}, expect: ownerOnly(400) },
+  { method: "GET", url: "/v1/clinic/hours", expect: everyone(200) },
+  { method: "PATCH", url: "/v1/clinic/hours", payload: {}, expect: ownerOnly(400) },
+  { method: "GET", url: "/v1/clinic/date-exceptions", expect: everyone(200) },
+  { method: "POST", url: "/v1/clinic/date-exceptions", payload: {}, expect: ownerOnly(400) },
+  {
+    method: "POST",
+    url: "/v1/clinic/date-exceptions/:exceptionId/cancel",
+    path: { exceptionId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  { method: "GET", url: "/v1/clinic/setup", expect: ownerOnly(200) },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",
@@ -111,7 +137,7 @@ describe("role matrix", () => {
     const want = row.expect[who];
     const res = await suite.app.inject({
       method: row.method,
-      url: row.url,
+      url: row.url.replace(/:(\w+)/g, (_m, name: string) => row.path?.[name] ?? ""),
       headers: { authorization: `Bearer ${clinic.users[who].token}` },
       ...(row.payload ? { payload: row.payload } : {}),
     });

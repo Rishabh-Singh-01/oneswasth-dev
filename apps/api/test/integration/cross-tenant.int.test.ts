@@ -1,4 +1,4 @@
-import { Problem, Uuid } from "@oneswasth/shared";
+import { newId, Problem, Uuid } from "@oneswasth/shared";
 import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -28,7 +28,13 @@ const CROSS_TENANT_FIXTURES: Record<
   "GET /v1/_test/memberships/:id": (b) => ({
     params: { id: b.users.owner.membershipIds[0] ?? "" },
   }),
+  "POST /v1/clinic/date-exceptions/:exceptionId/cancel": () => ({
+    params: { exceptionId: exceptionOfB },
+  }),
 };
+
+/** Clinic B's date exception, seeded in `beforeAll`. */
+let exceptionOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -68,6 +74,10 @@ const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
 beforeAll(async () => {
   const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
   [a, b] = await Promise.all([suite.fx.seedClinic({ users }), suite.fx.seedClinic({ users })]);
+  exceptionOfB = newId();
+  await suite.fx
+    .admin`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
+    values (${exceptionOfB}, ${b.id}, '2099-01-01', 'closed', ${b.users.owner.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -128,6 +138,27 @@ describe("another clinic's IDs", () => {
   it("the same call with the owner's own clinic ID succeeds (the 404 is about tenancy)", async () => {
     const own = a.users.owner.membershipIds[0] as string;
     expect((await get(`/v1/_test/memberships/${own}`, a.users.owner.token)).statusCode).toBe(200);
+  });
+
+  it("clinic B's date exception is untouched by A's attempt, and A can cancel its own", async () => {
+    const [still] = await suite.fx.admin`
+      select cancelled_at from app.clinic_date_exceptions where id = ${exceptionOfB}`;
+    expect(still?.cancelled_at).toBeNull();
+
+    const id = newId();
+    const created = await suite.app.inject({
+      method: "POST",
+      url: "/v1/clinic/date-exceptions",
+      headers: { authorization: `Bearer ${a.users.owner.token}` },
+      payload: { id, date: "2099-02-02", kind: "closed" },
+    });
+    expect(created.statusCode).toBe(201);
+    const own = await suite.app.inject({
+      method: "POST",
+      url: `/v1/clinic/date-exceptions/${id}/cancel`,
+      headers: { authorization: `Bearer ${a.users.owner.token}` },
+    });
+    expect(own.statusCode).toBe(200);
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {
