@@ -525,4 +525,11 @@ Code commit: `refactor(web): move auth and account code into features/ and enfor
 - **Not done here:** the manual browser run (verification step 6: sign in, change language, change password, inactive-clinic redirect). The `auth-flow` and `shell` tests cover these flows through the DOM and pass unchanged. CLAUDE.md's web layering rule is updated; the rest of CLAUDE.md is WP7.
 - **Pages are not yet thin:** `ProfilePage` still holds its own layout and logic; slimming it is not a move and is left to when it is next touched.
 
-*(WP4 onwards: filled in during implementation)*
+### WP4 — cursor pagination contract (done)
+
+- `packages/shared/src/pagination.ts` now exports `CursorQuery` (`cursor` ≤ 512 chars, optional; `limit` 1–100, default 50, coerced from a query string) and `cursorPage(item)` (`{ items, nextCursor? }`). `PaginationQuery` and `paginated` are removed; nothing used them, so `openapi.json` and `schema.d.ts` are byte-identical to WP0. The limit constants are file-private.
+- Tests: the old "pagination" block in `packages/shared/test/shared.test.ts` is replaced by 5 cursor tests (defaults, coercion, both bounds, the cursor length limit, `nextCursor` omitted on the last page). The old block had 3 tests, so shared goes from 51 to 53 and the unit total from 256 to 258 (the WP8 comparison uses these numbers).
+- ADR §8 "Pagination" bullet rewritten as cursor/keyset; offset pagination added to §15 with the reason. `API-LIST-1` now cites the real test.
+- The API cursor encode/decode helper is not built (no list endpoint yet); it is specified in `api-design.md` and `ADR §8` for P3.
+
+*(WP5 onwards: filled in during implementation)*
