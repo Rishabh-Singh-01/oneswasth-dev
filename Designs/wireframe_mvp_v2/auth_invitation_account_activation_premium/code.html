@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Activation — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Brand & Clinical Trust Panel -->
+    <aside class="lg:w-[44%] xl:w-[42%] lg:min-h-[1024px] bg-primary text-on-primary p-gutter-xl lg:p-12 flex flex-col justify-between gap-section relative overflow-hidden" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="pointer-events-none absolute -bottom-28 -right-28 w-80 h-80 rounded-full border border-on-primary/10"></div>
+      <div class="pointer-events-none absolute -bottom-44 -right-44 w-[28rem] h-[28rem] rounded-full border border-on-primary/10"></div>
+
+      <!-- Top Brand Lockup -->
+      <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+              <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <span class="font-headline text-headline-lg text-on-primary tracking-tight" data-design-text-token="headline-lg">OneSwasth</span>
+        </div>
+        <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-primary-container/70 border border-on-primary/20 font-label text-label-sm text-on-primary" data-design-text-token="label-sm">
+          Staff Invitation
+        </span>
+      </div>
+
+      <!-- Center Value Statement -->
+      <div class="relative z-10 flex flex-col gap-gutter-xl my-auto py-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <p class="font-label text-label-sm uppercase tracking-wider text-on-primary/75" data-design-text-token="label-sm">
+            Clinic Onboarding
+          </p>
+          <h2 class="font-headline text-[30px] leading-tight font-semibold text-on-primary tracking-tight">
+            Digitise the friction, not the doctor.
+          </h2>
+          <p class="font-body text-body-md text-on-primary/85 max-w-md" data-design-text-token="body-md">
+            Your clinic administrator has invited you to join OneSwasth. Activate your account in seconds to access your daily workspace.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg pt-gutter-lg border-t border-on-primary/15">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-on-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[18px] text-on-primary" aria-hidden="true">verified_user</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-primary" data-design-text-token="title-md">Private &amp; Role-Scoped</p>
+              <p class="font-body text-body-sm text-on-primary/75 mt-gutter-xs" data-design-text-token="body-sm">
+                Permissions are pre-configured for your role at the clinic.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-on-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[18px] text-on-primary" aria-hidden="true">bolt</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-primary" data-design-text-token="title-md">Ready in One Step</p>
+              <p class="font-body text-body-sm text-on-primary/75 mt-gutter-xs" data-design-text-token="body-sm">
+                Set your password and sign in immediately—no complex setup required.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Security Footer -->
+      <div class="relative z-10 flex items-center justify-between gap-gutter-md pt-gutter-lg border-t border-on-primary/15">
+        <div class="flex items-center gap-gutter-sm text-on-primary/80">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Time-Limited Secure Invite</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-primary/70" data-design-text-token="mono-sm">v1.0 MVP</span>
+      </div>
+    </aside>
+
+    <!-- Right Activation Workspace -->
+    <main class="flex-1 bg-surface-container-lowest flex flex-col justify-between p-gutter-xl lg:p-12">
+
+      <!-- Top Bar: State Preview Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+          Account Activation
+        </span>
+        <div class="flex flex-wrap items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xs" role="tablist" aria-label="Account activation state preview">
+          <button type="button" onclick="setActivationState(&#39;activate&#39;)" data-state-tab="activate" role="tab" aria-selected="true" class="px-gutter-sm py-gutter-xs rounded font-label text-label-sm bg-surface-container-lowest text-on-surface border border-outline-variant transition-colors duration-state-change">
+            Activate Account
+          </button>
+          <button type="button" onclick="setActivationState(&#39;expired&#39;)" data-state-tab="expired" role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Expired Invitation
+          </button>
+          <button type="button" onclick="setActivationState(&#39;invalid&#39;)" data-state-tab="invalid" role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Invalid Invitation
+          </button>
+          <button type="button" onclick="setActivationState(&#39;success&#39;)" data-state-tab="success" role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Success
+          </button>
+        </div>
+      </div>
+
+      <!-- Centered Activation Content -->
+      <div class="w-full max-w-md mx-auto my-auto py-section flex flex-col gap-gutter-xl">
+
+        <!-- STATE 1: Activate Account Form -->
+        <div id="state-activate" class="flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Activate your account</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Set a password to join your clinic on OneSwasth.
+            </p>
+          </div>
+
+          <!-- Invited Clinic & Role Summary -->
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">
+                PN
+              </div>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arogya Clinic, Pune</p>
+                <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">priya.nair@arogyaclinic.in</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">
+              Receptionist
+            </span>
+          </div>
+
+          <form onsubmit="handleActivateSubmit(event)" class="flex flex-col gap-gutter-lg" novalidate>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="full-name" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                Full Name
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                <input id="full-name" type="text" value="Priya Nair" class="w-full rounded-lg border border-outline-variant bg-surface-container-low/50 pl-10 pr-gutter-md py-gutter-md font-body text-body-md text-on-surface focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="new-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                Create Password
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="new-password" type="password" placeholder="Minimum 8 characters" class="w-full rounded-lg border border-outline-variant bg-surface-container-low/50 pl-10 pr-10 py-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                <button type="button" onclick="toggleFieldVisibility(&#39;new-password&#39;, &#39;eye-new&#39;)" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-gutter-md flex items-center text-on-surface-variant hover:text-on-surface">
+                  <span id="eye-new" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="confirm-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                Confirm Password
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock_reset</span>
+                <input id="confirm-password" type="password" placeholder="Re-enter password" class="w-full rounded-lg border border-outline-variant bg-surface-container-low/50 pl-10 pr-10 py-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                <button type="button" onclick="toggleFieldVisibility(&#39;confirm-password&#39;, &#39;eye-confirm&#39;)" aria-label="Toggle confirm password visibility" class="absolute inset-y-0 right-0 px-gutter-md flex items-center text-on-surface-variant hover:text-on-surface">
+                  <span id="eye-confirm" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="activation-error" hidden class="font-body text-body-sm text-on-error-container bg-error-container border border-outline-variant rounded-lg p-gutter-md" data-design-text-token="body-sm">
+              Please enter a password of at least 8 characters and make sure both fields match.
+            </p>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Activate Account</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- STATE 2: Expired Invitation -->
+        <div id="state-expired" hidden class="flex flex-col gap-gutter-xl">
+          <div class="flex items-start gap-gutter-md bg-warning-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span class="material-symbols-outlined text-on-warning-container text-[24px] shrink-0" aria-hidden="true">hourglass_disabled</span>
+            <div>
+              <h1 class="font-headline text-headline-md text-on-warning-container" data-design-text-token="headline-md">Invitation link expired</h1>
+              <p class="font-body text-body-sm text-on-warning-container mt-gutter-xs" data-design-text-token="body-sm">
+                This invitation has expired for security reasons and can no longer be used to activate your account.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">What to do next</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Please contact your clinic administrator at <strong class="font-medium text-on-surface">Arogya Clinic, Pune</strong> and ask them to send a new invitation link.
+            </p>
+          </div>
+
+          <a href="../login-premium/LoginPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to Sign In</span>
+          </a>
+        </div>
+
+        <!-- STATE 3: Invalid Invitation -->
+        <div id="state-invalid" hidden class="flex flex-col gap-gutter-xl">
+          <div class="flex items-start gap-gutter-md bg-error-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span class="material-symbols-outlined text-on-error-container text-[24px] shrink-0" aria-hidden="true">link_off</span>
+            <div>
+              <h1 class="font-headline text-headline-md text-on-error-container" data-design-text-token="headline-md">Invalid invitation link</h1>
+              <p class="font-body text-body-sm text-on-error-container mt-gutter-xs" data-design-text-token="body-sm">
+                This invitation link cannot be used. It may have been revoked, mistyped, or already used to activate an account.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Need help?</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Contact your clinic administrator to verify your account status or request a fresh invitation. If you already activated your account, you can sign in directly.
+            </p>
+          </div>
+
+          <a href="../login-premium/LoginPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg">Go to Sign In</span>
+          </a>
+        </div>
+
+        <!-- STATE 4: Successful Activation -->
+        <div id="state-success" hidden class="flex flex-col gap-gutter-xl">
+          <div class="flex items-start gap-gutter-md bg-success-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span class="material-symbols-outlined text-on-success-container text-[24px] shrink-0" aria-hidden="true">verified</span>
+            <div>
+              <h1 class="font-headline text-headline-md text-on-success-container" data-design-text-token="headline-md">Account activated</h1>
+              <p class="font-body text-body-sm text-on-success-container mt-gutter-xs" data-design-text-token="body-sm">
+                Your OneSwasth account for <strong class="font-medium">Arogya Clinic, Pune</strong> is now active.
+              </p>
+            </div>
+          </div>
+
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            You can now sign in using your email address and the password you just created.
+          </p>
+
+          <a href="../login-premium/LoginPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg">Sign In to Clinic</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Subtle Footer -->
+      <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-lg border-t border-outline-variant font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+        <span>OneSwasth • Outpatient Clinic Operations Platform</span>
+        <span>Already activated? <a href="../login-premium/LoginPremium.html" class="text-primary font-medium hover:underline">Sign In</a></span>
+      </footer>
+    </main>
+
+  </div>
+
+  <script>
+    function setActivationState(state) {
+      const states = {
+        activate: document.getElementById('state-activate'),
+        expired: document.getElementById('state-expired'),
+        invalid: document.getElementById('state-invalid'),
+        success: document.getElementById('state-success')
+      };
+
+      Object.entries(states).forEach(([key, el]) => {
+        el.hidden = key !== state;
+      });
+
+      document.querySelectorAll('[data-state-tab]').forEach(tab => {
+        const active = tab.getAttribute('data-state-tab') === state;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.className = active
+          ? 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm bg-surface-container-lowest text-on-surface border border-outline-variant transition-colors duration-state-change'
+          : 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change';
+      });
+    }
+
+    function toggleFieldVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+    }
+
+    function handleActivateSubmit(event) {
+      event.preventDefault();
+      const pw = document.getElementById('new-password').value;
+      const confirmPw = document.getElementById('confirm-password').value;
+      const err = document.getElementById('activation-error');
+
+      if (pw.length < 8 || pw !== confirmPw) {
+        err.hidden = false;
+      } else {
+        err.hidden = true;
+        setActivationState('success');
+      }
+    }
+  </script>
+
+
+</body></html>
