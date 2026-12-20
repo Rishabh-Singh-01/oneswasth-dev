@@ -559,4 +559,24 @@ Code commit: `refactor(web): move auth and account code into features/ and enfor
 - **ADR §11:** MSW bullet added (§8 was done in WP4).
 - **Memory:** `coding-standards-decisions` updated to point at the committed docs.
 
-*(WP8: filled in during close-out)*
+### WP8 — close-out (20 Dec 2026)
+
+Full gate on `chore/engineering-standards` after WP7 (`91cb024`), compared with WP0:
+
+| Check | WP0 | Now |
+|---|---|---|
+| `lint` | green | green, 5 warnings (functions over 60 lines, see WP2) |
+| `typecheck`, `knip`, `check:drift` | green | green |
+| `depcruise` | 204 modules, 469 deps | 214 modules, 483 deps, no violations |
+| Unit tests | 256 | **263** (shared 53, WP4 +2; `bundle-size` +5) |
+| `test:int` | 181 in 14 files | 181 in 14 files |
+| `db:generate` | n/a | no schema changes, no new migration |
+| `openapi.json` sha256 | `35972e5f…09ef` | identical |
+| `schema.d.ts` sha256 | `ee5d2a05…094e` | identical |
+| Web initial JS (gzip) | 264.73 kB (Vite) | 264.88 kB (Vite); `check:bundle` 262.39 kB vs budget 289 kB |
+
+- **Verification step 7 (tags):** 123 rules, each with an ID, Why, Do/Don't and a tag. Every `[depcruise]` rule, `[test]` file and `[biome]` rule exists. `useExhaustiveDependencies` and `noDangerouslySetInnerHtml` come from Biome's recommended set, not `biome.json`; both were confirmed to fire on a probe file.
+- **Rules dropped:** none. **Deviations:** listed under WP1–WP7 above.
+- **Not done:** the manual browser run (verification step 6); the `auth-flow` and `shell` DOM tests cover those flows and pass.
+- **User steps still pending:** (1) GitHub: squash merge only, default message = PR title; (2) after the first PR run, make `PR title / pr-title` a required check on `main`; (3) use Node 24 locally (this machine defaults to 22.14).
+- **Next:** push and open the PR, titled `chore(standards): engineering standards, lint tightening, web features layout`.
