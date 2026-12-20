@@ -2,6 +2,15 @@ import { newId, type Role } from "@oneswasth/shared";
 import postgres from "postgres";
 import { URLS } from "../env";
 
+/** P2 tenant tables, children first, so a clinic's rows can be removed before its memberships. */
+export const SETUP_TABLES = [
+  "doctor_schedule_blocks",
+  "doctor_profiles",
+  "clinic_hours",
+  "clinic_date_exceptions",
+  "clinic_settings",
+] as const;
+
 /**
  * Superuser seeding for tests that need rows without going through the app (RLS and FORCE RLS
  * bind every other role). `fixtures.ts` builds on it for the suites that provision real users.
@@ -66,6 +75,9 @@ export function rawSeed() {
     async cleanup() {
       if (ids.clinics.length) {
         await admin`delete from app.audit_events where clinic_id in ${admin(ids.clinics)}`;
+        for (const table of SETUP_TABLES) {
+          await admin`delete from ${admin(`app.${table}`)} where clinic_id in ${admin(ids.clinics)}`;
+        }
         await admin`delete from app.clinic_memberships where clinic_id in ${admin(ids.clinics)}`;
       }
       if (ids.users.length) {

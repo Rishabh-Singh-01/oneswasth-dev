@@ -83,6 +83,47 @@ const roles = async (id: string, status = "active") =>
 const asApi = (token: string) =>
   app.inject({ url: "/v1/_t/any", headers: { authorization: `Bearer ${token}` } });
 
+describe("clinic setup rows (P2)", () => {
+  it("createClinic creates the clinic's settings row, once", async () => {
+    const c = await clinic("inactive");
+    await platform.createClinic({ id: c.id, code: c.code, name: `Clinic ${c.code}` });
+    const rows = await seed.admin`select * from app.clinic_settings where clinic_id = ${c.id}`;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      default_reminder_channel: "whatsapp",
+      version: 1,
+      hours_version: 1,
+    });
+  });
+
+  it("a doctor membership gets a profile with the same id; other roles get none", async () => {
+    const c = await clinic("inactive");
+    const doctor = await staff(c.code, ["doctor"]);
+    const ownerDoctor = await staff(c.code, ["owner", "doctor"]);
+    const receptionist = await staff(c.code, ["receptionist"]);
+    const profiles = await seed.admin`
+      select p.id, m.user_id, m.role from app.doctor_profiles p
+      join app.clinic_memberships m on m.id = p.id and m.clinic_id = p.clinic_id
+      where p.clinic_id = ${c.id}`;
+    expect(profiles.map((p) => p.user_id).sort()).toEqual(
+      [doctor.userId, ownerDoctor.userId].sort(),
+    );
+    expect(profiles.every((p) => p.role === "doctor")).toBe(true);
+    expect(receptionist.userId).toBeTruthy();
+  });
+
+  it("addRole doctor creates the profile in the same step", async () => {
+    const c = await clinic("inactive");
+    const owner = await staff(c.code, ["owner"]);
+    await platform.addRole({ mobile: owner.mobile, role: "doctor" });
+    const rows = await seed.admin`
+      select p.id from app.doctor_profiles p
+      join app.clinic_memberships m on m.id = p.id
+      where m.user_id = ${owner.userId} and m.role = 'doctor'`;
+    expect(rows).toHaveLength(1);
+  });
+});
+
 describe("createClinic", () => {
   it("starts inactive with setup incomplete, and audits it as platform_admin", async () => {
     const c = await clinic("inactive");

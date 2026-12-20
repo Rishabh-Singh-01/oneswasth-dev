@@ -206,3 +206,12 @@ Built from the v2 wireframe with `PageHeader` + `PageBody width="settings"`, the
 
 ## Implementation notes
 _(filled in per WP during the build)_
+
+**WP1 (shared contracts).** `UpdateMeRequest` (`fullName`, `email`) moved to WP5 so the contract changes together with the `PATCH /v1/me` handler (widening it earlier would accept fields the API silently ignores). Landline phone numbers allow a first digit of 1-9 (Delhi's STD code is 11). Unit tests: 339.
+
+**WP2 (schema, migrations, RLS).**
+- `0005_clinic_setup.sql` was renamed from drizzle's generated name; the journal tag was updated to match. Two hand edits are noted at the top of the file: `clinic_date_exceptions.kind` is schema-qualified (drizzle emitted the enum type unqualified), and the RLS + grants section is appended.
+- `0006_clinic_setup_backfill.sql` has to switch FORCE RLS off on `clinic_settings` and `doctor_profiles` for its two inserts and back on afterwards: FORCE applies to the table owner and no policy admits the migration role. Checked by running it twice on raw rows (idempotent, FORCE restored). `db:reset` twice is clean.
+- Platform services: `createClinic` inserts the settings row; `createUser` and `addRole` insert the doctor profile (`repo.insertStaffMemberships`, same transaction).
+- `rawSeed().cleanup()` now clears the five new tables first (`SETUP_TABLES`).
+- Integration tests: 200 (was 175 before the new RLS, grants and platform cases).

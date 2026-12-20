@@ -92,3 +92,28 @@ describe("no hard deletes by default", () => {
     expect(rows).toEqual([]);
   });
 });
+
+describe("RLS is enabled and forced on every tenant table", () => {
+  it("every app table with a clinic_id column has RLS enabled and forced", async () => {
+    const rows = await admin<
+      { table_name: string; relrowsecurity: boolean; relforcerowsecurity: boolean }[]
+    >`
+      select c.relname as table_name, c.relrowsecurity, c.relforcerowsecurity
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'app'
+      join information_schema.columns col
+        on col.table_schema = 'app' and col.table_name = c.relname and col.column_name = 'clinic_id'
+      where c.relkind = 'r' and c.relname <> '_probe'`;
+    const tables = rows.map((r) => r.table_name);
+    for (const t of [
+      "clinic_settings",
+      "clinic_hours",
+      "clinic_date_exceptions",
+      "doctor_profiles",
+      "doctor_schedule_blocks",
+    ]) {
+      expect(tables).toContain(t);
+    }
+    expect(rows.filter((r) => !(r.relrowsecurity && r.relforcerowsecurity))).toEqual([]);
+  });
+});

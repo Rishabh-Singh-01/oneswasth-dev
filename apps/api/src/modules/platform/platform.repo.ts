@@ -1,6 +1,6 @@
-import type { MembershipStatus, Role } from "@oneswasth/shared";
+import { type MembershipStatus, newId, type Role } from "@oneswasth/shared";
 import { and, eq, sql } from "drizzle-orm";
-import { clinicMemberships, clinics, users } from "../../db/schema";
+import { clinicMemberships, clinicSettings, clinics, doctorProfiles, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 
 type ClinicInsert = typeof clinics.$inferInsert;
@@ -25,6 +25,13 @@ export const insertClinic = (tx: Tx, row: ClinicInsert) =>
     .onConflictDoNothing({ target: clinics.id })
     .returning({ id: clinics.id })
     .then(first);
+
+/** Every clinic has exactly one settings row, created with it. */
+export const insertClinicSettings = (tx: Tx, clinicId: string) =>
+  tx
+    .insert(clinicSettings)
+    .values({ clinicId })
+    .onConflictDoNothing({ target: clinicSettings.clinicId });
 
 export const updateClinic = (tx: Tx, clinicId: string, set: Partial<ClinicInsert>) =>
   tx
@@ -54,8 +61,33 @@ export const revokeUserTokens = (tx: Tx, userId: string) =>
 
 // ---- memberships (always filtered by clinic_id) ---------------------------------------------------
 
-export const insertMemberships = (tx: Tx, rows: (typeof clinicMemberships.$inferInsert)[]) =>
+const insertMemberships = (tx: Tx, rows: (typeof clinicMemberships.$inferInsert)[]) =>
   tx.insert(clinicMemberships).values(rows);
+
+/** New memberships for one user; each doctor membership gets its profile in the same step. */
+export async function insertStaffMemberships(
+  tx: Tx,
+  clinicId: string,
+  userId: string,
+  roles: Role[],
+): Promise<void> {
+  const rows = roles.map((role) => ({ id: newId(), clinicId, userId, role }));
+  await insertMemberships(tx, rows);
+  await insertDoctorProfiles(
+    tx,
+    clinicId,
+    rows.filter((m) => m.role === "doctor").map((m) => m.id),
+  );
+}
+
+/** A doctor profile shares its id with the doctor membership; safe to repeat. */
+const insertDoctorProfiles = (tx: Tx, clinicId: string, membershipIds: string[]) =>
+  membershipIds.length === 0
+    ? Promise.resolve()
+    : tx
+        .insert(doctorProfiles)
+        .values(membershipIds.map((id) => ({ id, clinicId })))
+        .onConflictDoNothing({ target: doctorProfiles.id });
 
 /** The user's own memberships and clinics, in a user-only context (see withAdminLookupTx). */
 export const membershipsWithClinic = (tx: Tx, userId: string) =>

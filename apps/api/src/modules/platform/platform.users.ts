@@ -1,10 +1,4 @@
-import {
-  isAllowedRoleSet,
-  loginEmailFor,
-  type MobileE164,
-  newId,
-  type Role,
-} from "@oneswasth/shared";
+import { isAllowedRoleSet, loginEmailFor, type MobileE164, type Role } from "@oneswasth/shared";
 import { withAdminLookupTx, withAdminTx } from "../../db/with-admin-tx";
 import { AuthApiError } from "../../lib/supabase-auth";
 import { recordAudit } from "../audit";
@@ -100,10 +94,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           email: input.email ?? null,
           mustChangePassword: !input.initialPassword,
         });
-        await repo.insertMemberships(
-          tx,
-          roles.map((role) => ({ id: newId(), clinicId: clinic.id, userId: authId, role })),
-        );
+        await repo.insertStaffMemberships(tx, clinic.id, authId, roles);
         await recordAudit(tx, ctx, {
           action: "user.created",
           entityType: "user",
@@ -150,9 +141,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
         if (previous) {
           await repo.setMembershipsStatus(tx, clinic.id, r.user.id, "active", input.role);
         } else {
-          await repo.insertMemberships(tx, [
-            { id: newId(), clinicId: clinic.id, userId: r.user.id, role: input.role },
-          ]);
+          await repo.insertStaffMemberships(tx, clinic.id, r.user.id, [input.role]);
         }
         await recordAudit(tx, ctx, {
           action: "user.role_added",

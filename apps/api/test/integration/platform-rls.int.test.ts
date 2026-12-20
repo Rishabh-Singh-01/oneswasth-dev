@@ -6,6 +6,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bootstrapLocal } from "../../scripts/lib/local-db";
 import { URLS } from "./env";
+import { SETUP_TABLES } from "./helpers/raw-seed";
 
 const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => undefined });
 const admin = postgres(URLS.admin, { max: 1, onnotice: () => undefined }); // superuser: seeds + cleans
@@ -37,6 +38,16 @@ beforeAll(async () => {
   await admin`insert into app.clinic_memberships (id, clinic_id, user_id, role) values
     (${A.m1}, ${A.clinic}, ${A.u1}, 'owner'), (${A.m2}, ${A.clinic}, ${A.u2}, 'doctor'),
     (${B.m1}, ${B.clinic}, ${B.u1}, 'receptionist')`;
+  for (const c of [A, B]) {
+    await admin`insert into app.clinic_settings (clinic_id) values (${c.clinic})`;
+    await admin`insert into app.clinic_hours (id, clinic_id, weekday, opens_at, closes_at, created_by)
+      values (${newId()}, ${c.clinic}, 1, '09:00', '17:00', ${c.u1})`;
+    await admin`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
+      values (${newId()}, ${c.clinic}, '2030-01-01', 'closed', ${c.u1})`;
+  }
+  await admin`insert into app.doctor_profiles (id, clinic_id) values (${A.m2}, ${A.clinic})`;
+  await admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
+    values (${newId()}, ${A.clinic}, ${A.m2}, 2, '10:00', '12:00', ${A.u1})`;
   await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id) values
     (${auditA}, ${A.clinic}, 'system', 't', 'clinic', ${A.clinic}),
     (${auditB}, ${B.clinic}, 'system', 't', 'clinic', ${B.clinic}),
@@ -46,6 +57,9 @@ beforeAll(async () => {
 afterAll(async () => {
   const ids = [A.clinic, B.clinic];
   await admin`delete from app.audit_events where id in (${auditA}, ${auditB}, ${auditPlatform}) or clinic_id in ${admin(ids)}`;
+  for (const t of SETUP_TABLES) {
+    await admin`delete from ${admin(`app.${t}`)} where clinic_id in ${admin(ids)}`;
+  }
   await admin`delete from app.clinic_memberships where clinic_id in ${admin(ids)}`;
   await admin`delete from app.users where id in ${admin([A.u1, A.u2, B.u1])}`;
   await admin`delete from app.clinics where id in ${admin(ids)}`;
@@ -305,5 +319,125 @@ describe("idempotency", () => {
     }
     // still locked down afterwards
     expect(await api`select * from app.users`).toHaveLength(0);
+  });
+});
+
+describe("clinic setup tables (P2)", () => {
+  it.each(SETUP_TABLES)("%s: no context returns 0 rows", async (t) => {
+    expect(await api.unsafe(`select * from app.${t}`)).toHaveLength(0);
+  });
+
+  it.each(SETUP_TABLES.filter((t) => t !== "doctor_schedule_blocks" && t !== "doctor_profiles"))(
+    "%s: clinic A sees only its own rows",
+    async (t) => {
+      await as({ clinic: A.clinic }, async (tx) => {
+        const rows = await tx.unsafe(`select clinic_id from app.${t}`);
+        expect(rows.length).toBeGreaterThan(0);
+        expect(new Set(rows.map((r) => r.clinic_id))).toEqual(new Set([A.clinic]));
+      });
+    },
+  );
+
+  it("doctor tables are visible to their own clinic only", async () => {
+    await as({ clinic: A.clinic }, async (tx) => {
+      expect(await tx`select id from app.doctor_profiles`).toHaveLength(1);
+      expect(await tx`select id from app.doctor_schedule_blocks`).toHaveLength(1);
+    });
+    await as({ clinic: B.clinic }, async (tx) => {
+      expect(await tx`select id from app.doctor_profiles`).toHaveLength(0);
+      expect(await tx`select id from app.doctor_schedule_blocks`).toHaveLength(0);
+    });
+  });
+
+  it("another clinic's rows cannot be updated, and a row cannot be moved to another clinic", async () => {
+    await as({ clinic: A.clinic }, async (tx) => {
+      expect(
+        await tx`update app.clinic_settings set version = 9 where clinic_id = ${B.clinic} returning clinic_id`,
+      ).toHaveLength(0);
+      expect(
+        await tx`update app.clinic_hours set retired_at = now() where clinic_id = ${B.clinic} returning id`,
+      ).toHaveLength(0);
+    });
+    await expect(
+      as({ clinic: A.clinic }, (tx) => tx`update app.clinic_hours set clinic_id = ${B.clinic}`),
+    ).rejects.toThrow(/row-level security/);
+    const [b] = await admin`select version from app.clinic_settings where clinic_id = ${B.clinic}`;
+    expect(b?.version).toBe(1);
+  });
+
+  it("cannot insert rows for another clinic (WITH CHECK)", async () => {
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) => tx`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
+          values (${newId()}, ${B.clinic}, '2030-02-02', 'closed', ${A.u1})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) => tx`insert into app.doctor_profiles (id, clinic_id) values (${B.m1}, ${B.clinic})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("a doctor profile needs a membership of the same clinic", async () => {
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) =>
+          tx`insert into app.doctor_profiles (id, clinic_id) values (${newId()}, ${A.clinic})`,
+      ),
+    ).rejects.toThrow(/foreign key/);
+  });
+
+  it("only one active date exception per clinic and date; a cancelled one frees the date", async () => {
+    const dup = (tx: postgres.TransactionSql) =>
+      tx`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
+         values (${newId()}, ${A.clinic}, '2030-01-01', 'closed', ${A.u1})`;
+    await expect(as({ clinic: A.clinic }, dup)).rejects.toThrow(
+      /clinic_date_exceptions_clinic_id_date_key/,
+    );
+    await as({ clinic: A.clinic }, async (tx) => {
+      await tx`update app.clinic_date_exceptions set cancelled_at = now(), cancelled_by = ${A.u1} where date = '2030-01-01'`;
+      await dup(tx);
+    });
+  });
+
+  it("check constraints reject bad times, weekdays and slot lengths", async () => {
+    const bad = (q: (tx: postgres.TransactionSql) => unknown, name: RegExp) =>
+      expect(as({ clinic: A.clinic }, async (tx) => q(tx))).rejects.toThrow(name);
+    await bad(
+      (
+        tx,
+      ) => tx`insert into app.clinic_hours (id, clinic_id, weekday, opens_at, closes_at, created_by)
+        values (${newId()}, ${A.clinic}, 1, '17:00', '09:00', ${A.u1})`,
+      /clinic_hours_times_check/,
+    );
+    await bad(
+      (
+        tx,
+      ) => tx`insert into app.clinic_hours (id, clinic_id, weekday, opens_at, closes_at, created_by)
+        values (${newId()}, ${A.clinic}, 8, '09:00', '17:00', ${A.u1})`,
+      /clinic_hours_weekday_check/,
+    );
+    await bad(
+      (tx) =>
+        tx`update app.clinic_date_exceptions set kind = 'modified_hours' where clinic_id = ${A.clinic}`,
+      /clinic_date_exceptions_times_check/,
+    );
+    await bad(
+      (tx) => tx`update app.doctor_profiles set slot_minutes = 12`,
+      /doctor_profiles_slot_minutes_check/,
+    );
+  });
+
+  it("DELETE and TRUNCATE are permission denied", async () => {
+    for (const t of SETUP_TABLES) {
+      await expect(
+        as({ clinic: A.clinic }, (tx) => tx.unsafe(`delete from app.${t}`)),
+      ).rejects.toThrow(/permission denied/);
+      await expect(api.unsafe(`truncate app.${t}`)).rejects.toThrow(/permission denied/);
+    }
   });
 });

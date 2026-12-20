@@ -43,6 +43,7 @@ export function createClinics({ auth, scope }: PlatformCtx) {
           }
           return { id, created: false };
         }
+        await repo.insertClinicSettings(tx, id);
         await recordAudit(tx, ctx, {
           action: "clinic.created",
           entityType: "clinic",
