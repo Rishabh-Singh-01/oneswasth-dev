@@ -62,6 +62,10 @@
   --font-label: "Commissioner", "Noto Sans Devanagari", sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, monospace;
 
+  --text-display: 30px;
+  --text-display--line-height: 38px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.3px;
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 32px;
   --text-headline-lg--font-weight: 600;

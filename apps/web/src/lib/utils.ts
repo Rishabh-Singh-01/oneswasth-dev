@@ -3,6 +3,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 /** Type-scale and icon-size tokens from `styles/tokens.css` (`--text-*`). */
 const FONT_SIZES = [
+  "display",
   "headline-lg",
   "headline-md",
   "title-md",

@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { CountBadge } from "./count-badge";
@@ -31,14 +31,8 @@ export function TabItem({ asChild, active, count, className, children, ...props 
       )}
       {...props}
     >
-      {asChild ? (
-        children
-      ) : (
-        <>
-          {children}
-          {count === undefined ? null : <CountBadge count={count} />}
-        </>
-      )}
+      <Slottable>{children}</Slottable>
+      {count === undefined ? null : <CountBadge count={count} />}
     </Comp>
   );
 }

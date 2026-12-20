@@ -1,0 +1,40 @@
+import { Slot, Slottable } from "@radix-ui/react-slot";
+import type { ComponentProps } from "react";
+import { cn } from "../../lib/utils";
+import { CountBadge } from "../ui/count-badge";
+import { Icon } from "../ui/icon";
+
+type SideNavItemProps = ComponentProps<"a"> & {
+  /** Render the single child (e.g. a router `NavLink`) as the item; it receives the styling, icon and count. */
+  asChild?: boolean;
+  icon: string;
+  count?: number;
+  countVariant?: "primary" | "warning" | "neutral";
+};
+
+export function SideNavItem({
+  asChild,
+  icon,
+  count,
+  countVariant,
+  className,
+  children,
+  ...props
+}: SideNavItemProps) {
+  const Comp = asChild ? Slot : "a";
+  return (
+    <Comp
+      className={cn(
+        "flex items-center gap-gutter-md rounded-lg px-gutter-md py-gutter-sm font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface aria-[current=page]:bg-info-container/70 aria-[current=page]:text-primary",
+        className,
+      )}
+      {...props}
+    >
+      <Icon name={icon} />
+      <Slottable>{children}</Slottable>
+      {count === undefined ? null : (
+        <CountBadge count={count} variant={countVariant} className="ml-auto" />
+      )}
+    </Comp>
+  );
+}
