@@ -174,14 +174,15 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
       "Manage Doctors",
       "Manage Receptionists",
     ]);
-    expect(await screen.findByText("Setup incomplete")).toBeInTheDocument();
-    expect(screen.getByText(/Finish the setup below/)).toBeInTheDocument();
+    expect(await screen.findByText(/Finish the setup below/)).toBeInTheDocument();
   });
 
   it("tells the owner when only the activation is pending", async () => {
     signInSetup({ roles: ["owner"], access: "inactive" }, "pending_activation");
     renderApp("/setup");
-    expect(await screen.findByText("Pending activation")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/OneSwasth will activate the clinic; until then/),
+    ).toBeInTheDocument();
   });
 
   it("an owner who is also a doctor sees no doctor links until the clinic is active", async () => {
@@ -196,7 +197,7 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
     signInSetup({ roles: ["owner"], access: "active" });
     renderApp("/setup");
     await screen.findByRole("heading", { name: "Setup Summary" });
-    expect(screen.queryByText("Setup incomplete")).toBeNull();
+    expect(screen.queryByText(/Finish the setup below/)).toBeNull();
     expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
   });
 

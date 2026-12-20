@@ -1,0 +1,30 @@
+import { useTranslation } from "react-i18next";
+import { ApiError, errorKey } from "../lib/api/client";
+import { Alert } from "./ui/alert";
+import { Button } from "./ui/button";
+
+/**
+ * What a failed save says (FE-FORM-1). `stale_version` (someone else saved first) offers a reload
+ * of the record; any other problem shows its message.
+ */
+export function FormProblem({ error, onReload }: { error: unknown; onReload: () => void }) {
+  const { t } = useTranslation(["common", "errors"]);
+  if (!error) {
+    return null;
+  }
+  const stale = error instanceof ApiError && error.code === "stale_version";
+  return (
+    <Alert
+      variant={stale ? "warning" : "error"}
+      action={
+        stale ? (
+          <Button size="sm" variant="secondary" onClick={onReload}>
+            {t("common:reload")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {t(errorKey(error))}
+    </Alert>
+  );
+}

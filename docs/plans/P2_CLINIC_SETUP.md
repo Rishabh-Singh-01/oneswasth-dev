@@ -256,3 +256,13 @@ _(filled in per WP during the build)_
 - `lib/format.ts` takes the language as an optional last argument (default: the current i18n language) so `lib/` stays a leaf. A `clinicDate` (`YYYY-MM-DD`) is shown as that day with no timezone shift; an instant is shown in the clinic's timezone.
 - `QueryState` has a catalog entry (all four states). Tests: 381 web, initial JS 272.8 kB of 289 kB.
 
+**WP8 (owner screens).**
+- Two features: `features/clinic` (checklist, profile, contact, weekly hours, holidays) and `features/staff` (doctors, doctor detail, receptionists). Seven thin pages in `pages/setup/`, all lazy chunks, behind a new `OwnerOnly` layout route (a non-owner who types `/setup/...` is sent home; the API is still the authority).
+- Setup-affecting mutations in both features invalidate the shared `setupKeys` family from `lib/query-keys.ts`, so the banner and checklist refresh without one feature importing the other. The clinic name change also refreshes `/v1/me` (the rail).
+- Forms validate with the **shared request schema** through `lib/form.ts` `requestResolver` (the form's text is turned into the request, parsed, and each issue lands on the field of the same name). `changedFields` sends only edited fields (`null` clears, API-FIELD-1), phones as E.164. Messages: the shared refine codes map to `clinic:validation.*`, everything else reads "Check this value.".
+- `WeekEditor` (in `components/`, used by hours and the doctor schedule): per day closed or up to three blocks; time selects step by 15 minutes, but a stored 5-minute value stays selectable. The rows are validated with the shared `WeeklyHours`/`WeeklyBlocks` before sending; the first issue is shown under its row. The doctor's "outside the clinic's hours" warning uses `isOutsideClinicHours` and never blocks saving.
+- A create form (the holiday dialog) takes one UUIDv7 per opening. `stale_version` shows the "changed by someone else" warning with a Reload that refetches the record and resets the form.
+- Deactivating a doctor reads the impact preview first (never cached across openings); reactivating a doctor or receptionist is a single confirm.
+- The `mockApi` test helper tolerates body-less POSTs. Web tests: 401.
+- `apps/web/package.json` now says `"sideEffects": ["*.css"]` so the barrels tree-shake: the shell imports only `SetupBanner` from `features/clinic`. Initial JS is 280.8 kB of 289 kB (the hours/holidays/doctor screens are separate chunks).
+

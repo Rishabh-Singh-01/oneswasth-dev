@@ -9,5 +9,24 @@
     "en": "English",
     "hi": "हिन्दी"
   },
-  "close": "Close"
+  "close": "Close",
+  "save": "Save changes",
+  "saving": "Saving…",
+  "saved": "Saved.",
+  "cancel": "Cancel",
+  "reload": "Reload",
+  "confirm": "Confirm",
+  "back": "Back",
+  "week": {
+    "closed": "Closed",
+    "open": "Open",
+    "addBlock": "Add time block",
+    "removeBlock": "Remove time block",
+    "outsideHours": "Outside the clinic's opening hours",
+    "blockField": "{{day}}, block {{n}}: {{field}}",
+    "opens": "opens",
+    "closes": "closes",
+    "starts": "starts",
+    "ends": "ends"
+  }
 }

@@ -54,10 +54,12 @@ function handler<M extends Method>(method: M) {
       const out =
         typeof reply === "function"
           ? await (reply as Resolver<P, M>)({
-              body: (method === "get" ? undefined : await request.clone().json()) as RequestBody<
-                P,
-                M
-              >,
+              body: (method === "get"
+                ? undefined
+                : await request
+                    .clone()
+                    .json()
+                    .catch(() => undefined)) as RequestBody<P, M>,
               request,
             })
           : reply;
