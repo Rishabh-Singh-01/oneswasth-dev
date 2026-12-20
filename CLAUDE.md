@@ -43,7 +43,7 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `audit`, `platform` (support services, no routes) and `system` are the modules.
+The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `audit`, `platform` (support services, no routes) and `system` are the modules. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
 
 ## Hard rules
 

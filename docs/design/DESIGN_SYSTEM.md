@@ -107,7 +107,7 @@ Use `Badge` with these tones; the label comes from i18n.
 | `SpotlightCard` | Card with an `info-container/40` band: the patient currently being consulted, primary action Complete | P4 doctor queue |
 | `FilterBar` | One row: search `Input` (leading `search`), `CountBadge` of results, `Select`s; state in the URL (`FE-STATE-1`) | P3 patient list |
 | `DuplicatePanel` | `warning` `Alert` listing matches with an Open action | P3 registration |
-| `<QueryState>` | Loading skeleton, `EmptyState`, error `Alert` with Retry (`FE-ASYNC-1`) | P2 |
+| `<QueryState>` | Loading spinner, `EmptyState`, error `Alert` with Retry (`FE-ASYNC-1`) | P2 ✅ |
 | Status map | Section 6 | P4 |
 
 ## 8. Screen to component map (all 19 v2 screens)
@@ -118,7 +118,7 @@ Use `Badge` with these tones; the label comes from i18n.
 | `auth_inactive_clinic_access` | `AuthSplitLayout`, `BrandPanel`, `Avatar`, `Badge`, `Alert`, `Button` | P1 ✅ |
 | `auth_invitation_account_activation` | Not built (**deviation**, see section 9) | – |
 | `doctor_profile_account` | `PageHeader`, `PageBody narrow`, `Card`/`CardHeader`/`CardRow`, `Avatar`, `Dialog`, `SegmentedControl`, `Button danger` | P1 ✅ |
-| `clinic_owner_clinic_settings` | `PageHeader`, `PageBody settings`, `Tabs`, `Card` family, `Field`/`Select`/`Textarea`, `Table`, `Dialog`, `Badge` | P2 |
+| `clinic_owner_clinic_settings` | `PageHeader`, `PageBody settings`, `Tabs`, `Card` family, `Field`/`Select`/`Textarea`, `Table`, `Dialog`, `Badge` | P2 ✅ (owner: separate `/setup/*` pages; doctor and receptionist: view-only `/clinic-settings` tabs) |
 | `receptionist_dashboard` | `PageHeader`, `PageBody`, StatStrip, `QuickActionTile`, `Table`, `Alert`, `Button` | P9 |
 | `receptionist_queue` | `PageHeader`, `Table` + `Badge` (status map), `CountBadge`, `Dialog` (reassign), Toast, `Button` | P4 |
 | `receptionist_patient_list` | `PageHeader`, FilterBar, `Table`, `TablePagination`, `TableEmpty`, `Avatar`, `Button` | P3 |
@@ -148,6 +148,12 @@ Use `Badge` with these tones; the label comes from i18n.
 | `change-password` (forced) has no v2 wireframe | Built in the same split layout as login. |
 | Brand-panel version string ("v1.0 MVP") omitted | No build-time version exists. `BrandPanel` has a `footerMeta` slot for later. |
 | Hindi brand and profile copy is a draft | Native review is part of P9. |
+| The owner's clinic settings are **separate pages** under `/setup/*` (summary, profile, hours and holidays, contact, doctors, receptionists), not one scrolling page with tabs | Each screen saves on its own with its own version, and the rail doubles as the setup checklist's navigation. The tabbed layout is kept for the view-only `/clinic-settings` that doctors and receptionists see. |
+| The **setup summary** (a five-item checklist with a status badge and the permission-boundary note) has no v2 wireframe | The owner setup checklist is on the missing-wireframes list (ROADMAP); built from `Card`, `Badge` and `Alert`. |
+| **Add Doctor / Add Receptionist** open a "contact OneSwasth support" dialog instead of a form | Staff accounts are created by the CLI in the MVP. |
+| No logo upload, doctor photo or room-assignment logic | Out of P2's scope (storage is P7). |
+| Time pickers step by 15 minutes (a stored 5-minute value stays selectable) | 288 options per select is unusable; the API accepts 5-minute steps. |
+| The profile card on `/profile` edits name and email, with the mobile number read-only | The mobile number is the login ID (CLI only). |
 
 Visual differences found in the side-by-side pass are appended here (WP7).
 

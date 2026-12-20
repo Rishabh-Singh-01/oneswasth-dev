@@ -1,6 +1,6 @@
 # OneSwasth — P2 clinic setup plan (Owner)
 
-> **Phase:** P2 — Clinic setup · **Estimate:** 8.5–9 dev-days (ROADMAP says 1–1.5 wk; this is slightly over, because P2 also builds shared helpers: `<QueryState>`, `db-errors.ts`, `cursor.ts`, the clinic-date and format helpers) · **Status:** 🟡 planned 20 Dec 2026, WP0 done (branch and plan committed)
+> **Phase:** P2 — Clinic setup · **Estimate:** 8.5–9 dev-days (ROADMAP says 1–1.5 wk; this is slightly over, because P2 also builds shared helpers: `<QueryState>`, `db-errors.ts`, `cursor.ts`, the clinic-date and format helpers) · **Status:** ✅ built 20 Dec 2026 (WP0–WP10 on `feat/p2-clinic-setup`); the manual walk-through (§6.3) and the visual check (§6.4) are the user's, then the PR
 > **Branch:** `feat/p2-clinic-setup`, cut from an up-to-date `main`. **All P2 work, starting with this plan, goes on this one branch.** Commit at least once per work package; one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P2_CLINIC_SETUP.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4, §5, §6, §7 · `ARCHITECTURE_DECISIONS.md` §2, §4, §8, §9 · `DATA_MODEL.md` §1, §2 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · wireframe `Designs/wireframe_mvp_v2/clinic_owner_clinic_settings_premium`.
@@ -270,4 +270,21 @@ _(filled in per WP during the build)_
 - `/clinic-settings` is a lazy route in the shell (not under `OwnerOnly`). The tab is a search param (`?tab=profile|hours|contact|doctors|reception`, FE-STATE-1) rendered as links; an unknown value shows the profile. It reuses the WP8 holidays card, doctors table and receptionists table with `readOnly`, plus small read-only views (`ClinicProfileView`, `ContactView`, `WeeklyHoursView`). The page and nav item exist for doctors and receptionists only (an owner uses `/setup/*`).
 - The Profile page's details card is now `ProfileDetailsForm`: name and email editable (`PATCH /v1/me`, validated with `UpdateMeRequest`), mobile read-only with a "contact support" hint. The answer of the save replaces the cached `/v1/me`, so the rail shows the new name at once. An email can be changed but not cleared: the contract has no `null` for it.
 - Web tests: 408. Initial JS 282.2 kB of 289 kB.
+
+**WP10 (docs and close-out).**
+- Updated: ADR §2 (setup mode, `setupAccess`, activation guard), §4 (own name and email, who deactivates what), §8 (new codes, `cursor.ts`, `mapDbError`, clinic date); DATA_MODEL (settings, `doctor_profiles` id = membership id, no receptionist profile, ISO weekday, `retired_at`, doctor exceptions moved to P6); DESIGN_SYSTEM §8 and §9 (six deviations); the environments runbook (hand-over to the owner, the activation guard and `--force`); CLAUDE.md (module list, setup lock order); ROADMAP (P2 ✅, P6 gets the doctor exceptions, the wireframe note, the maintenance run).
+- Not done here, by design: §6.3 (manual walk-through on the local stack) and §6.4 (visual side-by-side with the wireframe, Hindi spot-check) need the user. The local GoTrue still holds old demo accounts, so `db:seed` fails with "auth account already exists"; clear them before the walk-through (not done: it deletes accounts).
+
+**Metrics (before: end of the UI foundation; after: end of WP10).**
+
+| | Before | After |
+|---|---|---|
+| Unit and web tests (`pnpm test`) | 290 | 408 |
+| Integration tests (`test:int`) | not recorded at WP0 (181 at the standards phase) | 606 |
+| API operations in `openapi.json` | 4 | 23 |
+| Migrations | 5 files (0000–0004) | 7 (adds 0005, 0006) |
+| Web initial JS (gzip, budget 289 kB) | 269.7 kB | 282.2 kB |
+| Lint | 5 warnings | 5 warnings |
+| depcruise | 0 violations | 0 violations (333 modules) |
+| `pnpm audit --prod` | clean | clean |
 

@@ -88,10 +88,11 @@ Run from a laptop that has `SUPABASE_SECRET_KEY` and the right `DATABASE_URL_MIG
 1. `corepack pnpm cli clinic:create --code <slug> --name "<Clinic name>"`
 2. `corepack pnpm cli user:create --clinic <slug> --name "<Full name>" --mobile "<98765 43210>" --role owner [--role doctor]`. The one-time temporary password is printed **once**: hand it to that person directly (in person or by phone). The owner never sees other users' passwords. Users must change it at first login.
 3. Repeat for the doctor(s) and the receptionist (one receptionist per clinic). Allowed role sets: a single role, or owner + doctor.
-4. `corepack pnpm cli clinic:subscription --clinic <slug> --status active` (a new clinic is inactive and shows the inactive-clinic screen until this is done).
-5. Check with `corepack pnpm cli clinic:show --clinic <slug>`.
+4. **Hand over to the owner.** The clinic is inactive and *setup incomplete*: the owner signs in and sees setup mode (the shell with the setup section and a status banner), while the doctor and receptionist still see the inactive-clinic screen. The owner fills in the clinic profile, operating hours (and holidays), contact settings, and each doctor's profile and weekly schedule. `clinic:show` prints the setup status (`setup_incomplete`, `pending_activation` or `active`).
+5. `corepack pnpm cli clinic:subscription --clinic <slug> --status active` once the setup is `pending_activation` (all five checklist items done). It **refuses an incomplete setup** and names what is missing; `--force` activates anyway (a warning is printed and the audit row records `forced` and the missing items). Activation sets the setup status to `active`.
+6. Check with `corepack pnpm cli clinic:show --clinic <slug>`.
 
-Support actions: `user:reset-password` (new temporary password, forced change, audited), `user:deactivate` / `user:reactivate` (bans or unbans in Supabase Auth; the user's open tab is signed out on its next API call), `clinic:suspend` / `clinic:reinstate`, `clinic:subscription --status inactive|active`, `user:add-role`. Deactivation is database-first and can report a `partial` failure with exit code 2: re-run the same command to finish.
+Support actions: `user:reset-password` (new temporary password, forced change, audited), `user:deactivate` / `user:reactivate` (bans or unbans in Supabase Auth; the user's open tab is signed out on its next API call), `clinic:suspend` / `clinic:reinstate`, `clinic:subscription --status inactive|active [--force]`, `user:add-role`. (The clinic owner can deactivate and reactivate a doctor's or receptionist's *role* in the app; deactivating the *account* stays a CLI action.) Deactivation is database-first and can report a `partial` failure with exit code 2: re-run the same command to finish.
 
 ## 4. Verifying a deploy
 
