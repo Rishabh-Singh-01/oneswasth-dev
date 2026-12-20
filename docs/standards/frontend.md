@@ -25,7 +25,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 **Exceptions.** none.
 
 ### FE-LAYOUT-2 · Layering  `[depcruise: web-lib-is-leaf, web-ui-primitives, web-pages-are-leaves, web-components-generic]`
-**Rule.** `lib/` imports only `lib/` and `shared`. `components/ui/` imports only `lib/`. `components/` (non-ui) never imports `features/`. Only `app/router.tsx` imports `pages/`, and a page never imports another page. Features never import `pages/` or `app/`. Read `import.meta.env` only in `src/config.ts`.
+**Rule.** `lib/` imports only `lib/` and `shared`. `components/ui/` imports only `lib/`. `components/` (non-ui) never imports `features/`. Only `app/router.tsx` imports `pages/`, and a page never imports another area's page (it may split itself into files inside its own `pages/<area>/` folder, e.g. `pages/dev/catalog/`). Features never import `pages/` or `app/`. Read `import.meta.env` only in `src/config.ts`.
 **Why.** Dependencies point inward, so there are no cycles and primitives stay reusable.
 **Do / Don't.** Shared pieces go to a feature or `components/`, never a page.
 **Exceptions.** none.

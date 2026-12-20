@@ -5,7 +5,6 @@ import { ProfilePage } from "../pages/account/ProfilePage";
 import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
 import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
-import { ComponentsPage } from "../pages/dev/ComponentsPage";
 import { AppShell } from "./shell/AppShell";
 import { ShellRoute } from "./shell/ShellRoute";
 
@@ -36,7 +35,17 @@ export const routes = [
       },
     ],
   },
-  ...(config.showDevRoutes ? [{ path: "/dev/components", element: <ComponentsPage /> }] : []),
+  // Dev-only catalog, split into its own chunk so it never weighs on the initial bundle.
+  ...(config.showDevRoutes
+    ? [
+        {
+          path: "/dev/components",
+          lazy: async () => ({
+            Component: (await import("../pages/dev/ComponentsPage")).ComponentsPage,
+          }),
+        },
+      ]
+    : []),
 ];
 
 export const router = createBrowserRouter(routes);
