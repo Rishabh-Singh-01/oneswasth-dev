@@ -19,7 +19,13 @@ import { AddHolidayDialog } from "./AddHolidayDialog";
 import { CancelHolidayDialog } from "./CancelHolidayDialog";
 
 /** Upcoming holidays and special-hours days, with add and cancel. */
-export function HolidaysCard({ timezone }: { timezone: string }) {
+export function HolidaysCard({
+  timezone,
+  readOnly = false,
+}: {
+  timezone: string;
+  readOnly?: boolean;
+}) {
   const { t } = useTranslation("clinic");
   const query = useDateExceptions();
   const [adding, setAdding] = useState(false);
@@ -28,9 +34,11 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
     <Card>
       <CardHeader
         actions={
-          <Button size="sm" leadingIcon="add" onClick={() => setAdding(true)}>
-            {t("holidays.add")}
-          </Button>
+          readOnly ? undefined : (
+            <Button size="sm" leadingIcon="add" onClick={() => setAdding(true)}>
+              {t("holidays.add")}
+            </Button>
+          )
         }
       >
         <CardTitle>{t("holidays.title")}</CardTitle>
@@ -53,9 +61,11 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
                 <TableHead>{t("holidays.kind")}</TableHead>
                 <TableHead>{t("holidays.hours")}</TableHead>
                 <TableHead>{t("holidays.note")}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t("holidays.cancel")}</span>
-                </TableHead>
+                {readOnly ? null : (
+                  <TableHead>
+                    <span className="sr-only">{t("holidays.cancel")}</span>
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -73,11 +83,13 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
                       : t("holidays.closedAllDay")}
                   </TableCell>
                   <TableCell>{d.note}</TableCell>
-                  <TableCell className="text-right">
-                    <Button size="sm" variant="danger" onClick={() => setCancelling(d)}>
-                      {t("holidays.cancel")}
-                    </Button>
-                  </TableCell>
+                  {readOnly ? null : (
+                    <TableCell className="text-right">
+                      <Button size="sm" variant="danger" onClick={() => setCancelling(d)}>
+                        {t("holidays.cancel")}
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

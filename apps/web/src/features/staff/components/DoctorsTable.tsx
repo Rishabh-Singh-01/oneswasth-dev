@@ -14,7 +14,13 @@ import {
 } from "../../../components/ui/table";
 
 /** The clinic's doctors; each row opens the doctor's profile and schedule. */
-export function DoctorsTable({ doctors }: { doctors: DoctorSummary[] }) {
+export function DoctorsTable({
+  doctors,
+  readOnly = false,
+}: {
+  doctors: DoctorSummary[];
+  readOnly?: boolean;
+}) {
   const { t } = useTranslation("staff");
   return (
     <Table>
@@ -24,9 +30,11 @@ export function DoctorsTable({ doctors }: { doctors: DoctorSummary[] }) {
           <TableHead>{t("doctors.specialization")}</TableHead>
           <TableHead>{t("doctors.room")}</TableHead>
           <TableHead>{t("doctors.status")}</TableHead>
-          <TableHead>
-            <span className="sr-only">{t("doctors.edit")}</span>
-          </TableHead>
+          {readOnly ? null : (
+            <TableHead>
+              <span className="sr-only">{t("doctors.edit")}</span>
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -48,16 +56,18 @@ export function DoctorsTable({ doctors }: { doctors: DoctorSummary[] }) {
                 {t(`status.${d.status}`)}
               </Badge>
             </TableCell>
-            <TableCell className="text-right">
-              <Button asChild size="sm" variant="secondary">
-                <Link
-                  to={`/setup/doctors/${d.id}`}
-                  aria-label={`${t("doctors.edit")}: ${d.fullName}`}
-                >
-                  {t("doctors.edit")}
-                </Link>
-              </Button>
-            </TableCell>
+            {readOnly ? null : (
+              <TableCell className="text-right">
+                <Button asChild size="sm" variant="secondary">
+                  <Link
+                    to={`/setup/doctors/${d.id}`}
+                    aria-label={`${t("doctors.edit")}: ${d.fullName}`}
+                  >
+                    {t("doctors.edit")}
+                  </Link>
+                </Button>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

@@ -56,7 +56,13 @@ function ConfirmDialog({ person, onClose }: { person: ReceptionistSummary; onClo
 }
 
 /** The clinic's receptionist account(s) with deactivate and reactivate (one may be active). */
-export function ReceptionistsTable({ people }: { people: ReceptionistSummary[] }) {
+export function ReceptionistsTable({
+  people,
+  readOnly = false,
+}: {
+  people: ReceptionistSummary[];
+  readOnly?: boolean;
+}) {
   const { t } = useTranslation("staff");
   const [target, setTarget] = useState<ReceptionistSummary | null>(null);
   return (
@@ -67,9 +73,11 @@ export function ReceptionistsTable({ people }: { people: ReceptionistSummary[] }
             <TableHead>{t("receptionists.name")}</TableHead>
             <TableHead>{t("receptionists.mobile")}</TableHead>
             <TableHead>{t("receptionists.status")}</TableHead>
-            <TableHead>
-              <span className="sr-only">{t("deactivate.button")}</span>
-            </TableHead>
+            {readOnly ? null : (
+              <TableHead>
+                <span className="sr-only">{t("deactivate.button")}</span>
+              </TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -89,16 +97,18 @@ export function ReceptionistsTable({ people }: { people: ReceptionistSummary[] }
                   {t(`status.${p.status}`)}
                 </Badge>
               </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  size="sm"
-                  variant={p.status === "active" ? "danger" : "secondary"}
-                  aria-label={`${t(p.status === "active" ? "deactivate.button" : "reactivate.button")}: ${p.fullName}`}
-                  onClick={() => setTarget(p)}
-                >
-                  {t(p.status === "active" ? "deactivate.button" : "reactivate.button")}
-                </Button>
-              </TableCell>
+              {readOnly ? null : (
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant={p.status === "active" ? "danger" : "secondary"}
+                    aria-label={`${t(p.status === "active" ? "deactivate.button" : "reactivate.button")}: ${p.fullName}`}
+                    onClick={() => setTarget(p)}
+                  >
+                    {t(p.status === "active" ? "deactivate.button" : "reactivate.button")}
+                  </Button>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

@@ -35,6 +35,13 @@ export const routes = [
             children: [
               { path: "/profile", element: <ProfilePage /> },
               {
+                path: "/clinic-settings",
+                lazy: setupPage(
+                  () => import("../pages/clinic/ClinicSettingsPage"),
+                  "ClinicSettingsPage",
+                ),
+              },
+              {
                 element: <OwnerOnly />,
                 children: [
                   {

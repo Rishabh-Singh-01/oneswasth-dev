@@ -250,14 +250,16 @@ describe("language", () => {
 });
 
 describe("profile", () => {
-  it("shows the user's details, formatted, and no edit controls", async () => {
+  it("shows the user's details: name and email editable, mobile read-only, Save off until a change", async () => {
     signIn({ roles: ["owner", "doctor"] });
     renderApp("/profile");
     expect(await screen.findByRole("heading", { name: "Profile / Account" })).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByText("Priya Nair")).toBeInTheDocument();
-    expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Full name/)).toHaveValue("Priya Nair");
+    const mobile = screen.getByLabelText("Mobile number");
+    expect(mobile).toHaveValue("+91 90000 00001");
+    expect(mobile).toHaveAttribute("readonly");
     expect(within(screen.getByRole("main")).getByText("Arogya Clinic")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
   it("changes language from the toggle through PATCH", async () => {

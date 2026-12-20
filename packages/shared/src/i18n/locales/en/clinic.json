@@ -100,5 +100,17 @@
     "addTitle": "Add a holiday or special day",
     "submit": "Add day",
     "closedAllDay": "Closed all day"
-  }
+  },
+  "viewOnly": "View-only",
+  "viewOnlyNote": "Only the clinic owner can change these settings.",
+  "notSet": "Not set",
+  "tabs": {
+    "profile": "Profile",
+    "hours": "Hours & holidays",
+    "contact": "Contact",
+    "doctors": "Doctors",
+    "reception": "Reception",
+    "label": "Clinic settings sections"
+  },
+  "timezone": "Time zone"
 }

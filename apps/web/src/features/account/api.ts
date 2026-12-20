@@ -1,7 +1,8 @@
-import { type UseMutationOptions, useMutation } from "@tanstack/react-query";
-import { api, expectNoContent } from "../../lib/api/client";
+import type { UpdateMeRequest } from "@oneswasth/shared";
+import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, expectNoContent, unwrap } from "../../lib/api/client";
 import { getSupabase } from "../../lib/supabase";
-import { logout } from "../auth";
+import { logout, ME_KEY } from "../auth";
 
 export type ChangePasswordInput = { currentPassword: string; newPassword: string };
 
@@ -31,5 +32,14 @@ export function useChangePassword(
       void logout("expired");
       return false;
     },
+  });
+}
+
+/** `PATCH /v1/me` for the name and email; the answer is the new `/v1/me`, so the rail updates at once. */
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateMeRequest) => unwrap(api.PATCH("/v1/me", { body })),
+    onSuccess: (me) => queryClient.setQueryData(ME_KEY, me),
   });
 }

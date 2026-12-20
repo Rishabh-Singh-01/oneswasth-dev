@@ -266,3 +266,8 @@ _(filled in per WP during the build)_
 - The `mockApi` test helper tolerates body-less POSTs. Web tests: 401.
 - `apps/web/package.json` now says `"sideEffects": ["*.css"]` so the barrels tree-shake: the shell imports only `SetupBanner` from `features/clinic`. Initial JS is 280.8 kB of 289 kB (the hours/holidays/doctor screens are separate chunks).
 
+**WP9 (view-only settings, profile edit).**
+- `/clinic-settings` is a lazy route in the shell (not under `OwnerOnly`). The tab is a search param (`?tab=profile|hours|contact|doctors|reception`, FE-STATE-1) rendered as links; an unknown value shows the profile. It reuses the WP8 holidays card, doctors table and receptionists table with `readOnly`, plus small read-only views (`ClinicProfileView`, `ContactView`, `WeeklyHoursView`). The page and nav item exist for doctors and receptionists only (an owner uses `/setup/*`).
+- The Profile page's details card is now `ProfileDetailsForm`: name and email editable (`PATCH /v1/me`, validated with `UpdateMeRequest`), mobile read-only with a "contact support" hint. The answer of the save replaces the cached `/v1/me`, so the rail shows the new name at once. An email can be changed but not cleared: the contract has no `null` for it.
+- Web tests: 408. Initial JS 282.2 kB of 289 kB.
+

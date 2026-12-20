@@ -6,7 +6,7 @@
   "email": "Email",
   "clinic": "Clinic",
   "roles": "Role",
-  "detailsNote": "To change these details, contact your clinic administrator.",
+  "detailsNote": "You can change your name and email. Your mobile number is your sign-in.",
   "language": "Language",
   "languageHelp": "Used across the app and saved to your account.",
   "languageSaveFailed": "Could not save your language. Please try again.",
@@ -19,5 +19,8 @@
   "changePassword": "Change password",
   "passwordBody": "Choose a new password. Other devices are signed out.",
   "signOutBody": "Sign out of OneSwasth on this device.",
-  "openSettings": "Open clinic settings"
+  "openSettings": "Open clinic settings",
+  "mobileHint": "To change your mobile number, contact OneSwasth support.",
+  "nameField": "Full name",
+  "emailField": "Email (optional)"
 }
