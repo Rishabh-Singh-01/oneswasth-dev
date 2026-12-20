@@ -148,6 +148,72 @@ describe("role navigation", () => {
   });
 });
 
+describe("setup mode (owner of a clinic that is not active yet)", () => {
+  const signInSetup = (
+    profile: Parameters<typeof me>[0],
+    status: "setup_incomplete" | "pending_activation" = "setup_incomplete",
+  ) => {
+    signIn(profile);
+    GET.mockImplementation(async (path: string) =>
+      path === "/v1/clinic/setup"
+        ? ok({ status, isComplete: status === "pending_activation", items: [] })
+        : ok(me(profile)),
+    );
+  };
+
+  it("an inactive clinic's owner gets the shell with only the setup links and a banner", async () => {
+    signInSetup({ roles: ["owner"], access: "inactive" });
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+    expect(within(rail()).getAllByRole("link").map(label)).toEqual([
+      "Setup Summary",
+      "Clinic Profile",
+      "Operating Hours & Holidays",
+      "Contact & Communication",
+      "Manage Doctors",
+      "Manage Receptionists",
+    ]);
+    expect(await screen.findByText("Setup incomplete")).toBeInTheDocument();
+    expect(screen.getByText(/Finish the setup below/)).toBeInTheDocument();
+  });
+
+  it("tells the owner when only the activation is pending", async () => {
+    signInSetup({ roles: ["owner"], access: "inactive" }, "pending_activation");
+    renderApp("/setup");
+    expect(await screen.findByText("Pending activation")).toBeInTheDocument();
+  });
+
+  it("an owner who is also a doctor sees no doctor links until the clinic is active", async () => {
+    signInSetup({ roles: ["owner", "doctor"], access: "inactive" });
+    const { router } = renderApp("/my-queue");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+    expect(within(rail()).queryByRole("link", { name: "My Queue" })).toBeNull();
+  });
+
+  it("an active clinic shows no banner and does not ask for the setup status", async () => {
+    signInSetup({ roles: ["owner"], access: "active" });
+    renderApp("/setup");
+    await screen.findByRole("heading", { name: "Setup Summary" });
+    expect(screen.queryByText("Setup incomplete")).toBeNull();
+    expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
+  });
+
+  it.each([
+    ["a doctor", { roles: ["doctor"], access: "inactive" }],
+    ["a receptionist", { roles: ["receptionist"], access: "inactive" }],
+    ["a suspended clinic's owner", { roles: ["owner"], access: "suspended" }],
+  ] as const)("%s still sees the inactive page", async (_who, profile) => {
+    signInSetup({ ...profile, roles: [...profile.roles] });
+    const { router } = renderApp("/");
+    const title =
+      profile.access === "suspended" ? "Clinic access is suspended" : "Clinic access is paused";
+    await screen.findByRole("heading", { name: title });
+    expect(router.state.location.pathname).toBe("/inactive");
+  });
+});
+
 describe("language", () => {
   it("the account's language wins when the profile loads", async () => {
     signIn({ roles: ["receptionist"], language: "hi" });

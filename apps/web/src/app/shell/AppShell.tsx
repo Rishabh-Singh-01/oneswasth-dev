@@ -5,7 +5,8 @@ import { Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
 import { IconButton } from "../../components/ui/icon-button";
-import { useMe } from "../../features/auth";
+import { isSetupMode, useMe } from "../../features/auth";
+import { SetupBanner } from "../../features/clinic";
 import { LeftRail } from "./LeftRail";
 import { navFor } from "./nav";
 
@@ -24,7 +25,8 @@ export function AppShell() {
   if (!me.data) {
     return <FullPageSpinner />;
   }
-  const nav = navFor(me.data.roles);
+  const setupMode = isSetupMode(me.data);
+  const nav = navFor(me.data.roles, { setupOnly: setupMode });
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
       <aside className="hidden shrink-0 lg:block">
@@ -60,6 +62,7 @@ export function AppShell() {
       </header>
 
       <main className="flex min-w-0 flex-1 flex-col">
+        {setupMode ? <SetupBanner /> : null}
         <Outlet />
       </main>
     </div>

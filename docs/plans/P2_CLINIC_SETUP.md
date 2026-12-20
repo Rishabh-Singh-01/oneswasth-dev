@@ -249,3 +249,10 @@ _(filled in per WP during the build)_
 - `setup-flow.int.test.ts` runs the exit scenario with the real CLI as a child process (clinic and three users, temporary passwords changed through the API), the owner completing every item through the API, `pending_activation`, `clinic:subscription active` without `--force`, view-only access for the other roles, deactivating and reactivating a doctor, and finally the whole audit trail in order, with no names, mobiles or free-text notes in it.
 - Tests: 606 integration, 357 unit.
 
+**WP7 (web foundations).**
+- `isSetupMode(me)` (`features/auth/roles.ts`) is the one rule: `access === "inactive"` and the user holds owner. The Gate has a new `setup` kind and takes a list (`allow={["ok", "setup"]}`), so the shell routes serve both states; a suspended clinic's owner, and every non-owner, still land on `/inactive`.
+- `navFor(roles, { setupOnly })` keeps just the owner section in setup mode (Profile stays reachable from the user block). The doctor nav gained a view-only `/clinic-settings`, hidden when the same user is an owner.
+- The banner (`features/clinic/SetupBanner`) reads `GET /v1/clinic/setup` and is only mounted in setup mode, so an active clinic never makes that call. The `clinic` feature's other exports (`useSetup`, `clinicKeys`) join the index when WP8 uses them (knip).
+- `lib/format.ts` takes the language as an optional last argument (default: the current i18n language) so `lib/` stays a leaf. A `clinicDate` (`YYYY-MM-DD`) is shown as that day with no timezone shift; an instant is shown in the clinic's timezone.
+- `QueryState` has a catalog entry (all four states). Tests: 381 web, initial JS 272.8 kB of 289 kB.
+

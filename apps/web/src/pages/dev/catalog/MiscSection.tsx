@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QueryState } from "../../../components/QueryState";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { EmptyState } from "../../../components/ui/empty-state";
@@ -9,6 +10,21 @@ import { Sample, Section } from "./Section";
 
 const AVATAR_SIZES = ["sm", "md", "lg", "xl"] as const;
 type Lang = "en" | "hi";
+
+const idle = {
+  data: undefined,
+  isPending: false,
+  isError: false,
+  error: null,
+  refetch: () => undefined,
+};
+/** One static example per state of `QueryState`. */
+const QUERY_STATES = [
+  { key: "loading", query: { ...idle, isPending: true } },
+  { key: "error", query: { ...idle, isError: true, error: new Error("catalog") } },
+  { key: "empty", query: { ...idle, data: [] as string[] } },
+  { key: "data", query: { ...idle, data: ["a", "b", "c"] } },
+];
 
 export function MiscSection() {
   const { t } = useTranslation("dev");
@@ -42,6 +58,22 @@ export function MiscSection() {
             body={t("misc.emptyBody")}
             action={<Button variant="secondary">{t("misc.emptyAction")}</Button>}
           />
+        </div>
+      </Sample>
+      <Sample label={t("misc.queryState")}>
+        <div className="flex flex-col gap-gutter-md">
+          {QUERY_STATES.map(({ key, query }) => (
+            <QueryState
+              key={key}
+              query={query}
+              isEmpty={(rows) => rows.length === 0}
+              empty={{ icon: "group", title: t("misc.emptyTitle"), body: t("misc.emptyBody") }}
+            >
+              {(rows) => (
+                <p className="text-body-md">{t("misc.queryStateData", { count: rows.length })}</p>
+              )}
+            </QueryState>
+          ))}
         </div>
       </Sample>
       <Sample label={t("misc.spinner")}>

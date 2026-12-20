@@ -138,7 +138,9 @@
     "emptyTitle": "No appointments today",
     "emptyBody": "New bookings will appear here.",
     "emptyAction": "Book appointment",
-    "spinner": "Spinner"
+    "spinner": "Spinner",
+    "queryState": "QueryState (loading, error, empty, data)",
+    "queryStateData": "{{count}} rows loaded"
   },
   "layout": {
     "title": "Layout",

@@ -47,6 +47,7 @@ const DOCTOR: NavItem[] = [
   { path: "/patient-search", icon: "person_search", label: "patientSearch" },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
   { path: "/my-availability", icon: "schedule", label: "myAvailability" },
+  { path: "/clinic-settings", icon: "settings", label: "clinicSettings" },
   { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
 ];
 
@@ -59,24 +60,41 @@ const OWNER: NavItem[] = [
   { path: "/setup/receptionists", icon: "badge", label: "manageReceptionists" },
 ];
 
+const notClinicSettings = (i: NavItem) => i.path !== "/clinic-settings";
+
 export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
 
-/**
- * What the rail shows for a role set (IA §6). This only hides links: the API stays authoritative.
- * A path shared by two roles (the dashboard) appears once, in the first section that has it.
- */
-export function navFor(roles: readonly Role[]): Nav {
+/** The sections a role set gets, in order (before duplicate paths are dropped). */
+function wantedSections(
+  roles: readonly Role[],
+  setupOnly: boolean,
+): [NavSection["key"], NavItem[]][] {
   const has = (r: Role) => roles.includes(r);
+  if (setupOnly) {
+    return [["clinicSetup", OWNER]];
+  }
   const wanted: [NavSection["key"], NavItem[]][] = [];
   if (has("receptionist")) {
     wanted.push(["reception", RECEPTION]);
   }
   if (has("doctor")) {
-    wanted.push(["doctor", DOCTOR]);
+    wanted.push(["doctor", has("owner") ? DOCTOR.filter(notClinicSettings) : DOCTOR]);
   }
   if (has("owner")) {
     wanted.push(["clinicSetup", OWNER]);
   }
+  return wanted;
+}
+
+/**
+ * What the rail shows for a role set (IA §6). This only hides links: the API stays authoritative.
+ * A path shared by two roles (the dashboard) appears once, in the first section that has it.
+ * `setupOnly` (an owner setting up an inactive clinic) keeps just the owner section.
+ * The doctor's view-only Clinic Settings is left out for an owner, who edits it under Setup.
+ */
+export function navFor(roles: readonly Role[], opts: { setupOnly?: boolean } = {}): Nav {
+  const has = (r: Role) => roles.includes(r);
+  const wanted = wantedSections(roles, opts.setupOnly ?? false);
 
   const seen = new Set<string>();
   const sections: NavSection[] = [];
@@ -90,6 +108,6 @@ export function navFor(roles: readonly Role[]): Nav {
     }
   }
   const items = sections.flatMap((s) => s.items);
-  const home = has("receptionist") || has("doctor") ? "/dashboard" : "/setup";
+  const home = !opts.setupOnly && (has("receptionist") || has("doctor")) ? "/dashboard" : "/setup";
   return { sections, home, items };
 }

@@ -22,7 +22,7 @@ export const routes = [
         children: [{ path: "/inactive", element: <InactiveClinicPage /> }],
       },
       {
-        element: <Gate allow="ok" />,
+        element: <Gate allow={["ok", "setup"]} />,
         children: [
           {
             element: <AppShell />,

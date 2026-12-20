@@ -27,6 +27,7 @@ describe("navFor", () => {
       "/patient-search",
       "/my-follow-ups",
       "/my-availability",
+      "/clinic-settings",
       "/profile",
     ]);
     expect(navFor(["doctor"]).home).toBe("/dashboard");
@@ -51,6 +52,19 @@ describe("navFor", () => {
     expect(nav.sections.map((s) => s.key)).toEqual(["doctor", "clinicSetup"]);
     expect(nav.home).toBe("/dashboard");
     expect(nav.items.filter((i) => i.path === "/dashboard")).toHaveLength(1);
+  });
+
+  it("owner + doctor: the doctor's view-only Clinic Settings is hidden (the owner edits it under Setup)", () => {
+    expect(paths(["owner", "doctor"])).not.toContain("/clinic-settings");
+  });
+
+  it("setupOnly (inactive clinic): only the owner section, home is the setup summary", () => {
+    for (const roles of [["owner"], ["owner", "doctor"]] as const) {
+      const nav = navFor(roles, { setupOnly: true });
+      expect(nav.sections.map((s) => s.key)).toEqual(["clinicSetup"]);
+      expect(nav.home).toBe("/setup");
+      expect(nav.items.map((i) => i.path)).toEqual(paths(["owner"]));
+    }
   });
 
   it("never lists a path twice", () => {

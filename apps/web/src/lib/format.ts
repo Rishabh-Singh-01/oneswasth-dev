@@ -1,0 +1,59 @@
+import i18n from "i18next";
+
+/** DOM-DATE-1: every date and time shown to a user goes through here, in the clinic's timezone. */
+
+const LOCALES = { en: "en-IN", hi: "hi-IN" } as const;
+const localeOf = (lng: string | undefined): string =>
+  LOCALES[(lng ?? i18n.language) as keyof typeof LOCALES] ?? LOCALES.en;
+
+const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * `20 Dec 2026`. A calendar day (`clinicDate`, `YYYY-MM-DD`) has no timezone and is shown as is;
+ * an instant (ISO 8601 UTC) is shown as the clinic's day.
+ */
+export function formatClinicDate(value: string | Date, timeZone: string, lng?: string): string {
+  const day = typeof value === "string" ? CALENDAR_DAY.exec(value) : null;
+  const [date, zone] = day
+    ? [new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]))), "UTC"]
+    : [new Date(value), timeZone];
+  return new Intl.DateTimeFormat(localeOf(lng), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: zone,
+  }).format(date);
+}
+
+/** `3:45 pm` for an instant, in the clinic's timezone. */
+export function formatClinicTime(value: string | Date, timeZone: string, lng?: string): string {
+  return new Intl.DateTimeFormat(localeOf(lng), {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone,
+  }).format(new Date(value));
+}
+
+/** A wall-clock time with no date (`"14:30"`, as stored for hours and schedules) as `2:30 pm`. */
+export function formatTimeOfDay(hhmm: string, lng?: string): string {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  return new Intl.DateTimeFormat(localeOf(lng), {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(1970, 0, 1, h, m)));
+}
+
+/** ISO weekday (1 = Monday … 7 = Sunday) as its name. */
+export function formatWeekday(
+  isoWeekday: number,
+  style: "long" | "short" = "long",
+  lng?: string,
+): string {
+  // 1 Jan 2024 was a Monday.
+  return new Intl.DateTimeFormat(localeOf(lng), { weekday: style, timeZone: "UTC" }).format(
+    new Date(Date.UTC(2024, 0, isoWeekday)),
+  );
+}

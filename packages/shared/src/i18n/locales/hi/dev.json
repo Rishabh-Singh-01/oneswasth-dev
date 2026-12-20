@@ -138,7 +138,9 @@
     "emptyTitle": "No appointments today",
     "emptyBody": "New bookings will appear here.",
     "emptyAction": "Book appointment",
-    "spinner": "Spinner"
+    "spinner": "Spinner",
+    "queryState": "QueryState (लोडिंग, त्रुटि, खाली, डेटा)",
+    "queryStateData": "{{count}} पंक्तियाँ लोड हुईं"
   },
   "layout": {
     "title": "Layout",

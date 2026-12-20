@@ -29,7 +29,11 @@
       "active": "Active"
     },
     "done": "Done",
-    "todo": "To do"
+    "todo": "To do",
+    "banner": {
+      "setup_incomplete": "Finish the setup below. Doctors and reception can sign in once the clinic is activated.",
+      "pending_activation": "Setup is complete. OneSwasth will activate the clinic; until then only you can sign in."
+    }
   },
   "dateExceptionKinds": {
     "closed": "Closed",
