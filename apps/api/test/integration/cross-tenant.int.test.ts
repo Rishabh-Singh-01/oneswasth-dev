@@ -1,11 +1,9 @@
-import { newId, Problem, Uuid } from "@oneswasth/shared";
-import { and, eq } from "drizzle-orm";
+import { newId, Problem } from "@oneswasth/shared";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { z } from "zod";
 import { getDb } from "../../src/db/client";
 import { clinicMemberships } from "../../src/db/schema";
 import { withClinicTx } from "../../src/db/with-clinic-tx";
-import { AppError } from "../../src/lib/errors";
 import { anyRole } from "../../src/plugins/auth";
 import type { FixtureClinic } from "./helpers/fixtures";
 import { useApiSuite } from "./helpers/suite";
@@ -16,7 +14,8 @@ type Users = "owner" | "other" | "reception";
 type Clinic = FixtureClinic<Users>;
 
 /**
- * ADR §11 harness, extended by every phase that adds a route with an ID in its path.
+ * ADR §11 harness, extended by every phase that adds a route with an ID in its path. Every entry
+ * runs against the real route (no test-only routes).
  * Key: `METHOD /v1/path/:param`. The function returns what to send for clinic B's data, so
  * the call is made with clinic A's token. Expected answer: 404 `not_found`, never 403.
  */
@@ -24,10 +23,6 @@ const CROSS_TENANT_FIXTURES: Record<
   string,
   (b: Clinic) => { params: Record<string, string>; body?: object }
 > = {
-  // P1 has no real ID routes yet: this test-only route proves the harness and the 404 path.
-  "GET /v1/_test/memberships/:id": (b) => ({
-    params: { id: b.users.owner.membershipIds[0] ?? "" },
-  }),
   "POST /v1/clinic/date-exceptions/:exceptionId/cancel": () => ({
     params: { exceptionId: exceptionOfB },
   }),
@@ -65,32 +60,7 @@ const NO_TENANT_RESOURCE: Record<string, string> = {};
 let a: Clinic;
 let b: Clinic;
 
-const suite = useApiSuite({
-  // Test-only: goes through the real pipeline, withClinicTx and an explicit clinic filter.
-  extend: (x) => {
-    x.get(
-      "/v1/_test/memberships/:id",
-      { config: { access: anyRole }, schema: { params: z.object({ id: Uuid }) } },
-      async (req) => {
-        const rows = await withClinicTx(req.ctx, (tx) =>
-          tx
-            .select({ id: clinicMemberships.id })
-            .from(clinicMemberships)
-            .where(
-              and(
-                eq(clinicMemberships.clinicId, req.ctx.clinicId),
-                eq(clinicMemberships.id, req.params.id),
-              ),
-            ),
-        );
-        if (!rows[0]) {
-          throw new AppError("not_found");
-        }
-        return { id: rows[0].id };
-      },
-    );
-  },
-});
+const suite = useApiSuite();
 
 const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
 
@@ -135,7 +105,7 @@ describe("coverage rule", () => {
     ).toEqual(
       expect.arrayContaining([
         "GET /v1/gone/:id is listed but is not a parameterised route",
-        "GET /v1/_test/memberships/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
+        "GET /v1/doctors/:doctorId has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
       ]),
     );
     expect(coverageProblems(suite.routes, CROSS_TENANT_FIXTURES, { "GET /v1/x/:id": " " })).toEqual(
@@ -163,8 +133,8 @@ describe("another clinic's IDs", () => {
   });
 
   it("the same call with the owner's own clinic ID succeeds (the 404 is about tenancy)", async () => {
-    const own = a.users.owner.membershipIds[0] as string;
-    expect((await get(`/v1/_test/memberships/${own}`, a.users.owner.token)).statusCode).toBe(200);
+    const own = doctorOf(a);
+    expect((await get(`/v1/doctors/${own}`, a.users.owner.token)).statusCode).toBe(200);
   });
 
   it("none of those calls changed clinic B's doctor or receptionist", async () => {
@@ -199,12 +169,9 @@ describe("another clinic's IDs", () => {
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {
-    const foreign = await get(
-      `/v1/_test/memberships/${b.users.owner.membershipIds[0]}`,
-      a.users.owner.token,
-    );
+    const foreign = await get(`/v1/doctors/${doctorOf(b)}`, a.users.owner.token);
     const missing = await get(
-      "/v1/_test/memberships/019f0000-0000-7000-8000-000000000000",
+      "/v1/doctors/019f0000-0000-7000-8000-000000000000",
       a.users.owner.token,
     );
     const strip = (r: { json(): Record<string, unknown> }) => {

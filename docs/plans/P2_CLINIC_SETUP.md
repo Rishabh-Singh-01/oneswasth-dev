@@ -242,3 +242,10 @@ _(filled in per WP during the build)_
 - `0006_clinic_setup_backfill.sql` also marks already-subscribed clinics `setup_status = 'active'` (FORCE RLS on `clinics` is switched off for that statement only).
 - Tests: 378 integration, 357 unit. `staff.int.test.ts` has 32 cases; cross-tenant fixtures and role-matrix rows exist for every new route.
 
+**WP6 (tenancy and role coverage).**
+- The cross-tenant harness no longer has a test-only route: every fixture runs against a real route (`GET /v1/doctors/:doctorId` stands in for the "own ID works" and "foreign looks like missing" checks). The role matrix keeps its `_test/*` routes, because they cover role combinations no real route has (receptionist-only, owner-or-doctor).
+- The role matrix now runs every row three times: active, **inactive** and **suspended**. The inactive expectation is derived from each route's declared access (own-account routes ignore the state, setup routes admit the owner, everything else is `clinic_inactive`), and a separate check asserts that every `/v1/clinic`, `/v1/doctors` and `/v1/receptionists` route declares `allowInactiveFor: ["owner"]`.
+- The matrix sends hundreds of requests, so each (clinic, role) pair uses its own client address to stay under the global 300/min rate limit; the limit itself is unchanged.
+- `setup-flow.int.test.ts` runs the exit scenario with the real CLI as a child process (clinic and three users, temporary passwords changed through the API), the owner completing every item through the API, `pending_activation`, `clinic:subscription active` without `--force`, view-only access for the other roles, deactivating and reactivating a doctor, and finally the whole audit trail in order, with no names, mobiles or free-text notes in it.
+- Tests: 606 integration, 357 unit.
+
