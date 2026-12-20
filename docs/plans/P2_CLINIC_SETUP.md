@@ -214,4 +214,4 @@ _(filled in per WP during the build)_
 - `0006_clinic_setup_backfill.sql` has to switch FORCE RLS off on `clinic_settings` and `doctor_profiles` for its two inserts and back on afterwards: FORCE applies to the table owner and no policy admits the migration role. Checked by running it twice on raw rows (idempotent, FORCE restored). `db:reset` twice is clean.
 - Platform services: `createClinic` inserts the settings row; `createUser` and `addRole` insert the doctor profile (`repo.insertStaffMemberships`, same transaction).
 - `rawSeed().cleanup()` now clears the five new tables first (`SETUP_TABLES`).
-- Integration tests: 200 (was 175 before the new RLS, grants and platform cases).
+- Integration tests: 200 passing, including the new RLS, grants and platform cases.
