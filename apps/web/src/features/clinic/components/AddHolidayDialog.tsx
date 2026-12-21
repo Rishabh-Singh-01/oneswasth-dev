@@ -2,6 +2,7 @@ import { CreateDateExceptionRequest, DateExceptionKind, newId } from "@oneswasth
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { validationKey } from "../../../components/field-error";
+import { TimeSelect } from "../../../components/TimeSelect";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import {
@@ -11,8 +12,8 @@ import {
   DialogFooter,
   DialogHeader,
 } from "../../../components/ui/dialog";
-import { Field, FieldShell } from "../../../components/ui/field";
-import { Select } from "../../../components/ui/select";
+import { Field } from "../../../components/ui/field";
+import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { errorKey } from "../../../lib/api/client";
 import { useAddDateException } from "../api";
 
@@ -41,55 +42,58 @@ type FieldsProps = {
 };
 
 function HolidayFields({ draft, set, err }: FieldsProps) {
-  const { t } = useTranslation("clinic");
+  const { t } = useTranslation(["clinic", "common"]);
   return (
     <>
       <Field
         label={t("holidays.date")}
         type="date"
+        mono
         required
         value={draft.date}
         error={err("date")}
         onChange={(e) => set({ date: e.target.value })}
       />
-      <FieldShell label={t("holidays.kind")}>
-        {(a11y) => (
-          <Select
-            {...a11y}
-            value={draft.kind}
-            onChange={(e) => set({ kind: DateExceptionKind.parse(e.target.value) })}
-          >
-            {DateExceptionKind.options.map((k) => (
-              <option key={k} value={k}>
-                {t(`dateExceptionKinds.${k}`)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </FieldShell>
+      <RadioCardGroup legend={`${t("holidays.kind")} *`}>
+        {DateExceptionKind.options.map((k) => (
+          <RadioCard
+            key={k}
+            name="holiday-kind"
+            value={k}
+            title={t(`dateExceptionKinds.${k}`)}
+            checked={draft.kind === k}
+            onChange={() => set({ kind: k })}
+          />
+        ))}
+      </RadioCardGroup>
       {draft.kind === "modified_hours" ? (
-        <div className="grid grid-cols-2 gap-gutter-md">
-          <Field
-            label={t("holidays.opens")}
-            type="time"
-            step={300}
-            value={draft.opensAt}
-            error={err("opensAt")}
-            onChange={(e) => set({ opensAt: e.target.value })}
-          />
-          <Field
-            label={t("holidays.closes")}
-            type="time"
-            step={300}
-            value={draft.closesAt}
-            error={err("closesAt")}
-            onChange={(e) => set({ closesAt: e.target.value })}
-          />
+        <div className="flex flex-col gap-gutter-xs rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md">
+          <p className="font-label text-label-sm">{t("holidays.specialHours")}</p>
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <TimeSelect
+              value={draft.opensAt}
+              label={t("holidays.opens")}
+              onChange={(v) => set({ opensAt: v })}
+            />
+            <span className="text-body-sm text-on-surface-variant">{t("common:week.to")}</span>
+            <TimeSelect
+              value={draft.closesAt}
+              label={t("holidays.closes")}
+              onChange={(v) => set({ closesAt: v })}
+            />
+          </div>
+          {err("opensAt") || err("closesAt") ? (
+            <p role="alert" className="text-body-sm text-error">
+              {err("closesAt") ?? err("opensAt")}
+            </p>
+          ) : null}
         </div>
       ) : null}
       <Field
-        label={t("holidays.note")}
+        label={t("holidays.reason")}
+        optionalLabel={t("common:optional")}
         maxLength={200}
+        placeholder={t("holidays.reasonPlaceholder")}
         value={draft.note}
         onChange={(e) => set({ note: e.target.value })}
       />
@@ -152,7 +156,11 @@ export function AddHolidayDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader title={t("clinic:holidays.addTitle")} closeLabel={t("common:close")} />
+        <DialogHeader
+          title={t("clinic:holidays.addTitle")}
+          description={t("clinic:holidays.addHelp")}
+          closeLabel={t("common:close")}
+        />
         {/* Mounted only while open, so every opening starts with a fresh form and a fresh id. */}
         {open ? <AddHolidayForm onDone={() => onOpenChange(false)} /> : null}
       </DialogContent>

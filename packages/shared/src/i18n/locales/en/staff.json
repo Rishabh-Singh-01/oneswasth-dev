@@ -5,32 +5,45 @@
   },
   "slotMinutes": "{{count}} min",
   "contactSupport": {
-    "title": "Contact OneSwasth support",
-    "body": "New staff accounts are created by OneSwasth support, so each person's identity is checked. Share the person's name, mobile number and role."
+    "done": "Got it",
+    "doctor": {
+      "title": "Contact OneSwasth support to add a doctor",
+      "subtitle": "Doctor onboarding & verification",
+      "body": "To keep clinic accounts verified, OneSwasth support adds new doctor accounts to your clinic. Share the doctor's full name, mobile number and specialization with us."
+    },
+    "receptionist": {
+      "title": "Contact support to add a receptionist",
+      "subtitle": "One active receptionist limit",
+      "body": "A clinic can have at most one active receptionist at a time. To add a different receptionist, deactivate the current one first, then contact OneSwasth support with the new person's name and mobile number."
+    }
   },
   "doctors": {
-    "title": "Manage doctors",
-    "description": "Profiles and weekly schedules of the clinic's doctors.",
+    "title": "Doctors",
+    "description": "Doctors at this clinic and their weekly consultation schedules.",
     "add": "Add doctor",
-    "name": "Doctor",
-    "specialization": "Specialization",
-    "room": "Room",
-    "status": "Status",
     "ownerChip": "Owner",
-    "emptyTitle": "No doctors yet",
-    "emptyBody": "Ask OneSwasth support to add the clinic's first doctor.",
-    "edit": "Edit",
-    "all": "All doctors"
+    "emptyTitle": "No doctors added yet",
+    "emptyBody": "Your clinic needs at least one active doctor with a weekly schedule before it can be activated. Contact OneSwasth support to add your first doctor.",
+    "edit": "Open",
+    "all": "All doctors",
+    "emptyAction": "Contact support to add a doctor",
+    "listTitle": "Clinic doctors ({{count}})",
+    "listHelp": "Open a doctor to edit their profile and weekly schedule",
+    "scheduleSet": "Schedule set",
+    "noSchedule": "No schedule yet",
+    "removedNote": "{{details}} · role removed at this clinic",
+    "bannerNote": "At least one active doctor with a weekly schedule is required before clinic activation."
   },
   "doctor": {
     "profileTitle": "Doctor profile",
     "specialization": "Specialization",
-    "registration": "Registration number",
+    "registration": "Registration no.",
     "room": "Room",
     "slot": "Appointment length",
     "scheduleTitle": "Weekly schedule",
-    "scheduleHelp": "When this doctor sees patients. A day without a time block is a day off.",
-    "outsideNote": "Some blocks fall outside the clinic's opening hours. You can still save."
+    "scheduleHelp": "Up to 6 blocks per day. A block outside the clinic's hours shows a warning but can still be saved.",
+    "pageHelp": "{{specialization}} · Edit clinic profile and weekly consultation schedule.",
+    "bannerNote": "Doctor schedules can have up to 6 blocks per day in 12-hour clinic-local time."
   },
   "deactivate": {
     "button": "Deactivate",
@@ -49,18 +62,22 @@
     "confirm": "Reactivate doctor"
   },
   "receptionists": {
-    "title": "Manage receptionists",
-    "description": "The front-desk account for this clinic.",
-    "name": "Receptionist",
-    "mobile": "Mobile",
-    "status": "Status",
-    "note": "A clinic has one active receptionist. To replace them, deactivate the current one first, then ask OneSwasth support to add the new account.",
-    "emptyTitle": "No receptionist yet",
-    "emptyBody": "Ask OneSwasth support to add the clinic's receptionist.",
+    "title": "Receptionists",
+    "description": "The front-desk account. A clinic can have at most one active receptionist at a time.",
+    "emptyTitle": "No receptionist assigned",
+    "emptyBody": "A clinic needs a receptionist account before OneSwasth can activate it. Contact OneSwasth support to add one.",
     "add": "Add receptionist",
     "deactivateTitle": "Deactivate {{name}}?",
-    "deactivateBody": "They are signed out of the clinic on their next request. Their account and history are kept.",
+    "deactivateBody": "{{name}} will immediately lose receptionist access to this clinic. Their OneSwasth account itself is not deleted.",
     "reactivateTitle": "Reactivate {{name}}?",
-    "reactivateBody": "They can sign in to the clinic again right away."
+    "reactivateBody": "They can sign in to the clinic again right away.",
+    "activeTitle": "Active receptionist",
+    "limit": "Maximum 1 active receptionist per clinic",
+    "earlierTitle": "Previous receptionists",
+    "bannerNote": "The front-desk account is needed before activation. A clinic can have one active receptionist."
+  },
+  "staffList": {
+    "title": "Clinic staff",
+    "receptionist": "Receptionist"
   }
 }

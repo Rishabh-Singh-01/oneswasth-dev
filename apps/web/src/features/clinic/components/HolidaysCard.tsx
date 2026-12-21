@@ -13,19 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import { formatClinicDate, formatTimeOfDay } from "../../../lib/format";
+import { formatClinicDateWithDay, formatTimeOfDay } from "../../../lib/format";
 import { useDateExceptions } from "../api";
 import { AddHolidayDialog } from "./AddHolidayDialog";
 import { CancelHolidayDialog } from "./CancelHolidayDialog";
 
 /** Upcoming holidays and special-hours days, with add and cancel. */
-export function HolidaysCard({
-  timezone,
-  readOnly = false,
-}: {
-  timezone: string;
-  readOnly?: boolean;
-}) {
+export function HolidaysCard({ timezone }: { timezone: string }) {
   const { t } = useTranslation("clinic");
   const query = useDateExceptions();
   const [adding, setAdding] = useState(false);
@@ -34,11 +28,9 @@ export function HolidaysCard({
     <Card>
       <CardHeader
         actions={
-          readOnly ? undefined : (
-            <Button size="sm" leadingIcon="add" onClick={() => setAdding(true)}>
-              {t("holidays.add")}
-            </Button>
-          )
+          <Button leadingIcon="event_busy" onClick={() => setAdding(true)}>
+            {t("holidays.add")}
+          </Button>
         }
       >
         <CardTitle>{t("holidays.title")}</CardTitle>
@@ -51,6 +43,11 @@ export function HolidaysCard({
           icon: "event_available",
           title: t("holidays.emptyTitle"),
           body: t("holidays.emptyBody"),
+          action: (
+            <Button variant="secondary" onClick={() => setAdding(true)}>
+              {t("holidays.add")}
+            </Button>
+          ),
         }}
       >
         {(page) => (
@@ -58,40 +55,46 @@ export function HolidaysCard({
             <TableHeader>
               <TableRow>
                 <TableHead>{t("holidays.date")}</TableHead>
-                <TableHead>{t("holidays.kind")}</TableHead>
-                <TableHead>{t("holidays.hours")}</TableHead>
-                <TableHead>{t("holidays.note")}</TableHead>
-                {readOnly ? null : (
-                  <TableHead>
-                    <span className="sr-only">{t("holidays.cancel")}</span>
-                  </TableHead>
-                )}
+                <TableHead>{t("holidays.typeAndHours")}</TableHead>
+                <TableHead>{t("holidays.reason")}</TableHead>
+                <TableHead className="text-right">{t("holidays.action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {page.items.map((d) => (
-                <TableRow key={d.id}>
-                  <TableCell className="tabular">{formatClinicDate(d.date, timezone)}</TableCell>
-                  <TableCell>
-                    <Badge variant={d.kind === "closed" ? "neutral" : "info"}>
-                      {t(`dateExceptionKinds.${d.kind}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="tabular">
-                    {d.opensAt && d.closesAt
-                      ? `${formatTimeOfDay(d.opensAt)} – ${formatTimeOfDay(d.closesAt)}`
-                      : t("holidays.closedAllDay")}
-                  </TableCell>
-                  <TableCell>{d.note}</TableCell>
-                  {readOnly ? null : (
+              {page.items.map((d) => {
+                const date = formatClinicDateWithDay(d.date, timezone);
+                return (
+                  <TableRow key={d.id}>
+                    <TableCell className="font-mono text-mono-sm tabular whitespace-nowrap">
+                      {date}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <Badge variant={d.kind === "closed" ? "error" : "info"}>
+                          {t(`dateExceptionKinds.${d.kind}`)}
+                        </Badge>
+                        {d.opensAt && d.closesAt ? (
+                          <span className="font-mono text-mono-sm tabular">
+                            {`${formatTimeOfDay(d.opensAt)} – ${formatTimeOfDay(d.closesAt)}`}
+                          </span>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-body-sm text-on-surface-variant">{d.note}</TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="danger" onClick={() => setCancelling(d)}>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        className="border-0 bg-transparent"
+                        aria-label={t("holidays.cancelDay", { date })}
+                        onClick={() => setCancelling(d)}
+                      >
                         {t("holidays.cancel")}
                       </Button>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))}
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}

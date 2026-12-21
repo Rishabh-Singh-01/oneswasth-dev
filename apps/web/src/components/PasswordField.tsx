@@ -18,7 +18,7 @@ export function PasswordField({ label, helper, error, size, className, ...props 
   const { t } = useTranslation("auth");
   const [visible, setVisible] = useState(false);
   return (
-    <FieldShell label={label} helper={helper} error={error} size={size} className={className}>
+    <FieldShell label={label} helper={helper} error={error} className={className}>
       {(a11y) => (
         <Input
           {...a11y}

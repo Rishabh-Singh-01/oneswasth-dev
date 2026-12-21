@@ -12,6 +12,8 @@ const alertVariants = cva(
         success: "bg-success-container text-on-success-container",
         warning: "bg-warning-container text-on-warning-container",
         error: "bg-error-container text-on-error-container",
+        /** The setup progress banner: a soft blue wash with ordinary text. */
+        progress: "bg-info-container/45 text-on-surface",
       },
     },
     defaultVariants: { variant: "info" },
@@ -23,16 +25,21 @@ const icons = {
   success: "check_circle",
   warning: "warning",
   error: "error",
+  progress: "pending_actions",
 } as const;
+
+const iconTone = { progress: "text-primary" } as const;
 
 type AlertProps = Omit<ComponentProps<"div">, "title"> &
   VariantProps<typeof alertVariants> & {
     title?: ReactNode;
+    /** Replaces the variant's icon. */
+    icon?: string;
     /** Recovery action, e.g. a Retry or Refresh button. */
     action?: ReactNode;
   };
 
-export function Alert({ className, variant, title, action, children, ...props }: AlertProps) {
+export function Alert({ className, variant, title, icon, action, children, ...props }: AlertProps) {
   return (
     <div
       role={variant === "error" || variant === "warning" ? "alert" : "status"}
@@ -40,7 +47,10 @@ export function Alert({ className, variant, title, action, children, ...props }:
       {...props}
     >
       <div className="flex min-w-0 flex-1 items-start gap-gutter-md">
-        <Icon name={icons[variant ?? "info"]} className="shrink-0" />
+        <Icon
+          name={icon ?? icons[variant ?? "info"]}
+          className={cn("shrink-0", variant === "progress" && iconTone.progress)}
+        />
         <div className="min-w-0 flex-1">
           {title ? <p className="font-label text-label-lg">{title}</p> : null}
           {children ? <div>{children}</div> : null}

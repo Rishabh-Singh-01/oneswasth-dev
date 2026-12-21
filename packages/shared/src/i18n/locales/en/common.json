@@ -12,7 +12,7 @@
   "close": "Close",
   "save": "Save changes",
   "saving": "Saving…",
-  "saved": "Saved.",
+  "saved": "Saved",
   "cancel": "Cancel",
   "reload": "Reload",
   "confirm": "Confirm",
@@ -20,13 +20,27 @@
   "week": {
     "closed": "Closed",
     "open": "Open",
-    "addBlock": "Add time block",
+    "addBlock": "Add block ({{count}} remaining)",
     "removeBlock": "Remove time block",
     "outsideHours": "Outside the clinic's opening hours",
     "blockField": "{{day}}, block {{n}}: {{field}}",
     "opens": "opens",
     "closes": "closes",
     "starts": "starts",
-    "ends": "ends"
+    "ends": "ends",
+    "to": "to",
+    "available": "Available",
+    "notAvailable": "Not available",
+    "editBlocks": "Edit blocks",
+    "outsideNote": "This block is outside the clinic's opening hours on {{day}}. You can still save this schedule."
+  },
+  "noChanges": "No unsaved changes",
+  "optional": "optional",
+  "loadFailedHint": "Check your connection and try again.",
+  "staleTitle": "Someone else updated this",
+  "saveFailedTitle": "Could not save",
+  "support": {
+    "phone": "Phone / WhatsApp",
+    "email": "Email"
   }
 }

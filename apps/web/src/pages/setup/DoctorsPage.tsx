@@ -5,7 +5,8 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
-import { ContactSupportDialog, DoctorsTable, useDoctors } from "../../features/staff";
+import { SetupBanner } from "../../features/clinic";
+import { ContactSupportDialog, DoctorsList, useDoctors } from "../../features/staff";
 
 export function DoctorsPage() {
   const { t } = useTranslation("staff");
@@ -22,7 +23,8 @@ export function DoctorsPage() {
           </Button>
         }
       />
-      <PageBody width="settings">
+      <PageBody width="content">
+        <SetupBanner note={t("doctors.bannerNote")} />
         <Card>
           <QueryState
             query={doctors}
@@ -31,13 +33,18 @@ export function DoctorsPage() {
               icon: "stethoscope",
               title: t("doctors.emptyTitle"),
               body: t("doctors.emptyBody"),
+              action: (
+                <Button leadingIcon="support_agent" onClick={() => setAdding(true)}>
+                  {t("doctors.emptyAction")}
+                </Button>
+              ),
             }}
           >
-            {(d) => <DoctorsTable doctors={d.items} />}
+            {(d) => <DoctorsList doctors={d.items} />}
           </QueryState>
         </Card>
       </PageBody>
-      <ContactSupportDialog open={adding} onOpenChange={setAdding} />
+      <ContactSupportDialog kind="doctor" open={adding} onOpenChange={setAdding} />
     </>
   );
 }

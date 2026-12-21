@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
+import { SaveFooter } from "../../../components/SaveFooter";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { SegmentedControl } from "../../../components/ui/segmented-control";
+import { Skeleton } from "../../../components/ui/skeleton";
 import { Spinner } from "../../../components/ui/spinner";
 import { Sample, Section } from "./Section";
 
@@ -37,6 +39,7 @@ export function MiscSection() {
             <Avatar key={size} size={size} name={t("misc.person")} />
           ))}
           <Avatar tone="secondary" name={t("misc.person")} />
+          <Avatar tone="neutral" name={t("misc.person")} />
         </div>
       </Sample>
       <Sample label={t("misc.segmented")}>
@@ -78,6 +81,19 @@ export function MiscSection() {
       </Sample>
       <Sample label={t("misc.spinner")}>
         <Spinner />
+      </Sample>
+      <Sample label={t("misc.skeleton")}>
+        <div className="flex flex-col gap-gutter-md">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </Sample>
+      <Sample label={t("misc.saveFooter")}>
+        <div className="flex flex-col overflow-hidden rounded-lg border border-outline-variant">
+          <SaveFooter dirty={false} saving={false} saved={false} />
+          <SaveFooter dirty saving={false} saved={false} onSave={() => undefined} />
+          <SaveFooter dirty={false} saving={false} saved />
+        </div>
       </Sample>
     </Section>
   );

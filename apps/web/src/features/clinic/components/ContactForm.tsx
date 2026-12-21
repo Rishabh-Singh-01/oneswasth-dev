@@ -13,18 +13,16 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
 import { fieldErrorKey } from "../../../components/field-error";
-import { Alert } from "../../../components/ui/alert";
-import { Button } from "../../../components/ui/button";
+import { SaveFooter } from "../../../components/SaveFooter";
 import {
   Card,
   CardBody,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "../../../components/ui/card";
-import { Field, FieldShell } from "../../../components/ui/field";
-import { Select } from "../../../components/ui/select";
+import { Field } from "../../../components/ui/field";
+import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateSettings } from "../api";
 
@@ -96,20 +94,24 @@ export function ContactForm({
     >
       <Card>
         <CardHeader>
-          <CardTitle>{t("clinic:contact.title")}</CardTitle>
-          <CardDescription>{t("clinic:contact.description")}</CardDescription>
+          <CardTitle>{t("clinic:contact.cardTitle")}</CardTitle>
+          <CardDescription>{t("clinic:contact.cardHelp")}</CardDescription>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
           <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
           <Field
             label={t("clinic:contact.receptionPhone")}
+            optionalLabel={t("common:optional")}
+            mono
             inputMode="tel"
-            helper={t("clinic:profile.phoneHelp")}
+            helper={t("clinic:contact.receptionHelp")}
             error={err("receptionPhoneE164")}
             {...register("receptionPhoneE164")}
           />
           <Field
             label={t("clinic:contact.whatsapp")}
+            optionalLabel={t("common:optional")}
+            mono
             inputMode="tel"
             helper={t("clinic:contact.whatsappHelp")}
             error={err("whatsappNumberE164")}
@@ -118,34 +120,30 @@ export function ContactForm({
           <Field
             className="sm:col-span-2"
             label={t("clinic:contact.location")}
+            optionalLabel={t("common:optional")}
             type="url"
             inputMode="url"
             helper={t("clinic:contact.locationHelp")}
             error={err("locationUrl")}
             {...register("locationUrl")}
           />
-          <FieldShell label={t("clinic:contact.channel")} className="sm:col-span-2">
-            {(a11y) => (
-              <Select {...a11y} {...register("defaultReminderChannel")}>
-                {ReminderChannel.options.map((c) => (
-                  <option key={c} value={c}>
-                    {t(`clinic:reminderChannels.${c}`)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </FieldShell>
+          <RadioCardGroup
+            className="border-t border-outline-variant pt-gutter-lg sm:col-span-2"
+            legend={t("clinic:contact.channel")}
+            description={t("clinic:contact.channelHelp")}
+          >
+            {ReminderChannel.options.map((c) => (
+              <RadioCard
+                key={c}
+                value={c}
+                title={t(`clinic:reminderChannels.${c}`)}
+                description={t(`clinic:reminderChannelHelp.${c}`)}
+                {...register("defaultReminderChannel")}
+              />
+            ))}
+          </RadioCardGroup>
         </CardBody>
-        <CardFooter>
-          {save.isSuccess && !isDirty ? (
-            <Alert variant="success" className="mr-auto">
-              {t("common:saved")}
-            </Alert>
-          ) : null}
-          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
-            {save.isPending ? t("common:saving") : t("common:save")}
-          </Button>
-        </CardFooter>
+        <SaveFooter dirty={isDirty} saving={save.isPending} saved={save.isSuccess && !isDirty} />
       </Card>
     </form>
   );

@@ -1,48 +1,26 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "../../../components/ui/button";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-} from "../../../components/ui/dialog";
-import { config } from "../../../config";
-
-const { email, phone } = config.support;
+import { SupportDialog } from "../../../components/SupportDialog";
 
 /** Staff accounts are created by OneSwasth support (the CLI), so "Add" explains and shows how to reach them. */
 export function ContactSupportDialog({
+  kind,
   open,
   onOpenChange,
 }: {
+  kind: "doctor" | "receptionist";
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useTranslation(["staff", "common"]);
+  const { t } = useTranslation("staff");
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader title={t("staff:contactSupport.title")} closeLabel={t("common:close")} />
-        <DialogBody className="flex flex-col gap-gutter-md">
-          <p className="text-body-md">{t("staff:contactSupport.body")}</p>
-          {email ? (
-            <a className="text-label-lg text-primary hover:underline" href={`mailto:${email}`}>
-              {email}
-            </a>
-          ) : null}
-          {phone ? (
-            <a className="text-label-lg text-primary hover:underline" href={`tel:${phone}`}>
-              {phone}
-            </a>
-          ) : null}
-        </DialogBody>
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {t("common:close")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <SupportDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t(`contactSupport.${kind}.title`)}
+      subtitle={t(`contactSupport.${kind}.subtitle`)}
+      doneLabel={t("contactSupport.done")}
+    >
+      {t(`contactSupport.${kind}.body`)}
+    </SupportDialog>
   );
 }

@@ -7,7 +7,8 @@
     "main": "मेनू",
     "doctor": "मेरा अभ्यास",
     "reception": "रिसेप्शन",
-    "clinicSetup": "क्लिनिक सेटअप"
+    "clinicSetup": "सेटअप",
+    "account": "खाता"
   },
   "items": {
     "dashboard": "डैशबोर्ड",
@@ -15,7 +16,7 @@
     "patients": "मरीज़",
     "appointments": "अपॉइंटमेंट",
     "followUps": "फ़ॉलो-अप",
-    "clinicSettings": "क्लिनिक सेटिंग्स",
+    "clinicSettings": "क्लिनिक जानकारी",
     "myQueue": "मेरी कतार",
     "myAppointments": "मेरे अपॉइंटमेंट",
     "patientSearch": "मरीज़ खोजें",
@@ -25,9 +26,10 @@
     "clinicProfile": "क्लिनिक प्रोफ़ाइल",
     "hours": "कार्य समय और अवकाश",
     "contact": "संपर्क और संचार",
-    "manageDoctors": "डॉक्टर प्रबंधन",
-    "manageReceptionists": "रिसेप्शनिस्ट प्रबंधन",
-    "profile": "प्रोफ़ाइल / खाता"
+    "manageDoctors": "डॉक्टर",
+    "manageReceptionists": "रिसेप्शनिस्ट",
+    "profile": "मेरी प्रोफ़ाइल",
+    "backToSetup": "सेटअप पर वापस"
   },
   "roles": {
     "owner": "क्लिनिक स्वामी",
@@ -38,5 +40,6 @@
   "comingSoon": {
     "title": "जल्द आ रहा है",
     "body": "यह सुविधा आगामी संस्करण में उपलब्ध होगी।"
-  }
+  },
+  "myProfileRole": "मेरी प्रोफ़ाइल · {{role}}"
 }

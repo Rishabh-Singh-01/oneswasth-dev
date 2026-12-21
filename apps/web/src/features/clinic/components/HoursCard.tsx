@@ -2,16 +2,9 @@ import { type ClinicHoursResponse, UpdateClinicHoursRequest } from "@oneswasth/s
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { Alert } from "../../../components/ui/alert";
+import { SaveFooter } from "../../../components/SaveFooter";
 import { Button } from "../../../components/ui/button";
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { WeekEditor, type WeekRow } from "../../../components/WeekEditor";
 import { useUpdateHours } from "../api";
 
@@ -48,43 +41,55 @@ export function HoursCard({
     attempted && issue ? { index: Number(issue.path[1] ?? 0), message: issue.message } : undefined;
   const dirty = !same(current.rows, saved);
 
+  const copyMonday = () => {
+    const monday = current.rows.filter((r) => r.weekday === 1);
+    const kept = current.rows.filter((r) => r.weekday === 1 || r.weekday === 7);
+    const copies = [2, 3, 4, 5, 6].flatMap((weekday) => monday.map((r) => ({ ...r, weekday })));
+    const rows = [...kept, ...copies].sort((a, b) => a.weekday - b.weekday);
+    save.reset();
+    setDraft({ base: saved, rows });
+  };
+
   return (
     <Card>
-      <CardHeader>
+      <CardHeader
+        actions={
+          <Button variant="secondary" leadingIcon="content_copy" onClick={copyMonday}>
+            {t("clinic:hours.copyMonday")}
+          </Button>
+        }
+      >
         <CardTitle>{t("clinic:hours.weeklyTitle")}</CardTitle>
         <CardDescription>{t("clinic:hours.weeklyHelp")}</CardDescription>
       </CardHeader>
-      <CardBody className="flex flex-col gap-gutter-lg">
-        <FormProblem error={save.error} onReload={onReload} />
-        <WeekEditor
-          kind="hours"
-          rows={current.rows}
-          problem={problem}
-          onChange={(rows) => {
-            save.reset();
-            setDraft({ base: saved, rows });
-          }}
-        />
-      </CardBody>
-      <CardFooter>
-        {save.isSuccess && !dirty ? (
-          <Alert variant="success" className="mr-auto">
-            {t("common:saved")}
-          </Alert>
-        ) : null}
-        <Button
-          loading={save.isPending}
-          disabled={!dirty}
-          onClick={() => {
-            setAttempted(true);
-            if (parsed.success) {
-              save.mutate(parsed.data);
-            }
-          }}
-        >
-          {save.isPending ? t("common:saving") : t("common:save")}
-        </Button>
-      </CardFooter>
+      {save.error ? (
+        <div className="px-gutter-xl pt-gutter-lg">
+          <FormProblem error={save.error} onReload={onReload} />
+        </div>
+      ) : null}
+      <WeekEditor
+        kind="hours"
+        rows={current.rows}
+        problem={problem}
+        onChange={(rows) => {
+          save.reset();
+          setDraft({ base: saved, rows });
+        }}
+      />
+      <SaveFooter
+        dirty={dirty}
+        saving={save.isPending}
+        saved={save.isSuccess && !dirty}
+        idleHint={t("clinic:hours.idleHint")}
+        savedLabel={t("clinic:hours.saved")}
+        label={t("clinic:hours.save")}
+        onSave={() => {
+          setAttempted(true);
+          if (parsed.success) {
+            save.mutate(parsed.data);
+          }
+        }}
+      />
     </Card>
   );
 }

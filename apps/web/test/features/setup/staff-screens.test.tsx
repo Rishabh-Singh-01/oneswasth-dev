@@ -33,24 +33,27 @@ describe("/setup/doctors", () => {
   it("lists doctors with the Owner chip and status; Add Doctor explains who creates accounts", async () => {
     server.use(mockApi.get("/v1/doctors", () => ({ items: [DOCTOR_SUMMARY] })));
     openAs("/setup/doctors");
-    const row = (await screen.findByText("Dr Asha Rao")).closest("tr") as HTMLElement;
-    expect(within(row).getByText("Owner")).toBeInTheDocument();
-    expect(within(row).getByText("General medicine")).toBeInTheDocument();
-    expect(within(row).getByText("Active")).toBeInTheDocument();
-    expect(within(row).getByRole("link", { name: /Edit: Dr Asha Rao/ })).toHaveAttribute(
+    expect(await screen.findByText("Dr Asha Rao")).toBeInTheDocument();
+    expect(screen.getByText("General medicine · Room 1 · Owner")).toBeInTheDocument();
+    expect(screen.getByText("Clinic doctors (1)")).toBeInTheDocument();
+    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByText("Schedule set")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open: Dr Asha Rao/ })).toHaveAttribute(
       "href",
       `/setup/doctors/${DOCTOR.id}`,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Add doctor" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/created by OneSwasth support/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/OneSwasth support adds new doctor accounts/),
+    ).toBeInTheDocument();
   });
 
   it("no doctors: the empty state", async () => {
     server.use(mockApi.get("/v1/doctors", () => ({ items: [] })));
     openAs("/setup/doctors");
-    expect(await screen.findByText("No doctors yet")).toBeInTheDocument();
+    expect(await screen.findByText("No doctors added yet")).toBeInTheDocument();
   });
 
   it("a receptionist-only user is sent home, not shown the screen", async () => {
@@ -75,7 +78,7 @@ describe("/setup/doctors/:doctorId", () => {
       }),
     );
     openAs(`/setup/doctors/${DOCTOR.id}`);
-    const room = await screen.findByLabelText("Room");
+    const room = await screen.findByLabelText(/^Room/);
     await userEvent.clear(room);
     await userEvent.type(room, "Room 4");
     await userEvent.selectOptions(screen.getByLabelText("Appointment length"), "20");
@@ -98,9 +101,14 @@ describe("/setup/doctors/:doctorId", () => {
     );
     openAs(`/setup/doctors/${DOCTOR.id}`);
     // Saturday 10:00-20:00 is outside the clinic's hours (closed Saturdays), Monday 10-14 is inside
-    expect(await screen.findByText(/fall outside the clinic's opening hours/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/outside the clinic's opening hours on Saturday/),
+    ).toBeInTheDocument();
     expect(screen.getAllByText("Outside the clinic's opening hours")).toHaveLength(1);
 
+    const monday = screen.getByRole("checkbox", { name: "Monday: Available" }).closest("label")
+      ?.parentElement as HTMLElement;
+    await userEvent.click(within(monday).getByRole("button", { name: "Edit blocks" }));
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 1: ends"), "15:00");
     await userEvent.click(
       screen.getAllByRole("button", { name: "Save changes" })[1] as HTMLElement,
@@ -190,9 +198,11 @@ describe("/setup/receptionists", () => {
   it("lists the accounts with the one-receptionist note", async () => {
     server.use(mockApi.get("/v1/receptionists", () => ({ items: [RECEPTIONIST, inactive] })));
     openAs("/setup/receptionists");
-    const row = (await screen.findByText("Meera Joshi")).closest("tr") as HTMLElement;
-    expect(within(row).getByText("+91 98765 43210")).toBeInTheDocument();
-    expect(screen.getByText(/one active receptionist/)).toBeInTheDocument();
+    expect(await screen.findByText("Meera Joshi")).toBeInTheDocument();
+    expect(screen.getAllByText("+91 98765 43210")).toHaveLength(2);
+    expect(screen.getByText("Maximum 1 active receptionist per clinic")).toBeInTheDocument();
+    expect(screen.getByText("Previous receptionists")).toBeInTheDocument();
+    expect(screen.getByText("Old Reception")).toBeInTheDocument();
   });
 
   it("deactivate asks first; the list then shows the new status", async () => {
@@ -208,7 +218,7 @@ describe("/setup/receptionists", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Deactivate: Meera Joshi/ }));
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(/signed out of the clinic on their next request/),
+      within(dialog).getByText(/will immediately lose receptionist access/),
     ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
     expect(

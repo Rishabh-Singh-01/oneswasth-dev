@@ -15,6 +15,7 @@ const avatarVariants = cva(
       tone: {
         info: "bg-info-container text-primary",
         secondary: "bg-secondary-container text-on-secondary-container",
+        neutral: "bg-surface-container text-on-surface-variant",
       },
     },
     defaultVariants: { size: "md", tone: "info" },

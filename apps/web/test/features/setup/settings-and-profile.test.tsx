@@ -37,25 +37,25 @@ beforeEach(async () => {
 describe("/clinic-settings (view-only, doctor and receptionist)", () => {
   it("is in the doctor's rail, and shows the profile with a View-only badge and nothing to edit", async () => {
     openAs("/clinic-settings", DOCTOR_USER);
-    expect(await screen.findByRole("heading", { name: "Clinic Settings" })).toBeInTheDocument();
-    expect(screen.getByText("View-only")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Clinic information" })).toBeInTheDocument();
+    expect(screen.getByText("View only")).toBeInTheDocument();
     expect(await screen.findByText("12 MG Road")).toBeInTheDocument();
     expect(screen.getByText("+91 20123 45678")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("tabs are links in the URL: hours and holidays, contact, doctors, reception", async () => {
+  it("tabs are links in the URL: hours and holidays, contact, staff", async () => {
     const { router } = openAs("/clinic-settings", DOCTOR_USER);
     await screen.findByText("12 MG Road");
 
     await userEvent.click(screen.getByRole("link", { name: "Hours & holidays" }));
-    expect(await screen.findByText("Monday")).toBeInTheDocument();
-    expect(screen.getAllByText("9:00 am – 6:00 pm")).toHaveLength(5);
-    expect(screen.getByText("Saturday").nextSibling).toHaveTextContent("Closed");
-    expect(await screen.findByText("25 Dec 2026")).toBeInTheDocument();
+    expect(await screen.findByText("Mon – Fri")).toBeInTheDocument();
+    expect(screen.getAllByText("9:00 am – 6:00 pm")).toHaveLength(1);
+    expect(screen.getByText("Sat – Sun").nextSibling).toHaveTextContent("Closed");
+    expect(await screen.findByText("25 Dec 2026 (Fri)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a day" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel this day" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Cancel/ })).toBeNull();
     expect(router.state.location.search).toBe("?tab=hours");
 
     await userEvent.click(screen.getByRole("link", { name: "Contact" }));
@@ -66,13 +66,15 @@ describe("/clinic-settings (view-only, doctor and receptionist)", () => {
     );
     expect(screen.getByText("SMS")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("link", { name: "Doctors" }));
-    const row = (await screen.findByText("Dr Asha Rao")).closest("tr") as HTMLElement;
-    expect(within(row).queryByRole("link")).toBeNull();
-
-    await userEvent.click(screen.getByRole("link", { name: "Reception" }));
-    const person = (await screen.findByText("Meera Joshi")).closest("tr") as HTMLElement;
+    await userEvent.click(screen.getByRole("link", { name: "Staff" }));
+    const doctor = (await screen.findByText("Dr Asha Rao")).parentElement
+      ?.parentElement as HTMLElement;
+    expect(within(doctor).queryByRole("link")).toBeNull();
+    expect(within(doctor).getByText("Active")).toBeInTheDocument();
+    const person = (await screen.findByText("Meera Joshi")).parentElement
+      ?.parentElement as HTMLElement;
     expect(within(person).queryByRole("button")).toBeNull();
+    expect(within(person).getByText("Receptionist")).toBeInTheDocument();
   });
 
   it("an unknown tab in the URL shows the profile", async () => {
@@ -83,8 +85,8 @@ describe("/clinic-settings (view-only, doctor and receptionist)", () => {
   it("a receptionist reaches it from the rail", async () => {
     server.use(mockApi.get("/v1/me", () => me({ roles: ["receptionist"], access: "active" })));
     openAs("/dashboard", { roles: ["receptionist"] });
-    await userEvent.click(await screen.findByRole("link", { name: "Clinic Settings" }));
-    expect(await screen.findByText("View-only")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("link", { name: "Clinic Info" }));
+    expect(await screen.findByText("View only")).toBeInTheDocument();
   });
 });
 
@@ -104,12 +106,12 @@ describe("/profile edits", () => {
     const name = await screen.findByLabelText(/^Full name/);
     await userEvent.clear(name);
     await userEvent.type(name, "Priya N. Nair");
-    await userEvent.type(screen.getByLabelText("Email (optional)"), "priya@example.com");
+    await userEvent.type(screen.getByLabelText(/^Email/), "priya@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(body).toEqual({ fullName: "Priya N. Nair", email: "priya@example.com" }),
     );
-    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
     // the rail's user block shows the answer of the save, without a refetch
     expect(screen.getAllByText("Priya N. Nair").length).toBeGreaterThan(0);
   });
@@ -125,7 +127,7 @@ describe("/profile edits", () => {
     openAs("/profile", DOCTOR_USER);
     const name = await screen.findByLabelText(/^Full name/);
     await userEvent.clear(name);
-    await userEvent.type(screen.getByLabelText("Email (optional)"), "not-an-email");
+    await userEvent.type(screen.getByLabelText(/^Email/), "not-an-email");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Enter your name.")).toBeInTheDocument();
     expect(

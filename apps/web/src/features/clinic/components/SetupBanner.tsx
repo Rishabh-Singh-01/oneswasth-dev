@@ -1,25 +1,41 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Alert } from "../../../components/ui/alert";
+import { Badge } from "../../../components/ui/badge";
+import { Button } from "../../../components/ui/button";
 import { useSetup } from "../api";
+import { progressOf } from "../setup-progress";
 
 /**
- * Shown on every owner screen while the clinic is not active: what is left, or that setup is done
- * and only the OneSwasth activation is pending.
+ * Shown on every owner setup screen while the clinic is not active: how far setup is, what comes
+ * next, and a way back to the summary. `note` is what matters on this particular screen.
  */
-export function SetupBanner() {
+export function SetupBanner({ note }: { note: string }) {
   const { t } = useTranslation("clinic");
   const setup = useSetup();
-  const status = setup.data?.status;
-  if (!status || status === "active") {
+  if (!setup.data || setup.data.status === "active") {
     return null;
   }
+  const { done, total, next } = progressOf(setup.data);
+  const title = next
+    ? t("setup.banner.progress", { done, total, next: t(`setup.next.${next.item}`) })
+    : t("setup.banner.allDone", { total });
   return (
     <Alert
-      variant={status === "pending_activation" ? "info" : "warning"}
-      title={t(`setup.status.${status}`)}
-      className="rounded-none border-x-0 border-t-0"
+      variant="progress"
+      title={
+        <span className="flex flex-wrap items-center gap-gutter-sm">
+          {title}
+          <Badge variant="warning">{t("setup.inactive")}</Badge>
+        </span>
+      }
+      action={
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/setup">{t("setup.viewSummary")}</Link>
+        </Button>
+      }
     >
-      {t(`setup.banner.${status}`)}
+      <span className="text-body-sm text-on-surface-variant">{note}</span>
     </Alert>
   );
 }

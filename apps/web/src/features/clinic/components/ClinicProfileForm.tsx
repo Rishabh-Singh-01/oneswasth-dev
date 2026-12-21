@@ -9,17 +9,16 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
 import { fieldErrorKey } from "../../../components/field-error";
-import { Alert } from "../../../components/ui/alert";
-import { Button } from "../../../components/ui/button";
+import { SaveFooter } from "../../../components/SaveFooter";
 import {
   Card,
   CardBody,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "../../../components/ui/card";
-import { Field } from "../../../components/ui/field";
+import { Field, FieldShell } from "../../../components/ui/field";
+import { Textarea } from "../../../components/ui/textarea";
 import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateClinic } from "../api";
 
@@ -73,8 +72,8 @@ export function ClinicProfileForm({
     >
       <Card>
         <CardHeader>
-          <CardTitle>{t("clinic:profile.title")}</CardTitle>
-          <CardDescription>{t("clinic:profile.description")}</CardDescription>
+          <CardTitle>{t("clinic:profile.detailsTitle")}</CardTitle>
+          <CardDescription>{t("clinic:profile.detailsHelp")}</CardDescription>
         </CardHeader>
         <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
           <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
@@ -85,13 +84,14 @@ export function ClinicProfileForm({
             error={err("name")}
             {...register("name")}
           />
-          <Field
+          <FieldShell
             className="sm:col-span-2"
             label={t("clinic:profile.address")}
             required
             error={err("address")}
-            {...register("address")}
-          />
+          >
+            {(a11y) => <Textarea rows={2} {...a11y} {...register("address")} />}
+          </FieldShell>
           <Field
             label={t("clinic:profile.city")}
             required
@@ -101,6 +101,7 @@ export function ClinicProfileForm({
           <Field
             label={t("clinic:profile.phone")}
             required
+            mono
             inputMode="tel"
             helper={t("clinic:profile.phoneHelp")}
             error={err("primaryPhoneE164")}
@@ -109,21 +110,13 @@ export function ClinicProfileForm({
           <Field
             className="sm:col-span-2"
             label={t("clinic:profile.email")}
+            optionalLabel={t("common:optional")}
             type="email"
             error={err("email")}
             {...register("email")}
           />
         </CardBody>
-        <CardFooter>
-          {save.isSuccess && !isDirty ? (
-            <Alert variant="success" className="mr-auto">
-              {t("common:saved")}
-            </Alert>
-          ) : null}
-          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
-            {save.isPending ? t("common:saving") : t("common:save")}
-          </Button>
-        </CardFooter>
+        <SaveFooter dirty={isDirty} saving={save.isPending} saved={save.isSuccess && !isDirty} />
       </Card>
     </form>
   );

@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic Settings (View Only) — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Active Clinic Sidebar (Doctor / Receptionist View) -->
+    <aside class="w-full lg:w-64 shrink-0 lg:min-h-[1024px] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs px-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary tracking-tight whitespace-nowrap" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-sm" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="shrink-0 inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Reception</span>
+        </div>
+
+        <nav aria-label="Clinic navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="../receptionist-dashboard-premium/ReceptionistDashboardPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../receptionist-queue-premium/ReceptionistQueuePremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">queue</span>
+            <span>Live Queue</span>
+          </a>
+          <a href="../receptionist-appointments-premium/ReceptionistAppointmentsPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Appointments</span>
+          </a>
+          <a href="../clinic-settings-readonly-premium/ClinicSettingsReadonlyPremium.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-info-container/70 text-primary font-label text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+            <span>Clinic Info</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+        <a href="../my-profile-premium/MyProfilePremium.html" class="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs rounded-lg hover:bg-surface-container-low">
+          <div class="w-9 h-9 rounded-full bg-info-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">PJ</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-title text-title-md text-on-surface truncate">Priya Joshi</p>
+            <p class="font-body text-body-sm text-on-surface-variant truncate">My Profile · Receptionist</p>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Clinic Information</h1>
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+              <span>View only</span>
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+            Managed by the clinic owner (Dr. Rajesh Kulkarni). Contact your owner if any details need updating.
+          </p>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Read-only Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-xs border-b border-outline-variant" role="tablist" aria-label="Clinic information tabs">
+          <button type="button" role="tab" aria-selected="true" onclick="showTab(&#39;profile&#39;, this)" class="ro-tab px-gutter-lg py-gutter-md border-b-2 border-primary text-primary font-label text-label-lg">Profile</button>
+          <button type="button" role="tab" aria-selected="false" onclick="showTab(&#39;contact&#39;, this)" class="ro-tab px-gutter-lg py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg">Contact</button>
+          <button type="button" role="tab" aria-selected="false" onclick="showTab(&#39;hours&#39;, this)" class="ro-tab px-gutter-lg py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg">Hours &amp; Holidays</button>
+          <button type="button" role="tab" aria-selected="false" onclick="showTab(&#39;staff&#39;, this)" class="ro-tab px-gutter-lg py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg">Staff</button>
+        </div>
+
+        <!-- Tab 1: Profile -->
+        <section id="tab-profile" class="ro-panel bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl">
+          <h2 class="font-headline text-headline-md text-on-surface mb-gutter-lg">Clinic Profile</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Clinic name</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs">Arogya Clinic</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">City</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs">Pune</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Street address</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs">Shop 4, Ground Floor, Gulmohar Residency, Paud Road, Kothrud</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Main phone</dt>
+              <dd class="font-mono text-mono-sm text-on-surface mt-gutter-xs tabular-nums">020 2543 8810</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Clinic email</dt>
+              <dd class="font-body text-body-md text-on-surface-variant italic mt-gutter-xs">Not set</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Tab 2: Contact -->
+        <section id="tab-contact" hidden class="ro-panel bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl">
+          <h2 class="font-headline text-headline-md text-on-surface mb-gutter-lg">Contact &amp; Communication</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Reception phone</dt>
+              <dd class="font-mono text-mono-sm text-on-surface mt-gutter-xs tabular-nums">98230 11223</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">WhatsApp number</dt>
+              <dd class="font-mono text-mono-sm text-on-surface mt-gutter-xs tabular-nums">98230 11223</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Default reminder channel</dt>
+              <dd class="font-body text-body-md text-on-surface mt-gutter-xs">WhatsApp</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Clinic location</dt>
+              <dd class="mt-gutter-xs">
+                <a href="https://maps.app.goo.gl/arogyaclinicpune" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-primary font-label text-label-lg hover:underline">
+                  <span>Open in maps</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Tab 3: Hours & Holidays -->
+        <section id="tab-hours" hidden class="ro-panel flex flex-col gap-gutter-lg">
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+            <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant">
+              <h2 class="font-headline text-headline-md text-on-surface">Weekly Operating Hours</h2>
+            </div>
+            <dl class="divide-y divide-outline-variant">
+              <div class="px-gutter-xl py-gutter-md flex justify-between"><dt class="font-title text-title-md text-on-surface">Mon – Fri</dt><dd class="font-mono text-mono-sm text-on-surface tabular-nums">09:00 AM – 01:00 PM, 05:00 PM – 09:00 PM</dd></div>
+              <div class="px-gutter-xl py-gutter-md flex justify-between"><dt class="font-title text-title-md text-on-surface">Saturday</dt><dd class="font-mono text-mono-sm text-on-surface tabular-nums">09:00 AM – 01:30 PM</dd></div>
+              <div class="px-gutter-xl py-gutter-md flex justify-between bg-surface-container-low/40"><dt class="font-title text-title-md text-on-surface">Sunday</dt><dd class="font-label text-label-sm text-on-surface-variant">Closed</dd></div>
+            </dl>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+            <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant">
+              <h2 class="font-headline text-headline-md text-on-surface">Upcoming Holidays &amp; Special Days</h2>
+            </div>
+            <ul class="divide-y divide-outline-variant">
+              <li class="px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface">26 Jan 2027 (Tue) — Republic Day</span>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">Closed</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Tab 4: Staff -->
+        <section id="tab-staff" hidden class="ro-panel bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant">
+            <h2 class="font-headline text-headline-md text-on-surface">Clinic Staff</h2>
+          </div>
+          <ul class="divide-y divide-outline-variant">
+            <li class="px-gutter-xl py-gutter-md flex items-center justify-between">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Dr. Rajesh Kulkarni</p>
+                <p class="font-body text-body-sm text-on-surface-variant">General Physician · Room 1 · Owner</p>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span>
+            </li>
+            <li class="px-gutter-xl py-gutter-md flex items-center justify-between">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Dr. Sneha Deshmukh</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Pediatrician · Room 2</p>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span>
+            </li>
+            <li class="px-gutter-xl py-gutter-md flex items-center justify-between">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Priya Joshi</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Receptionist</p>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span>
+            </li>
+          </ul>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('.ro-panel').forEach(p => p.hidden = true);
+      document.getElementById('tab-' + name).hidden = false;
+      document.querySelectorAll('.ro-tab').forEach(t => {
+        t.classList.remove('border-primary', 'text-primary');
+        t.classList.add('border-transparent', 'text-on-surface-variant');
+        t.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('border-primary', 'text-primary');
+      btn.classList.remove('border-transparent', 'text-on-surface-variant');
+      btn.setAttribute('aria-selected', 'true');
+    }
+  </script>
+
+
+</body></html>

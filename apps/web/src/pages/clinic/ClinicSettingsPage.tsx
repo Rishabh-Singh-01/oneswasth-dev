@@ -4,24 +4,18 @@ import { PageBody } from "../../components/layout/PageBody";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
 import { Badge } from "../../components/ui/badge";
-import { Card } from "../../components/ui/card";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import {
   ClinicProfileView,
   ContactView,
-  HolidaysCard,
+  HolidaysView,
   useClinic,
   useHours,
   WeeklyHoursView,
 } from "../../features/clinic";
-import {
-  DoctorsTable,
-  ReceptionistsTable,
-  useDoctors,
-  useReceptionists,
-} from "../../features/staff";
+import { StaffList, useDoctors, useReceptionists } from "../../features/staff";
 
-const TABS = ["profile", "hours", "contact", "doctors", "reception"] as const;
+const TABS = ["profile", "contact", "hours", "staff"] as const;
 type Tab = (typeof TABS)[number];
 const isTab = (v: string | null): v is Tab => TABS.some((t) => t === v);
 
@@ -31,46 +25,26 @@ function HoursTab() {
   return (
     <>
       <QueryState query={hours}>{(h) => <WeeklyHoursView hours={h} />}</QueryState>
-      <QueryState query={clinic}>
-        {(c) => <HolidaysCard timezone={c.timezone} readOnly />}
-      </QueryState>
+      <QueryState query={clinic}>{(c) => <HolidaysView timezone={c.timezone} />}</QueryState>
     </>
   );
 }
 
-function DoctorsTab() {
-  const { t } = useTranslation("staff");
+function StaffTab() {
   const doctors = useDoctors();
+  const receptionists = useReceptionists();
   return (
-    <Card>
-      <QueryState
-        query={doctors}
-        isEmpty={(d) => d.items.length === 0}
-        empty={{ icon: "stethoscope", title: t("doctors.emptyTitle") }}
-      >
-        {(d) => <DoctorsTable doctors={d.items} readOnly />}
-      </QueryState>
-    </Card>
+    <QueryState query={doctors}>
+      {(d) => (
+        <QueryState query={receptionists}>
+          {(r) => <StaffList doctors={d.items} receptionists={r.items} />}
+        </QueryState>
+      )}
+    </QueryState>
   );
 }
 
-function ReceptionTab() {
-  const { t } = useTranslation("staff");
-  const people = useReceptionists();
-  return (
-    <Card>
-      <QueryState
-        query={people}
-        isEmpty={(r) => r.items.length === 0}
-        empty={{ icon: "badge", title: t("receptionists.emptyTitle") }}
-      >
-        {(r) => <ReceptionistsTable people={r.items} readOnly />}
-      </QueryState>
-    </Card>
-  );
-}
-
-/** The clinic's settings as doctors and receptionists see them: every tab, nothing editable. */
+/** The clinic's information as doctors and receptionists see it: every tab, nothing editable. */
 export function ClinicSettingsPage() {
   const { t } = useTranslation(["clinic", "nav"]);
   const [params] = useSearchParams();
@@ -80,7 +54,7 @@ export function ClinicSettingsPage() {
   return (
     <>
       <PageHeader
-        title={t("nav:items.clinicSettings")}
+        title={t("clinic:viewOnlyTitle")}
         description={t("clinic:viewOnlyNote")}
         status={
           <Badge variant="neutral" icon="visibility">
@@ -88,10 +62,10 @@ export function ClinicSettingsPage() {
           </Badge>
         }
       />
-      <PageBody width="settings">
-        <Tabs aria-label={t("clinic:tabs.label")}>
+      <PageBody width="content" className="gap-gutter-lg">
+        <Tabs aria-label={t("clinic:tabs.label")} className="gap-gutter-xs">
           {TABS.map((id) => (
-            <TabItem key={id} asChild active={id === tab}>
+            <TabItem key={id} asChild active={id === tab} className="px-gutter-lg">
               <Link to={`?tab=${id}`} replace>
                 {t(`clinic:tabs.${id}`)}
               </Link>
@@ -105,8 +79,7 @@ export function ClinicSettingsPage() {
           <QueryState query={clinic}>{(c) => <ContactView clinic={c} />}</QueryState>
         ) : null}
         {tab === "hours" ? <HoursTab /> : null}
-        {tab === "doctors" ? <DoctorsTab /> : null}
-        {tab === "reception" ? <ReceptionTab /> : null}
+        {tab === "staff" ? <StaffTab /> : null}
       </PageBody>
     </>
   );

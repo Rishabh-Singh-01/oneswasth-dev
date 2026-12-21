@@ -1,23 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { PageBody } from "../../components/layout/PageBody";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardRow, CardTitle } from "../../components/ui/card";
 import { Dialog, DialogBody, DialogContent, DialogHeader } from "../../components/ui/dialog";
-import { ChangePasswordForm, LanguageSwitcher, ProfileDetailsForm } from "../../features/account";
-import { logout, roleLabel, useMe } from "../../features/auth";
-
-function _Detail({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-gutter-xs">
-      <dt className="text-label-sm text-on-surface-variant">{label}</dt>
-      <dd className="text-body-md">{children}</dd>
-    </div>
-  );
-}
+import { ChangePasswordForm, ProfileDetailsForm } from "../../features/account";
+import { isSetupMode, logout, roleLabel, useMe } from "../../features/auth";
 
 export function ProfilePage() {
   const { t } = useTranslation(["profile", "nav", "auth", "common"]);
@@ -28,39 +18,20 @@ export function ProfilePage() {
     return null;
   }
   const role = t(`nav:roles.${roleLabel(me.roles)}`);
-  const isOwner = me.roles.includes("owner");
+  // While the owner is setting up, Sign out sits in the rail (as in the design).
+  const signOutInRail = isSetupMode(me);
 
   return (
     <>
       <PageHeader title={t("profile:title")} description={t("profile:description")} />
-      <PageBody width="narrow">
+      <PageBody width="profile">
         <ProfileDetailsForm me={me} role={role} />
 
         <Card>
           <CardHeader>
-            <CardTitle>{t("profile:accessTitle")}</CardTitle>
-            <CardDescription>{t("profile:accessDescription")}</CardDescription>
+            <CardTitle>{t("profile:securityTitle")}</CardTitle>
+            <CardDescription>{t("profile:securityDescription")}</CardDescription>
           </CardHeader>
-          <CardRow>
-            <div>
-              <p className="font-label text-label-lg">{t("profile:membership")}</p>
-              <p className="text-body-sm text-on-surface-variant">
-                {t("profile:membershipBody", { role, clinic: me.clinic.name })}
-              </p>
-            </div>
-            {isOwner ? (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/setup">{t("profile:openSettings")}</Link>
-              </Button>
-            ) : null}
-          </CardRow>
-          <CardRow>
-            <div>
-              <p className="font-label text-label-lg">{t("profile:language")}</p>
-              <p className="text-body-sm text-on-surface-variant">{t("profile:languageHelp")}</p>
-            </div>
-            <LanguageSwitcher />
-          </CardRow>
           <CardRow>
             <div>
               <p className="font-label text-label-lg">{t("auth:changePassword.submit")}</p>
@@ -75,12 +46,14 @@ export function ProfilePage() {
               <Alert variant="success">{t("auth:changePassword.success")}</Alert>
             </div>
           ) : null}
-          <CardRow>
-            <p className="text-body-sm text-on-surface-variant">{t("profile:signOutBody")}</p>
-            <Button variant="danger" size="sm" leadingIcon="logout" onClick={() => void logout()}>
-              {t("profile:signOut")}
-            </Button>
-          </CardRow>
+          {signOutInRail ? null : (
+            <CardRow>
+              <p className="text-body-sm text-on-surface-variant">{t("profile:signOutBody")}</p>
+              <Button variant="danger" size="sm" leadingIcon="logout" onClick={() => void logout()}>
+                {t("profile:signOut")}
+              </Button>
+            </CardRow>
+          )}
         </Card>
       </PageBody>
 

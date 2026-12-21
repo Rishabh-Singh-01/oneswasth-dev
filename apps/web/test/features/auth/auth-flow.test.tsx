@@ -41,7 +41,9 @@ describe("session gates", () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Clinic setup summary" }),
+    ).toBeInTheDocument();
   });
 
   it("forces the change-password screen, and nothing else is reachable", async () => {
@@ -90,7 +92,7 @@ describe("session gates", () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     const { router } = renderApp("/inactive");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -184,7 +186,7 @@ describe("login", () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     const { router } = renderApp("/login");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -250,7 +252,9 @@ describe("forced change-password", () => {
         newPassword: "Newpass123",
       }),
     );
-    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Clinic setup summary" }),
+    ).toBeInTheDocument();
     // the old access token was revoked by the change: a fresh one is fetched before /me is read
     expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
   });

@@ -57,6 +57,8 @@ export function DoctorStatusDialog({
     >
       <DialogContent>
         <DialogHeader
+          icon={action === "reactivate" ? "person_add" : "person_off"}
+          tone={action === "reactivate" ? "info" : "error"}
           title={t(`staff:${action ?? "deactivate"}.title`, { name: doctor.fullName })}
           closeLabel={t("common:close")}
         />

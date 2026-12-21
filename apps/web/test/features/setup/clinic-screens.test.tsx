@@ -35,12 +35,28 @@ beforeEach(async () => {
 describe("/setup (summary)", () => {
   it("lists the five items, links the unfinished ones, and explains the boundary", async () => {
     openAs("/setup");
-    expect(await screen.findByText("A doctor with a weekly schedule")).toBeInTheDocument();
-    expect(screen.getAllByText("Done")).toHaveLength(3);
+    expect(
+      await screen.findByText("3 of 5 steps done — Next: Operating hours & holidays"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("1. Clinic profile")).toBeInTheDocument();
+    expect(screen.getByText("4. At least one doctor with a weekly schedule")).toBeInTheDocument();
+    expect(screen.getAllByText("Done")).toHaveLength(4);
     expect(screen.getAllByText("To do")).toHaveLength(2);
+    expect(screen.getByText("Optional")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
     const links = screen.getAllByRole("link", { name: "Open" }).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/setup/doctors", "/setup/hours"]);
-    expect(screen.getByText(/Day-to-day work/)).toBeInTheDocument();
+    expect(links).toEqual([
+      "/setup/profile",
+      "/setup/contact",
+      "/setup/hours",
+      "/setup/doctors",
+      "/setup/receptionists",
+    ]);
+    expect(screen.getByText(/Only OneSwasth support can activate/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
+      "href",
+      "/setup/hours",
+    );
   });
 
   it("shows the problem and Retry when the checklist cannot load", async () => {
@@ -63,13 +79,13 @@ describe("/setup/profile", () => {
     openAs("/setup/profile");
     const city = await screen.findByLabelText(/^City/);
     expect(city).toHaveValue("Pune");
-    expect(screen.getByLabelText(/^Clinic phone/)).toHaveValue("+91 20123 45678");
+    expect(screen.getByLabelText(/^Main phone/)).toHaveValue("+91 20123 45678");
     const save = screen.getByRole("button", { name: "Save changes" });
     expect(save).toBeDisabled();
 
     await userEvent.clear(city);
     await userEvent.type(city, "Mumbai");
-    const phone = screen.getByLabelText(/^Clinic phone/);
+    const phone = screen.getByLabelText(/^Main phone/);
     await userEvent.clear(phone);
     await userEvent.type(phone, "022 9999 8888");
     await userEvent.click(save);
@@ -92,7 +108,7 @@ describe("/setup/profile", () => {
       }),
     );
     openAs("/setup/profile");
-    const phone = await screen.findByLabelText(/^Clinic phone/);
+    const phone = await screen.findByLabelText(/^Main phone/);
     await userEvent.clear(phone);
     await userEvent.type(phone, "12345");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -132,9 +148,9 @@ describe("/setup/contact", () => {
       }),
     );
     openAs("/setup/contact");
-    const whatsapp = await screen.findByLabelText("WhatsApp number");
+    const whatsapp = await screen.findByLabelText(/^WhatsApp number/);
     await userEvent.type(whatsapp, "98765 43210");
-    await userEvent.selectOptions(screen.getByLabelText("Default reminder channel"), "whatsapp");
+    await userEvent.click(screen.getByRole("radio", { name: /^WhatsApp/ }));
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(body).toEqual({
@@ -164,16 +180,13 @@ describe("/setup/hours", () => {
     expect(saturday).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Monday: Open" })).toBeChecked();
 
-    // overlap on Monday: add a second block starting inside the first
-    await userEvent.click(
-      within(
-        screen
-          .getByRole("checkbox", { name: "Monday: Open" })
-          .closest("div.flex-wrap") as HTMLElement,
-      ).getByRole("button", { name: "Add time block" }),
-    );
+    // overlap on Monday: open its blocks, add a second one starting inside the first
+    const monday = screen.getByRole("checkbox", { name: "Monday: Open" }).closest("label")
+      ?.parentElement as HTMLElement;
+    await userEvent.click(within(monday).getByRole("button", { name: "Edit blocks" }));
+    await userEvent.click(within(monday).getByRole("button", { name: /^Add block/ }));
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: opens"), "17:00");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
     expect(
       await screen.findByText("Time blocks on the same day can't overlap."),
     ).toBeInTheDocument();
@@ -183,7 +196,7 @@ describe("/setup/hours", () => {
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: opens"), "18:00");
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: closes"), "20:00");
     await userEvent.click(saturday);
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
     await waitFor(() => expect(body).toBeDefined());
     const sent = body as { expectedVersion: number; weekly: { weekday: number }[] };
     expect(sent.expectedVersion).toBe(4);
@@ -217,24 +230,28 @@ describe("/setup/hours", () => {
     openAs("/setup/hours");
     expect(await screen.findByText("No holidays or special days coming up")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Add a day" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Add a day" })[0] as HTMLElement);
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add day" }));
     expect(await within(dialog).findByText("Enter a valid date.")).toBeInTheDocument();
     expect(created).toBeUndefined();
 
     await userEvent.type(within(dialog).getByLabelText(/^Date/), "2026-12-25");
-    await userEvent.type(within(dialog).getByLabelText("Note (optional)"), "Christmas");
+    await userEvent.type(within(dialog).getByLabelText(/^Reason/), "Christmas");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add day" }));
-    expect(await screen.findByText("25 Dec 2026")).toBeInTheDocument();
+    expect(await screen.findByText("25 Dec 2026 (Fri)")).toBeInTheDocument();
     expect(created).toMatchObject({ date: "2026-12-25" });
     expect(created?.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
     expect(created?.opensAt).toBeUndefined();
 
-    await userEvent.click(screen.getByRole("button", { name: "Cancel this day" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Cancel 25 Dec 2026/ }));
     const confirm = await screen.findByRole("dialog");
-    expect(within(confirm).getByText(/normal weekly hours on 25 Dec 2026/)).toBeInTheDocument();
-    await userEvent.click(within(confirm).getByRole("button", { name: "Yes, cancel it" }));
+    expect(
+      within(confirm).getByText(
+        /25 Dec 2026 \(Fri\) will revert to your regular Friday operating hours/,
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(within(confirm).getByRole("button", { name: "Yes, cancel holiday" }));
     expect(await screen.findByText("No holidays or special days coming up")).toBeInTheDocument();
   });
 
@@ -244,7 +261,9 @@ describe("/setup/hours", () => {
       mockApi.post("/v1/clinic/date-exceptions", () => problem("date_exception_exists", 409)),
     );
     openAs("/setup/hours");
-    await userEvent.click(await screen.findByRole("button", { name: "Add a day" }));
+    await userEvent.click(
+      (await screen.findAllByRole("button", { name: "Add a day" }))[0] as HTMLElement,
+    );
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText(/^Date/), "2026-12-25");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add day" }));
@@ -282,7 +301,7 @@ describe("saving feedback", () => {
     await userEvent.click(busy);
     await userEvent.click(busy);
     release();
-    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
     expect(calls).toBe(1);
   });
 
@@ -309,7 +328,7 @@ describe("/setup/contact location link", () => {
       }),
     );
     openAs("/setup/contact");
-    const link = await screen.findByLabelText("Location link (optional)");
+    const link = await screen.findByLabelText(/^Google Maps/);
     await userEvent.clear(link);
     await userEvent.type(link, "maps.google.com/xyz");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -328,7 +347,7 @@ describe("/setup/contact location link", () => {
 
   it("a bad reception phone gets a message that names the fix", async () => {
     openAs("/setup/contact");
-    await userEvent.type(await screen.findByLabelText("Reception phone"), "not a number");
+    await userEvent.type(await screen.findByLabelText(/^Reception phone/), "not a number");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(
       await screen.findByText(

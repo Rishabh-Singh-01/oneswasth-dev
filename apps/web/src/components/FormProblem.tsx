@@ -24,10 +24,11 @@ export function FormProblem({
   return (
     <Alert
       variant={stale ? "warning" : "error"}
+      title={t(stale ? "common:staleTitle" : "common:saveFailedTitle")}
       className={className}
       action={
         stale ? (
-          <Button size="sm" variant="secondary" onClick={onReload}>
+          <Button size="sm" variant="secondary" leadingIcon="refresh" onClick={onReload}>
             {t("common:reload")}
           </Button>
         ) : undefined

@@ -21,6 +21,7 @@ type NavItem = {
     | "myFollowUps"
     | "myAvailability"
     | "profile"
+    | "backToSetup"
     | "setupSummary"
     | "clinicProfile"
     | "hours"
@@ -29,7 +30,10 @@ type NavItem = {
     | "manageReceptionists";
 };
 
-type NavSection = { key: "reception" | "doctor" | "clinicSetup"; items: NavItem[] };
+type NavSection = {
+  key: "reception" | "doctor" | "clinicSetup" | "account";
+  items: NavItem[];
+};
 
 const RECEPTION: NavItem[] = [
   { path: "/dashboard", icon: "dashboard", label: "dashboard" },
@@ -53,16 +57,31 @@ const DOCTOR: NavItem[] = [
 
 const OWNER: NavItem[] = [
   { path: "/setup", icon: "checklist", label: "setupSummary" },
-  { path: "/setup/profile", icon: "domain", label: "clinicProfile" },
+  { path: "/setup/profile", icon: "storefront", label: "clinicProfile" },
+  { path: "/setup/contact", icon: "chat", label: "contact" },
   { path: "/setup/hours", icon: "schedule", label: "hours" },
-  { path: "/setup/contact", icon: "contact_phone", label: "contact" },
   { path: "/setup/doctors", icon: "stethoscope", label: "manageDoctors" },
   { path: "/setup/receptionists", icon: "badge", label: "manageReceptionists" },
+];
+
+/** What the rail shows on My Profile while the owner is still setting up: a way back, then Profile. */
+const SETUP_ACCOUNT: NavItem[] = [
+  { path: "/setup", icon: "arrow_back", label: "backToSetup" },
+  { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
 ];
 
 const notClinicSettings = (i: NavItem) => i.path !== "/clinic-settings";
 
 export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
+
+/** The reduced rail of My Profile for an owner in setup (the design's "Back to Setup" and "My Profile"). */
+export function setupAccountNav(): Nav {
+  return {
+    sections: [{ key: "account", items: SETUP_ACCOUNT }],
+    home: "/setup",
+    items: SETUP_ACCOUNT,
+  };
+}
 
 /** The sections a role set gets, in order (before duplicate paths are dropped). */
 function wantedSections(

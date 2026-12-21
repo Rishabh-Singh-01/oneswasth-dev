@@ -3,9 +3,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
 import { fieldErrorKey } from "../../../components/field-error";
-import { Alert } from "../../../components/ui/alert";
-import { Button } from "../../../components/ui/button";
-import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "../../../components/ui/card";
+import { SaveFooter } from "../../../components/SaveFooter";
+import { Card, CardBody, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Select } from "../../../components/ui/select";
 import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
@@ -62,19 +61,31 @@ export function DoctorProfileForm({
         <CardHeader>
           <CardTitle>{t("staff:doctor.profileTitle")}</CardTitle>
         </CardHeader>
-        <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
-          <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
+        <CardBody className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
+          <FormProblem
+            className="sm:col-span-2 lg:col-span-3"
+            error={save.error}
+            onReload={onReload}
+          />
           <Field
             label={t("staff:doctor.specialization")}
+            required
             error={err("specialization")}
             {...register("specialization")}
           />
           <Field
             label={t("staff:doctor.registration")}
+            optionalLabel={t("common:optional")}
+            mono
             error={err("registrationNumber")}
             {...register("registrationNumber")}
           />
-          <Field label={t("staff:doctor.room")} error={err("room")} {...register("room")} />
+          <Field
+            label={t("staff:doctor.room")}
+            optionalLabel={t("common:optional")}
+            error={err("room")}
+            {...register("room")}
+          />
           <FieldShell label={t("staff:doctor.slot")}>
             {(a11y) => (
               <Select {...a11y} {...register("slotMinutes")}>
@@ -87,16 +98,7 @@ export function DoctorProfileForm({
             )}
           </FieldShell>
         </CardBody>
-        <CardFooter>
-          {save.isSuccess && !isDirty ? (
-            <Alert variant="success" className="mr-auto">
-              {t("common:saved")}
-            </Alert>
-          ) : null}
-          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
-            {save.isPending ? t("common:saving") : t("common:save")}
-          </Button>
-        </CardFooter>
+        <SaveFooter dirty={isDirty} saving={save.isPending} saved={save.isSuccess && !isDirty} />
       </Card>
     </form>
   );

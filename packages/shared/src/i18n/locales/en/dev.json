@@ -57,7 +57,9 @@
     "warning": "Expect a 15 minute delay.",
     "errorTitle": "Could not save",
     "error": "The visit was not saved. Try again.",
-    "refresh": "Refresh queue"
+    "refresh": "Refresh queue",
+    "progressTitle": "3 of 5 steps done",
+    "progress": "The setup banner: a soft blue wash with a pending icon."
   },
   "forms": {
     "title": "Forms",
@@ -76,7 +78,14 @@
     "gender": "Gender",
     "female": "Female",
     "male": "Male",
-    "notes": "Notes"
+    "notes": "Notes",
+    "optional": "optional",
+    "radioCards": "Radio cards",
+    "channel": "Reminder channel",
+    "channelHelp": "One choice; the checked card gets the primary border.",
+    "whatsapp": "WhatsApp",
+    "whatsappHelp": "Best for Indian patients",
+    "sms": "SMS"
   },
   "cards": {
     "title": "Cards",
@@ -125,7 +134,11 @@
     "body": "The patient will move to the other doctor's queue.",
     "close": "Close",
     "cancel": "Cancel",
-    "confirm": "Reassign doctor"
+    "confirm": "Reassign doctor",
+    "openConfirm": "Open confirm dialog",
+    "confirmHeading": "Cancel this holiday?",
+    "confirmDescription": "The day goes back to the regular hours.",
+    "confirmAction": "Yes, cancel"
   },
   "misc": {
     "title": "Avatar, segmented control, empty state",
@@ -140,7 +153,9 @@
     "emptyAction": "Book appointment",
     "spinner": "Spinner",
     "queryState": "QueryState (loading, error, empty, data)",
-    "queryStateData": "{{count}} rows loaded"
+    "queryStateData": "{{count}} rows loaded",
+    "skeleton": "Skeleton (loading)",
+    "saveFooter": "Save footer: idle, unsaved changes, saved"
   },
   "layout": {
     "title": "Layout",

@@ -25,6 +25,29 @@ export function formatClinicDate(value: string | Date, timeZone: string, lng?: s
   }).format(date);
 }
 
+/** `Fri`, or `Friday` for `style: "long"`: the weekday of a calendar day or an instant, in the clinic's zone. */
+export function formatClinicWeekday(
+  value: string | Date,
+  timeZone: string,
+  style: "long" | "short" = "short",
+  lng?: string,
+): string {
+  const day = typeof value === "string" ? CALENDAR_DAY.exec(value) : null;
+  const [date, zone] = day
+    ? [new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]))), "UTC"]
+    : [new Date(value), timeZone];
+  return new Intl.DateTimeFormat(localeOf(lng), { weekday: style, timeZone: zone }).format(date);
+}
+
+/** `26 Jan 2027 (Tue)`. */
+export function formatClinicDateWithDay(
+  value: string | Date,
+  timeZone: string,
+  lng?: string,
+): string {
+  return `${formatClinicDate(value, timeZone, lng)} (${formatClinicWeekday(value, timeZone, "short", lng)})`;
+}
+
 /** `3:45 pm` for an instant, in the clinic's timezone. */
 export function formatClinicTime(value: string | Date, timeZone: string, lng?: string): string {
   return new Intl.DateTimeFormat(localeOf(lng), {

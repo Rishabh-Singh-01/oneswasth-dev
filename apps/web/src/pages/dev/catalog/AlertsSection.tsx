@@ -8,6 +8,9 @@ export function AlertsSection() {
   return (
     <Section id="alerts" title={t("alerts.title")} note={t("alerts.note")}>
       <Alert variant="info">{t("alerts.info")}</Alert>
+      <Alert variant="progress" title={t("alerts.progressTitle")}>
+        {t("alerts.progress")}
+      </Alert>
       <Alert variant="success">{t("alerts.success")}</Alert>
       <Alert variant="warning" title={t("alerts.warningTitle")}>
         {t("alerts.warning")}

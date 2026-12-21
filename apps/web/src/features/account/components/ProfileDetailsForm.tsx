@@ -2,21 +2,15 @@ import { formatIndianMobile, type MeResponse, UpdateMeRequest } from "@oneswasth
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { fieldErrorKey } from "../../../components/field-error";
+import { SaveFooter } from "../../../components/SaveFooter";
 import { Alert } from "../../../components/ui/alert";
 import { Avatar } from "../../../components/ui/avatar";
-import { Button } from "../../../components/ui/button";
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { Card, CardBody, CardHeader } from "../../../components/ui/card";
 import { Field } from "../../../components/ui/field";
 import { errorKey } from "../../../lib/api/client";
 import { requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useUpdateProfile } from "../api";
+import { LanguageChoice } from "./LanguageChoice";
 
 type Values = { fullName: string; email: string };
 
@@ -34,7 +28,7 @@ const toRequest = (me: MeResponse) => (v: Values) => {
   };
 };
 
-/** Name and email are editable; the mobile number is the sign-in, so it is read-only. */
+/** Name and email are editable; the mobile number is the sign-in and the role is set by OneSwasth. */
 export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string }) {
   const { t } = useTranslation(["profile", "common", "errors", "clinic"]);
   const save = useUpdateProfile();
@@ -57,16 +51,38 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
       onSubmit={handleSubmit((v) => save.mutate(toRequest(me)(v) as UpdateMeRequest))}
     >
       <Card>
-        <CardHeader actions={<Avatar size="xl" name={me.user.fullName} />}>
-          <CardTitle>{t("profile:details")}</CardTitle>
-          <CardDescription>{t("profile:detailsNote")}</CardDescription>
+        <CardHeader>
+          <div className="flex items-center gap-gutter-md">
+            <Avatar size="xl" className="size-12" name={me.user.fullName} />
+            <div>
+              <p className="font-title text-title-md">{me.user.fullName}</p>
+              <p className="text-body-sm text-on-surface-variant">
+                {t("profile:roleAt", { role, clinic: me.clinic.name })}
+              </p>
+            </div>
+          </div>
         </CardHeader>
-        <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
-          {save.error ? (
-            <Alert variant="error" className="sm:col-span-2">
-              {t(errorKey(save.error))}
-            </Alert>
-          ) : null}
+        <CardBody className="flex flex-col gap-gutter-lg">
+          {save.error ? <Alert variant="error">{t(errorKey(save.error))}</Alert> : null}
+          <dl className="grid gap-gutter-lg rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md sm:grid-cols-2">
+            <div>
+              <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                {t("profile:mobileReadOnly")}
+              </dt>
+              <dd className="mt-gutter-xs font-mono text-mono-sm tabular">
+                {formatIndianMobile(me.user.mobileE164)}
+              </dd>
+              <dd className="mt-gutter-xs text-body-sm text-on-surface-variant">
+                {t("profile:mobileHint")}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                {t("profile:roleReadOnly")}
+              </dt>
+              <dd className="mt-gutter-xs text-body-md">{role}</dd>
+            </div>
+          </dl>
           <Field
             label={t("profile:nameField")}
             required
@@ -76,35 +92,15 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
           />
           <Field
             label={t("profile:emailField")}
+            optionalLabel={t("common:optional")}
             type="email"
             autoComplete="email"
             error={err("email")}
             {...register("email")}
           />
-          <Field
-            label={t("profile:mobile")}
-            mono
-            readOnly
-            value={formatIndianMobile(me.user.mobileE164)}
-            helper={t("profile:mobileHint")}
-          />
-          <dl className="grid gap-gutter-sm">
-            <dt className="text-label-sm text-on-surface-variant">{t("profile:clinic")}</dt>
-            <dd className="text-body-md">{me.clinic.name}</dd>
-            <dt className="text-label-sm text-on-surface-variant">{t("profile:roles")}</dt>
-            <dd className="text-body-md">{role}</dd>
-          </dl>
+          <LanguageChoice />
         </CardBody>
-        <CardFooter>
-          {save.isSuccess && !isDirty ? (
-            <Alert variant="success" className="mr-auto">
-              {t("common:saved")}
-            </Alert>
-          ) : null}
-          <Button type="submit" loading={save.isPending} disabled={!isDirty}>
-            {save.isPending ? t("common:saving") : t("common:save")}
-          </Button>
-        </CardFooter>
+        <SaveFooter dirty={isDirty} saving={save.isPending} saved={save.isSuccess && !isDirty} />
       </Card>
     </form>
   );

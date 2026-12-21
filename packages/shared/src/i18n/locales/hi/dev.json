@@ -57,7 +57,9 @@
     "warning": "Expect a 15 minute delay.",
     "errorTitle": "Could not save",
     "error": "The visit was not saved. Try again.",
-    "refresh": "Refresh queue"
+    "refresh": "Refresh queue",
+    "progressTitle": "5 में से 3 चरण पूरे",
+    "progress": "सेटअप बैनर: हल्का नीला रंग और लंबित आइकन।"
   },
   "forms": {
     "title": "Forms",
@@ -76,7 +78,14 @@
     "gender": "Gender",
     "female": "Female",
     "male": "Male",
-    "notes": "Notes"
+    "notes": "Notes",
+    "optional": "वैकल्पिक",
+    "radioCards": "रेडियो कार्ड",
+    "channel": "रिमाइंडर माध्यम",
+    "channelHelp": "एक विकल्प चुनें; चुने गए कार्ड पर प्राथमिक किनारा आता है।",
+    "whatsapp": "व्हाट्सऐप",
+    "whatsappHelp": "भारतीय मरीज़ों के लिए सबसे अच्छा",
+    "sms": "एसएमएस"
   },
   "cards": {
     "title": "Cards",
@@ -125,7 +134,11 @@
     "body": "The patient will move to the other doctor's queue.",
     "close": "Close",
     "cancel": "Cancel",
-    "confirm": "Reassign doctor"
+    "confirm": "Reassign doctor",
+    "openConfirm": "पुष्टि संवाद खोलें",
+    "confirmHeading": "यह अवकाश रद्द करें?",
+    "confirmDescription": "वह दिन सामान्य समय पर लौट जाएगा।",
+    "confirmAction": "हाँ, रद्द करें"
   },
   "misc": {
     "title": "Avatar, segmented control, empty state",
@@ -140,7 +153,9 @@
     "emptyAction": "Book appointment",
     "spinner": "Spinner",
     "queryState": "QueryState (लोडिंग, त्रुटि, खाली, डेटा)",
-    "queryStateData": "{{count}} पंक्तियाँ लोड हुईं"
+    "queryStateData": "{{count}} पंक्तियाँ लोड हुईं",
+    "skeleton": "स्केलेटन (लोड हो रहा है)",
+    "saveFooter": "सहेजें बार: निष्क्रिय, असहेजे बदलाव, सहेजा गया"
   },
   "layout": {
     "title": "Layout",

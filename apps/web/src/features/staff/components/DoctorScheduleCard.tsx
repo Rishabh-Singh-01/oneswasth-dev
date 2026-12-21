@@ -7,16 +7,8 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { Alert } from "../../../components/ui/alert";
-import { Button } from "../../../components/ui/button";
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { SaveFooter } from "../../../components/SaveFooter";
+import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { WeekEditor, type WeekRow } from "../../../components/WeekEditor";
 import { useUpdateSchedule } from "../api";
 
@@ -64,41 +56,32 @@ export function DoctorScheduleCard({
         <CardTitle>{t("staff:doctor.scheduleTitle")}</CardTitle>
         <CardDescription>{t("staff:doctor.scheduleHelp")}</CardDescription>
       </CardHeader>
-      <CardBody className="flex flex-col gap-gutter-lg">
-        <FormProblem error={save.error} onReload={onReload} />
-        {current.rows.some(outside) ? (
-          <Alert variant="warning">{t("staff:doctor.outsideNote")}</Alert>
-        ) : null}
-        <WeekEditor
-          kind="schedule"
-          rows={current.rows}
-          problem={problem}
-          isOutside={outside}
-          onChange={(rows) => {
-            save.reset();
-            setDraft({ base: saved, rows });
-          }}
-        />
-      </CardBody>
-      <CardFooter>
-        {save.isSuccess && !dirty ? (
-          <Alert variant="success" className="mr-auto">
-            {t("common:saved")}
-          </Alert>
-        ) : null}
-        <Button
-          loading={save.isPending}
-          disabled={!dirty}
-          onClick={() => {
-            setTried(true);
-            if (parsed.success) {
-              save.mutate(parsed.data);
-            }
-          }}
-        >
-          {save.isPending ? t("common:saving") : t("common:save")}
-        </Button>
-      </CardFooter>
+      {save.error ? (
+        <div className="px-gutter-xl pt-gutter-lg">
+          <FormProblem error={save.error} onReload={onReload} />
+        </div>
+      ) : null}
+      <WeekEditor
+        kind="schedule"
+        rows={current.rows}
+        problem={problem}
+        isOutside={outside}
+        onChange={(rows) => {
+          save.reset();
+          setDraft({ base: saved, rows });
+        }}
+      />
+      <SaveFooter
+        dirty={dirty}
+        saving={save.isPending}
+        saved={save.isSuccess && !dirty}
+        onSave={() => {
+          setTried(true);
+          if (parsed.success) {
+            save.mutate(parsed.data);
+          }
+        }}
+      />
     </Card>
   );
 }

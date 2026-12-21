@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api/client";
-import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { EmptyState } from "./ui/empty-state";
-import { Spinner } from "./ui/spinner";
+import { Icon } from "./ui/icon";
+import { Skeleton } from "./ui/skeleton";
 
 /** The part of a TanStack query this component reads, so it also takes a test double. */
 type QueryLike<T> = {
@@ -31,24 +31,32 @@ export function QueryState<T>({ query, isEmpty, empty, children }: QueryStatePro
   const { t } = useTranslation(["common", "errors"]);
   if (query.isPending) {
     return (
-      <div role="status" className="flex items-center justify-center gap-gutter-sm py-section">
-        <Spinner />
-        <span className="text-body-md text-on-surface-variant">{t("common:loading")}</span>
+      <div role="status" className="flex flex-col gap-gutter-md p-gutter-xl">
+        <span className="sr-only">{t("common:loading")}</span>
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
       </div>
     );
   }
   if (query.isError || query.data === undefined) {
     return (
-      <Alert
-        variant="error"
-        action={
-          <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
-            {t("common:retry")}
-          </Button>
-        }
+      <div
+        role="alert"
+        className="flex flex-col items-center gap-gutter-md px-gutter-xl py-section text-center"
       >
-        {t(errorKey(query.error))}
-      </Alert>
+        <span className="flex size-11 items-center justify-center rounded-full bg-error-container text-error">
+          <Icon name="cloud_off" size="xl" />
+        </span>
+        <div>
+          <p className="font-title text-title-md text-on-surface">{t(errorKey(query.error))}</p>
+          <p className="mt-gutter-xs text-body-sm text-on-surface-variant">
+            {t("common:loadFailedHint")}
+          </p>
+        </div>
+        <Button leadingIcon="refresh" onClick={() => void query.refetch()}>
+          {t("common:retry")}
+        </Button>
+      </div>
     );
   }
   if (empty && isEmpty?.(query.data)) {

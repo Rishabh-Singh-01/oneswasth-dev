@@ -40,8 +40,8 @@ describe("navFor", () => {
     expect(paths(["owner"])).toEqual([
       "/setup",
       "/setup/profile",
-      "/setup/hours",
       "/setup/contact",
+      "/setup/hours",
       "/setup/doctors",
       "/setup/receptionists",
     ]);

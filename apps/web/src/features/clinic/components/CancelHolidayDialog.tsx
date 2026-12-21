@@ -10,7 +10,7 @@ import {
   DialogHeader,
 } from "../../../components/ui/dialog";
 import { errorKey } from "../../../lib/api/client";
-import { formatClinicDate } from "../../../lib/format";
+import { formatClinicDateWithDay, formatClinicWeekday } from "../../../lib/format";
 import { useCancelDateException } from "../api";
 
 /** Confirm before a holiday or special day is cancelled. */
@@ -36,12 +36,18 @@ export function CancelHolidayDialog({
       }}
     >
       <DialogContent>
-        <DialogHeader title={t("clinic:holidays.cancelTitle")} closeLabel={t("common:close")} />
+        <DialogHeader
+          icon="warning"
+          tone="warning"
+          title={t("clinic:holidays.cancelTitle")}
+          closeLabel={t("common:close")}
+        />
         <DialogBody className="flex flex-col gap-gutter-md">
           {exception ? (
             <p className="text-body-md">
               {t("clinic:holidays.cancelBody", {
-                date: formatClinicDate(exception.date, timezone),
+                date: formatClinicDateWithDay(exception.date, timezone),
+                weekday: formatClinicWeekday(exception.date, timezone, "long"),
               })}
             </p>
           ) : null}
