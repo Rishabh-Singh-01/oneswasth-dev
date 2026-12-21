@@ -1,22 +1,21 @@
-import { Problem, Uuid } from "@oneswasth/shared";
-import { and, eq } from "drizzle-orm";
+import { newId, Problem } from "@oneswasth/shared";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { z } from "zod";
 import { getDb } from "../../src/db/client";
 import { clinicMemberships } from "../../src/db/schema";
 import { withClinicTx } from "../../src/db/with-clinic-tx";
-import { AppError } from "../../src/lib/errors";
 import { anyRole } from "../../src/plugins/auth";
 import type { FixtureClinic } from "./helpers/fixtures";
 import { useApiSuite } from "./helpers/suite";
 import { coverageProblems, hasParams } from "./helpers/tenant-harness";
 import type { CollectedRoute } from "./helpers/test-app";
 
-type Users = "owner" | "other";
+type Users = "owner" | "other" | "reception";
 type Clinic = FixtureClinic<Users>;
 
 /**
- * ADR §11 harness, extended by every phase that adds a route with an ID in its path.
+ * ADR §11 harness, extended by every phase that adds a route with an ID in its path. Every entry
+ * runs against the real route (no test-only routes).
  * Key: `METHOD /v1/path/:param`. The function returns what to send for clinic B's data, so
  * the call is made with clinic A's token. Expected answer: 404 `not_found`, never 403.
  */
@@ -24,11 +23,36 @@ const CROSS_TENANT_FIXTURES: Record<
   string,
   (b: Clinic) => { params: Record<string, string>; body?: object }
 > = {
-  // P1 has no real ID routes yet: this test-only route proves the harness and the 404 path.
-  "GET /v1/_test/memberships/:id": (b) => ({
-    params: { id: b.users.owner.membershipIds[0] ?? "" },
+  "POST /v1/clinic/date-exceptions/:exceptionId/cancel": () => ({
+    params: { exceptionId: exceptionOfB },
+  }),
+  "GET /v1/doctors/:doctorId": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "PATCH /v1/doctors/:doctorId": (b) => ({
+    params: { doctorId: doctorOf(b) },
+    body: { expectedVersion: 1, room: "Hijacked" },
+  }),
+  "PATCH /v1/doctors/:doctorId/schedule": (b) => ({
+    params: { doctorId: doctorOf(b) },
+    body: { expectedVersion: 1, blocks: [] },
+  }),
+  "GET /v1/doctors/:doctorId/deactivation-impact": (b) => ({
+    params: { doctorId: doctorOf(b) },
+  }),
+  "POST /v1/doctors/:doctorId/deactivate": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "POST /v1/doctors/:doctorId/reactivate": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "POST /v1/receptionists/:receptionistId/deactivate": (b) => ({
+    params: { receptionistId: b.users.reception.membershipIds[0] ?? "" },
+  }),
+  "POST /v1/receptionists/:receptionistId/reactivate": (b) => ({
+    params: { receptionistId: b.users.reception.membershipIds[0] ?? "" },
   }),
 };
+
+/** The doctor id (= the doctor membership id) of a fixture clinic's doctor user. */
+const doctorOf = (c: Clinic): string => c.users.other.membershipIds[0] ?? "";
+
+/** Clinic B's date exception, seeded in `beforeAll`. */
+let exceptionOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -36,38 +60,21 @@ const NO_TENANT_RESOURCE: Record<string, string> = {};
 let a: Clinic;
 let b: Clinic;
 
-const suite = useApiSuite({
-  // Test-only: goes through the real pipeline, withClinicTx and an explicit clinic filter.
-  extend: (x) => {
-    x.get(
-      "/v1/_test/memberships/:id",
-      { config: { access: anyRole }, schema: { params: z.object({ id: Uuid }) } },
-      async (req) => {
-        const rows = await withClinicTx(req.ctx, (tx) =>
-          tx
-            .select({ id: clinicMemberships.id })
-            .from(clinicMemberships)
-            .where(
-              and(
-                eq(clinicMemberships.clinicId, req.ctx.clinicId),
-                eq(clinicMemberships.id, req.params.id),
-              ),
-            ),
-        );
-        if (!rows[0]) {
-          throw new AppError("not_found");
-        }
-        return { id: rows[0].id };
-      },
-    );
-  },
-});
+const suite = useApiSuite();
 
 const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
 
 beforeAll(async () => {
-  const users = { owner: { roles: ["owner" as const] }, other: { roles: ["doctor" as const] } };
+  const users = {
+    owner: { roles: ["owner" as const] },
+    other: { roles: ["doctor" as const] },
+    reception: { roles: ["receptionist" as const] },
+  };
   [a, b] = await Promise.all([suite.fx.seedClinic({ users }), suite.fx.seedClinic({ users })]);
+  exceptionOfB = newId();
+  await suite.fx
+    .admin`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
+    values (${exceptionOfB}, ${b.id}, '2099-01-01', 'closed', ${b.users.owner.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -98,7 +105,7 @@ describe("coverage rule", () => {
     ).toEqual(
       expect.arrayContaining([
         "GET /v1/gone/:id is listed but is not a parameterised route",
-        "GET /v1/_test/memberships/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
+        "GET /v1/doctors/:doctorId has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
       ]),
     );
     expect(coverageProblems(suite.routes, CROSS_TENANT_FIXTURES, { "GET /v1/x/:id": " " })).toEqual(
@@ -126,17 +133,45 @@ describe("another clinic's IDs", () => {
   });
 
   it("the same call with the owner's own clinic ID succeeds (the 404 is about tenancy)", async () => {
-    const own = a.users.owner.membershipIds[0] as string;
-    expect((await get(`/v1/_test/memberships/${own}`, a.users.owner.token)).statusCode).toBe(200);
+    const own = doctorOf(a);
+    expect((await get(`/v1/doctors/${own}`, a.users.owner.token)).statusCode).toBe(200);
+  });
+
+  it("none of those calls changed clinic B's doctor or receptionist", async () => {
+    const rows = await suite.fx.admin`
+      select role, status from app.clinic_memberships
+      where clinic_id = ${b.id} and role in ('doctor', 'receptionist')`;
+    expect(rows.map((r) => r.status)).toEqual(["active", "active"]);
+    const [profile] = await suite.fx
+      .admin`select room, version from app.doctor_profiles where clinic_id = ${b.id}`;
+    expect(profile).toMatchObject({ room: null, version: 1 });
+  });
+
+  it("clinic B's date exception is untouched by A's attempt, and A can cancel its own", async () => {
+    const [still] = await suite.fx.admin`
+      select cancelled_at from app.clinic_date_exceptions where id = ${exceptionOfB}`;
+    expect(still?.cancelled_at).toBeNull();
+
+    const id = newId();
+    const created = await suite.app.inject({
+      method: "POST",
+      url: "/v1/clinic/date-exceptions",
+      headers: { authorization: `Bearer ${a.users.owner.token}` },
+      payload: { id, date: "2099-02-02", kind: "closed" },
+    });
+    expect(created.statusCode).toBe(201);
+    const own = await suite.app.inject({
+      method: "POST",
+      url: `/v1/clinic/date-exceptions/${id}/cancel`,
+      headers: { authorization: `Bearer ${a.users.owner.token}` },
+    });
+    expect(own.statusCode).toBe(200);
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {
-    const foreign = await get(
-      `/v1/_test/memberships/${b.users.owner.membershipIds[0]}`,
-      a.users.owner.token,
-    );
+    const foreign = await get(`/v1/doctors/${doctorOf(b)}`, a.users.owner.token);
     const missing = await get(
-      "/v1/_test/memberships/019f0000-0000-7000-8000-000000000000",
+      "/v1/doctors/019f0000-0000-7000-8000-000000000000",
       a.users.owner.token,
     );
     const strip = (r: { json(): Record<string, unknown> }) => {

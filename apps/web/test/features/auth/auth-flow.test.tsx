@@ -41,7 +41,9 @@ describe("session gates", () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Clinic setup summary" }),
+    ).toBeInTheDocument();
   });
 
   it("forces the change-password screen, and nothing else is reachable", async () => {
@@ -65,7 +67,7 @@ describe("session gates", () => {
 
   it("shows the inactive-clinic gate without nav, and no suspension reason", async () => {
     useSupabase(SESSION);
-    serveMe(() => me({ access: "suspended" }));
+    serveMe(() => me({ access: "suspended", roles: ["receptionist"] }));
     const { router } = renderApp("/");
     expect(
       await screen.findByRole("heading", { name: "Clinic access is suspended" }),
@@ -78,19 +80,19 @@ describe("session gates", () => {
   it("'Check again' lets the user in once the clinic is active", async () => {
     useSupabase(SESSION);
     let access: "inactive" | "active" = "inactive";
-    serveMe(() => me({ access }));
+    serveMe(() => me({ access, roles: ["receptionist"] }));
     renderApp("/inactive");
     await screen.findByRole("heading", { name: "Clinic access is paused" });
     access = "active";
     await userEvent.click(await screen.findByRole("button", { name: "Check again" }));
-    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   });
 
   it("an active user cannot sit on /inactive or /change-password", async () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     const { router } = renderApp("/inactive");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -184,7 +186,7 @@ describe("login", () => {
     useSupabase(SESSION);
     serveMe(() => me({}));
     const { router } = renderApp("/login");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -250,7 +252,9 @@ describe("forced change-password", () => {
         newPassword: "Newpass123",
       }),
     );
-    expect(await screen.findByRole("heading", { name: "Setup Summary" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Clinic setup summary" }),
+    ).toBeInTheDocument();
     // the old access token was revoked by the change: a fresh one is fetched before /me is read
     expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
   });
@@ -317,7 +321,7 @@ describe("auth screens (v2 split layout)", () => {
 
   it("inactive: user chip, contact-support toggle and signed-in footer (no reference code)", async () => {
     useSupabase(SESSION);
-    serveMe(() => me({ access: "inactive" }));
+    serveMe(() => me({ access: "inactive", roles: ["receptionist"] }));
     renderApp("/inactive");
     await screen.findByRole("heading", { level: 1, name: "Clinic access is paused" });
     expect(screen.getByText("Account active")).toBeInTheDocument();

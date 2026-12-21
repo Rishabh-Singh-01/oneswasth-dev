@@ -87,6 +87,23 @@ describe("CORS", () => {
     }
   });
 
+  it("lets a browser send PATCH: the preflight allows every method the API uses", async () => {
+    // Without `methods`, @fastify/cors answers GET, HEAD, POST and the browser blocks each PATCH
+    // (a profile save, a settings save) before it is sent. `inject` has no browser to notice.
+    const app = await build({ CORS_ORIGINS: "https://a.example" });
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/v1/clinic",
+      headers: {
+        origin: "https://a.example",
+        "access-control-request-method": "PATCH",
+        "access-control-request-headers": "authorization,content-type",
+      },
+    });
+    const allowed = String(res.headers["access-control-allow-methods"]).split(/,\s*/);
+    expect(allowed).toEqual(expect.arrayContaining(["GET", "HEAD", "POST", "PATCH"]));
+  });
+
   it("never sends Access-Control-Allow-Credentials", async () => {
     const app = await build({ CORS_ORIGINS: "https://a.example" });
     const res = await preflight(app, "https://a.example");

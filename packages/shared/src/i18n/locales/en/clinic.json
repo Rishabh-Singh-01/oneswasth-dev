@@ -1,0 +1,194 @@
+{
+  "weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "reminderChannels": {
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "phone": "Phone call",
+    "none": "None"
+  },
+  "setup": {
+    "title": "Clinic setup summary",
+    "items": {
+      "clinic_profile": "Clinic profile",
+      "owner_account": "Owner account",
+      "doctor": "At least one doctor with a weekly schedule",
+      "receptionist": "A receptionist",
+      "clinic_hours": "Operating hours",
+      "contact": "Contact & communication"
+    },
+    "done": "Done",
+    "todo": "To do",
+    "banner": {
+      "progress": "{{done}} of {{total}} steps done — Next: {{next}}",
+      "allDone": "All {{total}} steps done"
+    },
+    "description": "Complete the required steps below before OneSwasth activates {{clinic}}.",
+    "checklistTitle": "Activation checklist",
+    "checklistHelp": "Every required step must be done before OneSwasth can activate your clinic.",
+    "open": "Open",
+    "permissionNote": "Only OneSwasth support can activate your clinic once setup is complete.",
+    "next": {
+      "clinic_profile": "Clinic profile",
+      "clinic_hours": "Operating hours & holidays",
+      "doctor": "A doctor with a weekly schedule",
+      "receptionist": "A receptionist",
+      "owner_account": "Owner account"
+    },
+    "inactive": "Clinic inactive",
+    "viewSummary": "View summary",
+    "continue": "Continue setup",
+    "optional": "Optional",
+    "contactSupport": "Contact support",
+    "needHelp": "Need help? Contact OneSwasth support",
+    "progressLabel": "Setup progress",
+    "summaryNote": "Your clinic workspace unlocks once all required items are complete and OneSwasth activates your clinic.",
+    "ready": {
+      "title": "Ready for activation",
+      "chip": "All required steps complete",
+      "body": "Contact OneSwasth support to activate your clinic. You can still edit any section below while waiting."
+    },
+    "doneHelp": {
+      "clinic_profile": "{{name}}, {{city}} · Main phone added",
+      "contact": "Contact details saved",
+      "clinic_hours": "Weekly hours saved",
+      "doctor": "A doctor with a weekly schedule is set up",
+      "receptionist": "A receptionist is active",
+      "owner_account": "Your owner account is active"
+    },
+    "todoHelp": {
+      "clinic_profile": "Add your clinic's name, address, city and main phone.",
+      "contact": "Add a WhatsApp number and a map link so patients can find you.",
+      "clinic_hours": "Set weekly clinic timings (12-hour format) and any upcoming holidays.",
+      "doctor": "Add a doctor and set their weekly consultation schedule.",
+      "receptionist": "Add the front-desk receptionist who manages your queue and appointments.",
+      "owner_account": "OneSwasth support sets up the owner account."
+    },
+    "support": {
+      "title": "OneSwasth support",
+      "subtitle": "Clinic activation & onboarding team",
+      "body": "Once your required setup steps are complete, reach out to our team with your clinic name ({{clinic}}) to activate your account.",
+      "done": "Done"
+    }
+  },
+  "dateExceptionKinds": {
+    "closed": "Closed",
+    "modified_hours": "Special hours"
+  },
+  "validation": {
+    "end_before_start": "The end time must be after the start time.",
+    "overlap": "Time blocks on the same day can't overlap.",
+    "too_many_blocks": "Too many time blocks on one day.",
+    "time_step": "Use 5-minute steps.",
+    "invalid_date": "Enter a valid date.",
+    "times_required": "Enter opening and closing times.",
+    "times_not_allowed": "A closed day has no times.",
+    "empty_update": "Change at least one field.",
+    "invalid": "Check this value."
+  },
+  "profile": {
+    "title": "Clinic profile",
+    "description": "Basic clinic identity, address and main contact number shown to patients.",
+    "name": "Clinic name",
+    "address": "Address",
+    "city": "City",
+    "phone": "Main phone",
+    "phoneHelp": "Landline with STD code or 10-digit mobile number.",
+    "email": "Clinic email",
+    "detailsTitle": "Clinic details",
+    "detailsHelp": "Fields marked with * are required for clinic activation.",
+    "bannerNote": "Name, address and main phone are needed before activation. You can update details any time."
+  },
+  "contact": {
+    "title": "Contact & communication",
+    "description": "Reception desk numbers, clinic map link and default patient reminder channel.",
+    "receptionPhone": "Reception phone",
+    "whatsapp": "WhatsApp number",
+    "whatsappHelp": "10-digit Indian mobile starting with 6–9.",
+    "channel": "Default reminder channel",
+    "location": "Google Maps / location link",
+    "locationHelp": "Open Google Maps, search for your clinic, tap Share and paste the link here (e.g. https://maps.app.goo.gl/…).",
+    "locationOpen": "Open in maps",
+    "locationLabel": "Location link",
+    "cardTitle": "Patient contact channels",
+    "cardHelp": "Optional numbers and links shared in appointment confirmations.",
+    "receptionHelp": "Front-desk number for patient calls.",
+    "channelHelp": "Used when sending appointment and follow-up reminders.",
+    "bannerNote": "All fields here are optional, but adding WhatsApp and a map link helps patients find your clinic."
+  },
+  "hours": {
+    "title": "Operating hours & holidays",
+    "description": "Weekly clinic schedule (12-hour clinic-local time) and upcoming holidays or special days.",
+    "weeklyTitle": "Weekly operating hours",
+    "weeklyHelp": "Up to 3 time blocks per day. Times are 12-hour clinic-local.",
+    "copyMonday": "Copy Mon to Tue–Sat",
+    "idleHint": "Saves the entire weekly schedule",
+    "saved": "Weekly hours saved",
+    "save": "Save weekly hours",
+    "bannerNote": "Save your weekly clinic hours below to complete this required step."
+  },
+  "holidays": {
+    "title": "Holidays & special days",
+    "help": "Changes here save immediately when you add or cancel a day, independent of the weekly hours above.",
+    "add": "Add a day",
+    "emptyTitle": "No holidays or special days coming up",
+    "emptyBody": "Add a day when the clinic is closed or runs different hours.",
+    "date": "Date",
+    "kind": "Day type",
+    "opens": "Opens at",
+    "closes": "Closes at",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel this holiday?",
+    "cancelBody": "{{date}} will revert to your regular {{weekday}} operating hours immediately.",
+    "cancelConfirm": "Yes, cancel holiday",
+    "keep": "Keep holiday",
+    "addTitle": "Add holiday or special day",
+    "submit": "Add day",
+    "typeAndHours": "Type / hours",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. Holi, clinic maintenance",
+    "action": "Action",
+    "cancelDay": "Cancel {{date}}",
+    "addHelp": "Saves immediately once added.",
+    "specialHours": "Special hours (12-hour)",
+    "upcomingTitle": "Upcoming holidays & special days"
+  },
+  "viewOnly": "View only",
+  "viewOnlyNote": "Managed by the clinic owner. Contact your owner if any details need updating.",
+  "notSet": "Not set",
+  "tabs": {
+    "profile": "Profile",
+    "hours": "Hours & holidays",
+    "contact": "Contact",
+    "label": "Clinic settings sections",
+    "staff": "Staff"
+  },
+  "fieldErrors": {
+    "name": "Enter the clinic name.",
+    "address": "Enter the clinic's address.",
+    "city": "Enter the city.",
+    "primaryPhoneE164": "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+    "receptionPhoneE164": "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
+    "whatsappNumberE164": "Enter a 10-digit Indian mobile number, e.g. 98765 43210.",
+    "email": "Enter a valid email address, e.g. name@example.com.",
+    "locationUrl": "Enter the full link, starting with https://",
+    "specialization": "Enter the specialization (up to 100 characters).",
+    "registrationNumber": "Use up to 50 characters.",
+    "room": "Use up to 50 characters.",
+    "fullName": "Enter your name."
+  },
+  "reminderChannelHelp": {
+    "whatsapp": "Best for Indian patients",
+    "sms": "Standard text message",
+    "phone": "Front-desk manual call",
+    "none": "Do not send automatic reminders"
+  },
+  "viewOnlyTitle": "Clinic information"
+}

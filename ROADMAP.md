@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) is next**
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is built on `feat/p2-clinic-setup`, waiting for its PR** (plan: `docs/plans/P2_CLINIC_SETUP.md`)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -105,21 +105,25 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 - ✅ `docs/design/DESIGN_SYSTEM.md`, standards `FE-DS-1` and `FE-DS-2`
 - ✅ Visual side-by-side check against v2 done by the user on the local stack (tablet pass stays in P9)
 
-### ⬜ P2 — Clinic setup (Owner) · 1–1.5 wk
+### ✅ P2 — Clinic setup (Owner) · 1–1.5 wk
+
+**Detailed plan:** `docs/plans/P2_CLINIC_SETUP.md` (branch `feat/p2-clinic-setup`)
 
 **Builds on:** the standards above and the `features/` layout. P2 also builds the shared helpers the standards specify but nobody has written yet: `<QueryState>`, `db-errors.ts` and the clinic-timezone formatters.
 
 **Goal:** an owner can configure a clinic until it is ready to operate.
 
-- ⬜ Clinic profile
-- ⬜ Operating hours and holidays
-- ⬜ Contact and communication settings
-- ⬜ Manage doctors: profile, weekly schedule, deactivate or reactivate with an **impact preview**
-- ⬜ Manage the receptionist: one account, deactivate or reactivate
-- ⬜ Setup and configuration summary or checklist
-- ⬜ View-only Clinic Settings for the receptionist and doctors
+- ✅ Clinic profile
+- ✅ Operating hours and holidays
+- ✅ Contact and communication settings
+- ✅ Manage doctors: profile, weekly schedule, deactivate or reactivate with an **impact preview**
+- ✅ Manage the receptionist: one account, deactivate or reactivate
+- ✅ Setup and configuration summary or checklist
+- ✅ View-only Clinic Settings for the receptionist and doctors
 
-**Exit:** a fresh clinic can be fully configured through the UI, and every change shows up in the audit log.
+**Exit:** a fresh clinic can be fully configured through the UI, and every change shows up in the audit log. ✅ (`setup-flow.int.test.ts` runs it end to end; the manual walk-through and the visual check are the user's, plan §6.)
+
+Also built: setup mode (an owner works in an inactive clinic), the owner's own name and email edit on Profile, and the activation guard (`clinic:subscription active` needs a complete checklist, `--force` overrides and is audited).
 
 ### ⬜ P3 — Patients · 1.5 wk
 
@@ -169,7 +173,8 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 - ⬜ Book, edit and cancel an appointment against the doctor's schedule
 - ⬜ Statuses: Scheduled, Arrived, Completed, Cancelled, No-show (all manual)
 - ⬜ **Confirm Arrival** creates a Registered visit. The patient joins the queue only when the receptionist adds them.
-- ⬜ Changes to a schedule or availability **flag** the affected appointments and never cancel them silently
+- ⬜ Changes to a schedule or availability **flag** the affected appointments and never cancel them silently (the hook points are the clinic hours and doctor schedule services built in P2)
+- ⬜ **Doctor date exceptions** (leave, special days): moved here from P2, they only matter once appointments exist
 - ⬜ Screens: receptionist **Appointments** and doctor **My Appointments** (read-only)
 
 **Exit:** a mixed day of appointments and walk-ins works, with no automatic priority given to either.
@@ -239,20 +244,22 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 - Doc drift checked: ADR vs runbook vs `.env.example` vs the code
 - The finished phase's plan status header updated
 
+_P2 run (20 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: `@hookform/resolvers` 7.0.22→7.0.24, `react-i18next` 18.0.3→18.0.4, `knip` 6.56.2→6.57.0 (patch bumps, deferred to Dependabot), `@types/node` 24→26 and `typescript` 6→7 (major, consciously deferred). Doc drift: ADR §2/§4/§8, DATA_MODEL, DESIGN_SYSTEM, the runbook and CLAUDE.md were updated in the P2 PR._
+
 ## Launch track (non-code, runs in parallel)
 
-|     | Item                                                                                                                                                                               | Must finish before             |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                | P3                             |
-| ⬜  | Hands-on review of competitor products                                                                                                                                             | P3                             |
-| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                            | P4                             |
-| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist, duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
-| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                       | start in P0                    |
-| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                      | P8                             |
-| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                   | P10                            |
-| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                 | P10                            |
-| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                     | P10                            |
-| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                            | P10                            |
+|     | Item                                                                                                                                                                                                                                            | Must finish before             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                                                                             | P3                             |
+| ⬜  | Hands-on review of competitor products                                                                                                                                                                                                          | P3                             |
+| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                                                                                         | P4                             |
+| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist (built in P2 without a wireframe: confirm with the designer), duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
+| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                                                                                    | start in P0                    |
+| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                                                                                   | P8                             |
+| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                                                                                | P10                            |
+| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                                                                              | P10                            |
+| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                                                                                  | P10                            |
+| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                                                                                         | P10                            |
 
 ## Open decisions register
 

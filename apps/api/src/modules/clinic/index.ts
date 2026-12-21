@@ -1,0 +1,13 @@
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { dateExceptionRoutes } from "./clinic.exceptions.routes";
+import { hoursRoutes } from "./clinic.hours.routes";
+import { clinicRoutes } from "./clinic.routes";
+
+export { loadSetupFacts, lockClinicForSetup, refreshSetupStatus } from "./clinic.setup";
+
+/** The clinic module's public surface: `/v1/clinic*`, plus the setup helpers other modules need. */
+export const clinicModule: FastifyPluginAsyncZod = async (app) => {
+  await app.register(clinicRoutes, { prefix: "/v1" });
+  await app.register(hoursRoutes, { prefix: "/v1" });
+  await app.register(dateExceptionRoutes, { prefix: "/v1" });
+};

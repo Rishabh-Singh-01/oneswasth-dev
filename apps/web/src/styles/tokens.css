@@ -107,6 +107,9 @@
   --container-page: 1200px;
   --container-settings: 1040px;
   --container-narrow: 960px;
+  --container-content: 896px;
+  --container-form: 768px;
+  --container-profile: 672px;
 
   --ease-state: ease-out;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);

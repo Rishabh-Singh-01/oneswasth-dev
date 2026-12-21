@@ -7,7 +7,8 @@
     "main": "Menu",
     "doctor": "My practice",
     "reception": "Front desk",
-    "clinicSetup": "Clinic setup"
+    "clinicSetup": "Setup",
+    "account": "Account"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -15,7 +16,7 @@
     "patients": "Patients",
     "appointments": "Appointments",
     "followUps": "Follow-ups",
-    "clinicSettings": "Clinic Settings",
+    "clinicSettings": "Clinic Info",
     "myQueue": "My Queue",
     "myAppointments": "My Appointments",
     "patientSearch": "Patient Search",
@@ -23,11 +24,12 @@
     "myAvailability": "My Availability",
     "setupSummary": "Setup Summary",
     "clinicProfile": "Clinic Profile",
-    "hours": "Operating Hours & Holidays",
-    "contact": "Contact & Communication",
-    "manageDoctors": "Manage Doctors",
-    "manageReceptionists": "Manage Receptionists",
-    "profile": "Profile / Account"
+    "hours": "Hours & Holidays",
+    "contact": "Contact & Comms",
+    "manageDoctors": "Doctors",
+    "manageReceptionists": "Receptionists",
+    "profile": "My Profile",
+    "backToSetup": "Back to Setup"
   },
   "roles": {
     "owner": "Clinic Owner",
@@ -38,5 +40,6 @@
   "comingSoon": {
     "title": "Coming soon",
     "body": "Available in a later release."
-  }
+  },
+  "myProfileRole": "My Profile · {{role}}"
 }

@@ -1,6 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
 
 export const Dialog = DialogPrimitive.Root;
@@ -29,15 +30,26 @@ export function DialogContent({
 }
 
 /** Title, optional description and a close button. `closeLabel` is the translated accessible name. */
+const iconTones = {
+  info: "bg-info-container text-primary",
+  warning: "bg-warning-container text-warning",
+  error: "bg-error-container text-error",
+} as const;
+
 export function DialogHeader({
   title,
   description,
   closeLabel,
+  icon,
+  tone = "info",
   className,
 }: {
   title: ReactNode;
   description?: ReactNode;
   closeLabel: string;
+  /** A Material Symbols name shown in a round tile before the title (support, a warning, a removal). */
+  icon?: string;
+  tone?: keyof typeof iconTones;
   className?: string;
 }) {
   return (
@@ -47,7 +59,17 @@ export function DialogHeader({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col gap-gutter-xs">
+      {icon ? (
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-full",
+            iconTones[tone],
+          )}
+        >
+          <Icon name={icon} />
+        </span>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
         <DialogPrimitive.Title className="font-headline text-headline-md">
           {title}
         </DialogPrimitive.Title>

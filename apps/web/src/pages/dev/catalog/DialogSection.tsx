@@ -36,6 +36,28 @@ export function DialogSection() {
           </DialogContent>
         </Dialog>
       </div>
+      <div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">{t("dialog.openConfirm")}</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              icon="warning"
+              tone="warning"
+              title={t("dialog.confirmHeading")}
+              description={t("dialog.confirmDescription")}
+              closeLabel={t("dialog.close")}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">{t("dialog.cancel")}</Button>
+              </DialogClose>
+              <Button variant="destructive">{t("dialog.confirmAction")}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </Section>
   );
 }

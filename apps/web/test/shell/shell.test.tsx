@@ -5,6 +5,7 @@ import { initI18n, setLanguage } from "../../src/i18n";
 import { api } from "../../src/lib/api/client";
 import { getSupabase } from "../../src/lib/supabase";
 import { makeSupabase, me, renderApp, SESSION } from "../features/auth/helpers";
+import { CLINIC } from "../features/setup/helpers";
 
 vi.mock("../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -27,7 +28,17 @@ let supa: ReturnType<typeof makeSupabase>;
 const signIn = (profile: Parameters<typeof me>[0]) => {
   supa = makeSupabase(SESSION);
   vi.mocked(getSupabase).mockReturnValue(supa.fake as never);
-  GET.mockResolvedValue(ok(me(profile)));
+  GET.mockImplementation(async (path: string) => ok(serve(path, profile)));
+};
+/** What the API answers for each path; everything else is the signed-in user. */
+const serve = (path: string, profile: Parameters<typeof me>[0]) => {
+  if (path === "/v1/clinic/setup") {
+    return { status: "setup_incomplete", isComplete: false, items: [] };
+  }
+  if (path === "/v1/clinic") {
+    return CLINIC;
+  }
+  return me(profile);
 };
 /** The visible label of a rail link (its icon ligature is a separate, hidden span). */
 const label = (a: HTMLElement) => a.lastChild?.textContent;
@@ -55,7 +66,7 @@ describe("role navigation", () => {
       "Patients",
       "Appointments",
       "Follow-ups",
-      "Clinic Settings",
+      "Clinic Info",
     ]);
   });
 
@@ -65,16 +76,16 @@ describe("role navigation", () => {
     await screen.findByRole("heading", { name: "Dashboard" });
     const names = within(rail()).getAllByRole("link").map(label);
     expect(names).toContain("My Queue");
-    expect(names).not.toContain("Manage Doctors");
+    expect(names).not.toContain("Doctors");
     expect(names).not.toContain("Queue");
   });
 
   it("owner sees clinic setup and lands on the setup summary", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
-    expect(within(rail()).getByRole("link", { name: "Manage Receptionists" })).toBeInTheDocument();
+    expect(within(rail()).getByRole("link", { name: "Receptionists" })).toBeInTheDocument();
     expect(within(rail()).queryByRole("link", { name: "Patients" })).toBeNull();
   });
 
@@ -84,7 +95,7 @@ describe("role navigation", () => {
     await screen.findByRole("heading", { name: "Dashboard" });
     expect(within(rail()).getByRole("link", { name: "My Queue" })).toBeInTheDocument();
     expect(within(rail()).getByRole("link", { name: "Clinic Profile" })).toBeInTheDocument();
-    expect(screen.getByText("Clinic setup")).toBeInTheDocument();
+    expect(screen.getByText("Setup")).toBeInTheDocument();
     expect(screen.getAllByText("Doctor & Clinic Owner").length).toBeGreaterThan(0);
   });
 
@@ -111,7 +122,7 @@ describe("role navigation", () => {
   it("an owner who is not a doctor cannot open the doctor queue", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/my-queue");
-    await screen.findByRole("heading", { name: "Setup Summary" });
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -135,16 +146,92 @@ describe("role navigation", () => {
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
     const links = within(rail()).getAllByRole("link").map(label);
-    expect(links.at(-1)).toBe("Profile / Account");
+    expect(links.at(-1)).toBe("My Profile");
   });
 
   it("Sign out (on Profile) ends the session and returns to login", async () => {
     signIn({ roles: ["receptionist"] });
     const { router } = renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile / Account" });
+    await screen.findByRole("heading", { name: "My Profile" });
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(supa.fake.auth.signOut).toHaveBeenCalled();
+  });
+});
+
+describe("setup mode (owner of a clinic that is not active yet)", () => {
+  const signInSetup = (
+    profile: Parameters<typeof me>[0],
+    status: "setup_incomplete" | "pending_activation" = "setup_incomplete",
+  ) => {
+    signIn(profile);
+    GET.mockImplementation(async (path: string) =>
+      path === "/v1/clinic/setup"
+        ? ok({
+            status,
+            isComplete: status === "pending_activation",
+            items: [
+              { item: "clinic_profile", done: true },
+              { item: "clinic_hours", done: status === "pending_activation" },
+            ],
+          })
+        : ok(serve(path, profile)),
+    );
+  };
+
+  it("an inactive clinic's owner gets the shell with only the setup links and a banner", async () => {
+    signInSetup({ roles: ["owner"], access: "inactive" });
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+    expect(within(rail()).getAllByRole("link").map(label)).toEqual([
+      "Setup Summary",
+      "Clinic Profile",
+      "Contact & Comms",
+      "Hours & Holidays",
+      "Doctors",
+      "Receptionists",
+    ]);
+    expect(
+      await screen.findByText(/1 of 2 steps done — Next: Operating hours/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
+  it("tells the owner when only the activation is pending", async () => {
+    signInSetup({ roles: ["owner"], access: "inactive" }, "pending_activation");
+    renderApp("/setup");
+    expect(await screen.findByText("Ready for activation")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Contact support" })).toBeInTheDocument();
+  });
+
+  it("an owner who is also a doctor sees no doctor links until the clinic is active", async () => {
+    signInSetup({ roles: ["owner", "doctor"], access: "inactive" });
+    const { router } = renderApp("/my-queue");
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    expect(router.state.location.pathname).toBe("/setup");
+    expect(within(rail()).queryByRole("link", { name: "My Queue" })).toBeNull();
+  });
+
+  it("an active clinic shows no banner and does not ask for the setup status", async () => {
+    signInSetup({ roles: ["owner"], access: "active" });
+    renderApp("/setup");
+    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    expect(screen.queryByText(/steps done/)).toBeNull();
+    expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
+  });
+
+  it.each([
+    ["a doctor", { roles: ["doctor"], access: "inactive" }],
+    ["a receptionist", { roles: ["receptionist"], access: "inactive" }],
+    ["a suspended clinic's owner", { roles: ["owner"], access: "suspended" }],
+  ] as const)("%s still sees the inactive page", async (_who, profile) => {
+    signInSetup({ ...profile, roles: [...profile.roles] });
+    const { router } = renderApp("/");
+    const title =
+      profile.access === "suspended" ? "Clinic access is suspended" : "Clinic access is paused";
+    await screen.findByRole("heading", { name: title });
+    expect(router.state.location.pathname).toBe("/inactive");
   });
 });
 
@@ -159,9 +246,9 @@ describe("language", () => {
   it("the switcher saves to the account, then switches", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile / Account" });
+    await screen.findByRole("heading", { name: "My Profile" });
     PATCH.mockResolvedValue(ok(me({ roles: ["receptionist"], language: "hi" })));
-    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledWith("/v1/me", { body: { preferredLanguage: "hi" } });
     expect(localStorage.getItem("oneswasth.lang")).toBe("hi");
@@ -170,35 +257,36 @@ describe("language", () => {
   it("a failed save leaves the language unchanged and says so", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile / Account" });
+    await screen.findByRole("heading", { name: "My Profile" });
     PATCH.mockResolvedValue(problem("internal_error", 500));
-    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
     expect(
       await screen.findByText("Could not save your language. Please try again."),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
     expect(localStorage.getItem("oneswasth.lang")).toBe("en");
-    expect(screen.getByRole("heading", { name: "Profile / Account" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Profile" })).toBeInTheDocument();
   });
 });
 
 describe("profile", () => {
-  it("shows the user's details, formatted, and no edit controls", async () => {
+  it("shows the user's details: name and email editable, mobile read-only, Save off until a change", async () => {
     signIn({ roles: ["owner", "doctor"] });
     renderApp("/profile");
-    expect(await screen.findByRole("heading", { name: "Profile / Account" })).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByText("Priya Nair")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "My Profile" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Full name/)).toHaveValue("Priya Nair");
+    expect(screen.getByText("Mobile number (read-only)")).toBeInTheDocument();
     expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByText("Arogya Clinic")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
+    expect(within(screen.getByRole("main")).getByText(/Arogya Clinic/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
   it("changes language from the toggle through PATCH", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile / Account" });
+    await screen.findByRole("heading", { name: "My Profile" });
     PATCH.mockResolvedValue(ok(me({ roles: ["doctor"], language: "hi" })));
-    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledTimes(1);
   });
@@ -206,7 +294,7 @@ describe("profile", () => {
   it("changes the password in place and confirms it", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "Profile / Account" });
+    await screen.findByRole("heading", { name: "My Profile" });
     const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
     POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
     await userEvent.click(screen.getByRole("button", { name: "Change password" }));

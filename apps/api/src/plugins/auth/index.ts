@@ -6,7 +6,14 @@ import type { ClinicCtx } from "../../db/with-clinic-tx";
 import type { RouteAccess } from "./access";
 import { type AuthDeps, pipeline } from "./pipeline";
 
-export { anyRole, ownAccount, publicAccess, type RouteAccess, requireRole } from "./access";
+export {
+  anyRole,
+  ownAccount,
+  publicAccess,
+  type RouteAccess,
+  requireRole,
+  setupAccess,
+} from "./access";
 export type { AuthDeps } from "./pipeline";
 export { guardedSchema } from "./schema";
 

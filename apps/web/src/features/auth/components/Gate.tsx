@@ -6,9 +6,10 @@ import { Button } from "../../../components/ui/button";
 import { ApiError, errorKey } from "../../../lib/api/client";
 import { useAuth } from "../auth-context";
 import { currentLogoutPath } from "../logout";
+import { isSetupMode } from "../roles";
 import { useMe } from "../use-me";
 
-export type GateKind = "ok" | "change-password" | "inactive";
+export type GateKind = "ok" | "setup" | "change-password" | "inactive";
 
 type Resolved =
   | { kind: "loading" }
@@ -43,6 +44,9 @@ function useGate(): Resolved {
   if (me.data.user.mustChangePassword) {
     return { kind: "change-password" };
   }
+  if (isSetupMode(me.data)) {
+    return { kind: "setup" };
+  }
   if (me.data.clinic.access !== "active") {
     return { kind: "inactive" };
   }
@@ -53,13 +57,15 @@ const PATH: Record<"login" | GateKind, string> = {
   login: "/login",
   "change-password": "/change-password",
   inactive: "/inactive",
+  setup: "/",
   ok: "/",
 };
 
-/** Layout route: renders its children only in the `allow` state, otherwise redirects. */
-export function Gate({ allow }: { allow: GateKind }) {
+/** Layout route: renders its children only in an `allow` state, otherwise redirects. */
+export function Gate({ allow }: { allow: GateKind | readonly GateKind[] }) {
   const { t } = useTranslation(["common", "errors"]);
   const gate = useGate();
+  const allowed: readonly GateKind[] = typeof allow === "string" ? [allow] : allow;
   if (gate.kind === "loading") {
     return <FullPageSpinner />;
   }
@@ -79,7 +85,7 @@ export function Gate({ allow }: { allow: GateKind }) {
       </main>
     );
   }
-  if (gate.kind === allow) {
+  if (allowed.includes(gate.kind as GateKind)) {
     return <Outlet />;
   }
   return <Navigate to={gate.kind === "login" ? currentLogoutPath() : PATH[gate.kind]} replace />;

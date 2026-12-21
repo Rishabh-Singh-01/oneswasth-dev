@@ -7,12 +7,14 @@ import { routeKey, routeKeys } from "./helpers/test-app";
 
 type Who = "receptionist" | "doctor" | "owner" | "ownerDoctor";
 const WHO: Who[] = ["receptionist", "doctor", "owner", "ownerDoctor"];
-type Expect = number | "forbidden";
+type Expect = number | "forbidden" | "clinic_inactive";
 
 type Row = {
   method: "GET" | "PATCH" | "POST";
   url: string;
   payload?: object;
+  /** Values for `:param` placeholders in `url`. */
+  path?: Record<string, string>;
   /** What each role gets. `"forbidden"` is 403 with code `forbidden`. A number is the status. */
   expect: Record<Who, Expect>;
 };
@@ -20,6 +22,14 @@ type Row = {
 const everyone = (status: number): Record<Who, Expect> => ({
   receptionist: status,
   doctor: status,
+  owner: status,
+  ownerDoctor: status,
+});
+
+/** Owner and owner + doctor get `status`; receptionist and doctor-only are forbidden. */
+const ownerOnly = (status: number): Record<Who, Expect> => ({
+  receptionist: "forbidden",
+  doctor: "forbidden",
   owner: status,
   ownerDoctor: status,
 });
@@ -34,6 +44,76 @@ const MATRIX: Row[] = [
   { method: "GET", url: "/v1/me", expect: everyone(200) },
   { method: "PATCH", url: "/v1/me", payload: { preferredLanguage: "en" }, expect: everyone(200) },
   { method: "POST", url: "/v1/me/password", payload: {}, expect: everyone(400) },
+  // P2 clinic setup. Owner-only writes are sent an empty body, so they stop at validation (400):
+  // getting past the pipeline is the point, not changing the clinic.
+  { method: "GET", url: "/v1/clinic", expect: everyone(200) },
+  { method: "PATCH", url: "/v1/clinic", payload: {}, expect: ownerOnly(400) },
+  { method: "PATCH", url: "/v1/clinic/settings", payload: {}, expect: ownerOnly(400) },
+  { method: "GET", url: "/v1/clinic/hours", expect: everyone(200) },
+  { method: "PATCH", url: "/v1/clinic/hours", payload: {}, expect: ownerOnly(400) },
+  { method: "GET", url: "/v1/clinic/date-exceptions", expect: everyone(200) },
+  { method: "POST", url: "/v1/clinic/date-exceptions", payload: {}, expect: ownerOnly(400) },
+  {
+    method: "POST",
+    url: "/v1/clinic/date-exceptions/:exceptionId/cancel",
+    path: { exceptionId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  { method: "GET", url: "/v1/clinic/setup", expect: ownerOnly(200) },
+  // P2 staff. Commands and edits address an id that does not exist, so an allowed caller gets 404
+  // (past the pipeline and validation); everyone else is stopped by the role check first.
+  { method: "GET", url: "/v1/doctors", expect: everyone(200) },
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: everyone(404),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/doctors/:doctorId",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    payload: { expectedVersion: 1, room: "R1" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/doctors/:doctorId/schedule",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    payload: { expectedVersion: 1, blocks: [] },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId/deactivation-impact",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/deactivate",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/reactivate",
+    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  { method: "GET", url: "/v1/receptionists", expect: everyone(200) },
+  {
+    method: "POST",
+    url: "/v1/receptionists/:receptionistId/deactivate",
+    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/receptionists/:receptionistId/reactivate",
+    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    expect: ownerOnly(404),
+  },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",
@@ -83,17 +163,67 @@ const suite = useApiSuite({
   },
 });
 let clinic: FixtureClinic<Who>;
+let inactive: FixtureClinic<Who>;
+let suspended: FixtureClinic<Who>;
 
 beforeAll(async () => {
-  clinic = await suite.fx.seedClinic({
-    users: {
-      receptionist: { roles: ["receptionist"] },
-      doctor: { roles: ["doctor"] },
-      owner: { roles: ["owner"] },
-      ownerDoctor: { roles: ["owner", "doctor"] },
-    },
-  });
+  const users = {
+    receptionist: { roles: ["receptionist" as const] },
+    doctor: { roles: ["doctor" as const] },
+    owner: { roles: ["owner" as const] },
+    ownerDoctor: { roles: ["owner" as const, "doctor" as const] },
+  };
+  [clinic, inactive, suspended] = await Promise.all([
+    suite.fx.seedClinic({ users }),
+    suite.fx.seedClinic({ users, subscription: "inactive" }),
+    suite.fx.seedClinic({ users, suspended: true }),
+  ]);
 });
+
+/**
+ * One client address per (clinic, role): the matrix sends hundreds of requests, and the global
+ * rate limit (300 a minute) is per address.
+ */
+const clients = new Map<string, string>();
+const addressOf = (c: FixtureClinic<Who>, who: Who): string => {
+  const key = `${c.id}:${who}`;
+  if (!clients.has(key)) {
+    clients.set(key, `10.${Math.floor(clients.size / 250)}.${clients.size % 250}.1`);
+  }
+  return clients.get(key) as string;
+};
+
+const send = (c: FixtureClinic<Who>, row: Row, who: Who) =>
+  suite.app.inject({
+    remoteAddress: addressOf(c, who),
+    method: row.method,
+    url: row.url.replace(/:(\w+)/g, (_m, name: string) => row.path?.[name] ?? ""),
+    headers: { authorization: `Bearer ${c.users[who].token}` },
+    ...(row.payload ? { payload: row.payload } : {}),
+  });
+
+/** The access a route declared, as the app registered it. */
+type DeclaredAccess = { allowInactiveClinic?: boolean; allowInactiveFor?: readonly string[] };
+const accessOf = (row: Row): DeclaredAccess => {
+  const route = suite.routes.find((r) => r.url === row.url && r.methods.includes(row.method));
+  return (route?.access ?? {}) as DeclaredAccess;
+};
+
+/**
+ * What a row answers in a clinic that is not active yet. Own-account routes ignore the clinic's
+ * state; setup routes admit the owner (and the route's own role check still applies); every other
+ * route, and every other role, is stopped with `clinic_inactive` before the role is looked at.
+ */
+const whileInactive = (row: Row, who: Who): Expect => {
+  const access = accessOf(row);
+  if (access.allowInactiveClinic) {
+    return row.expect[who];
+  }
+  const isOwner = who === "owner" || who === "ownerDoctor";
+  return access.allowInactiveFor?.includes("owner") && isOwner
+    ? row.expect[who]
+    : "clinic_inactive";
+};
 
 describe("role matrix", () => {
   it("has a row for every /v1 route (a new route must state its authorization)", () => {
@@ -109,12 +239,7 @@ describe("role matrix", () => {
 
   it.each(cases)("$label", async ({ row, who }) => {
     const want = row.expect[who];
-    const res = await suite.app.inject({
-      method: row.method,
-      url: row.url,
-      headers: { authorization: `Bearer ${clinic.users[who].token}` },
-      ...(row.payload ? { payload: row.payload } : {}),
-    });
+    const res = await send(clinic, row, who);
     if (want === "forbidden") {
       expect(res.statusCode).toBe(403);
       expect(Problem.parse(res.json()).code).toBe("forbidden");
@@ -137,5 +262,44 @@ describe("role matrix", () => {
   it("a role denial is the last step: a signed-out call is 401, not 403", async () => {
     const res = await suite.app.inject({ method: "GET", url: "/v1/_test/owner" });
     expect(res.statusCode).toBe(401);
+  });
+});
+
+describe("role matrix while the clinic is not active", () => {
+  const P2_PREFIXES = ["/v1/clinic", "/v1/doctors", "/v1/receptionists"];
+
+  it("every P2 route is a setup route open to the owner while the clinic is inactive", () => {
+    const rows = MATRIX.filter((r) => P2_PREFIXES.some((p) => r.url.startsWith(p)));
+    expect(rows.length).toBeGreaterThan(15);
+    for (const row of rows) {
+      expect({ row: `${row.method} ${row.url}`, for: accessOf(row).allowInactiveFor }).toEqual({
+        row: `${row.method} ${row.url}`,
+        for: ["owner"],
+      });
+    }
+  });
+
+  const cases = MATRIX.flatMap((row) =>
+    WHO.map((who) => ({ row, who, label: `${row.method} ${row.url} as ${who}` })),
+  );
+
+  it.each(cases)("inactive: $label", async ({ row, who }) => {
+    const want = whileInactive(row, who);
+    const res = await send(inactive, row, who);
+    if (want === "clinic_inactive" || want === "forbidden") {
+      expect(res.statusCode).toBe(403);
+      expect(Problem.parse(res.json()).code).toBe(want);
+    } else {
+      expect(res.statusCode).toBe(want);
+    }
+  });
+
+  it.each(cases)("suspended: $label", async ({ row, who }) => {
+    const res = await send(suspended, row, who);
+    if (accessOf(row).allowInactiveClinic) {
+      expect(res.statusCode).toBe(row.expect[who] === "forbidden" ? 403 : row.expect[who]);
+    } else {
+      expect([res.statusCode, Problem.parse(res.json()).code]).toEqual([403, "clinic_inactive"]);
+    }
   });
 });

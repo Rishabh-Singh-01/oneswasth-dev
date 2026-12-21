@@ -36,6 +36,27 @@
       "when": 1797706550974,
       "tag": "0004_user_tokens_valid_after",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797765681127,
+      "tag": "0005_clinic_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797765682127,
+      "tag": "0006_clinic_setup_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797777690446,
+      "tag": "0007_clinic_location_url",
+      "breakpoints": true
     }
   ]
 }

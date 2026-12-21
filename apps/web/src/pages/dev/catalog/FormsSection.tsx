@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PasswordField } from "../../../components/PasswordField";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Icon } from "../../../components/ui/icon";
+import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { Select } from "../../../components/ui/select";
 import { Textarea } from "../../../components/ui/textarea";
 import { Sample, Section } from "./Section";
@@ -14,6 +15,7 @@ export function FormsSection() {
         <Sample label={t("forms.states")}>
           <div className="flex flex-col gap-gutter-lg">
             <Field label={t("forms.name")} helper={t("forms.helper")} required />
+            <Field label={t("forms.name")} optionalLabel={t("forms.optional")} />
             <Field label={t("forms.name")} error={t("forms.error")} defaultValue="98765" />
             <Field label={t("forms.name")} disabled defaultValue={t("forms.disabled")} />
           </div>
@@ -50,6 +52,17 @@ export function FormsSection() {
               {(a11y) => <Textarea {...a11y} placeholder={t("forms.notes")} />}
             </FieldShell>
           </div>
+        </Sample>
+        <Sample label={t("forms.radioCards")}>
+          <RadioCardGroup legend={t("forms.channel")} description={t("forms.channelHelp")}>
+            <RadioCard
+              name="catalog-channel"
+              defaultChecked
+              title={t("forms.whatsapp")}
+              description={t("forms.whatsappHelp")}
+            />
+            <RadioCard name="catalog-channel" title={t("forms.sms")} />
+          </RadioCardGroup>
         </Sample>
       </div>
     </Section>

@@ -134,9 +134,18 @@ describe("me contracts", () => {
   it("Language is the single enum for en/hi", () => {
     expect(Language.options).toEqual(["en", "hi"]);
   });
-  it("UpdateMeRequest only takes preferredLanguage", () => {
+  it("UpdateMeRequest takes language, name and email, and nothing else", () => {
     expect(UpdateMeRequest.safeParse({ preferredLanguage: "hi" }).success).toBe(true);
     expect(UpdateMeRequest.safeParse({ preferredLanguage: "fr" }).success).toBe(false);
+    expect(UpdateMeRequest.parse({ fullName: "  Asha Rao ", email: " asha@example.com " })).toEqual(
+      {
+        fullName: "Asha Rao",
+        email: "asha@example.com",
+      },
+    );
+    expect(UpdateMeRequest.safeParse({}).success).toBe(false);
+    expect(UpdateMeRequest.safeParse({ fullName: "   " }).success).toBe(false);
+    expect(UpdateMeRequest.safeParse({ email: "nope" }).success).toBe(false);
     expect(UpdateMeRequest.safeParse({ preferredLanguage: "hi", clinicId: "x" }).success).toBe(
       false,
     );

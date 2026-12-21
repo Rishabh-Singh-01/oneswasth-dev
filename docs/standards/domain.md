@@ -9,7 +9,7 @@ Each helper below is **specified now and built with its first use** (knip fails 
 **Exceptions.** none.
 
 ### DOM-PHONE-1 · Phone is E.164  `[test: packages/shared/test/auth.test.ts]`
-**Rule.** Stored and sent as E.164 (`mobileE164`). Input is normalized with `packages/shared/src/auth/mobile.ts` (it moves to `domain/phone.ts` when a second use appears). Displayed as `+91 98765 43210`.
+**Rule.** Stored and sent as E.164 (`mobileE164`). Input is normalized with `packages/shared/src/domain/phone.ts`. Displayed as `+91 98765 43210`.
 **Why.** One canonical form makes matching and WhatsApp delivery reliable.
 **Do / Don't.** `+919876543210` stored / `98765 43210` stored.
 **Exceptions.** none.

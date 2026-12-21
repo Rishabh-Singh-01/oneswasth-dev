@@ -1,13 +1,8 @@
-import {
-  isAllowedRoleSet,
-  loginEmailFor,
-  type MobileE164,
-  newId,
-  type Role,
-} from "@oneswasth/shared";
+import { isAllowedRoleSet, loginEmailFor, type MobileE164, type Role } from "@oneswasth/shared";
 import { withAdminLookupTx, withAdminTx } from "../../db/with-admin-tx";
 import { AuthApiError } from "../../lib/supabase-auth";
 import { recordAudit } from "../audit";
+import { refreshSetupStatus } from "../clinic";
 import { PlatformError, rethrowUnique } from "./platform.errors";
 import { parseInput, UserInput } from "./platform.input";
 import {
@@ -100,16 +95,14 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           email: input.email ?? null,
           mustChangePassword: !input.initialPassword,
         });
-        await repo.insertMemberships(
-          tx,
-          roles.map((role) => ({ id: newId(), clinicId: clinic.id, userId: authId, role })),
-        );
+        await repo.insertStaffMemberships(tx, clinic.id, authId, roles);
         await recordAudit(tx, ctx, {
           action: "user.created",
           entityType: "user",
           entityId: authId,
           after: { roles, mustChangePassword: !input.initialPassword },
         });
+        await refreshSetupStatus(tx, ctx);
       });
     } catch (err) {
       const compensated = await auth.deleteUser(authId).then(
@@ -150,9 +143,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
         if (previous) {
           await repo.setMembershipsStatus(tx, clinic.id, r.user.id, "active", input.role);
         } else {
-          await repo.insertMemberships(tx, [
-            { id: newId(), clinicId: clinic.id, userId: r.user.id, role: input.role },
-          ]);
+          await repo.insertStaffMemberships(tx, clinic.id, r.user.id, [input.role]);
         }
         await recordAudit(tx, ctx, {
           action: "user.role_added",
@@ -161,6 +152,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           before: { roles: active },
           after: { roles: next },
         });
+        await refreshSetupStatus(tx, ctx);
       });
     } catch (err) {
       rethrowUnique(err, {
@@ -217,6 +209,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           before: { status: "active" },
           after: { status: "deactivated" },
         });
+        await refreshSetupStatus(tx, ctx);
       });
     }
     await followUp(
@@ -242,6 +235,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
             before: { status: "deactivated" },
             after: { status: "active" },
           });
+          await refreshSetupStatus(tx, ctx);
         });
       } catch (err) {
         rethrowUnique(err, {

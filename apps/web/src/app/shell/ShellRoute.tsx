@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router";
-import { useMe } from "../../features/auth";
+import { isSetupMode, useMe } from "../../features/auth";
 import { ComingSoon } from "./ComingSoon";
 import { navFor } from "./nav";
 
@@ -16,7 +16,7 @@ export function ShellRoute() {
   if (!me.data) {
     return null;
   }
-  const nav = navFor(me.data.roles);
+  const nav = navFor(me.data.roles, { setupOnly: isSetupMode(me.data) });
   const item = nav.items.find((i) => i.path === pathname);
   if (!item) {
     return <Navigate to={nav.home} replace />;

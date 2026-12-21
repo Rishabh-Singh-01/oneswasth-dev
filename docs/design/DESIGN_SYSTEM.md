@@ -52,30 +52,34 @@ Values are identical to the Tailwind config in every v2 file; the *names* are ke
 | `Icon` | Material Symbols; `size` sm–2xl; hidden from AT unless `label` | everywhere |
 | `Input` | `size` md 40 / lg 48, `mono`, `leading` and `trailing` slots (icon, `+91`, show/hide); filled `low/40`, white on focus, `ring-2 ring-primary/20`, red when `aria-invalid` | `patient_registration`, `auth_login` |
 | `Select`, `Textarea` | Same control look; the select is native with a chevron | `patient_registration` |
-| `Field`, `FieldShell` | Label, control, helper or error, `required` marker, `size` md (label-sm) in the app and lg (label-lg) on auth | all forms |
+| `Field`, `FieldShell` | Label (always `label-lg`), control, helper or error, `required` marker or `optionalLabel` ("(optional)"); `Field size` md/lg sets the input height | all forms |
 | `Badge` | Status pill: `neutral`, `info`, `success`, `warning`, `error`, `secondary`; `dot` or `icon` | queue, follow-ups |
 | `CountBadge` | Number only (`min-w-6 h-6`, mono): `primary`, `warning`, `neutral`; give it `label` or mark it `decorative` | rail, tabs |
-| `Alert` | `info`, `success`, `warning`, `error`; optional `title` and `action`; `role=alert` for warning and error | `receptionist_dashboard` |
+| `Alert` | `info`, `success`, `warning`, `error`, `progress` (setup banner, blue wash); optional `title`, `icon` and `action`; `role=alert` for warning and error | `receptionist_dashboard` |
 | `Card` family | `Card`, banded `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` | `doctor_profile_account` |
 | `Table` family | banded head, divided rows, hover `low/60`, `TablePagination`, `TableEmpty` | `patient_list` |
 | `Tabs`, `TabItem` | Underline tabs; `asChild` around a `NavLink`; optional count | `shared_patient_profile`, `follow_ups` |
-| `Dialog` family | overlay `inverse-surface/60`; `DialogHeader` (title, description, labelled close), `DialogBody`, `DialogFooter` | `shared_patient_profile` |
-| `Avatar` | Initials; sizes sm 32 · md 36 · lg 40 · xl 44; tones `info`, `secondary` | rail, profile |
+| `Dialog` family | overlay `inverse-surface/60`; `DialogHeader` (title, description, labelled close, optional round `icon` tile with `tone` info/warning/error), `DialogBody`, `DialogFooter` | `shared_patient_profile` |
+| `Avatar` | Initials; sizes sm 32 · md 36 · lg 40 · xl 44; tones `info`, `secondary`, `neutral` | rail, profile |
 | `EmptyState` | 32px icon, title, body, CTA | `patient_list` |
 | `SegmentedControl` | 2–3 exclusive choices (language); toggle buttons with `aria-pressed` | new (language) |
 | `Spinner` | Indeterminate, decorative | loading |
+| `Skeleton` | Pulsing placeholder block; `QueryState` uses it while loading | setup screens |
+| `RadioCardGroup`, `RadioCard` | Fieldset with legend and a 2-column grid of native radios styled as cards (checked: primary border) | `setup_contact_communication` |
+
+App-level pieces built from these: `SaveFooter` (grey form footer: "Saved" / "No unsaved changes" and Save), `TimeSelect`, `WeekEditor` (collapsed days with "Edit blocks"), `SupportDialog`.
 
 ## 4. Layout (`components/layout/`)
 
 - **Shell:** `SideNav` (header, items, footer; 256px from `lg`), `SideNavHeader` (logo, clinic, role badge), `SideNavItem` (icon, `count`; `asChild` for `NavLink`; the active item is `info-container/70` + primary text), `SideNavFooter`, `UserBlock` (avatar, name, role; links to Profile). Role badge: Reception and Owner `secondary`, Doctor `info`.
-- **Page frame:** `PageHeader` (white bar: `h1`, description, a status pill and actions on the right) then `PageBody` (`p-page-margin pb-24 gap-gutter-xl`) with `width="page" | "settings" | "narrow"` (1200, 1040, 960).
+- **Page frame:** `PageHeader` (white bar: `h1`, description, a status pill and actions on the right) then `PageBody` (`p-page-margin pb-24 gap-gutter-xl`) with `width="page" | "settings" | "narrow" | "content" | "form" | "profile"` (1200, 1040, 960, 896, 768, 672; the last three are centred and used by the P2 setup screens). `PageHeader` takes `leading` (back button) and shows `status` beside the title.
 - **Auth:** `AuthSplitLayout` (brand panel, top bar, centred `max-w-md` column with the `h1`, optional `aboveTitle`, footer) and `BrandPanel` (lockup on a white tile, chip, eyebrow, headline, body, pillars, security footer). The app wires the copy in `components/AuthBrandPanel.tsx` (`auth:brand.*`).
 
 ## 5. Normalisation decisions (where the v2 files disagree)
 
 | Topic | v2 varies | The system does |
 |---|---|---|
-| Field label | `label-lg` on auth, `label-sm` in the app | `Field size="lg"` on auth, `md` in the app |
+| Field label | `label-lg` on auth, `label-sm` in the app (older screens); the P2 premium screens use `label-lg` | `label-lg` everywhere |
 | Input fill | `low/40`, `low/50`, `lowest` | `low/40`, white on focus |
 | Focus ring | `ring-1` or `ring-2`, `/20` | `ring-2 ring-primary/20` (buttons and links keep the 2px primary outline) |
 | Modal overlay | `/40` or `/60` | `/60` |
@@ -107,7 +111,7 @@ Use `Badge` with these tones; the label comes from i18n.
 | `SpotlightCard` | Card with an `info-container/40` band: the patient currently being consulted, primary action Complete | P4 doctor queue |
 | `FilterBar` | One row: search `Input` (leading `search`), `CountBadge` of results, `Select`s; state in the URL (`FE-STATE-1`) | P3 patient list |
 | `DuplicatePanel` | `warning` `Alert` listing matches with an Open action | P3 registration |
-| `<QueryState>` | Loading skeleton, `EmptyState`, error `Alert` with Retry (`FE-ASYNC-1`) | P2 |
+| `<QueryState>` | Loading spinner, `EmptyState`, error `Alert` with Retry (`FE-ASYNC-1`) | P2 ✅ |
 | Status map | Section 6 | P4 |
 
 ## 8. Screen to component map (all 19 v2 screens)
@@ -118,7 +122,7 @@ Use `Badge` with these tones; the label comes from i18n.
 | `auth_inactive_clinic_access` | `AuthSplitLayout`, `BrandPanel`, `Avatar`, `Badge`, `Alert`, `Button` | P1 ✅ |
 | `auth_invitation_account_activation` | Not built (**deviation**, see section 9) | – |
 | `doctor_profile_account` | `PageHeader`, `PageBody narrow`, `Card`/`CardHeader`/`CardRow`, `Avatar`, `Dialog`, `SegmentedControl`, `Button danger` | P1 ✅ |
-| `clinic_owner_clinic_settings` | `PageHeader`, `PageBody settings`, `Tabs`, `Card` family, `Field`/`Select`/`Textarea`, `Table`, `Dialog`, `Badge` | P2 |
+| `clinic_owner_clinic_settings` | `PageHeader`, `PageBody settings`, `Tabs`, `Card` family, `Field`/`Select`/`Textarea`, `Table`, `Dialog`, `Badge` | P2 ✅ (owner: separate `/setup/*` pages; doctor and receptionist: view-only `/clinic-settings` tabs) |
 | `receptionist_dashboard` | `PageHeader`, `PageBody`, StatStrip, `QuickActionTile`, `Table`, `Alert`, `Button` | P9 |
 | `receptionist_queue` | `PageHeader`, `Table` + `Badge` (status map), `CountBadge`, `Dialog` (reassign), Toast, `Button` | P4 |
 | `receptionist_patient_list` | `PageHeader`, FilterBar, `Table`, `TablePagination`, `TableEmpty`, `Avatar`, `Button` | P3 |
@@ -148,6 +152,22 @@ Use `Badge` with these tones; the label comes from i18n.
 | `change-password` (forced) has no v2 wireframe | Built in the same split layout as login. |
 | Brand-panel version string ("v1.0 MVP") omitted | No build-time version exists. `BrandPanel` has a `footerMeta` slot for later. |
 | Hindi brand and profile copy is a draft | Native review is part of P9. |
+| The owner's clinic settings are **separate pages** under `/setup/*` (summary, profile, hours and holidays, contact, doctors, receptionists), not one scrolling page with tabs | Each screen saves on its own with its own version, and the rail doubles as the setup checklist's navigation. The tabbed layout is kept for the view-only `/clinic-settings` that doctors and receptionists see. |
+| The **setup summary** (a five-item checklist with a status badge and the permission-boundary note) has no v2 wireframe | The owner setup checklist is on the missing-wireframes list (ROADMAP); built from `Card`, `Badge` and `Alert`. |
+| **Add Doctor / Add Receptionist** open a "contact OneSwasth support" dialog instead of a form | Staff accounts are created by the CLI in the MVP. |
+| No logo upload, doctor photo or room-assignment logic | Out of P2's scope (storage is P7). |
+| Time pickers step by 15 minutes (a stored 5-minute value stays selectable) | 288 options per select is unusable; the API accepts 5-minute steps. |
+| The profile card on `/profile` edits name and email, with the mobile number read-only | The mobile number is the login ID (CLI only). |
+| The setup rail is reduced (Setup label, six links, user block with chevron, Sign Out); "My Profile" in setup mode shows "Back to Setup" | Matches the `*_premium` P2 designs. |
+| The setup checklist counts the API's five items (profile, hours, doctor, receptionist, owner account); "Contact & communication" is shown as an optional row, not counted | The domain requires a receptionist and has no contact step; the design shows 5 steps with the receptionist optional. Open product decision. |
+| Hours allow 3 blocks a day, doctor schedules 6 | API limits (`MAX_BLOCKS_PER_DAY`); the design shows "N remaining". |
+| Doctor profile and weekly schedule keep **separate Save footers** | Two endpoints with separate versions; the design has one Save. |
+| Change password and Sign out stay on Profile (Sign out moves to the rail in setup mode) | v2's profile has no such controls. |
+| Language radio cards apply **immediately** instead of on Save | The language switch is an instant, account-wide action. |
+| Button labels are sentence case ("Save changes") | App-wide copy convention; the designs use Title Case. |
+| The support dialog has no support-hours row; the view-only page subtitle has no owner name | No config or data for them. |
+| The receptionists screen keeps a "Previous receptionists" card with Reactivate | Needed to reactivate; not in the design. |
+| The `/clinic-settings` rail label is "Clinic Info" | Matches the design's page. |
 
 Visual differences found in the side-by-side pass are appended here (WP7).
 

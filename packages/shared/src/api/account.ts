@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { MobileE164 } from "../auth/mobile";
 import { NewPassword } from "../auth/password";
 import { Role } from "../auth/roles";
+import { MobileE164 } from "../domain/phone";
 import type { SubscriptionStatus } from "../domain/status";
 import { Language } from "../language";
 
@@ -39,7 +39,17 @@ export const MeResponse = z.object({
 });
 export type MeResponse = z.infer<typeof MeResponse>;
 
-export const UpdateMeRequest = z.object({ preferredLanguage: Language }).strict();
+/**
+ * Own profile, at least one field. The mobile number is the login id, so changing it is a CLI job.
+ * Name and email are edited here; staff never edit each other's.
+ */
+export const UpdateMeRequest = z
+  .strictObject({
+    preferredLanguage: Language.optional(),
+    fullName: z.string().trim().min(1).max(120).optional(),
+    email: z.string().trim().max(254).pipe(z.email()).optional(),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: "empty_update" });
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequest>;
 
 export const ChangePasswordRequest = z

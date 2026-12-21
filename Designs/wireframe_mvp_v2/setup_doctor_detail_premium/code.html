@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Detail — Clinic Setup — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Reduced Inactive Setup Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 lg:min-h-[1024px] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs px-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary tracking-tight min-w-0" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-sm" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Owner</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="px-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Setup</p>
+          <nav aria-label="Clinic setup navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+            <a href="../setup-summary-premium/SetupSummaryPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+              <span data-design-text-token="label-lg">Setup Summary</span>
+            </a>
+            <a href="../setup-clinic-profile-premium/SetupClinicProfilePremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg">Clinic Profile</span>
+            </a>
+            <a href="../setup-contact-premium/SetupContactPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-lg">Contact &amp; Comms</span>
+            </a>
+            <a href="../setup-hours-holidays-premium/SetupHoursHolidaysPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-lg">Hours &amp; Holidays</span>
+            </a>
+            <a href="../setup-doctors-premium/SetupDoctorsPremium.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-info-container/70 text-primary font-label text-label-lg whitespace-nowrap">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stethoscope</span>
+              <span data-design-text-token="label-lg">Doctors</span>
+            </a>
+            <a href="../setup-receptionists-premium/SetupReceptionistsPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-lg">Receptionists</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+        <a href="../my-profile-premium/MyProfilePremium.html" class="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs rounded-lg hover:bg-surface-container-low transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-info-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">My Profile · Owner</p>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+        <a href="../login-premium/LoginPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../setup-doctors-premium/SetupDoctorsPremium.html" class="p-2 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container" aria-label="Back to doctors">
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+          </a>
+          <div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Dr. Sneha Deshmukh</h1>
+              <span id="status-badge" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+              Pediatrician · Edit clinic profile and weekly consultation schedule.
+            </p>
+          </div>
+        </div>
+
+        <button id="deactivate-btn" type="button" onclick="document.getElementById(&#39;deactivate-dialog&#39;).showModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-error-container/60 text-on-error-container border border-error/30 font-label text-label-lg hover:bg-error-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_off</span>
+          <span>Deactivate</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-page-margin max-w-4xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <!-- Persistent Setup Progress Banner -->
+        <div class="bg-info-container/45 border border-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">pending_actions</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3 of 5 steps done — Next: Operating hours &amp; holidays</p>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Clinic Inactive</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+                Doctor schedules can have up to 6 blocks per day in 12-hour clinic-local time.
+              </p>
+            </div>
+          </div>
+          <a href="../setup-summary-premium/SetupSummaryPremium.html" class="shrink-0 text-primary font-label text-label-lg hover:underline whitespace-nowrap">View Summary</a>
+        </div>
+
+        <!-- Doctor Profile Card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Doctor Profile</h2>
+          </div>
+          <div class="p-gutter-xl grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="doc-spec" class="font-label text-label-lg text-on-surface">Specialization *</label>
+              <input id="doc-spec" type="text" value="Pediatrician" oninput="markDirty()" class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="doc-reg" class="font-label text-label-lg text-on-surface">Registration no. <span class="text-on-surface-variant font-normal">(optional)</span></label>
+              <input id="doc-reg" type="text" value="MMC-2016/08/4412" oninput="markDirty()" class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="doc-room" class="font-label text-label-lg text-on-surface">Room <span class="text-on-surface-variant font-normal">(optional)</span></label>
+              <input id="doc-room" type="text" value="Room 2" oninput="markDirty()" class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+          </div>
+        </section>
+
+        <!-- Weekly Schedule Editor -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Weekly Consultation Schedule</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Up to 6 blocks per day. Warnings appear if a block falls outside clinic hours.</p>
+            </div>
+          </div>
+
+          <div class="divide-y divide-outline-variant">
+            <!-- Monday -->
+            <div class="px-gutter-xl py-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+              <div class="flex items-center justify-between md:w-44 shrink-0">
+                <span class="font-title text-title-md text-on-surface">Monday</span>
+                <label class="inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant cursor-pointer">
+                  <input type="checkbox" checked onchange="markDirty()" class="rounded text-primary focus:ring-primary">
+                  <span>Available</span>
+                </label>
+              </div>
+              <div class="flex-1 flex flex-wrap items-center gap-gutter-sm">
+                <select onchange="markDirty()" class="rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface"><option selected>10:00 AM</option></select>
+                <span class="text-on-surface-variant text-body-sm">to</span>
+                <select onchange="markDirty()" class="rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface"><option selected>01:00 PM</option></select>
+                <button type="button" onclick="markDirty()" class="text-primary font-label text-label-sm hover:underline ml-gutter-sm">+ Add block</button>
+              </div>
+            </div>
+
+            <!-- Tuesday with Non-blocking Outside Clinic Hours Warning -->
+            <div class="px-gutter-xl py-gutter-md flex flex-col gap-gutter-sm bg-warning-container/25">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+                <div class="flex items-center justify-between md:w-44 shrink-0">
+                  <span class="font-title text-title-md text-on-surface">Tuesday</span>
+                  <label class="inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant cursor-pointer">
+                    <input type="checkbox" checked onchange="markDirty()" class="rounded text-primary focus:ring-primary">
+                    <span>Available</span>
+                  </label>
+                </div>
+                <div class="flex-1 flex flex-wrap items-center gap-gutter-sm">
+                  <select onchange="markDirty()" class="rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface"><option selected>08:30 AM</option></select>
+                  <span class="text-on-surface-variant text-body-sm">to</span>
+                  <select onchange="markDirty()" class="rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface"><option selected>12:30 PM</option></select>
+                  <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                    <span>Outside clinic hours</span>
+                  </span>
+                </div>
+              </div>
+              <p class="md:pl-40 font-body text-body-sm text-on-warning-container">
+                Clinic opens at 09:00 AM on Tuesday. You can still save this schedule if the doctor sees patients earlier.
+              </p>
+            </div>
+
+            <!-- Wednesday - Saturday -->
+            <div class="px-gutter-xl py-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+              <div class="flex items-center justify-between md:w-44 shrink-0">
+                <span class="font-title text-title-md text-on-surface">Wednesday</span>
+                <label class="inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant cursor-pointer">
+                  <input type="checkbox" checked onchange="markDirty()" class="rounded text-primary focus:ring-primary">
+                  <span>Available</span>
+                </label>
+              </div>
+              <div class="flex-1 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface tabular-nums">10:00 AM – 01:00 PM, 05:30 PM – 08:00 PM</span>
+                <button type="button" onclick="markDirty()" class="text-primary font-label text-label-sm hover:underline">Edit</button>
+              </div>
+            </div>
+
+            <div class="px-gutter-xl py-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md bg-surface-container-low/40">
+              <div class="flex items-center justify-between md:w-44 shrink-0">
+                <span class="font-title text-title-md text-on-surface">Sunday</span>
+                <label class="inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant cursor-pointer">
+                  <input type="checkbox" onchange="markDirty()" class="rounded text-primary focus:ring-primary">
+                  <span>Available</span>
+                </label>
+              </div>
+              <div class="flex-1">
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">Not available</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-gutter-xl py-gutter-lg bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <span id="saved-indicator" hidden class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                <span>Saved</span>
+              </span>
+              <span id="clean-hint" class="font-body text-body-sm text-on-surface-variant">No unsaved changes</span>
+            </div>
+            <button id="save-btn" type="button" onclick="handleSave()" disabled class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg disabled:opacity-45 disabled:cursor-not-allowed hover:bg-primary-container transition-colors duration-state-change">
+              <span id="save-spinner" hidden class="w-4 h-4 border-2 border-on-primary/30 border-t-on-primary rounded-full animate-spin"></span>
+              <span id="save-label">Save Changes</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Deactivate Doctor Confirmation Dialog -->
+  <dialog id="deactivate-dialog" class="rounded-lg border border-outline-variant bg-surface-container-lowest p-0 max-w-md w-[calc(100%-2rem)] shadow-xl backdrop:bg-on-surface/40">
+    <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_off</span>
+        </div>
+        <div>
+          <h3 class="font-headline text-headline-md text-on-surface">Deactivate Dr. Sneha Deshmukh?</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">
+            <strong>This doctor has 3 upcoming appointments.</strong> Please reschedule or reassign them before deactivating.
+          </p>
+          <p class="font-body text-body-sm text-on-surface-variant mt-gutter-sm">
+            Deactivating removes their doctor role at Arogya Clinic, Pune only—their OneSwasth account remains active.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;deactivate-dialog&#39;).close()" class="px-gutter-lg py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg">Cancel</button>
+        <button type="button" onclick="toggleActive(false)" class="px-gutter-lg py-gutter-sm rounded-lg bg-error text-on-primary font-label text-label-lg">Deactivate</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const saveBtn = document.getElementById('save-btn');
+    const saveLabel = document.getElementById('save-label');
+    const saveSpinner = document.getElementById('save-spinner');
+    const savedIndicator = document.getElementById('saved-indicator');
+    const cleanHint = document.getElementById('clean-hint');
+
+    function markDirty() {
+      saveBtn.disabled = false;
+      savedIndicator.hidden = true;
+      cleanHint.hidden = true;
+    }
+
+    function handleSave() {
+      saveBtn.disabled = true;
+      saveSpinner.hidden = false;
+      saveLabel.textContent = 'Saving…';
+      setTimeout(() => {
+        saveSpinner.hidden = true;
+        saveLabel.textContent = 'Save Changes';
+        savedIndicator.hidden = false;
+      }, 650);
+    }
+
+    function toggleActive(active) {
+      document.getElementById('deactivate-dialog').close();
+      const badge = document.getElementById('status-badge');
+      const btn = document.getElementById('deactivate-btn');
+      if (!active) {
+        badge.textContent = 'Deactivated';
+        badge.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm';
+        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">person_add</span><span>Reactivate</span>';
+        btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg';
+        btn.onclick = () => toggleActive(true);
+      } else {
+        badge.textContent = 'Active';
+        badge.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">person_off</span><span>Deactivate</span>';
+        btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-error-container/60 text-on-error-container border border-error/30 font-label text-label-lg';
+        btn.onclick = () => document.getElementById('deactivate-dialog').showModal();
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -21,6 +21,7 @@ type NavItem = {
     | "myFollowUps"
     | "myAvailability"
     | "profile"
+    | "backToSetup"
     | "setupSummary"
     | "clinicProfile"
     | "hours"
@@ -29,7 +30,10 @@ type NavItem = {
     | "manageReceptionists";
 };
 
-type NavSection = { key: "reception" | "doctor" | "clinicSetup"; items: NavItem[] };
+type NavSection = {
+  key: "reception" | "doctor" | "clinicSetup" | "account";
+  items: NavItem[];
+};
 
 const RECEPTION: NavItem[] = [
   { path: "/dashboard", icon: "dashboard", label: "dashboard" },
@@ -47,36 +51,69 @@ const DOCTOR: NavItem[] = [
   { path: "/patient-search", icon: "person_search", label: "patientSearch" },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
   { path: "/my-availability", icon: "schedule", label: "myAvailability" },
+  { path: "/clinic-settings", icon: "settings", label: "clinicSettings" },
   { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
 ];
 
 const OWNER: NavItem[] = [
   { path: "/setup", icon: "checklist", label: "setupSummary" },
-  { path: "/setup/profile", icon: "domain", label: "clinicProfile" },
+  { path: "/setup/profile", icon: "storefront", label: "clinicProfile" },
+  { path: "/setup/contact", icon: "chat", label: "contact" },
   { path: "/setup/hours", icon: "schedule", label: "hours" },
-  { path: "/setup/contact", icon: "contact_phone", label: "contact" },
   { path: "/setup/doctors", icon: "stethoscope", label: "manageDoctors" },
   { path: "/setup/receptionists", icon: "badge", label: "manageReceptionists" },
 ];
 
+/** What the rail shows on My Profile while the owner is still setting up: a way back, then Profile. */
+const SETUP_ACCOUNT: NavItem[] = [
+  { path: "/setup", icon: "arrow_back", label: "backToSetup" },
+  { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
+];
+
+const notClinicSettings = (i: NavItem) => i.path !== "/clinic-settings";
+
 export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
 
-/**
- * What the rail shows for a role set (IA §6). This only hides links: the API stays authoritative.
- * A path shared by two roles (the dashboard) appears once, in the first section that has it.
- */
-export function navFor(roles: readonly Role[]): Nav {
+/** The reduced rail of My Profile for an owner in setup (the design's "Back to Setup" and "My Profile"). */
+export function setupAccountNav(): Nav {
+  return {
+    sections: [{ key: "account", items: SETUP_ACCOUNT }],
+    home: "/setup",
+    items: SETUP_ACCOUNT,
+  };
+}
+
+/** The sections a role set gets, in order (before duplicate paths are dropped). */
+function wantedSections(
+  roles: readonly Role[],
+  setupOnly: boolean,
+): [NavSection["key"], NavItem[]][] {
   const has = (r: Role) => roles.includes(r);
+  if (setupOnly) {
+    return [["clinicSetup", OWNER]];
+  }
   const wanted: [NavSection["key"], NavItem[]][] = [];
   if (has("receptionist")) {
     wanted.push(["reception", RECEPTION]);
   }
   if (has("doctor")) {
-    wanted.push(["doctor", DOCTOR]);
+    wanted.push(["doctor", has("owner") ? DOCTOR.filter(notClinicSettings) : DOCTOR]);
   }
   if (has("owner")) {
     wanted.push(["clinicSetup", OWNER]);
   }
+  return wanted;
+}
+
+/**
+ * What the rail shows for a role set (IA §6). This only hides links: the API stays authoritative.
+ * A path shared by two roles (the dashboard) appears once, in the first section that has it.
+ * `setupOnly` (an owner setting up an inactive clinic) keeps just the owner section.
+ * The doctor's view-only Clinic Settings is left out for an owner, who edits it under Setup.
+ */
+export function navFor(roles: readonly Role[], opts: { setupOnly?: boolean } = {}): Nav {
+  const has = (r: Role) => roles.includes(r);
+  const wanted = wantedSections(roles, opts.setupOnly ?? false);
 
   const seen = new Set<string>();
   const sections: NavSection[] = [];
@@ -90,6 +127,6 @@ export function navFor(roles: readonly Role[]): Nav {
     }
   }
   const items = sections.flatMap((s) => s.items);
-  const home = has("receptionist") || has("doctor") ? "/dashboard" : "/setup";
+  const home = !opts.setupOnly && (has("receptionist") || has("doctor")) ? "/dashboard" : "/setup";
   return { sections, home, items };
 }

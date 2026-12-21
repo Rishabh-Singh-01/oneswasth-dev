@@ -5,9 +5,9 @@ import { Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
 import { IconButton } from "../../components/ui/icon-button";
-import { useMe } from "../../features/auth";
+import { isSetupMode, useMe } from "../../features/auth";
 import { LeftRail } from "./LeftRail";
-import { navFor } from "./nav";
+import { navFor, PROFILE_PATH, setupAccountNav } from "./nav";
 
 /**
  * The signed-in frame. From 1024px up the 256px rail is fixed on the left; below that it becomes a top
@@ -24,12 +24,17 @@ export function AppShell() {
   if (!me.data) {
     return <FullPageSpinner />;
   }
-  const nav = navFor(me.data.roles);
+  const setupMode = isSetupMode(me.data);
+  // While setting up, My Profile gets the reduced rail (Back to Setup, My Profile) from the design.
+  const nav =
+    setupMode && pathname === PROFILE_PATH
+      ? setupAccountNav()
+      : navFor(me.data.roles, { setupOnly: setupMode });
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
       <aside className="hidden shrink-0 lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">
-          <LeftRail me={me.data} nav={nav} />
+          <LeftRail me={me.data} nav={nav} setup={setupMode} />
         </div>
       </aside>
 
@@ -53,7 +58,12 @@ export function AppShell() {
                   className="absolute top-gutter-sm right-gutter-sm"
                 />
               </DialogPrimitive.Close>
-              <LeftRail me={me.data} nav={nav} onNavigate={() => setOpen(false)} />
+              <LeftRail
+                me={me.data}
+                nav={nav}
+                setup={setupMode}
+                onNavigate={() => setOpen(false)}
+              />
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>

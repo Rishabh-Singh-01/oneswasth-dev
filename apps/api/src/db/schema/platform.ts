@@ -44,6 +44,7 @@ export const clinics = app.table(
     name: text("name").notNull(),
     // Nullable for now: P2's setup checklist requires them.
     address: text("address"),
+    city: text("city"),
     primaryPhone: text("primary_phone"),
     email: text("email"),
     logoPath: text("logo_path"),

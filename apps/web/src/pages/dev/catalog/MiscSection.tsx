@@ -1,14 +1,32 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QueryState } from "../../../components/QueryState";
+import { SaveFooter } from "../../../components/SaveFooter";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { SegmentedControl } from "../../../components/ui/segmented-control";
+import { Skeleton } from "../../../components/ui/skeleton";
 import { Spinner } from "../../../components/ui/spinner";
 import { Sample, Section } from "./Section";
 
 const AVATAR_SIZES = ["sm", "md", "lg", "xl"] as const;
 type Lang = "en" | "hi";
+
+const idle = {
+  data: undefined,
+  isPending: false,
+  isError: false,
+  error: null,
+  refetch: () => undefined,
+};
+/** One static example per state of `QueryState`. */
+const QUERY_STATES = [
+  { key: "loading", query: { ...idle, isPending: true } },
+  { key: "error", query: { ...idle, isError: true, error: new Error("catalog") } },
+  { key: "empty", query: { ...idle, data: [] as string[] } },
+  { key: "data", query: { ...idle, data: ["a", "b", "c"] } },
+];
 
 export function MiscSection() {
   const { t } = useTranslation("dev");
@@ -21,6 +39,7 @@ export function MiscSection() {
             <Avatar key={size} size={size} name={t("misc.person")} />
           ))}
           <Avatar tone="secondary" name={t("misc.person")} />
+          <Avatar tone="neutral" name={t("misc.person")} />
         </div>
       </Sample>
       <Sample label={t("misc.segmented")}>
@@ -44,8 +63,37 @@ export function MiscSection() {
           />
         </div>
       </Sample>
+      <Sample label={t("misc.queryState")}>
+        <div className="flex flex-col gap-gutter-md">
+          {QUERY_STATES.map(({ key, query }) => (
+            <QueryState
+              key={key}
+              query={query}
+              isEmpty={(rows) => rows.length === 0}
+              empty={{ icon: "group", title: t("misc.emptyTitle"), body: t("misc.emptyBody") }}
+            >
+              {(rows) => (
+                <p className="text-body-md">{t("misc.queryStateData", { count: rows.length })}</p>
+              )}
+            </QueryState>
+          ))}
+        </div>
+      </Sample>
       <Sample label={t("misc.spinner")}>
         <Spinner />
+      </Sample>
+      <Sample label={t("misc.skeleton")}>
+        <div className="flex flex-col gap-gutter-md">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </Sample>
+      <Sample label={t("misc.saveFooter")}>
+        <div className="flex flex-col overflow-hidden rounded-lg border border-outline-variant">
+          <SaveFooter dirty={false} saving={false} saved={false} />
+          <SaveFooter dirty saving={false} saved={false} onSave={() => undefined} />
+          <SaveFooter dirty={false} saving={false} saved />
+        </div>
       </Sample>
     </Section>
   );

@@ -8,8 +8,8 @@ type ShellProps = {
   error?: string | undefined;
   /** Shows the required marker after the label. */
   required?: boolean | undefined;
-  /** `lg` on auth screens, `md` (default) in the app. */
-  size?: "md" | "lg" | undefined;
+  /** The translated word "optional": shown muted after the label, in brackets. */
+  optionalLabel?: string | undefined;
 };
 
 /**
@@ -22,7 +22,7 @@ export function FieldShell({
   helper,
   error,
   required,
-  size = "md",
+  optionalLabel,
   className,
   children,
 }: ShellProps & {
@@ -38,11 +38,13 @@ export function FieldShell({
   const text = error ?? helper;
   return (
     <div className={cn("flex flex-col gap-gutter-xs", className)}>
-      <label
-        htmlFor={id}
-        className={cn("text-on-surface", size === "lg" ? "text-label-lg" : "text-label-sm")}
-      >
+      <label htmlFor={id} className="text-label-lg text-on-surface">
         {label}
+        {optionalLabel ? (
+          <span className="ml-gutter-xs font-normal text-on-surface-variant">
+            {`(${optionalLabel})`}
+          </span>
+        ) : null}
         {required ? (
           <span aria-hidden="true" className="ml-gutter-xs text-error">
             {"*"}
@@ -66,17 +68,30 @@ export function FieldShell({
   );
 }
 
-type FieldProps = ShellProps & Omit<ComponentProps<typeof Input>, "id" | "size">;
+type FieldProps = ShellProps &
+  Omit<ComponentProps<typeof Input>, "id" | "size"> & {
+    /** Control height: `lg` on auth screens, `md` (default) in the app. */
+    size?: "md" | "lg" | undefined;
+  };
 
 /** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
-export function Field({ label, helper, error, required, size, className, ...props }: FieldProps) {
+export function Field({
+  label,
+  helper,
+  error,
+  required,
+  optionalLabel,
+  size,
+  className,
+  ...props
+}: FieldProps) {
   return (
     <FieldShell
       label={label}
       helper={helper}
       error={error}
       required={required}
-      size={size}
+      optionalLabel={optionalLabel}
       className={className}
     >
       {(a11y) => <Input {...a11y} size={size} required={required} {...props} />}

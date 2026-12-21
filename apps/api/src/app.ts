@@ -10,6 +10,8 @@ import { createVerifier, supabaseAuthUrls } from "./lib/jwt";
 import { loggerOptions } from "./lib/logger";
 import { createAuthClient } from "./lib/supabase-auth";
 import { type AccountAuth, accountModule } from "./modules/account";
+import { clinicModule } from "./modules/clinic";
+import { staffModule } from "./modules/staff";
 import { systemModule } from "./modules/system";
 import { type AuthDeps, authPlugin } from "./plugins/auth";
 import { errorsPlugin } from "./plugins/errors";
@@ -58,6 +60,8 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
 
   // Modules. Each is a Fastify plugin; versioned routes are prefixed with /v1 inside the module.
   await app.register(systemModule(env));
+  await app.register(clinicModule);
+  await app.register(staffModule);
   await app.register(
     accountModule({
       auth:

@@ -1,4 +1,4 @@
-import { loginEmailFor, type MobileE164 } from "@oneswasth/shared";
+import { loginEmailFor, type MobileE164, newId } from "@oneswasth/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
@@ -48,7 +48,7 @@ async function clinic(subscription: "active" | "inactive" = "active") {
   const { id } = await platform.createClinic({ code, name: `Clinic ${code}` });
   seed.track("clinic", id);
   if (subscription === "active") {
-    await platform.setSubscription({ clinicCode: code, status: "active" });
+    await platform.setSubscription({ clinicCode: code, status: "active", force: true });
   }
   return { code, id };
 }
@@ -82,6 +82,47 @@ const roles = async (id: string, status = "active") =>
     .sort();
 const asApi = (token: string) =>
   app.inject({ url: "/v1/_t/any", headers: { authorization: `Bearer ${token}` } });
+
+describe("clinic setup rows (P2)", () => {
+  it("createClinic creates the clinic's settings row, once", async () => {
+    const c = await clinic("inactive");
+    await platform.createClinic({ id: c.id, code: c.code, name: `Clinic ${c.code}` });
+    const rows = await seed.admin`select * from app.clinic_settings where clinic_id = ${c.id}`;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      default_reminder_channel: "whatsapp",
+      version: 1,
+      hours_version: 1,
+    });
+  });
+
+  it("a doctor membership gets a profile with the same id; other roles get none", async () => {
+    const c = await clinic("inactive");
+    const doctor = await staff(c.code, ["doctor"]);
+    const ownerDoctor = await staff(c.code, ["owner", "doctor"]);
+    const receptionist = await staff(c.code, ["receptionist"]);
+    const profiles = await seed.admin`
+      select p.id, m.user_id, m.role from app.doctor_profiles p
+      join app.clinic_memberships m on m.id = p.id and m.clinic_id = p.clinic_id
+      where p.clinic_id = ${c.id}`;
+    expect(profiles.map((p) => p.user_id).sort()).toEqual(
+      [doctor.userId, ownerDoctor.userId].sort(),
+    );
+    expect(profiles.every((p) => p.role === "doctor")).toBe(true);
+    expect(receptionist.userId).toBeTruthy();
+  });
+
+  it("addRole doctor creates the profile in the same step", async () => {
+    const c = await clinic("inactive");
+    const owner = await staff(c.code, ["owner"]);
+    await platform.addRole({ mobile: owner.mobile, role: "doctor" });
+    const rows = await seed.admin`
+      select p.id from app.doctor_profiles p
+      join app.clinic_memberships m on m.id = p.id
+      where m.user_id = ${owner.userId} and m.role = 'doctor'`;
+    expect(rows).toHaveLength(1);
+  });
+});
 
 describe("createClinic", () => {
   it("starts inactive with setup incomplete, and audits it as platform_admin", async () => {
@@ -403,15 +444,98 @@ describe("deactivate / reactivate", () => {
   });
 });
 
+describe("activation needs a complete setup (P2)", () => {
+  /** A clinic that satisfies every checklist item, built the way the owner would. */
+  async function readyClinic() {
+    const c = await clinic("inactive");
+    await staff(c.code, ["owner"]);
+    const doctor = await staff(c.code, ["doctor"]);
+    await seed.admin`update app.clinics set address = '1 Road', city = 'Pune', primary_phone = '+912012345678' where id = ${c.id}`;
+    await seed.admin`insert into app.clinic_hours (id, clinic_id, weekday, opens_at, closes_at, created_by)
+      values (${newId()}, ${c.id}, 1, '09:00', '17:00', ${doctor.userId})`;
+    const [profile] =
+      await seed.admin`select id from app.doctor_profiles where clinic_id = ${c.id}`;
+    await seed.admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
+      values (${newId()}, ${c.id}, ${profile?.id}, 1, '09:00', '12:00', ${doctor.userId})`;
+    // Last, because creating a user is what re-evaluates the checklist after the SQL above.
+    await staff(c.code, ["receptionist"]);
+    return c;
+  }
+  const setupStatus = async (id: string) =>
+    (
+      await seed.admin`select setup_status, subscription_status from app.clinics where id = ${id}`
+    )[0];
+
+  it("refuses an incomplete clinic, names what is missing, and changes nothing", async () => {
+    const c = await clinic("inactive");
+    await staff(c.code, ["owner"]);
+    await expect(
+      platform.setSubscription({ clinicCode: c.code, status: "active" }),
+    ).rejects.toMatchObject({
+      kind: "invalid",
+      message: expect.stringMatching(
+        /missing: clinic_profile, doctor, receptionist, clinic_hours.*--force/,
+      ),
+    });
+    expect(await setupStatus(c.id)).toMatchObject({
+      setup_status: "setup_incomplete",
+      subscription_status: "inactive",
+    });
+  });
+
+  it("--force activates anyway and records that it did, with what was missing", async () => {
+    const c = await clinic("inactive");
+    const r = await platform.setSubscription({ clinicCode: c.code, status: "active", force: true });
+    expect(r).toMatchObject({ changed: true, forced: true });
+    expect(r.missing.length).toBeGreaterThan(0);
+    expect(await setupStatus(c.id)).toMatchObject({
+      setup_status: "active",
+      subscription_status: "active",
+    });
+    const [event] = await audits(c.id, "clinic.subscription_changed");
+    expect(event?.after).toMatchObject({ subscriptionStatus: "active", forced: true });
+  });
+
+  it("activates a complete clinic without --force, and setup_status becomes active", async () => {
+    const c = await readyClinic();
+    expect((await setupStatus(c.id))?.setup_status).toBe("pending_activation");
+    const r = await platform.setSubscription({ clinicCode: c.code, status: "active" });
+    expect(r).toMatchObject({ changed: true, forced: false, missing: [] });
+    expect((await setupStatus(c.id))?.setup_status).toBe("active");
+    expect((await audits(c.id, "clinic.setup_status_changed")).at(-1)?.after).toEqual({
+      setupStatus: "active",
+    });
+  });
+
+  it("deactivating the subscription puts setup_status back to what the checklist says", async () => {
+    const c = await readyClinic();
+    await platform.setSubscription({ clinicCode: c.code, status: "active" });
+    await platform.setSubscription({ clinicCode: c.code, status: "inactive" });
+    expect((await setupStatus(c.id))?.setup_status).toBe("pending_activation");
+  });
+
+  it("the user commands keep setup_status in step: removing the receptionist reopens setup", async () => {
+    const c = await readyClinic();
+    expect((await setupStatus(c.id))?.setup_status).toBe("pending_activation");
+    const [rec] = await seed.admin`select u.mobile_e164 from app.users u
+      join app.clinic_memberships m on m.user_id = u.id
+      where m.clinic_id = ${c.id} and m.role = 'receptionist'`;
+    await platform.deactivateUser({ mobile: rec?.mobile_e164 });
+    expect((await setupStatus(c.id))?.setup_status).toBe("setup_incomplete");
+    await platform.reactivateUser({ mobile: rec?.mobile_e164 });
+    expect((await setupStatus(c.id))?.setup_status).toBe("pending_activation");
+  });
+});
+
 describe("subscription, suspend, reinstate", () => {
   it("each writes an audit row as platform_admin with before and after, and is idempotent", async () => {
     const c = await clinic("inactive");
-    expect(await platform.setSubscription({ clinicCode: c.code, status: "active" })).toEqual({
-      changed: true,
-    });
-    expect(await platform.setSubscription({ clinicCode: c.code, status: "active" })).toEqual({
-      changed: false,
-    });
+    expect(
+      await platform.setSubscription({ clinicCode: c.code, status: "active", force: true }),
+    ).toMatchObject({ changed: true });
+    expect(
+      await platform.setSubscription({ clinicCode: c.code, status: "active", force: true }),
+    ).toMatchObject({ changed: false });
     await platform.suspend({ clinicCode: c.code, reason: "unpaid" });
     await expect(platform.suspend({ clinicCode: c.code, reason: "again" })).rejects.toMatchObject({
       kind: "conflict",
@@ -447,7 +571,7 @@ describe("subscription, suspend, reinstate", () => {
     expect((await asApi(token)).statusCode).toBe(200);
     await platform.setSubscription({ clinicCode: c.code, status: "inactive" });
     expect((await asApi(token)).json().code).toBe("clinic_inactive");
-    await platform.setSubscription({ clinicCode: c.code, status: "active" });
+    await platform.setSubscription({ clinicCode: c.code, status: "active", force: true });
     await platform.suspend({ clinicCode: c.code, reason: "test" });
     expect((await asApi(token)).json().code).toBe("clinic_inactive");
     await platform.reinstate({ clinicCode: c.code });
@@ -455,7 +579,7 @@ describe("subscription, suspend, reinstate", () => {
   });
   it("rejects an unknown clinic and a blank reason", async () => {
     await expect(
-      platform.setSubscription({ clinicCode: `none-${run}`, status: "active" }),
+      platform.setSubscription({ clinicCode: `none-${run}`, status: "active", force: true }),
     ).rejects.toMatchObject({ kind: "not_found" });
     const c = await clinic();
     await expect(platform.suspend({ clinicCode: c.code, reason: "  " })).rejects.toMatchObject({

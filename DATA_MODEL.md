@@ -26,7 +26,7 @@
 
 ### clinic_settings (1:1 with clinic)
 
-`clinic_id` (primary key), `whatsapp_number?`, `default_reminder_channel` enum `whatsapp | sms | phone | none`, `appointment_reminder_offset_minutes?`, `followup_reminder_offset_minutes?`.
+`clinic_id` (primary key), `reception_phone?`, `whatsapp_number?`, `location_url?` (a map link, http or https), `default_reminder_channel` enum `whatsapp | sms | phone | none`, `version` (optimistic lock), `hours_version` (optimistic lock of the weekly hours), `updated_by?`. The reminder offsets (`appointment_reminder_offset_minutes?`, `followup_reminder_offset_minutes?`) arrive in P8.
 
 ### users
 
@@ -40,15 +40,15 @@
 - **MVP rule:** one clinic per user. A user can hold several roles in that clinic (one active membership per role), limited to the MVP allowlist (single roles plus owner + doctor, `ALLOWED_ROLE_SETS` in `packages/shared`). The allowlist is enforced in provisioning (the platform services), not in the schema. The schema itself allows a user in several clinics, so multi-clinic users stay possible later.
 - **One active receptionist per clinic:** a partial unique index `(clinic_id) where role='receptionist' and status='active'`.
 
-> **Profile tables** (`doctor_profiles`, `receptionist_profiles`) and `clinic_settings` are **P2**; P1 creates only `clinics`, `users`, `clinic_memberships` and `audit_events`.
+> **P2** added `clinic_settings`, `doctor_profiles`, `clinic_hours`, `doctor_schedule_blocks` and `clinic_date_exceptions` (migrations `0005` and `0006`); `clinics` gained `city`. There is **no receptionist profile table**: a receptionist is just a membership, and the API's `receptionistId` is the membership id. All P2 tables have forced RLS on `clinic_id`, and no DELETE policy (retire instead).
 
 ### doctor_profiles
 
-`id`, `clinic_id`, `membership_id` (unique), `display_name`, `specialization?`, `registration_number?`, `photo_path?`, `slot_minutes` (appointment slot length, default 10), `status` enum `active | deactivated`.
+`id` (**equals the doctor's membership id**, via a composite foreign key `(clinic_id, id)` to `clinic_memberships`), `clinic_id`, `specialization?`, `registration_number?`, `room?`, `slot_minutes` (appointment slot length, default 10), `version` (optimistic lock, also bumped by a schedule replace), `updated_by?`. The name comes from the user and the active state from the membership, so neither is copied here. `photo_path?` arrives in P7.
 
 ### receptionist_profiles
 
-`id`, `clinic_id`, `membership_id` (unique), `display_name`, `status`.
+Not built: see the P2 note above. (A profile table can be added if a receptionist ever needs fields of their own.)
 
 ---
 
@@ -56,17 +56,19 @@
 
 ### clinic_hours
 
-`id`, `clinic_id`, `weekday 0–6`, `opens_at time`, `closes_at time`. More than one row per day is allowed (split shifts).
+`id`, `clinic_id`, `weekday` (**ISO, 1 = Monday … 7 = Sunday**, matching `extract(isodow …)`), `opens_at time`, `closes_at time`, `retired_at?`. More than one row per day is allowed (split shifts, up to 6). The week is replaced as a whole: the active rows (`retired_at is null`) are retired, new rows inserted and `clinic_settings.hours_version` bumped, in one transaction. Nothing is deleted.
 
 ### clinic_date_exceptions
 
-`id`, `clinic_id`, `date`, `kind` enum `closed | modified_hours`, `opens_at?`, `closes_at?`, `note?`.
+`id`, `clinic_id`, `date`, `kind` enum `closed | modified_hours`, `opens_at?`, `closes_at?`, `note?`, `cancelled_at?`, `cancelled_by?`. At most one active (not cancelled) row per clinic and date; cancelling sets `cancelled_at`.
 
 ### doctor_schedule_blocks
 
-`id`, `clinic_id`, `doctor_id`, `weekday`, `starts_at time`, `ends_at time`. Breaks are the gaps between blocks.
+`id`, `clinic_id`, `doctor_id` (a doctor profile id), `weekday` (ISO), `starts_at time`, `ends_at time`, `retired_at?`. Breaks are the gaps between blocks. Replaced as a whole like the clinic hours (`doctor_profiles.version` is the lock).
 
 ### doctor_date_exceptions
+
+> **Moved to P6** (it only matters once appointments exist). P2 builds clinic-level date exceptions only.
 
 `id`, `clinic_id`, `doctor_id`, `date`, `kind` enum `unavailable | modified_hours | additional_day`, `starts_at?`, `ends_at?`, `note?`.
 

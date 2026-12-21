@@ -6,7 +6,13 @@ import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
 import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { AppShell } from "./shell/AppShell";
+import { OwnerOnly } from "./shell/OwnerOnly";
 import { ShellRoute } from "./shell/ShellRoute";
+
+/** The owner's setup screens are split out of the initial bundle (the other roles never load them). */
+const setupPage =
+  <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  async () => ({ Component: (await load())[name] });
 
 export const routes = [
   {
@@ -22,12 +28,64 @@ export const routes = [
         children: [{ path: "/inactive", element: <InactiveClinicPage /> }],
       },
       {
-        element: <Gate allow="ok" />,
+        element: <Gate allow={["ok", "setup"]} />,
         children: [
           {
             element: <AppShell />,
             children: [
               { path: "/profile", element: <ProfilePage /> },
+              {
+                path: "/clinic-settings",
+                lazy: setupPage(
+                  () => import("../pages/clinic/ClinicSettingsPage"),
+                  "ClinicSettingsPage",
+                ),
+              },
+              {
+                element: <OwnerOnly />,
+                children: [
+                  {
+                    path: "/setup",
+                    lazy: setupPage(
+                      () => import("../pages/setup/SetupSummaryPage"),
+                      "SetupSummaryPage",
+                    ),
+                  },
+                  {
+                    path: "/setup/profile",
+                    lazy: setupPage(
+                      () => import("../pages/setup/ClinicProfilePage"),
+                      "ClinicProfilePage",
+                    ),
+                  },
+                  {
+                    path: "/setup/hours",
+                    lazy: setupPage(() => import("../pages/setup/HoursPage"), "HoursPage"),
+                  },
+                  {
+                    path: "/setup/contact",
+                    lazy: setupPage(() => import("../pages/setup/ContactPage"), "ContactPage"),
+                  },
+                  {
+                    path: "/setup/doctors",
+                    lazy: setupPage(() => import("../pages/setup/DoctorsPage"), "DoctorsPage"),
+                  },
+                  {
+                    path: "/setup/doctors/:doctorId",
+                    lazy: setupPage(
+                      () => import("../pages/setup/DoctorDetailPage"),
+                      "DoctorDetailPage",
+                    ),
+                  },
+                  {
+                    path: "/setup/receptionists",
+                    lazy: setupPage(
+                      () => import("../pages/setup/ReceptionistsPage"),
+                      "ReceptionistsPage",
+                    ),
+                  },
+                ],
+              },
               { path: "*", element: <ShellRoute /> },
             ],
           },

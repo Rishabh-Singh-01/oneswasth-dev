@@ -18,6 +18,9 @@ export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
       }
       cb(null, env.CORS_ORIGINS.includes(origin) || (pattern?.test(origin) ?? false));
     },
+    // @fastify/cors answers a preflight with GET, HEAD, POST unless told otherwise, which makes the
+    // browser block every PATCH before it is sent. The API uses exactly these.
+    methods: ["GET", "HEAD", "POST", "PATCH"],
     credentials: false, // bearer tokens only: the API never reads cookies
     exposedHeaders: ["x-request-id"],
   });

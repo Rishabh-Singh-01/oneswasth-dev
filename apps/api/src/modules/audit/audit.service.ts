@@ -15,7 +15,17 @@ type AuditAction =
   | "user.password_changed"
   | "user.deactivated"
   | "user.reactivated"
-  | "user.updated";
+  | "user.updated"
+  | "clinic.profile_updated"
+  | "clinic.settings_updated"
+  | "clinic.hours_updated"
+  | "clinic.date_exception_added"
+  | "clinic.date_exception_cancelled"
+  | "clinic.setup_status_changed"
+  | "doctor.profile_updated"
+  | "doctor.schedule_updated"
+  | "membership.deactivated"
+  | "membership.reactivated";
 
 type AuditInput = {
   action: AuditAction;

@@ -140,7 +140,9 @@ describe("toMeResponse", () => {
     });
   });
   it("includes the email when present and lets the language be overridden", () => {
-    const me = toMeResponse(summary({ email: "a@b.in" }), ["receptionist"], "hi");
+    const me = toMeResponse(summary({ email: "a@b.in" }), ["receptionist"], {
+      preferredLanguage: "hi",
+    });
     expect(me.user).toMatchObject({ email: "a@b.in", preferredLanguage: "hi" });
   });
   it("does not leak internal fields (status, subscription, suspension)", () => {

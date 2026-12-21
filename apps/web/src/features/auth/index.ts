@@ -5,6 +5,6 @@ export { touchActivity } from "./idle-timeout";
 export { useChangeLanguage } from "./language";
 export { clearLogoutReason } from "./logout";
 export { ME_KEY } from "./query-keys";
-export { roleLabel } from "./roles";
+export { isSetupMode, roleLabel } from "./roles";
 export { logout, queryClient } from "./session";
 export { useMe } from "./use-me";

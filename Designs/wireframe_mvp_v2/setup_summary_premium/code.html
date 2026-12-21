@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Summary — Clinic Setup — OneSwasth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004395',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E5BB8',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#4D5E83',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#1E3052',
+        'surface': '#F9F9FF',
+        'surface-dim': '#D9D9E2',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FB',
+        'surface-container': '#EDEDF6',
+        'surface-container-high': '#E7E7F0',
+        'surface-container-highest': '#E1E2EA',
+        'on-surface': '#191B21',
+        'on-surface-variant': '#424752',
+        'outline': '#737783',
+        'outline-variant': '#C3C6D4',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'info': '#1E5BB8',
+        'on-info': '#FFFFFF',
+        'info-container': '#D8E2FF',
+        'on-info-container': '#002E6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Reduced Inactive Setup Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 lg:min-h-[1024px] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-start justify-between gap-gutter-xs px-gutter-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24.5 9.5C21.5 6.5 16.5 6.5 13.5 9.5L7.5 15.5C5.2 17.8 5.2 21.5 7.5 23.8C9.8 26.1 13.5 26.1 15.8 23.8L22.5 17.1" stroke="#003B95" stroke-width="4.2" stroke-linecap="round"></path>
+                <path d="M11.5 26.5C14.5 29.5 19.5 29.5 22.5 26.5L28.5 20.5C30.8 18.2 30.8 14.5 28.5 12.2C26.2 9.9 22.5 9.9 20.2 12.2L13.5 18.9" stroke="#1A65E6" stroke-width="4.2" stroke-linecap="round"></path>
+              </svg>
+              <span class="font-headline text-headline-md text-primary tracking-tight min-w-0" data-design-text-token="headline-md">OneSwasth</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-sm" data-design-text-token="body-sm">Arogya Clinic, Pune</p>
+          </div>
+          <span class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Owner</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="px-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Setup</p>
+          <nav aria-label="Clinic setup navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+            <a href="../setup-summary-premium/SetupSummaryPremium.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-info-container/70 text-primary font-label text-label-lg whitespace-nowrap">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+              <span data-design-text-token="label-lg">Setup Summary</span>
+            </a>
+            <a href="../setup-clinic-profile-premium/SetupClinicProfilePremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg">Clinic Profile</span>
+            </a>
+            <a href="../setup-contact-premium/SetupContactPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-lg">Contact &amp; Comms</span>
+            </a>
+            <a href="../setup-hours-holidays-premium/SetupHoursHolidaysPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-lg">Hours &amp; Holidays</span>
+            </a>
+            <a href="../setup-doctors-premium/SetupDoctorsPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stethoscope</span>
+              <span data-design-text-token="label-lg">Doctors</span>
+            </a>
+            <a href="../setup-receptionists-premium/SetupReceptionistsPremium.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-lg">Receptionists</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+        <a href="../my-profile-premium/MyProfilePremium.html" class="flex items-center gap-gutter-md px-gutter-xs py-gutter-xs rounded-lg hover:bg-surface-container-low transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-info-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Dr. Rajesh Kulkarni</p>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">My Profile · Owner</p>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+        <a href="../login-premium/LoginPremium.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Clinic Setup Summary</h1>
+          <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+            Complete the required steps below before OneSwasth activates Arogya Clinic, Pune.
+          </p>
+        </div>
+
+        <!-- State Switcher for Design Review -->
+        <div class="flex flex-wrap items-center gap-gutter-xs bg-surface-container-low p-1 rounded-lg border border-outline-variant" role="group" aria-label="Preview screen state">
+          <button type="button" onclick="setState(&#39;progress&#39;)" id="btn-progress" class="state-pill px-gutter-sm py-1 rounded-md bg-surface-container-lowest text-primary font-label text-label-sm shadow-sm">In Progress</button>
+          <button type="button" onclick="setState(&#39;ready&#39;)" id="btn-ready" class="state-pill px-gutter-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Ready for Activation</button>
+          <button type="button" onclick="setState(&#39;loading&#39;)" id="btn-loading" class="state-pill px-gutter-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Loading</button>
+          <button type="button" onclick="setState(&#39;error&#39;)" id="btn-error" class="state-pill px-gutter-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Error</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin max-w-4xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <!-- Persistent Setup Progress Banner -->
+        <div id="banner-progress" class="bg-info-container/45 border border-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">pending_actions</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3 of 5 steps done — Next: Operating hours &amp; holidays</p>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Clinic Inactive</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+                Your clinic workspace unlocks once all required items are complete and OneSwasth activates your clinic.
+              </p>
+            </div>
+          </div>
+          <a href="../setup-hours-holidays-premium/SetupHoursHolidaysPremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Continue Setup</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Ready for Activation Banner -->
+        <div id="banner-ready" hidden class="bg-success-container/70 border border-success/30 rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-success shrink-0 mt-0.5" aria-hidden="true">verified</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <p class="font-title text-title-md text-on-success-container" data-design-text-token="title-md">Ready for activation</p>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest text-success font-label text-label-sm" data-design-text-token="label-sm">All required steps complete</span>
+              </div>
+              <p class="font-body text-body-sm text-on-success-container mt-gutter-xs" data-design-text-token="body-sm">
+                Contact OneSwasth support to activate your clinic. You can still edit any section below while waiting.
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;support-dialog&#39;).showModal()" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+            <span data-design-text-token="label-lg">Contact Support</span>
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <section id="state-loading" hidden aria-label="Loading setup checklist" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-44 rounded bg-surface-container animate-pulse"></div>
+            <div class="h-5 w-24 rounded-full bg-surface-container animate-pulse"></div>
+          </div>
+          <div class="flex flex-col gap-gutter-md">
+            <div class="h-16 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+            <div class="h-16 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+            <div class="h-16 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+            <div class="h-16 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+            <div class="h-16 w-full rounded-lg bg-surface-container-low animate-pulse"></div>
+          </div>
+        </section>
+
+        <!-- Error State -->
+        <section id="state-error" hidden aria-label="Error loading setup checklist" class="bg-surface-container-lowest border border-error/40 rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-11 h-11 rounded-full bg-error-container text-error flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">cloud_off</span>
+          </div>
+          <div>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Could not load setup progress</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">
+              We had trouble fetching your clinic checklist. Check your connection and try again.
+            </p>
+          </div>
+          <button type="button" onclick="setState(&#39;progress&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg">Retry</span>
+          </button>
+        </section>
+
+        <!-- Checklist Card (In Progress / Ready) -->
+        <section id="state-checklist" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-gutter-xl py-gutter-lg border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Activation Checklist</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">4 required items and 1 optional step for your clinic.</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-32 h-2 rounded-full bg-surface-container overflow-hidden">
+                <div id="progress-bar" class="h-full bg-primary rounded-full transition-all duration-300" style="width: 60%;"></div>
+              </div>
+              <span id="progress-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 / 5</span>
+            </div>
+          </div>
+
+          <ul class="divide-y divide-outline-variant">
+            <!-- Item 1: Clinic Profile -->
+            <li class="px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change">
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. Clinic profile</p>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Done</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Arogya Clinic, Kothrud, Pune · Main phone added</p>
+                </div>
+              </div>
+              <a href="../setup-clinic-profile-premium/SetupClinicProfilePremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            </li>
+
+            <!-- Item 2: Contact & Communication -->
+            <li class="px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change">
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. Contact &amp; communication</p>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Done</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">WhatsApp reminders enabled · Maps location saved</p>
+                </div>
+              </div>
+              <a href="../setup-contact-premium/SetupContactPremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            </li>
+
+            <!-- Item 3: Operating Hours -->
+            <li class="px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change">
+              <div class="flex items-start gap-gutter-md">
+                <span id="icon-hours" class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">radio_button_unchecked</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. Operating hours</p>
+                    <span id="badge-hours" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">To do</span>
+                  </div>
+                  <p id="desc-hours" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Set weekly clinic timings (12-hour format) and any upcoming holidays.</p>
+                </div>
+              </div>
+              <a href="../setup-hours-holidays-premium/SetupHoursHolidaysPremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            </li>
+
+            <!-- Item 4: At least one doctor with weekly schedule -->
+            <li class="px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change">
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4. At least one doctor with weekly schedule</p>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Done</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Dr. Rajesh Kulkarni (General Physician) · Schedule configured</p>
+                </div>
+              </div>
+              <a href="../setup-doctors-premium/SetupDoctorsPremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            </li>
+
+            <!-- Item 5: Receptionist (Optional) -->
+            <li class="px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change">
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">radio_button_unchecked</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">5. Receptionist</p>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Optional</span>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">To do</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Add a front-desk receptionist if someone else manages your queue and appointments.</p>
+                </div>
+              </div>
+              <a href="../setup-receptionists-premium/SetupReceptionistsPremium.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </a>
+            </li>
+          </ul>
+
+          <!-- Footer Support Note -->
+          <div class="px-gutter-xl py-gutter-lg bg-surface-container-low border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+              <p class="font-body text-body-sm" data-design-text-token="body-sm">Only OneSwasth support can activate your clinic once setup is complete.</p>
+            </div>
+            <button type="button" onclick="document.getElementById(&#39;support-dialog&#39;).showModal()" class="text-primary font-label text-label-lg hover:underline whitespace-nowrap text-left sm:text-right">
+              Need help? Contact OneSwasth support
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Support Contact Dialog -->
+  <dialog id="support-dialog" class="rounded-lg border border-outline-variant bg-surface-container-lowest p-0 max-w-md w-[calc(100%-2rem)] shadow-xl backdrop:bg-on-surface/40">
+    <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-full bg-info-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span>
+          </div>
+          <div>
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">OneSwasth Support</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Clinic activation &amp; onboarding team</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;support-dialog&#39;).close()" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" aria-label="Close dialog">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+        Once your required setup steps are complete, reach out to our team with your clinic name (<strong>Arogya Clinic, Pune</strong>) to activate your account.
+      </p>
+      <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-variant">Phone / WhatsApp</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums">+91 80 4568 2100</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-variant">Email</span>
+          <span class="font-mono text-mono-sm text-on-surface">support@oneswasth.in</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-variant">Support hours</span>
+          <span class="font-body text-body-sm text-on-surface">09:00 AM – 07:00 PM IST</span>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="document.getElementById(&#39;support-dialog&#39;).close()" class="px-gutter-lg py-gutter-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    function setState(mode) {
+      document.querySelectorAll('.state-pill').forEach(b => {
+        b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        b.classList.add('text-on-surface-variant');
+      });
+      const active = document.getElementById('btn-' + mode);
+      active.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+      active.classList.remove('text-on-surface-variant');
+
+      const bannerProgress = document.getElementById('banner-progress');
+      const bannerReady = document.getElementById('banner-ready');
+      const stateLoading = document.getElementById('state-loading');
+      const stateError = document.getElementById('state-error');
+      const stateChecklist = document.getElementById('state-checklist');
+
+      bannerProgress.hidden = (mode !== 'progress');
+      bannerReady.hidden = (mode !== 'ready');
+      stateLoading.hidden = (mode !== 'loading');
+      stateError.hidden = (mode !== 'error');
+      stateChecklist.hidden = (mode === 'loading' || mode === 'error');
+
+      const iconHours = document.getElementById('icon-hours');
+      const badgeHours = document.getElementById('badge-hours');
+      const descHours = document.getElementById('desc-hours');
+      const progressBar = document.getElementById('progress-bar');
+      const progressCount = document.getElementById('progress-count');
+
+      if (mode === 'ready') {
+        iconHours.textContent = 'check_circle';
+        iconHours.classList.remove('text-on-surface-variant');
+        iconHours.classList.add('text-success');
+        badgeHours.textContent = 'Done';
+        badgeHours.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+        descHours.textContent = 'Mon–Sat · 09:00 AM – 01:00 PM, 05:00 PM – 09:00 PM';
+        progressBar.style.width = '80%';
+        progressCount.textContent = '4 / 5';
+      } else {
+        iconHours.textContent = 'radio_button_unchecked';
+        iconHours.classList.add('text-on-surface-variant');
+        iconHours.classList.remove('text-success');
+        badgeHours.textContent = 'To do';
+        badgeHours.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm';
+        descHours.textContent = 'Set weekly clinic timings (12-hour format) and any upcoming holidays.';
+        progressBar.style.width = '60%';
+        progressCount.textContent = '3 / 5';
+      }
+    }
+  </script>
+
+
+</body></html>

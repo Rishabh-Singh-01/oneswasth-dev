@@ -1,11 +1,44 @@
-import { newId, type Role, type SubscriptionStatus, sortRoles } from "@oneswasth/shared";
+import {
+  newId,
+  type Role,
+  type SetupChecklist,
+  type SetupItem,
+  type SetupStatus,
+  type SubscriptionStatus,
+  setupChecklist,
+  sortRoles,
+} from "@oneswasth/shared";
 import { withAdminTx } from "../../db/with-admin-tx";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { recordAudit } from "../audit";
+import { loadSetupFacts } from "../clinic";
 import { PlatformError, rethrowUnique } from "./platform.errors";
 import { ClinicInput, parseInput, parseTimezone, SuspensionReason } from "./platform.input";
 import { clinicByCode, type PlatformCtx } from "./platform.lookup";
 import * as repo from "./platform.repo";
+
+/**
+ * What a subscription change does to setup. Activating needs a complete checklist unless forced;
+ * `setup_status` is `active` while subscribed, otherwise the checklist's own state.
+ */
+function planSubscriptionChange(
+  status: SubscriptionStatus,
+  checklist: SetupChecklist,
+  force: boolean,
+): { setupStatus: SetupStatus; forced: boolean; missing: SetupItem[] } {
+  if (status === "inactive") {
+    const setupStatus = checklist.isComplete ? "pending_activation" : "setup_incomplete";
+    return { setupStatus, forced: false, missing: [] };
+  }
+  const missing = checklist.items.filter((i) => !i.done).map((i) => i.item);
+  if (!checklist.isComplete && !force) {
+    throw new PlatformError(
+      "invalid",
+      `Setup is incomplete (missing: ${missing.join(", ")}). Finish it, or use --force to activate anyway.`,
+    );
+  }
+  return { setupStatus: "active", forced: !checklist.isComplete, missing };
+}
 
 type LockedClinic = NonNullable<Awaited<ReturnType<typeof repo.lockClinic>>>;
 
@@ -43,6 +76,7 @@ export function createClinics({ auth, scope }: PlatformCtx) {
           }
           return { id, created: false };
         }
+        await repo.insertClinicSettings(tx, id);
         await recordAudit(tx, ctx, {
           action: "clinic.created",
           entityType: "clinic",
@@ -79,20 +113,44 @@ export function createClinics({ auth, scope }: PlatformCtx) {
     });
   }
 
-  const setSubscription = (input: { clinicCode: string; status: SubscriptionStatus }) =>
+  /**
+   * Activating needs a complete setup checklist (the owner has finished setting the clinic up);
+   * `force` overrides that and is recorded in the audit row. `setup_status` follows the
+   * subscription: `active` while subscribed, otherwise the checklist's own state.
+   */
+  const setSubscription = (input: {
+    clinicCode: string;
+    status: SubscriptionStatus;
+    force?: boolean;
+  }) =>
     changeClinic(input.clinicCode, async (tx, ctx, clinic) => {
       if (clinic.subscriptionStatus === input.status) {
-        return { changed: false };
+        return { changed: false, forced: false, missing: [] as SetupItem[] };
       }
-      await repo.updateClinic(tx, clinic.id, { subscriptionStatus: input.status });
+      const checklist = setupChecklist(await loadSetupFacts(tx, clinic.id));
+      const { setupStatus, forced, missing } = planSubscriptionChange(
+        input.status,
+        checklist,
+        input.force ?? false,
+      );
+      await repo.updateClinic(tx, clinic.id, { subscriptionStatus: input.status, setupStatus });
       await recordAudit(tx, ctx, {
         action: "clinic.subscription_changed",
         entityType: "clinic",
         entityId: clinic.id,
         before: { subscriptionStatus: clinic.subscriptionStatus },
-        after: { subscriptionStatus: input.status },
+        after: { subscriptionStatus: input.status, ...(forced ? { forced: true, missing } : {}) },
       });
-      return { changed: true };
+      if (setupStatus !== clinic.setupStatus) {
+        await recordAudit(tx, ctx, {
+          action: "clinic.setup_status_changed",
+          entityType: "clinic",
+          entityId: clinic.id,
+          before: { setupStatus: clinic.setupStatus },
+          after: { setupStatus },
+        });
+      }
+      return { changed: true, forced, missing };
     });
 
   const suspend = (input: { clinicCode: string; reason: string }) =>

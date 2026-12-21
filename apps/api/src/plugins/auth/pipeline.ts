@@ -1,4 +1,4 @@
-import { clinicAccessOf, hasAnyRole } from "@oneswasth/shared";
+import { type ClinicAccess, clinicAccessOf, hasAnyRole, type Role } from "@oneswasth/shared";
 import type { FastifyRequest, onRequestAsyncHookHandler } from "fastify";
 import type { AuthContext } from "../../db/auth-context";
 import { AppError } from "../../lib/errors";
@@ -22,6 +22,49 @@ const bearerToken = (header: string | undefined): string | null => {
   return m?.[1] ?? null;
 };
 
+/** Step 1: a verified token, or 401 (bad token) / 503 (could not decide). */
+async function authenticate(
+  req: FastifyRequest,
+  verifier: Verifier,
+): Promise<{ token: string; verified: { userId: string; issuedAt: number } }> {
+  const token = bearerToken(req.headers.authorization);
+  if (!token) {
+    throw unauthorized();
+  }
+  try {
+    return { token, verified: await verifier.verify(token) };
+  } catch (err) {
+    if (err instanceof InvalidTokenError) {
+      throw unauthorized();
+    }
+    // Could not decide (JWKS outage, ...): deny as 503, never 401, so clients don't sign out.
+    req.log.error({ err }, "access token could not be verified");
+    throw new AppError("service_unavailable");
+  }
+}
+
+/**
+ * Step 3: an inactive or suspended clinic blocks the route unless it is an own-account route, or a
+ * setup route and the clinic is merely inactive (never suspended) and the caller holds a role in
+ * `allowInactiveFor`.
+ */
+function assertClinicOpen(
+  state: ClinicAccess,
+  access: Exclude<RouteAccess, "public">,
+  roles: readonly Role[],
+): void {
+  if (state === "active" || access.allowInactiveClinic) {
+    return;
+  }
+  const setupOpen =
+    state === "inactive" &&
+    access.allowInactiveFor !== undefined &&
+    hasAnyRole(roles, access.allowInactiveFor);
+  if (!setupOpen) {
+    throw new AppError("clinic_inactive");
+  }
+}
+
 /**
  * The request pipeline (frozen order, ADR §2):
  * authenticate -> membership -> subscription/suspension -> context -> role.
@@ -32,21 +75,7 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — the frozen pipeline order (ADR §2) is deliberately one linear function
   const handler: onRequestAsyncHookHandler = async (req: FastifyRequest) => {
     // 1. Authenticate
-    const token = bearerToken(req.headers.authorization);
-    if (!token) {
-      throw unauthorized();
-    }
-    let verified: { userId: string; issuedAt: number };
-    try {
-      verified = await deps.verifier.verify(token);
-    } catch (err) {
-      if (err instanceof InvalidTokenError) {
-        throw unauthorized();
-      }
-      // Could not decide (JWKS outage, ...): deny as 503, never 401, so clients don't sign out.
-      req.log.error({ err }, "access token could not be verified");
-      throw new AppError("service_unavailable");
-    }
+    const { token, verified } = await authenticate(req, deps.verifier);
 
     // 2. Membership (checked on every request, so a deactivated user is blocked despite a valid JWT)
     const auth = await deps.loadAuth(verified.userId);
@@ -77,9 +106,7 @@ export function pipeline(access: Exclude<RouteAccess, "public">, deps: Required<
 
     // 3. Subscription / suspension
     const clinicState = clinicAccessOf(auth.clinic);
-    if (clinicState !== "active" && !access.allowInactiveClinic) {
-      throw new AppError("clinic_inactive");
-    }
+    assertClinicOpen(clinicState, access, auth.roles);
 
     // 4. Context
     req.ctx = {

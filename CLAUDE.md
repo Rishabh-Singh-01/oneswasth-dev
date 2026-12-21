@@ -9,8 +9,9 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `ARCHITECTURE_DECISIONS.md` (ADR) — pipeline, tenancy/RLS, concurrency, date convention (§8)
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system (tokens, primitives, layout, screen map); wireframe reference is `Designs/wireframe_mvp_v2/` only (`wireframe_mvp_v1_legacy/` is history, not a reference)
+- `docs/design/DESIGN_SYSTEM_V3_MIDNIGHT.md` — the adopted next design system (Midnight), not yet implemented; a later branch redraws the wireframes and moves the UI to it
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan comes next)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -43,7 +44,7 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `audit`, `platform` (support services, no routes) and `system` are the modules.
+The patients module (P3) becomes the canonical example. Until then `account` (own profile, language, password; the closest example), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `audit`, `platform` (support services, no routes) and `system` are the modules. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
 
 ## Hard rules
 
