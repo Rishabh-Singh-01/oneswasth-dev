@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile and account — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); height: 40px; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; height: 32px; padding: 0 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); }
+  .seg input:checked + span { background: #fff; color: var(--on-surface); box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 0 0 1px var(--outline-variant); }
+  .readonly { height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--surface-container-low); color: var(--on-surface); border: 1px dashed var(--outline-variant); }
+</style>
+</head>
+<body data-role="doctor" data-active="profile" data-save="idle">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <span class="monogram">RK</span>
+          <h1 class="cmd-name">Dr. Rajesh Kulkarni</h1>
+          <span class="badge success"><span class="dot"></span>Active</span>
+          <span class="body-sm muted">General Physician · Room 1 · Doctor and owner</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="save-state" data-when="save:idle">Up to date</span>
+          <span class="save-state" data-when="save:dirty"><span class="dot amber"></span>Unsaved changes</span>
+          <span class="save-state" data-when="save:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>All changes saved</span>
+          <button type="button" class="btn btn-ghost sm" data-when="save:dirty" onclick="location.reload()">Discard</button>
+          <button type="button" class="btn btn-secondary sm" data-when="save:idle,saved">Save</button>
+          <button type="button" class="btn btn-primary sm" data-when="save:dirty" onclick="save()">Save</button>
+          <button type="button" class="btn btn-primary sm" data-when="save:saving" disabled style="opacity:.85"><span class="ms spin">progress_activity</span>Saving…</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="profile">Profile <span class="dot amber" id="dirty-dot" hidden></span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="security">Password</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="access">Clinic access</button>
+      </nav>
+    </header>
+
+    <main class="work">
+      <div data-panel="profile" class="flex flex-col gap-4">
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div><h2 class="headline-md">Your details</h2><p class="body-sm muted mt-1">Shown to reception and on appointment lists.</p></div>
+            <div class="fields">
+              <label class="field"><span class="field-label">Full name<span class="req">*</span></span><input class="input" value="Dr. Rajesh Kulkarni" oninput="dirty()"></label>
+              <label class="field"><span class="field-label">Mobile number</span><input class="input tnum" value="+91 98220 11223" oninput="dirty()"></label>
+              <div class="field"><span class="field-label">Specialty</span><span class="readonly">General Physician</span><span class="field-help">Set by the clinic owner.</span></div>
+              <div class="field"><span class="field-label">Consultation room</span><span class="readonly">Room 1</span><span class="field-help">Set by the clinic owner.</span></div>
+            </div>
+          </div>
+          <div class="srow">
+            <div><h2 class="headline-md">Language</h2><p class="body-sm muted mt-1">For your screens only.</p></div>
+            <div class="fields">
+              <div class="field span-2"><span class="field-label">Display language</span>
+                <div class="seg" role="radiogroup" aria-label="Language"><label><input type="radio" name="lang" checked onchange="dirty()"><span>English</span></label><label><input type="radio" name="lang" onchange="dirty()"><span lang="hi">हिन्दी</span></label></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section data-panel="security" hidden class="panel panel-pad">
+        <div class="srow">
+          <div><h2 class="headline-md">Change password</h2><p class="body-sm muted mt-1">You'll stay signed in on this device. Other devices are signed out.</p></div>
+          <div class="fields">
+            <label class="field span-2"><span class="field-label">Current password<span class="req">*</span></span><input class="input" type="password" style="max-width:360px"></label>
+            <label class="field"><span class="field-label">New password<span class="req">*</span></span><input class="input" type="password" placeholder="At least 8 characters"></label>
+            <label class="field"><span class="field-label">Confirm new password<span class="req">*</span></span><input class="input" type="password"></label>
+            <div class="span-2"><button type="button" class="btn btn-secondary sm" onclick="toast('Password changed', {undo:false})">Change password</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="access" hidden class="panel panel-pad">
+        <div class="srow">
+          <div><h2 class="headline-md">Clinic access</h2><p class="body-sm muted mt-1">Your roles at Arogya Clinic.</p></div>
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center gap-3 rounded-lg p-4" style="border:1px solid var(--outline-variant)">
+              <span class="ms" style="color:var(--primary)">domain</span>
+              <div class="flex-1"><p class="title-sm">Arogya Clinic, Pune</p><div class="flex gap-1.5 mt-1"><span class="badge info">Doctor</span><span class="badge info">Owner</span></div></div>
+              <a href="../clinic_owner_clinic_settings/index.html#summary" class="btn btn-secondary sm"><span class="ms">tune</span>Clinic settings</a>
+            </div>
+            <div class="flex items-center gap-3 rounded-lg p-4" style="border:1px solid var(--outline-variant)">
+              <span class="ms muted">logout</span>
+              <div class="flex-1"><p class="title-sm">Sign out</p><p class="body-sm muted">End your session on this device.</p></div>
+              <a href="../auth_login/index.html" class="btn btn-danger-outline sm">Sign out</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+  function dirty() { setState("save", "dirty"); document.getElementById("dirty-dot").hidden = false; }
+  function save() { setState("save", "saving"); setTimeout(() => { setState("save", "saved"); document.getElementById("dirty-dot").hidden = true; setTimeout(() => setState("save", "idle"), 2500); }, 900); }
+</script>
+</body></html>

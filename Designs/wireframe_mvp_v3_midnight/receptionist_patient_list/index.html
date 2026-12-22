@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patients — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+</head>
+<body data-role="reception" data-active="patients" data-state="list">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">Patients</h1>
+          <span class="badge">148 registered</span>
+          <span class="body-sm muted">Find anyone by name, mobile or patient ID</span>
+        </div>
+        <div class="cmdbar-actions">
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Register patient</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <div class="filter-bar">
+        <label class="search">
+          <span class="ms">search</span>
+          <input class="input" id="q" type="search" placeholder="Search by name, mobile or patient ID (for example Ramesh or 98230)" oninput="filter()" aria-label="Search patients">
+          <kbd>/</kbd>
+        </label>
+        <div class="chips" role="group" aria-label="Show">
+          <button type="button" class="chip" aria-pressed="true" data-chip="all">All</button>
+          <button type="button" class="chip" aria-pressed="false" data-chip="today">In clinic today <span class="n">2</span></button>
+          <button type="button" class="chip" aria-pressed="false" data-chip="fu">Follow-up due <span class="n">1</span></button>
+        </div>
+      </div>
+
+      <section class="panel overflow-hidden" aria-labelledby="pl-h">
+        <div class="panel-head">
+          <h2 id="pl-h" class="headline-md grow">Registered patients</h2>
+          <span class="body-sm muted tnum" id="count">Showing 6 of 148</span>
+        </div>
+        <div class="table-wrap" id="tbl">
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Age · gender</th><th>Mobile</th><th>Last visit</th><th>Today</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+              <tr data-q="ramesh patil 9823044120 pat-1042" data-tag="today">
+                <td><div class="person"><span class="monogram sm soft">RP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a><p class="body-sm muted tnum">PAT-1042</p></div></div></td>
+                <td>54 · Male</td><td class="tnum">+91 98230 44120</td>
+                <td><p class="tnum">18 Dec 2026</p><p class="body-sm muted">Dr. Rajesh Kulkarni</p></td>
+                <td><span class="badge info"><span class="dot"></span>Consulting</span></td>
+                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td>
+              </tr>
+              <tr data-q="anita deshmukh 9822119044 pat-1041" data-tag="today">
+                <td><div class="person"><span class="monogram sm soft">AD</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anita Deshmukh</a><p class="body-sm muted tnum">PAT-1041</p></div></div></td>
+                <td>38 · Female</td><td class="tnum">+91 98221 19044</td>
+                <td><p class="tnum">18 Dec 2026</p><p class="body-sm muted">Dr. Rajesh Kulkarni</p></td>
+                <td><span class="badge warning"><span class="dot"></span>Waiting · #1</span></td>
+                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td>
+              </tr>
+              <tr data-q="vikram joshi 9765432108 pat-1039" data-tag="fu">
+                <td><div class="person"><span class="monogram sm soft">VJ</span><div><a href="../shared_patient_profile/index.html" class="person-name">Vikram Joshi</a><p class="body-sm muted tnum">PAT-1039</p></div></div></td>
+                <td>61 · Male</td><td class="tnum">+91 97654 32108</td>
+                <td><p class="tnum">11 Dec 2026</p><p class="body-sm muted">Dr. Meera Deshmukh</p></td>
+                <td><span class="badge error"><span class="dot"></span>Follow-up overdue</span></td>
+                <td class="text-right"><div class="flex justify-end gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a><button type="button" class="btn btn-tonal xs" data-open="dlg-queue" onclick="pick(this)">Add to queue</button></div></td>
+              </tr>
+              <tr data-q="meera kulkarni 9890112233 pat-1035">
+                <td><div class="person"><span class="monogram sm soft">MK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Meera Kulkarni</a><p class="body-sm muted tnum">PAT-1035</p></div></div></td>
+                <td>29 · Female</td><td class="tnum">+91 98901 12233</td>
+                <td><p class="tnum">05 Dec 2026</p><p class="body-sm muted">Dr. Rajesh Kulkarni</p></td>
+                <td class="body-sm muted">—</td>
+                <td class="text-right"><div class="flex justify-end gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a><button type="button" class="btn btn-tonal xs" data-open="dlg-queue" onclick="pick(this)">Add to queue</button></div></td>
+              </tr>
+              <tr data-q="suresh bhosale 9823044199 pat-1028">
+                <td><div class="person"><span class="monogram sm soft">SB</span><div><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a><p class="body-sm muted tnum">PAT-1028</p></div></div></td>
+                <td>47 · Male</td><td class="tnum">+91 98230 44199</td>
+                <td><p class="tnum">28 Nov 2026</p><p class="body-sm muted">Dr. Rajesh Kulkarni</p></td>
+                <td class="body-sm muted">—</td>
+                <td class="text-right"><div class="flex justify-end gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a><button type="button" class="btn btn-tonal xs" data-open="dlg-queue" onclick="pick(this)">Add to queue</button></div></td>
+              </tr>
+              <tr data-q="kavita shinde 9850077812 pat-1019">
+                <td><div class="person"><span class="monogram sm soft">KS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Kavita Shinde</a><p class="body-sm muted tnum">PAT-1019</p></div></div></td>
+                <td>33 · Female</td><td class="tnum">+91 98500 77812</td>
+                <td><p class="tnum">19 Nov 2026</p><p class="body-sm muted">Dr. Meera Deshmukh</p></td>
+                <td class="body-sm muted">—</td>
+                <td class="text-right"><div class="flex justify-end gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a><button type="button" class="btn btn-tonal xs" data-open="dlg-queue" onclick="pick(this)">Add to queue</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty" hidden>
+          <span class="empty-icon"><span class="ms">person_search</span></span>
+          <p class="title-md mt-3">No patients match "<span id="empty-q"></span>"</p>
+          <p class="body-sm muted mt-1">Try part of the name or the last digits of the mobile, or register them.</p>
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm mt-4"><span class="ms">person_add</span>Register new patient</a>
+        </div>
+        <div class="pager" id="pager">
+          <span class="body-sm muted tnum">Page 1 of 25</span>
+          <div class="flex gap-2"><button type="button" class="btn btn-secondary sm" disabled><span class="ms">chevron_left</span>Previous</button><button type="button" class="btn btn-secondary sm">Next<span class="ms">chevron_right</span></button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-queue" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-q-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile"><span class="ms">format_list_numbered</span></span>
+      <div class="flex-1">
+        <h2 id="dlg-q-t" class="headline-md">Add <span data-picked>patient</span> to a queue</h2>
+        <p class="body-md muted mt-1">Creates today's visit and puts them at the end of the doctor's queue.</p>
+        <div class="flex flex-col gap-4 mt-5">
+          <label class="field"><span class="field-label">Doctor<span class="req">*</span></span>
+            <select class="select"><option>Dr. Rajesh Kulkarni · Available · 4 waiting</option><option>Dr. Meera Deshmukh · Delayed · 2 waiting</option><option disabled>Dr. Anil Joshi · Absent</option></select></label>
+          <label class="field"><span class="field-label">Reason for visit <span class="opt">(optional)</span></span><input class="input" placeholder="For example, follow-up review"></label>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast(document.querySelector('[data-picked]').textContent + ' added to Dr. R. Kulkarni\'s queue at #5')">Add to queue</button>
+    </div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" onclick="q.value='';filter()">List</button>
+  <button type="button" onclick="q.value='ramesh';filter()">Search</button>
+  <button type="button" onclick="q.value='zzz';filter()">No results</button>
+</div>
+<script>
+  let chip = "all";
+  function filter() {
+    const v = q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll("tbody tr").forEach(r => {
+      const ok = (!v || r.dataset.q.includes(v.replace(/\s/g, "")) || r.dataset.q.includes(v)) && (chip === "all" || r.dataset.tag === chip);
+      r.hidden = !ok; if (ok) n++;
+    });
+    tbl.hidden = n === 0; empty.hidden = n !== 0; pager.hidden = n === 0 || !!v || chip !== "all";
+    document.getElementById("empty-q").textContent = v;
+    count.textContent = v || chip !== "all" ? `${n} match${n === 1 ? "" : "es"}` : "Showing 6 of 148";
+  }
+  document.addEventListener("click", e => {
+    const c = e.target.closest("[data-chip]"); if (!c) return;
+    chip = c.dataset.chip; document.querySelectorAll("[data-chip]").forEach(x => x.setAttribute("aria-pressed", String(x === c))); filter();
+  });
+  function pick(b) { document.querySelector("[data-picked]").textContent = b.closest("tr").querySelector(".person-name").textContent; }
+  document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+</script>
+</body></html>

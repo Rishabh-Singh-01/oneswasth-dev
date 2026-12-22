@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramesh Patil — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .kv { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 32px; }
+  .kv dt { font-size: 13px; color: var(--on-surface-variant); }
+  .kv dd { margin-top: 2px; font-weight: 500; }
+  .kv .span-2 { grid-column: span 2; }
+  @media (max-width: 767px) { .kv { grid-template-columns: 1fr; } .kv .span-2 { grid-column: auto; } }
+  .doc-tile { width: 40px; height: 48px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--outline-variant); background: var(--surface-container-low); color: var(--on-surface-variant); position: relative; }
+  .doc-tile::after { content: ""; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; background: linear-gradient(225deg, var(--surface) 50%, var(--outline-variant) 50%); border-radius: 0 6px 0 0; }
+  .doc-row, .fu-row { display: grid; gap: 16px; align-items: center; padding: 16px 24px; }
+  .doc-row { grid-template-columns: auto minmax(0,1fr) auto; }
+  .fu-row { grid-template-columns: 120px minmax(0,1fr) auto; }
+  .doc-row + .doc-row, .fu-row + .fu-row { border-top: 1px solid var(--outline-variant); }
+  .today-visit { border-color: #DCE0FF; }
+  .today-visit .panel-head { background: var(--primary-container); border-bottom-color: #DCE0FF; border-radius: 12px 12px 0 0; }
+  .rx-paper { background: #FFFDF6; border: 1px solid #EFE6CC; border-radius: 8px; padding: 28px; font-family: "Segoe Script", "Bradley Hand", cursive; color: #1E3A8A; }
+</style>
+</head>
+<body data-role="reception" data-active="patients" data-state="normal">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <a href="../receptionist_patient_list/index.html" class="icon-btn sm bordered" aria-label="Back to patients"><span class="ms">arrow_back</span></a>
+          <span class="monogram">RP</span>
+          <h1 class="cmd-name">Ramesh Patil</h1>
+          <span class="badge info"><span class="dot"></span>In consultation</span>
+          <span class="body-sm muted tnum">PAT-1042 · 54 yrs · Male · +91 98230 44120</span>
+        </div>
+        <div class="cmdbar-actions">
+          <!-- receptionist -->
+          <button type="button" class="btn btn-secondary sm" data-when="role:reception"><span class="ms">edit</span>Edit registration</button>
+          <!-- doctor -->
+          <button type="button" class="btn btn-ghost sm" data-when="role:doctor" data-open="dlg-correct"><span class="ms">flag</span>Suggest correction</button>
+          <button type="button" class="btn btn-secondary sm" data-open="dlg-upload"><span class="ms">upload_file</span>Upload document</button>
+          <span class="vdivider"></span>
+          <a href="../shared_visit_detail/index.html" class="btn btn-primary sm"><span class="ms">clinical_notes</span>Open today's visit</a>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Patient profile sections">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="visits">Visit history <span class="count">4</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="documents">Documents <span class="count">3</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="followups">Follow-ups <span class="count warn" title="1 due today">1 due</span></button>
+      </nav>
+    </header>
+
+    <main class="work">
+
+      <div class="alert info" role="status" data-when="state:corrected">
+        <span class="ms">info</span>
+        <p class="grow">Your correction note was sent to reception (Priya Nair) to check.</p>
+        <button type="button" class="btn btn-ghost sm" data-set="state:normal">Dismiss</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div data-panel="overview" class="flex flex-col gap-4">
+        <section class="panel stats" aria-label="Patient summary">
+          <div class="stat"><p class="stat-label">Visits</p><p class="stat-value">4 <span class="stat-sub muted">since Aug 2025</span></p></div>
+          <div class="stat"><p class="stat-label">Last completed visit</p><p class="stat-value">12 Nov 2026</p></div>
+          <div class="stat"><p class="stat-label">Documents</p><p class="stat-value">3 <span class="stat-sub muted">1 not linked</span></p></div>
+          <div class="stat"><p class="stat-label">Next follow-up</p><p class="stat-value">Today <span class="badge warning"><span class="dot"></span>Due</span></p></div>
+          <div class="stat"><p class="stat-label">Registered</p><p class="stat-value">14 Aug 2025</p><p class="body-sm muted">by Priya Nair</p></div>
+        </section>
+
+        <div class="grid gap-4 xl:grid-cols-2">
+          <section class="panel today-visit" aria-labelledby="tv-h">
+            <div class="panel-head">
+              <span class="ms" style="color:var(--primary)">stethoscope</span>
+              <h2 id="tv-h" class="title-sm grow" style="color:var(--on-primary-container)">Today's visit</h2>
+              <span class="id-chip">VIS-2041</span>
+              <span class="badge info"><span class="dot"></span>Consulting</span>
+            </div>
+            <div class="p-6 flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <span class="monogram sm">RK</span>
+                <div><p class="title-sm">Dr. Rajesh Kulkarni</p><p class="body-sm muted">Walk-in · checked in 10:08 am</p></div>
+              </div>
+              <div><p class="body-sm muted">Reason for visit</p><p class="font-medium mt-0.5">Fever and cough for 3 days</p></div>
+              <div><a href="../shared_visit_detail/index.html" class="btn btn-secondary sm">Open visit detail<span class="ms">arrow_forward</span></a></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="nf-h">
+            <div class="panel-head">
+              <span class="ms" style="color:var(--warning)">event_repeat</span>
+              <h2 id="nf-h" class="title-sm grow">Next follow-up</h2>
+              <span class="badge warning"><span class="dot"></span>Due today</span>
+            </div>
+            <div class="p-6 flex flex-col gap-4">
+              <div><p class="title-md">BP and fasting sugar review</p><p class="body-sm muted mt-0.5">Due 18 Dec 2026 · Dr. Rajesh Kulkarni · from VIS-1988</p></div>
+              <p class="body-sm muted flex items-center gap-1.5"><span class="ms ico-16">schedule_send</span>WhatsApp reminder scheduled for 9:00 am · delivery not confirmed</p>
+              <div><button type="button" class="btn btn-ghost sm" style="margin-left:-12px" onclick="selectTab('followups')">View all follow-ups<span class="ms">arrow_forward</span></button></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel panel-pad" aria-labelledby="reg-h">
+          <div class="srow">
+            <div>
+              <h2 id="reg-h" class="headline-md">Registration details</h2>
+              <p class="body-sm muted mt-1">The patient's record at Arogya Clinic. Every change is kept in history.</p>
+              <p class="body-sm muted mt-4 flex items-center gap-1.5" data-when="role:doctor"><span class="ms ico-16">visibility</span>View only for doctors</p>
+            </div>
+            <dl class="kv">
+              <div><dt>Full name</dt><dd>Ramesh Vishwanath Patil</dd></div>
+              <div><dt>Patient ID</dt><dd class="tnum">PAT-1042</dd></div>
+              <div><dt>Age / date of birth</dt><dd class="tnum">54 years (12 Mar 1972)</dd></div>
+              <div><dt>Gender</dt><dd>Male</dd></div>
+              <div><dt>Mobile number</dt><dd class="tnum">+91 98230 44120</dd></div>
+              <div><dt>Registered</dt><dd>14 Aug 2025 by Priya Nair (reception)</dd></div>
+              <div class="span-2"><dt>Additional contact</dt><dd>Flat 4B, Shanti Niketan, Kothrud, Pune · spouse Sunita Patil (+91 98230 44121)</dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <!-- VISITS -->
+      <section data-panel="visits" hidden class="panel overflow-hidden" aria-labelledby="vh-h">
+        <div class="panel-head">
+          <div class="grow"><h2 id="vh-h" class="headline-md">Visit history</h2><p class="body-sm muted">Every visit at Arogya Clinic across doctors, newest first.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Visit</th><th>Doctor</th><th>Type and status</th><th>Summary</th><th>Records</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><p class="title-sm tnum">VIS-2041</p><p class="body-sm muted tnum">18 Dec 2026 · 10:08 am</p></td>
+                <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge info"><span class="dot"></span>Consulting</span></div></td>
+                <td class="body-sm" style="max-width:280px">Fever and dry cough for 3 days. Temp 100.4°F.</td>
+                <td class="body-sm muted">1 Rx · follow-up</td>
+                <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
+              </tr>
+              <tr>
+                <td><p class="title-sm tnum">VIS-1988</p><p class="body-sm muted tnum">12 Nov 2026 · 11:20 am</p></td>
+                <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Appointment</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
+                <td class="body-sm" style="max-width:280px">Routine hypertension check. BP 134/86 mmHg.</td>
+                <td class="body-sm muted">1 Rx · 1 report</td>
+                <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
+              </tr>
+              <tr>
+                <td><p class="title-sm tnum">VIS-1820</p><p class="body-sm muted tnum">03 Sep 2026 · 5:45 pm</p></td>
+                <td><p class="font-medium">Dr. Meera Deshmukh</p><p class="body-sm muted">General Physician</p></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
+                <td class="body-sm muted" style="max-width:280px">Mild ankle sprain. No notes recorded.</td>
+                <td class="body-sm muted">1 Rx</td>
+                <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
+              </tr>
+              <tr>
+                <td><p class="title-sm tnum">VIS-1604</p><p class="body-sm muted tnum">14 Aug 2025 · 9:40 am</p></td>
+                <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
+                <td class="body-sm" style="max-width:280px">First visit. Headache, BP 142/90 mmHg.</td>
+                <td class="body-sm muted">1 Rx</td>
+                <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section data-panel="documents" hidden class="panel" aria-labelledby="docs-h">
+        <div class="panel-head">
+          <div class="grow"><h2 id="docs-h" class="headline-md">Documents</h2><p class="body-sm muted">Prescriptions and reports, newest first. The original file is always kept.</p></div>
+          <button type="button" class="btn btn-secondary sm" data-open="dlg-upload"><span class="ms">upload_file</span>Upload document</button>
+        </div>
+        <div>
+          <div class="doc-row">
+            <span class="doc-tile"><span class="ms">prescriptions</span></span>
+            <div class="min-w-0">
+              <p class="flex items-center gap-2 flex-wrap"><span class="title-sm">Handwritten Rx</span><span class="badge info">Prescription</span><span class="id-chip">VIS-2041</span></p>
+              <p class="body-sm muted mt-1 tnum">Document date 18 Dec 2026 · uploaded 18 Dec 2026 by Dr. Rajesh Kulkarni</p>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
+              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+            </div>
+          </div>
+          <div class="doc-row">
+            <span class="doc-tile"><span class="ms">lab_profile</span></span>
+            <div class="min-w-0">
+              <p class="flex items-center gap-2 flex-wrap"><span class="title-sm">Fasting blood sugar and lipid panel</span><span class="badge success">Medical report</span><span class="id-chip">VIS-1988</span></p>
+              <p class="body-sm muted mt-1 tnum">Document date 10 Nov 2026 · uploaded 12 Nov 2026 by Priya Nair</p>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
+              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+            </div>
+          </div>
+          <div class="doc-row">
+            <span class="doc-tile"><span class="ms">description</span></span>
+            <div class="min-w-0">
+              <p class="flex items-center gap-2 flex-wrap"><span class="title-sm">ECG summary from previous clinic</span><span class="badge">Other</span><span class="badge outline">Not linked to a visit</span></p>
+              <p class="body-sm muted mt-1 tnum">Document date 04 Jun 2025 · uploaded 14 Aug 2025 by Priya Nair</p>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
+              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOLLOW-UPS -->
+      <section data-panel="followups" hidden class="panel" aria-labelledby="fu-h">
+        <div class="panel-head">
+          <div class="grow"><h2 id="fu-h" class="headline-md">Follow-ups</h2><p class="body-sm muted">Reminders only: a follow-up doesn't reserve an appointment slot.</p></div>
+          <button type="button" class="btn btn-secondary sm" data-open="dlg-followup"><span class="ms">add</span>Create follow-up</button>
+        </div>
+        <div>
+          <div class="fu-row">
+            <div><span class="badge warning"><span class="dot"></span>Due today</span><p class="body-sm muted tnum mt-1.5">18 Dec 2026</p></div>
+            <div class="min-w-0">
+              <p class="title-sm">BP and fasting sugar review</p>
+              <p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-1988 · reminder scheduled (not yet confirmed delivered)</p>
+            </div>
+            <div class="flex gap-1"><button type="button" class="btn btn-ghost sm">Edit</button><button type="button" class="btn btn-ghost sm" style="color:var(--error)">Cancel</button></div>
+          </div>
+          <div class="fu-row">
+            <div><span class="badge info"><span class="dot"></span>Upcoming</span><p class="body-sm muted tnum mt-1.5">25 Dec 2026</p></div>
+            <div class="min-w-0">
+              <p class="title-sm">Review fever recovery after 7 days</p>
+              <p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-2041 · no reminder yet</p>
+            </div>
+            <div class="flex gap-1"><button type="button" class="btn btn-ghost sm">Edit</button><button type="button" class="btn btn-ghost sm" style="color:var(--error)">Cancel</button></div>
+          </div>
+        </div>
+        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up is marked completed when the visit it leads to completes.</div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Upload -->
+<div class="overlay" id="dlg-upload" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-upload-t">
+  <div class="dialog wide">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">upload_file</span></span>
+      <div class="flex-1"><h2 id="dlg-upload-t" class="headline-md">Upload document</h2><p class="body-md muted mt-1">For Ramesh Patil (PAT-1042).</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="mt-5 rounded-lg border border-dashed p-6 text-center" style="border-color:#C7CCFF;background:#F8F9FF">
+      <span class="ms" style="font-size:28px;color:var(--primary)">cloud_upload</span>
+      <p class="label-lg mt-2">Drop a photo or PDF here, or <span class="link">choose a file</span></p>
+      <p class="body-sm muted mt-0.5">JPG, PNG or PDF · up to 10 MB</p>
+    </div>
+    <div class="fields mt-5">
+      <label class="field"><span class="field-label">Type<span class="req">*</span></span><select class="select"><option>Prescription</option><option>Medical report</option><option>Other</option></select></label>
+      <label class="field"><span class="field-label">Document date <span class="opt">(optional)</span></span><input class="input tnum" type="date" value="2026-12-18"></label>
+      <label class="field span-2"><span class="field-label">Visit <span class="opt">(optional)</span></span>
+        <select class="select"><option>Not linked to a visit</option><option>VIS-2041 · 18 Dec 2026 · Dr. Rajesh Kulkarni</option><option>VIS-1988 · 12 Nov 2026 · Dr. Rajesh Kulkarni</option></select>
+        <span class="field-help">Pick the visit yourself; documents are never linked to today's visit automatically.</span></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Document uploaded', {undo:false})">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Follow-up -->
+<div class="overlay" id="dlg-followup" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-fu-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_repeat</span></span>
+      <div class="flex-1"><h2 id="dlg-fu-t" class="headline-md">Create follow-up</h2><p class="body-md muted mt-1">A reminder for the clinic. It doesn't book a slot.</p></div>
+    </div>
+    <div class="flex flex-col gap-4 mt-5">
+      <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+      <label class="field"><span class="field-label">Instructions</span><textarea class="textarea" rows="3" placeholder="For example, repeat fasting blood sugar and bring the report"></textarea></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Follow-up saved', {undo:false})">Save follow-up</button>
+    </div>
+  </div>
+</div>
+
+<!-- Suggest correction (doctor) -->
+<div class="overlay" id="dlg-correct" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-c-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">flag</span></span>
+      <div class="flex-1"><h2 id="dlg-c-t" class="headline-md">Suggest a correction</h2><p class="body-md muted mt-1">Reception checks it with the patient and updates the record.</p></div>
+    </div>
+    <label class="field mt-5"><span class="field-label">What's wrong?</span><textarea class="textarea" rows="3" placeholder="For example, date of birth should be 12 Mar 1971"></textarea></label>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close data-set="state:corrected">Send to reception</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview -->
+<div class="overlay" id="dlg-preview" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-p-t">
+  <div class="dialog wide" style="max-width:720px">
+    <div class="flex items-start gap-4">
+      <div class="flex-1"><h2 id="dlg-p-t" class="headline-md">Handwritten Rx</h2><p class="body-sm muted mt-0.5">Prescription · VIS-2041 · original file</p></div>
+      <button type="button" class="btn btn-ghost sm"><span class="ms">download</span>Download</button>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="rx-paper mt-5">
+      <div class="flex justify-between" style="font-family:var(--font);color:var(--on-surface-variant);font-size:12px"><span>Arogya Clinic · Dr. Rajesh Kulkarni</span><span>18 Dec 2026</span></div>
+      <p class="mt-6" style="font-size:20px;line-height:34px">Rx<br>Tab Paracetamol 500 mg SOS<br>Tab Cetirizine 10 mg HS × 5 days<br>Steam inhalation BD · warm fluids</p>
+      <p class="mt-6 body-sm" style="font-family:var(--font);color:var(--outline)">[Scanned image placeholder]</p>
+    </div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview (wireframe only)">
+  <span class="lbl">View as</span>
+  <button type="button" data-set="role:reception">Receptionist</button>
+  <button type="button" data-set="role:doctor">Doctor</button>
+</div>
+</body></html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register patient — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); height: 40px; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); }
+  .seg input:checked + span { background: #fff; color: var(--on-surface); box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 0 0 1px var(--outline-variant); }
+  .seg input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .prefix { display: flex; }
+  .prefix > span { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--outline-variant); border-right: 0; border-radius: 8px 0 0 8px; background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 14px; }
+  .prefix > .input { border-radius: 0 8px 8px 0; }
+  .match { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 14px 24px; }
+  .match + .match { border-top: 1px solid var(--outline-variant); }
+  mark { background: #FFF1C2; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .dup-panel { border-color: #FBE3B8; }
+  .dup-panel .panel-head { background: var(--warning-container); border-radius: 12px 12px 0 0; border-bottom-color: #FBE3B8; }
+</style>
+</head>
+<body data-role="reception" data-active="patients" data-state="form">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <a href="../receptionist_patient_list/index.html" class="icon-btn sm bordered" aria-label="Back to patients"><span class="ms">arrow_back</span></a>
+          <h1 class="cmd-name">Register patient</h1>
+          <span class="body-sm muted">Only the name is required · we check for existing patients as you type</span>
+        </div>
+        <div class="cmdbar-actions" data-when="state:form,error">
+          <span class="save-state" id="dirty-state"><span class="dot amber"></span>Not saved yet</span>
+          <a href="../receptionist_patient_list/index.html" class="btn btn-ghost sm">Cancel</a>
+          <button type="submit" form="reg" class="btn btn-primary sm" id="submit-btn"><span class="ms">how_to_reg</span><span id="submit-label">Register and add to queue</span></button>
+        </div>
+        <div class="cmdbar-actions" data-when="state:saving">
+          <span class="save-state">Saving…</span>
+          <button type="button" class="btn btn-primary sm" disabled style="opacity:.85"><span class="ms" style="animation:spin 1s linear infinite">progress_activity</span>Registering…</button>
+        </div>
+        <div class="cmdbar-actions" data-when="state:saved">
+          <span class="save-state" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>Registered</span>
+          <button type="button" class="btn btn-secondary sm" onclick="location.reload()"><span class="ms">person_add</span>Register another</button>
+          <a href="../shared_patient_profile/index.html" class="btn btn-primary sm">Open profile<span class="ms">arrow_forward</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+
+      <div class="alert error" role="alert" data-when="state:error">
+        <span class="ms">error</span>
+        <p class="grow"><strong class="font-semibold">Couldn't register yet.</strong> Add the patient's full name, then try again.</p>
+      </div>
+
+      <div class="alert success" role="status" data-when="state:saved">
+        <span class="ms">check_circle</span>
+        <div class="grow">
+          <p class="alert-title">Ramesh Gaikwad is registered as PAT-1058</p>
+          <p class="body-sm mt-0.5">Added to Dr. Rajesh Kulkarni's queue at #5 (visit V-1048).</p>
+        </div>
+        <a href="../receptionist_queue/index.html" class="btn btn-secondary sm">View queue</a>
+      </div>
+
+      <form id="reg" class="flex flex-col gap-4" novalidate onsubmit="submitForm(event)">
+
+        <!-- Patient details -->
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div>
+              <h2 class="headline-md">Patient details</h2>
+              <p class="body-sm muted mt-1">Mobile and age help the front desk find this patient again.</p>
+            </div>
+            <div class="fields">
+              <label class="field span-2">
+                <span class="field-label">Full name<span class="req">*</span></span>
+                <input class="input" id="in-name" type="text" value="Ramesh" autocomplete="off" placeholder="As the patient says it" oninput="checkDup()">
+                <span class="field-error" id="err-name" hidden><span class="ms ico-16">error</span>Enter the patient's full name.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Mobile number <span class="opt">(preferred)</span></span>
+                <span class="prefix"><span class="tnum">+91</span><input class="input tnum" id="in-mobile" type="tel" value="98230" placeholder="98XXX XXXXX" oninput="checkDup()"></span>
+              </label>
+              <div class="field">
+                <span class="field-label">Gender <span class="opt">(optional)</span></span>
+                <div class="seg" role="radiogroup" aria-label="Gender">
+                  <label><input type="radio" name="g" checked><span>Male</span></label>
+                  <label><input type="radio" name="g"><span>Female</span></label>
+                  <label><input type="radio" name="g"><span>Other</span></label>
+                </div>
+              </div>
+              <label class="field">
+                <span class="field-label">Age <span class="opt">(years)</span></span>
+                <input class="input tnum" type="number" min="0" max="120" placeholder="For example, 54">
+              </label>
+              <label class="field">
+                <span class="field-label">Date of birth <span class="opt">(or age)</span></span>
+                <input class="input tnum" type="date">
+                <span class="field-help">If both are given, date of birth wins.</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live duplicate check -->
+        <section class="panel dup-panel" id="dup" aria-live="polite" aria-labelledby="dup-h">
+          <div class="panel-head">
+            <span class="ms" style="color:var(--warning)">person_search</span>
+            <div class="grow">
+              <h2 id="dup-h" class="title-sm" style="color:var(--on-warning-container)"><span id="dup-count">2</span> possible existing patients</h2>
+              <p class="body-sm" style="color:var(--on-warning-container)">Mobile numbers aren't unique, so check the name and age too. Nothing is merged automatically.</p>
+            </div>
+          </div>
+          <div>
+            <div class="match">
+              <span class="monogram soft">RP</span>
+              <div class="min-w-0">
+                <p class="flex items-center gap-2 flex-wrap"><span class="person-name"><mark>Ramesh</mark> Patil</span><span class="id-chip">PAT-1042</span></p>
+                <p class="body-sm muted tnum mt-0.5">54 yrs · Male · +91 <mark>98230</mark> 44120 · last visit 18 Dec 2026</p>
+              </div>
+              <div class="flex gap-2">
+                <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm">Open profile</a>
+                <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm">Use this patient</a>
+              </div>
+            </div>
+            <div class="match">
+              <span class="monogram soft">SB</span>
+              <div class="min-w-0">
+                <p class="flex items-center gap-2 flex-wrap"><span class="person-name">Suresh Bhosale</span><span class="id-chip">PAT-1028</span></p>
+                <p class="body-sm muted tnum mt-0.5">47 yrs · Male · +91 <mark>98230</mark> 44199 · last visit 28 Nov 2026</p>
+              </div>
+              <div class="flex gap-2">
+                <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm">Open profile</a>
+                <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm">Use this patient</a>
+              </div>
+            </div>
+          </div>
+          <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>Not the same person? Carry on below; a new patient will be created.</div>
+        </section>
+        <p class="body-sm muted flex items-center gap-2 px-1" id="no-dup" hidden><span class="ms ico-16" style="color:var(--success)">check_circle</span>No existing patients match this name or mobile.</p>
+
+        <!-- Contact -->
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div>
+              <h2 class="headline-md">Other contact details</h2>
+              <p class="body-sm muted mt-1">Locality, an alternate phone or a family contact.</p>
+            </div>
+            <div class="fields">
+              <label class="field span-2">
+                <span class="field-label">Additional contact <span class="opt">(optional)</span></span>
+                <textarea class="textarea" rows="2" placeholder="For example, Kothrud, Pune · spouse Sunita +91 98230 44121"></textarea>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Queue -->
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div>
+              <h2 class="headline-md">Today's visit</h2>
+              <p class="body-sm muted mt-1">Adds them to the end of a doctor's queue. You can also do this later from their profile.</p>
+            </div>
+            <div class="fields">
+              <label class="check span-2 items-center">
+                <span class="switch"><input type="checkbox" id="toggle-q" checked onchange="toggleQ()"><span></span></span>
+                <span><span class="label-lg">Add to today's walk-in queue</span></span>
+              </label>
+              <label class="field" data-q>
+                <span class="field-label">Doctor<span class="req">*</span></span>
+                <select class="select">
+                  <option>Dr. Rajesh Kulkarni · Available · 4 waiting</option>
+                  <option>Dr. Meera Deshmukh · Delayed · 2 waiting</option>
+                  <option disabled>Dr. Anil Joshi · Absent</option>
+                </select>
+              </label>
+              <label class="field" data-q>
+                <span class="field-label">Reason for visit <span class="opt">(optional)</span></span>
+                <input class="input" type="text" placeholder="For example, fever, routine check">
+              </label>
+            </div>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+</div>
+
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" data-set="state:form">Form</button>
+  <button type="button" data-set="state:error" onclick="showErr(true)">Validation error</button>
+  <button type="button" data-set="state:saving">Saving</button>
+  <button type="button" data-set="state:saved">Saved</button>
+</div>
+
+<script>
+  function checkDup() {
+    const n = document.getElementById("in-name").value.trim().toLowerCase();
+    const m = document.getElementById("in-mobile").value.replace(/\D/g, "");
+    const hit = (n.length >= 3 && "ramesh patil".includes(n)) || (m.length >= 4 && "9823044120".startsWith(m));
+    document.getElementById("dup").hidden = !hit;
+    document.getElementById("no-dup").hidden = hit || (n.length < 3 && m.length < 4);
+    if (n) showErr(false);
+  }
+  function toggleQ() {
+    const on = document.getElementById("toggle-q").checked;
+    document.querySelectorAll("[data-q]").forEach(e => e.hidden = !on);
+    document.getElementById("submit-label").textContent = on ? "Register and add to queue" : "Register patient";
+  }
+  function showErr(on) {
+    const i = document.getElementById("in-name");
+    if (on) { i.value = ""; i.focus(); }
+    i.classList.toggle("invalid", on);
+    document.getElementById("err-name").hidden = !on;
+    if (!on && document.body.dataset.state === "error") setState("state", "form");
+  }
+  function submitForm(e) {
+    e.preventDefault();
+    if (!document.getElementById("in-name").value.trim()) { setState("state", "error"); showErr(true); return; }
+    setState("state", "saving");
+    setTimeout(() => { setState("state", "saved"); window.scrollTo({ top: 0, behavior: "smooth" }); }, 1200);
+  }
+</script>
+</body></html>

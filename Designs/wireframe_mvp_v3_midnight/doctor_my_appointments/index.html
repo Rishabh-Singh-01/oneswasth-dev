@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My appointments — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+</head>
+<body data-role="doctor" data-active="appointments">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">My appointments</h1>
+          <span class="badge success"><span class="dot"></span>Available</span>
+          <span class="body-sm muted">Reception books appointments and confirms arrivals</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="badge outline"><span class="ms">visibility</span>View only</span>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="When">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-b="today">Today <span class="count">3</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-b="upcoming">Upcoming <span class="count">2</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-b="past">Past</button>
+      </nav>
+    </header>
+
+    <main class="work">
+      <div class="alert warning" role="status" data-bucket="upcoming" hidden>
+        <span class="ms">flag</span>
+        <p class="grow"><strong class="font-semibold">1 appointment is flagged</strong> after your schedule change on 17 Dec. Reception will reschedule or keep it; nothing was cancelled.</p>
+      </div>
+      <section class="panel overflow-hidden">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:170px">Date and time</th><th>Patient</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+            <tbody id="rows">
+              <tr data-b="today"><td class="label-lg tnum">Today · 10:15 am</td><td><div class="person"><span class="monogram sm soft">AP</span><a href="../shared_patient_profile/index.html" class="person-name">Anjali Patwardhan</a></div></td><td class="body-sm">BP check</td><td><span class="badge success"><span class="dot"></span>Arrived</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="today"><td class="label-lg tnum">Today · 10:45 am</td><td><div class="person"><span class="monogram sm soft">DK</span><a href="../shared_patient_profile/index.html" class="person-name">Deepak Kulkarni</a></div></td><td class="body-sm">Diabetes review</td><td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="today"><td class="label-lg tnum">Today · 12:00 pm</td><td><div class="person"><span class="monogram sm soft">PG</span><a href="../shared_patient_profile/index.html" class="person-name">Prakash Gokhale</a></div></td><td class="body-sm">Thyroid lab report review</td><td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="upcoming" hidden><td class="label-lg tnum">Sat 19 Dec · 10:00 am</td><td><div class="person"><span class="monogram sm soft">MK</span><a href="../shared_patient_profile/index.html" class="person-name">Meera Kulkarni</a></div></td><td class="body-sm">Annual health check</td><td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="upcoming" hidden><td class="label-lg tnum">Mon 21 Dec · 7:30 pm</td><td><div class="person"><span class="monogram sm soft">AS</span><a href="../shared_patient_profile/index.html" class="person-name">Amit Sathe</a></div></td><td class="body-sm">Knee pain</td><td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Outside schedule</span></div></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="past" hidden><td class="label-lg tnum">Thu 17 Dec · 5:30 pm</td><td><div class="person"><span class="monogram sm soft">SB</span><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a></div></td><td class="body-sm">Back pain follow-up</td><td><span class="badge success"><span class="dot"></span>Completed</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-b="past" hidden><td class="label-lg tnum">Thu 17 Dec · 11:00 am</td><td><div class="person"><span class="monogram sm soft">NG</span><a href="../shared_patient_profile/index.html" class="person-name">Nitin Ghate</a></div></td><td class="body-sm">Cough</td><td><span class="badge error"><span class="dot"></span>No-show</span></td><td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".tab[data-b]"); if (!t) return;
+    document.querySelectorAll(".tab[data-b]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll("#rows tr").forEach(r => r.hidden = r.dataset.b !== t.dataset.b);
+    document.querySelectorAll("[data-bucket]").forEach(a => a.hidden = a.dataset.bucket !== t.dataset.b);
+  });
+</script>
+</body></html>

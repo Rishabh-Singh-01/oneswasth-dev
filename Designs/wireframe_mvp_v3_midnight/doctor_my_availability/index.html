@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My availability — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<script src="../_theme/timeline.js"></script>
+</head>
+<body data-role="doctor" data-active="availability">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">My availability</h1>
+          <span class="badge success" id="badge"><span class="dot"></span>Available</span>
+          <span class="body-sm muted">Friday, 18 Dec 2026 · reception sees this when assigning patients</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="save-state" id="saved"><span class="ms ico-16" style="color:var(--success)">check_circle</span>Updated 9:02 am</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <section class="panel panel-pad" aria-labelledby="live-h">
+        <div class="srow">
+          <div>
+            <h2 id="live-h" class="headline-md">Right now</h2>
+            <p class="body-sm muted mt-1">Changes apply straight away. Temporarily unavailable and Absent stop reception adding new patients to your queue.</p>
+            <p class="body-sm muted mt-3 flex gap-1.5"><span class="ms ico-16">info</span>Nothing already in your queue is cancelled or moved.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Availability">
+            <label class="radio-card"><input type="radio" name="av" value="available" checked><span><span class="block title-sm">Available</span><span class="block body-sm muted mt-0.5">Taking walk-ins and appointments as usual.</span></span></label>
+            <label class="radio-card"><input type="radio" name="av" value="delayed"><span><span class="block title-sm">Delayed</span><span class="block body-sm muted mt-0.5">Running behind. Reception can still add patients.</span></span></label>
+            <label class="radio-card"><input type="radio" name="av" value="temp"><span><span class="block title-sm">Temporarily unavailable</span><span class="block body-sm muted mt-0.5">Short break. No new patients until you're back.</span></span></label>
+            <label class="radio-card"><input type="radio" name="av" value="absent"><span><span class="block title-sm">Absent</span><span class="block body-sm muted mt-0.5">Not consulting today. No new patients.</span></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel overflow-hidden" aria-labelledby="sch-h">
+        <div class="panel-head">
+          <div class="grow"><h2 id="sch-h" class="headline-md">Weekly schedule</h2><p class="body-sm muted">Set by your clinic owner. Changes flag affected appointments for reception; nothing is cancelled.</p></div>
+          <span class="badge outline"><span class="ms">visibility</span>View only</span>
+        </div>
+        <div id="tl" class="pt-4"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["error", "Absent"] };
+  document.querySelectorAll('input[name=av]').forEach(i => i.addEventListener("change", () => {
+    badge.className = "badge " + AV[i.value][0]; badge.innerHTML = `<span class="dot"></span>${AV[i.value][1]}`;
+    saved.innerHTML = '<span class="ms ico-16" style="color:var(--success)">check_circle</span>Updated just now';
+    toast(`You're now ${AV[i.value][1].toLowerCase()} · reception can see it`, { undo: false });
+  }));
+  const wk = [[9, 20]];
+  OSTimeline.mount(document.getElementById("tl"), {
+    clinic: { 1: wk, 2: wk, 3: wk, 4: wk, 5: wk, 6: [[9, 14]], 7: [] },
+    doctor: { 1: [[9.5, 13.5], [17, 20]], 2: [[9.5, 13.5], [17, 20]], 3: [[9.5, 13.5], [17, 20]], 4: [[9.5, 13.5], [17, 20]], 5: [[9.5, 13.5], [17, 20]], 6: [[9.5, 13.5]], 7: [] },
+    editable: false,
+  });
+</script>
+</body></html>

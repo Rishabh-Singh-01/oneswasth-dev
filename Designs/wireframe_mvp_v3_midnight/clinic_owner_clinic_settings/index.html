@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic settings — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .check-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 16px 24px; }
+  .check-row + .check-row { border-top: 1px solid var(--outline-variant); }
+  .check-ic { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; }
+  .check-ic.done { background: var(--success-container); color: var(--success); }
+  .check-ic.todo { background: #fff; color: var(--outline); border: 1.5px dashed var(--surface-container-highest); }
+  .hours-row { display: grid; grid-template-columns: 120px 52px minmax(0,1fr); gap: 16px; align-items: center; padding: 12px 24px; }
+  .hours-row + .hours-row { border-top: 1px solid var(--outline-variant); }
+  .readonly-mode .input, .readonly-mode .select, .readonly-mode .textarea { background: var(--surface-container-low); border-style: dashed; pointer-events: none; }
+  .readonly-mode [data-owner-only] { display: none !important; }
+</style>
+</head>
+<body data-role="owner" data-active="summary" data-clinic="inactive" data-save="idle">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name" id="title">Setup summary</h1>
+          <span class="badge neutral" data-when="clinic:inactive"><span class="dot"></span>Clinic inactive · setting up</span>
+          <span class="badge success" data-when="clinic:active"><span class="dot"></span>Clinic active</span>
+          <span class="body-sm muted" id="sub">Arogya Clinic, Pune</span>
+        </div>
+        <div class="cmdbar-actions" data-owner-only>
+          <span data-section="profile contact hours" class="contents">
+            <span class="save-state" data-when="save:idle">Up to date</span>
+            <span class="save-state" data-when="save:dirty"><span class="dot amber"></span>Unsaved changes</span>
+            <span class="save-state" data-when="save:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>All changes saved</span>
+            <button type="button" class="btn btn-ghost sm" data-when="save:dirty" onclick="setState('save','idle')">Discard</button>
+            <button type="button" class="btn btn-secondary sm" data-when="save:idle,saved">Save</button>
+            <button type="button" class="btn btn-primary sm" data-when="save:dirty" onclick="save()">Save</button>
+            <button type="button" class="btn btn-primary sm" data-when="save:saving" disabled style="opacity:.85"><span class="ms spin">progress_activity</span>Saving…</button>
+          </span>
+          <span data-section="doctors receptionists" class="contents">
+            <button type="button" class="btn btn-primary sm" data-open="dlg-staff"><span class="ms">person_add</span><span id="add-label">Add doctor</span></button>
+          </span>
+          <span data-section="summary" class="contents">
+            <button type="button" class="btn btn-secondary sm" data-open="dlg-support"><span class="ms">support_agent</span>Contact support</button>
+          </span>
+        </div>
+        <div class="cmdbar-actions" data-reception-only hidden>
+          <span class="badge outline"><span class="ms">visibility</span>View only</span>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Clinic settings sections" data-reception-only hidden>
+        <button type="button" class="tab" role="tab" data-go="summary">Summary</button>
+        <button type="button" class="tab" role="tab" data-go="profile">Profile</button>
+        <button type="button" class="tab" role="tab" data-go="hours">Hours and holidays</button>
+        <button type="button" class="tab" role="tab" data-go="contact">Contact</button>
+        <button type="button" class="tab" role="tab" data-go="doctors">Staff</button>
+      </nav>
+    </header>
+
+    <main class="work" id="work">
+      <div class="alert info" data-reception-only hidden><span class="ms">info</span><p class="grow">Managed by the clinic owner. Ask them if anything needs updating.</p></div>
+
+      <!-- SUMMARY -->
+      <div data-section="summary" class="flex flex-col gap-4">
+        <div class="alert success" data-when="clinic:inactive" data-owner-only>
+          <span class="ms">rocket_launch</span>
+          <div class="grow"><p class="alert-title">Ready for activation</p><p class="body-sm mt-0.5">All required steps are done. Contact OneSwasth support to activate your clinic; you can still edit anything below.</p></div>
+          <button type="button" class="btn btn-primary sm" data-open="dlg-support">Contact support</button>
+        </div>
+        <section class="panel stats">
+          <div class="stat"><p class="stat-label">Doctors</p><p class="stat-value">2 <span class="stat-sub muted">both with schedules</span></p></div>
+          <div class="stat"><p class="stat-label">Receptionist</p><p class="stat-value">1 <span class="stat-sub muted">Priya Nair</span></p></div>
+          <div class="stat"><p class="stat-label">Open this week</p><p class="stat-value">60 h</p></div>
+          <div class="stat"><p class="stat-label">Next holiday</p><p class="stat-value">25 Dec <span class="stat-sub muted">Christmas</span></p></div>
+          <div class="stat">
+            <div class="flex justify-between"><p class="stat-label">Required steps</p><p class="label-lg tnum">5 / 5</p></div>
+            <div class="progress"><i style="width:100%"></i></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div class="grow"><h2 class="headline-md">Activation checklist</h2><p class="body-sm muted">Every required step must be done before OneSwasth can activate your clinic.</p></div></div>
+          <div class="check-row"><span class="check-ic done"><span class="ms ico-18">check</span></span><div><p class="title-sm">Clinic profile</p><p class="body-sm muted">Arogya Clinic, Pune · main phone added</p></div><a href="#profile" class="btn btn-ghost xs">Open</a></div>
+          <div class="check-row"><span class="check-ic done"><span class="ms ico-18">check</span></span><div><p class="title-sm">Owner account</p><p class="body-sm muted">Your owner account is active</p></div><span class="badge success"><span class="dot"></span>Done</span></div>
+          <div class="check-row"><span class="check-ic done"><span class="ms ico-18">check</span></span><div><p class="title-sm">Operating hours</p><p class="body-sm muted">Weekly hours saved · 1 upcoming holiday</p></div><a href="#hours" class="btn btn-ghost xs">Open</a></div>
+          <div class="check-row"><span class="check-ic done"><span class="ms ico-18">check</span></span><div><p class="title-sm">At least one doctor with a weekly schedule</p><p class="body-sm muted">2 doctors active</p></div><a href="#doctors" class="btn btn-ghost xs">Open</a></div>
+          <div class="check-row"><span class="check-ic done"><span class="ms ico-18">check</span></span><div><p class="title-sm">A receptionist</p><p class="body-sm muted">Priya Nair is active</p></div><a href="#receptionists" class="btn btn-ghost xs">Open</a></div>
+          <div class="check-row"><span class="check-ic todo"><span class="ms ico-18">more_horiz</span></span><div><p class="title-sm">Contact and reminders <span class="badge ml-1">Optional</span></p><p class="body-sm muted">Add a WhatsApp number and a map link so patients can find you.</p></div><a href="#contact" class="btn btn-ghost xs">Open</a></div>
+          <div class="panel-foot body-sm muted"><span class="ms ico-16">verified_user</span>The owner manages the clinic and staff, and doesn't get access to consultation notes automatically.</div>
+        </section>
+      </div>
+
+      <!-- PROFILE -->
+      <section data-section="profile" class="panel panel-pad">
+        <div class="srow">
+          <div><h2 class="headline-md">Clinic details</h2><p class="body-sm muted mt-1">Shown to patients. Fields marked * are needed for activation.</p></div>
+          <div class="fields">
+            <label class="field span-2"><span class="field-label">Clinic name<span class="req">*</span></span><input class="input" value="Arogya Clinic" oninput="dirty()"></label>
+            <label class="field span-2"><span class="field-label">Address<span class="req">*</span></span><input class="input" value="Shop 4, Paud Road, near Karve Statue, Kothrud" oninput="dirty()"></label>
+            <label class="field"><span class="field-label">City<span class="req">*</span></span><input class="input" value="Pune" oninput="dirty()"></label>
+            <label class="field"><span class="field-label">Main phone<span class="req">*</span></span><input class="input tnum" value="020 2543 8810" oninput="dirty()"><span class="field-help">Landline with STD code or a 10-digit mobile.</span></label>
+            <label class="field span-2"><span class="field-label">Clinic email <span class="opt">(optional)</span></span><input class="input" value="hello@arogyaclinic.in" oninput="dirty()"></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOURS -->
+      <div data-section="hours" class="flex flex-col gap-4">
+        <section class="panel overflow-hidden">
+          <div class="panel-head">
+            <div class="grow"><h2 class="headline-md">Weekly hours</h2><p class="body-sm muted">Up to 3 blocks a day. Changes flag affected appointments for reception; nothing is cancelled.</p></div>
+            <button type="button" class="btn btn-ghost sm" data-owner-only onclick="dirty()"><span class="ms">content_copy</span>Copy Mon to Tue–Sat</button>
+          </div>
+          <div id="hours"></div>
+        </section>
+        <section class="panel overflow-hidden">
+          <div class="panel-head">
+            <div class="grow"><h2 class="headline-md">Holidays and special days</h2><p class="body-sm muted">These save as soon as you add or cancel one.</p></div>
+            <button type="button" class="btn btn-secondary sm" data-owner-only data-open="dlg-holiday"><span class="ms">add</span>Add a day</button>
+          </div>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Type and hours</th><th>Reason</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="label-lg tnum">Fri 25 Dec 2026</td><td><span class="badge error"><span class="dot"></span>Closed</span></td><td class="body-sm">Christmas</td><td class="text-right"><button type="button" class="btn btn-ghost xs" data-owner-only style="color:var(--error)">Cancel day</button></td></tr>
+              <tr><td class="label-lg tnum">Thu 31 Dec 2026</td><td><span class="badge warning"><span class="dot"></span>Special hours · 9 am – 2 pm</span></td><td class="body-sm">Year end</td><td class="text-right"><button type="button" class="btn btn-ghost xs" data-owner-only style="color:var(--error)">Cancel day</button></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- CONTACT -->
+      <section data-section="contact" class="panel panel-pad">
+        <div class="srow">
+          <div><h2 class="headline-md">Patient contact</h2><p class="body-sm muted mt-1">Optional numbers and links shared in appointment confirmations.</p></div>
+          <div class="fields">
+            <label class="field"><span class="field-label">Reception phone</span><input class="input tnum" value="020 2543 8810" oninput="dirty()"><span class="field-help">Front-desk number for patient calls.</span></label>
+            <label class="field"><span class="field-label">WhatsApp number</span><input class="input tnum" placeholder="98765 43210" oninput="dirty()"><span class="field-help">10-digit Indian mobile starting with 6–9.</span></label>
+            <label class="field span-2"><span class="field-label">Google Maps link</span><input class="input" placeholder="https://maps.app.goo.gl/…" oninput="dirty()"><span class="field-help">In Google Maps, find your clinic, tap Share and paste the link.</span></label>
+          </div>
+        </div>
+        <div class="srow">
+          <div><h2 class="headline-md">Reminders</h2><p class="body-sm muted mt-1">Used for appointment and follow-up reminders.</p></div>
+          <div class="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Default reminder channel">
+            <label class="radio-card"><input type="radio" name="ch" checked onchange="dirty()"><span><span class="block title-sm">WhatsApp</span><span class="block body-sm muted">Best for most patients</span></span></label>
+            <label class="radio-card"><input type="radio" name="ch" onchange="dirty()"><span><span class="block title-sm">SMS</span><span class="block body-sm muted">Standard text message</span></span></label>
+            <label class="radio-card"><input type="radio" name="ch" onchange="dirty()"><span><span class="block title-sm">Phone call</span><span class="block body-sm muted">Front desk calls by hand</span></span></label>
+            <label class="radio-card"><input type="radio" name="ch" onchange="dirty()"><span><span class="block title-sm">None</span><span class="block body-sm muted">No automatic reminders</span></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCTORS -->
+      <section data-section="doctors" class="panel overflow-hidden">
+        <table class="table">
+          <thead><tr><th>Doctor</th><th>Room</th><th>Weekly schedule</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">
+              <td><div class="person"><span class="monogram sm">RK</span><div><p class="person-name">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician · you</p></div></div></td>
+              <td>Room 1</td><td class="body-sm tnum">36 h · Mon–Sat</td>
+              <td><span class="badge success"><span class="dot"></span>Active</span></td>
+              <td class="text-right"><span class="ms muted">chevron_right</span></td>
+            </tr>
+            <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">
+              <td><div class="person"><span class="monogram sm">MD</span><div><p class="person-name">Dr. Meera Deshmukh</p><p class="body-sm muted">General Physician</p></div></div></td>
+              <td>Room 2</td><td class="body-sm tnum"><span class="inline-flex items-center gap-1.5">22 h 30 min · Mon–Fri <span class="badge warning"><span class="dot"></span>1 block outside hours</span></span></td>
+              <td><span class="badge success"><span class="dot"></span>Active</span></td>
+              <td class="text-right"><span class="ms muted">chevron_right</span></td>
+            </tr>
+            <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">
+              <td><div class="person"><span class="monogram sm soft">AJ</span><div><p class="person-name">Dr. Anil Joshi</p><p class="body-sm muted">Orthopaedics</p></div></div></td>
+              <td>Room 3</td><td class="body-sm muted">Kept · not taking patients</td>
+              <td><span class="badge neutral"><span class="dot"></span>Deactivated</span></td>
+              <td class="text-right"><span class="ms muted">chevron_right</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- RECEPTIONISTS -->
+      <div data-section="receptionists" class="flex flex-col gap-4">
+        <div class="alert info"><span class="ms">info</span><p class="grow">One receptionist account per clinic for now. More front-desk accounts come later.</p></div>
+        <section class="panel overflow-hidden">
+          <table class="table">
+            <thead><tr><th>Receptionist</th><th>Mobile</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="person"><span class="monogram sm">PN</span><div><p class="person-name">Priya Nair</p><p class="body-sm muted">priya.nair@arogyaclinic.in</p></div></div></td>
+                <td class="tnum">+91 98230 11002</td><td class="body-sm tnum">Today, 8:52 am</td>
+                <td><span class="badge success"><span class="dot"></span>Active</span></td>
+                <td class="text-right"><button type="button" class="btn btn-danger-outline xs" data-owner-only data-open="dlg-deact">Deactivate</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- dialogs -->
+<div class="overlay" id="dlg-staff" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-s-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile"><span class="ms">support_agent</span></span>
+      <div><h2 id="dlg-s-t" class="headline-md">New staff accounts come from OneSwasth support</h2>
+        <p class="body-md muted mt-1">To keep accounts secure, our team creates them. Share the person's name, role and mobile or email, and they'll get an invitation link.</p>
+        <div class="mt-4 rounded-lg p-3 flex flex-col gap-2" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+          <span class="flex items-center gap-2 body-sm"><span class="ms ico-18" style="color:var(--primary)">call</span><span class="tnum font-medium">+91 20 6720 4400</span><span class="muted">phone or WhatsApp</span></span>
+          <span class="flex items-center gap-2 body-sm"><span class="ms ico-18" style="color:var(--primary)">mail</span><span class="font-medium">support@oneswasth.in</span></span>
+        </div></div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-primary" data-close>Done</button></div>
+  </div>
+</div>
+<div class="overlay" id="dlg-support" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-sp-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile"><span class="ms">support_agent</span></span>
+      <div><h2 id="dlg-sp-t" class="headline-md">OneSwasth support</h2><p class="body-md muted mt-1">Clinic activation and onboarding team. Mention Arogya Clinic, Pune when you get in touch.</p>
+        <div class="mt-4 rounded-lg p-3 flex flex-col gap-2" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+          <span class="flex items-center gap-2 body-sm"><span class="ms ico-18" style="color:var(--primary)">call</span><span class="tnum font-medium">+91 20 6720 4400</span></span>
+          <span class="flex items-center gap-2 body-sm"><span class="ms ico-18" style="color:var(--primary)">mail</span><span class="font-medium">support@oneswasth.in</span></span>
+        </div></div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-primary" data-close>Done</button></div>
+  </div>
+</div>
+<div class="overlay" id="dlg-holiday" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-h-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4"><span class="dialog-tile"><span class="ms">event_busy</span></span>
+      <div class="flex-1"><h2 id="dlg-h-t" class="headline-md">Add holiday or special day</h2><p class="body-md muted mt-1">Saves as soon as you add it.</p></div></div>
+    <div class="fields mt-5">
+      <label class="field"><span class="field-label">Date<span class="req">*</span></span><input class="input tnum" type="date" value="2027-01-26"></label>
+      <label class="field"><span class="field-label">Day type<span class="req">*</span></span><select class="select"><option>Closed</option><option>Special hours</option></select></label>
+      <label class="field span-2"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, Holi, clinic maintenance"></label>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close onclick="toast('26 Jan 2027 added as closed', {undo:false})">Add day</button></div>
+  </div>
+</div>
+<div class="overlay" id="dlg-deact" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-d-t">
+  <div class="dialog">
+    <div class="flex gap-4"><span class="dialog-tile error"><span class="ms">person_off</span></span>
+      <div><h2 id="dlg-d-t" class="headline-md">Deactivate Priya Nair as receptionist?</h2>
+        <ul class="mt-3 flex flex-col gap-2 body-sm">
+          <li class="flex gap-2"><span class="ms ico-18 muted">logout</span>She's signed out of the reception screens straight away.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">history</span>Everything she recorded stays, with her name on it.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">warning</span>Nobody can run the queue until another receptionist is active.</li>
+        </ul></div></div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-danger" data-close>Deactivate</button></div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview (wireframe only)">
+  <span class="lbl">Clinic</span>
+  <button type="button" data-set="clinic:inactive">Setting up</button>
+  <button type="button" data-set="clinic:active">Active</button>
+  <span class="sep"></span><span class="lbl">View as</span>
+  <button type="button" onclick="location.search=''">Owner</button>
+  <button type="button" onclick="location.search='?role=reception'">Receptionist</button>
+</div>
+
+<script>
+  const TITLES = { summary: ["Setup summary", "Arogya Clinic, Pune"], profile: ["Clinic profile", "Identity, address and main phone"], hours: ["Hours and holidays", "12-hour clinic time"], contact: ["Contact and reminders", "How patients reach you"], doctors: ["Doctors", "3 doctors · 2 active"], receptionists: ["Receptionists", "Front-desk accounts"] };
+  function show() {
+    let s = location.hash.slice(1); if (!TITLES[s]) s = "summary";
+    const recep = document.body.dataset.role === "reception";
+    if (recep && s === "receptionists") s = "doctors";
+    document.querySelectorAll("[data-section]").forEach(el => el.hidden = !el.dataset.section.split(" ").includes(s));
+    title.textContent = recep && s === "doctors" ? "Staff" : TITLES[s][0]; sub.textContent = TITLES[s][1];
+    document.getElementById("add-label").textContent = s === "receptionists" ? "Add receptionist" : "Add doctor";
+    if (!recep) { document.body.dataset.active = s; renderRail(); }
+    document.querySelectorAll("[data-go]").forEach(t => t.setAttribute("aria-selected", String(t.dataset.go === s)));
+    setState("save", "idle");
+  }
+  function dirty() { setState("save", "dirty"); }
+  function save() { setState("save", "saving"); setTimeout(() => { setState("save", "saved"); setTimeout(() => setState("save", "idle"), 2500); }, 900); }
+  const H = [["Monday", [[9, 20]]], ["Tuesday", [[9, 20]]], ["Wednesday", [[9, 20]]], ["Thursday", [[9, 20]]], ["Friday", [[9, 20]]], ["Saturday", [[9, 14]]], ["Sunday", []]];
+  function opts(v) { let o = ""; for (let t = 6; t <= 23; t += .5) o += `<option ${t === v ? "selected" : ""}>${OSTimelineFmt(t)}</option>`; return o; }
+  function OSTimelineFmt(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60), ap = hh >= 12 ? "pm" : "am", h12 = ((hh + 11) % 12) + 1; return mm ? `${h12}:${String(mm).padStart(2, "0")} ${ap}` : `${h12} ${ap}`; }
+  document.getElementById("hours").innerHTML = H.map(([d, b]) => `
+    <div class="hours-row">
+      <span class="label-lg">${d}</span>
+      <span class="switch"><input type="checkbox" ${b.length ? "checked" : ""} aria-label="${d} open" onchange="dirty()"><span></span></span>
+      <span class="flex items-center gap-2 flex-wrap">${b.length ? b.map(([s, e]) => `<select class="select sm tnum" style="width:120px" onchange="dirty()">${opts(s)}</select><span class="body-sm muted">to</span><select class="select sm tnum" style="width:120px" onchange="dirty()">${opts(e)}</select>`).join("") + `<button type="button" class="btn btn-ghost xs" data-owner-only onclick="dirty()"><span class="ms">add</span>Add block (2 remaining)</button>` : '<span class="body-sm muted">Closed</span>'}</span>
+    </div>`).join("");
+  document.addEventListener("DOMContentLoaded", () => {
+    if (document.body.dataset.role === "reception") {
+      document.body.dataset.active = "settings"; document.body.classList.add("readonly-mode"); renderRail();
+      document.querySelectorAll("[data-reception-only]").forEach(e => e.hidden = false);
+      document.querySelectorAll(".cmdbar-actions[data-owner-only]").forEach(e => e.hidden = true);
+    }
+    show();
+  });
+  document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) location.hash = g.dataset.go; });
+  window.addEventListener("hashchange", show);
+</script>
+</body></html>

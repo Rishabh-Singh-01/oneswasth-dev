@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My follow-ups — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+</head>
+<body data-role="doctor" data-active="followups">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">My follow-ups</h1>
+          <span class="body-sm muted">Follow-ups assigned to Dr. Rajesh Kulkarni</span>
+        </div>
+        <div class="cmdbar-actions">
+          <button type="button" class="btn btn-primary sm" data-open="dlg-fu"><span class="ms">add</span>Create follow-up</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Follow-up status">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-f="due">Due and overdue <span class="count warn">2</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-f="upcoming">Upcoming <span class="count">1</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-f="completed">Completed</button>
+      </nav>
+    </header>
+
+    <main class="work">
+      <section class="panel" id="list">
+        <div class="list-row" data-f="due" style="grid-template-columns:auto 130px minmax(0,1fr) auto">
+          <span class="monogram soft">SB</span>
+          <div><span class="badge error"><span class="dot"></span>Overdue</span><p class="body-sm muted tnum mt-1">15 Dec 2026</p></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a> <span class="body-sm muted">47 M</span></p><p class="body-sm mt-0.5">Review lipid profile and medication tolerance · <a href="../shared_visit_detail/index.html" class="link">VIS-1970</a></p></div>
+          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a></div>
+        </div>
+        <div class="list-row" data-f="due" style="grid-template-columns:auto 130px minmax(0,1fr) auto">
+          <span class="monogram soft">RP</span>
+          <div><span class="badge warning"><span class="dot"></span>Due today</span><p class="body-sm muted tnum mt-1">18 Dec 2026</p></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span> <span class="badge info ml-1"><span class="dot"></span>In consultation now</span></p><p class="body-sm mt-0.5">BP and fasting sugar review · <a href="../shared_visit_detail/index.html" class="link">VIS-1988</a></p></div>
+          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a></div>
+        </div>
+        <div class="list-row" data-f="upcoming" hidden style="grid-template-columns:auto 130px minmax(0,1fr) auto">
+          <span class="monogram soft">RP</span>
+          <div><span class="badge info"><span class="dot"></span>Upcoming</span><p class="body-sm muted tnum mt-1">25 Dec 2026</p></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span></p><p class="body-sm mt-0.5">Review fever recovery after 7 days · <a href="../shared_visit_detail/index.html" class="link">VIS-2041</a></p></div>
+          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><button type="button" class="btn btn-ghost xs" style="color:var(--error)">Cancel</button></div>
+        </div>
+        <div class="list-row" data-f="completed" hidden style="grid-template-columns:auto 130px minmax(0,1fr) auto">
+          <span class="monogram soft">LI</span>
+          <div><span class="badge success"><span class="dot"></span>Completed</span><p class="body-sm muted tnum mt-1">17 Dec 2026</p></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Lata Iyer</a> <span class="body-sm muted">61 F</span></p><p class="body-sm mt-0.5">Thyroid dosage and TSH report · completed by <a href="../shared_visit_detail/index.html" class="link">VIS-2033</a></p></div>
+          <div class="flex gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div>
+        </div>
+        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up completes on its own when the visit it leads to completes. It never reserves a slot.</div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-fu" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-fu-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_repeat</span></span>
+      <div class="flex-1"><h2 id="dlg-fu-t" class="headline-md">Create follow-up</h2><p class="body-md muted mt-1">A reminder for the clinic. It doesn't book a slot.</p></div>
+    </div>
+    <div class="flex flex-col gap-4 mt-5">
+      <label class="field"><span class="field-label">Patient<span class="req">*</span></span><span class="input-icon"><span class="ms ico-18">search</span><input class="input" placeholder="Search name or mobile"></span></label>
+      <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+      <label class="field"><span class="field-label">Instructions</span><textarea class="textarea" rows="2" placeholder="For example, bring the HbA1c report"></textarea></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Follow-up saved', {undo:false})">Save follow-up</button>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".tab[data-f]"); if (!t) return;
+    document.querySelectorAll(".tab[data-f]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll("#list .list-row").forEach(r => r.hidden = r.dataset.f !== t.dataset.f);
+  });
+</script>
+</body></html>

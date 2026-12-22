@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframes v3 Midnight — OneSwasth (experiment)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_theme/tailwind.js"></script>
+<link rel="stylesheet" href="_theme/midnight.css">
+<script src="_theme/shell.js"></script>
+<style>
+  .card { display: block; transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+  .thumb { aspect-ratio: 16/10; overflow: hidden; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--outline-variant); background: var(--surface); position: relative; }
+  .thumb iframe { width: 1440px; height: 900px; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; position: absolute; }
+  .swatch { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgb(15 23 42 / .08); }
+</style>
+</head>
+<body>
+<header class="plane-dark" style="padding:40px 32px 36px">
+  <div class="max-w-[1200px] mx-auto">
+    <div class="flex items-center gap-2.5"><span id="logo"></span><span class="wordmark">OneSwasth</span><span class="role-chip ml-2">Experiment</span></div>
+    <h1 class="mt-6" style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.6px">Wireframes v3 · Midnight</h1>
+    <p class="body-md muted mt-2 max-w-[640px]">All 19 v2 screens, plus the owner doctor detail, redrawn in the Midnight system (<code>docs/design/DESIGN_SYSTEM_V3_MIDNIGHT.md</code>). Most screens have a state switcher at the bottom right.</p>
+    <div class="flex items-center gap-2 mt-6">
+      <span class="swatch" style="background:#0B1020;border-color:#232B45"></span>
+      <span class="swatch" style="background:#F1F4FB"></span>
+      <span class="swatch" style="background:#FFFFFF"></span>
+      <span class="swatch" style="background:#4F46E5"></span>
+      <span class="swatch" style="background:#047857"></span>
+      <span class="swatch" style="background:#B45309"></span>
+      <span class="swatch" style="background:#DC2626"></span>
+      <span class="body-sm muted ml-3">Geist · 8px corners · 40px controls</span>
+    </div>
+  </div>
+</header>
+<main class="max-w-[1200px] mx-auto px-8 pb-16">
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" id="grid"></div>
+</main>
+<script>
+  document.getElementById("logo").innerHTML = OS_LOGO.dark;
+  const groups = [
+    ["Sign in and access", [
+      ["auth_login", "Sign in", "No rail", "Navy brand side, light form side. Invalid, deactivated, expired, signing in."],
+      ["auth_invitation_account_activation", "Activate account", "No rail", "Set a password from an invitation. Error, expired, invalid, success."],
+      ["auth_inactive_clinic_access", "Clinic access paused", "No rail", "Subscription inactive: data is safe, contact support."],
+    ]],
+    ["Reception", [
+      ["receptionist_dashboard", "Dashboard", "Reception", "Stat strip, alerts, doctors on duty, quick actions, two tables, close-day dialog."],
+      ["receptionist_queue", "Live queue", "Reception · dense", "Consulting band per doctor, reorder, mark consulting, reassign, cancel. Stale, offline."],
+      ["receptionist_patient_list", "Patients", "Reception", "Big search, filter chips, add to queue, pager. Search and empty states."],
+      ["receptionist_patient_registration", "Register patient", "Reception · form", "Settings-row panels, live duplicate check, add to queue. Validation, saving, saved."],
+      ["receptionist_appointments", "Appointments", "Reception", "Day navigator, status tabs, confirm arrival then add to queue, flagged slots, new appointment."],
+      ["receptionist_follow_ups", "Follow-ups", "Reception", "Status tabs, honest reminder states, start a visit from a follow-up."],
+    ]],
+    ["Doctor", [
+      ["doctor_dashboard", "Dashboard", "Doctor", "Consulting-now card with quick actions, waiting list, appointments and follow-ups."],
+      ["doctor_my_queue", "My queue", "Doctor", "Consulting-now hero with context, view-only waiting list. Room free, empty."],
+      ["doctor_my_appointments", "My appointments", "Doctor · view only", "Today, upcoming and past tabs; flagged after a schedule change."],
+      ["doctor_patient_search", "Patient search", "Doctor", "Search any clinic patient. Recent, results, no results."],
+      ["doctor_my_follow_ups", "My follow-ups", "Doctor", "Due, upcoming and completed follow-ups, create one."],
+      ["doctor_my_availability", "My availability", "Doctor", "Live status as radio cards; weekly schedule as a read-only timeline."],
+      ["doctor_profile_account", "Profile and account", "Doctor", "Quiet save in the bar, tabs for profile, password, clinic access."],
+    ]],
+    ["Shared", [
+      ["shared_patient_profile", "Patient profile", "Shared · detail", "Tabs: overview, visits, documents, follow-ups. Receptionist and doctor views."],
+      ["shared_visit_detail", "Visit detail", "Shared · detail", "Notes with amendments, prescriptions, reports, follow-up. Doctor and receptionist views."],
+    ]],
+    ["Owner", [
+      ["clinic_owner_clinic_settings", "Clinic settings", "Owner", "Setup summary, profile, hours and holidays, contact, doctors, receptionists. Receptionist view-only."],
+      ["clinic_owner_doctor_detail", "Doctor detail", "Owner · reference", "The C4 page: command bar, tabs, stat strip, timeline schedule editor, every state."],
+    ]],
+  ];
+  document.getElementById("grid").outerHTML = groups.map(([g, list]) => `
+    <h2 class="eyebrow muted mt-10 mb-4">${g} · ${list.length}</h2>
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">${list.map(([dir, name, tag, desc]) => `
+      <a class="panel card" href="${dir}/index.html">
+        <div class="thumb"><iframe src="${dir}/index.html" loading="lazy" tabindex="-1" title=""></iframe></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between gap-2"><h3 class="title-md">${name}</h3><span class="badge">${tag}</span></div>
+          <p class="body-sm muted mt-1.5">${desc}</p>
+        </div>
+      </a>`).join("")}</div>`).join("");
+</script>
+</body></html>

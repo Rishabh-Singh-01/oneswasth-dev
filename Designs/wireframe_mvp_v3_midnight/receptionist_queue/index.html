@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live queue — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  /* Queue density: rows a notch tighter than the default table (spec §7 leaves queue density open) */
+  .table.queue td { padding-top: 10px; padding-bottom: 10px; }
+  .consulting-band {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; align-items: center;
+    padding: 14px 24px; background: var(--primary-container); border-bottom: 1px solid #DCE0FF;
+  }
+  .consulting-band .monogram { background: #fff; color: var(--primary); box-shadow: inset 0 0 0 1.5px #C7CCFF; }
+  .consulting-band.empty { background: var(--surface-container-low); border-bottom-color: var(--outline-variant); }
+  .pulse-ring { width: 8px; height: 8px; border-radius: 999px; background: var(--primary); box-shadow: 0 0 0 0 rgb(79 70 229 / .5); animation: pr 1.8s infinite; }
+  @keyframes pr { 70% { box-shadow: 0 0 0 8px rgb(79 70 229 / 0); } 100% { box-shadow: 0 0 0 0 rgb(79 70 229 / 0); } }
+  .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  tr.flash td { animation: flash 1.2s ease; }
+  @keyframes flash { 0% { background: #EEF0FF; } 100% { background: transparent; } }
+  .wait-long { color: var(--on-warning-container); font-weight: 600; }
+  @media (max-width: 1279px) { .hide-lg { display: none; } }
+</style>
+</head>
+<body data-role="reception" data-active="queue" data-state="live">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">Live queue</h1>
+          <span class="body-sm muted">Friday, 18 Dec 2026 · today's waiting order across doctors</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="save-state" data-when="state:live"><span class="dot green live-dot"></span>Synced · 10:42 am</span>
+          <span class="save-state" data-when="state:stale" style="color:var(--on-warning-container)"><span class="dot amber"></span>Last synced 3 min ago</span>
+          <span class="save-state" data-when="state:offline" style="color:var(--on-error-container)"><span class="ms ico-16">wifi_off</span>Offline</span>
+          <button type="button" class="btn btn-ghost sm" onclick="setState('state','live')"><span class="ms">refresh</span>Refresh</button>
+          <span class="vdivider"></span>
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Add walk-in</a>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Filter by doctor">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-filter="all">All doctors <span class="count">6</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-filter="kulkarni">Dr. R. Kulkarni <span class="count" id="tabcount-kulkarni">4</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-filter="deshmukh"><span class="dot amber" title="Delayed"></span>Dr. M. Deshmukh <span class="count" id="tabcount-deshmukh">2</span></button>
+      </nav>
+    </header>
+
+    <main class="work">
+
+      <div class="alert warning" role="alert" data-when="state:stale">
+        <span class="ms">sync_problem</span>
+        <p class="grow"><strong class="font-semibold">The queue may be out of date.</strong> Refresh before reordering or reassigning.</p>
+        <button type="button" class="btn btn-secondary sm" onclick="setState('state','live')"><span class="ms">refresh</span>Refresh queue</button>
+      </div>
+      <div class="alert error" role="alert" data-when="state:offline">
+        <span class="ms">wifi_off</span>
+        <p class="grow"><strong class="font-semibold">Connection lost.</strong> Queue changes can't be saved until you're back online. Nothing you do now is saved.</p>
+        <button type="button" class="btn btn-secondary sm" onclick="setState('state','live')">Retry</button>
+      </div>
+
+      <section class="panel stats" aria-label="Queue summary">
+        <div class="stat"><p class="stat-label">Waiting</p><p class="stat-value"><span id="sum-waiting">6</span></p></div>
+        <div class="stat"><p class="stat-label">In consultation</p><p class="stat-value">2</p></div>
+        <div class="stat"><p class="stat-label">Doctors on duty</p><p class="stat-value">2 <span class="stat-sub muted">of 2 · 1 delayed</span></p></div>
+        <div class="stat"><p class="stat-label">Longest wait</p><p class="stat-value">27 min <span class="stat-sub muted">Anjali D.</span></p></div>
+        <div class="stat">
+          <div class="flex justify-between"><p class="stat-label">Seen today</p><p class="label-lg tnum"><span id="seen">11</span> / 17</p></div>
+          <div class="progress"><i id="seen-bar" style="width:65%"></i></div>
+        </div>
+      </section>
+
+      <!-- Doctor queue: Kulkarni -->
+      <section class="panel overflow-hidden" data-doctor="kulkarni" aria-labelledby="h-kulkarni">
+        <div class="panel-head">
+          <span class="monogram">RK</span>
+          <div class="grow">
+            <div class="flex items-center gap-2 flex-wrap"><h2 id="h-kulkarni" class="headline-md">Dr. Rajesh Kulkarni</h2><span class="badge success" id="badge-kulkarni"><span class="dot"></span>Available</span></div>
+            <p class="body-sm muted">General Physician · Consultation room 1</p>
+          </div>
+          <label class="flex items-center gap-2 body-sm muted">Availability
+            <select class="select sm" style="width:200px" onchange="setAvailability('kulkarni', this.value)">
+              <option value="available" selected>Available</option><option value="delayed">Delayed</option>
+              <option value="temp">Temporarily unavailable</option><option value="absent">Absent</option>
+            </select>
+          </label>
+        </div>
+        <div class="alert warning" style="border-radius:0;border-width:0 0 1px" id="blocked-kulkarni" hidden>
+          <span class="ms">block</span><p class="grow body-sm">New patients can't be added to this queue. The 4 waiting patients stay where they are; reassign them if needed.</p>
+        </div>
+
+        <div class="consulting-band" id="consult-kulkarni">
+          <span class="monogram lg">SD</span>
+          <div class="min-w-0">
+            <p class="label-sm flex items-center gap-2" style="color:var(--on-primary-container)"><span class="pulse-ring"></span>Consulting now · <span class="tnum">24 min</span></p>
+            <p class="title-md mt-0.5"><a href="../shared_patient_profile/index.html" class="hover:underline" data-name>Sunita Deshmukh</a> <span class="body-sm muted font-normal" data-meta>54 yrs · F · V-1042 · walk-in · started 10:18 am</span></p>
+          </div>
+          <div class="flex gap-2">
+            <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm hide-lg">Open profile</a>
+            <button type="button" class="btn btn-secondary sm" onclick="completeConsult('kulkarni')"><span class="ms" style="color:var(--success)">check_circle</span>Mark completed</button>
+          </div>
+        </div>
+
+        <div class="px-6 pt-4 pb-2 flex items-center justify-between gap-4 flex-wrap">
+          <h3 class="title-sm">Waiting <span class="muted tnum">(<span data-count>4</span>)</span></h3>
+          <p class="body-sm muted flex items-center gap-1.5"><span class="ms ico-16">info</span>Marking someone Consulting completes the current consultation.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table queue">
+            <thead><tr><th style="width:56px">#</th><th>Patient</th><th>Visit type</th><th>Arrived</th><th class="text-right">Actions</th></tr></thead>
+            <tbody data-tbody="kulkarni">
+              <tr data-name="Anjali Deshpande" data-meta="38 yrs · F · V-1043 · appt 10:30 am">
+                <td><span class="qpos next">1</span></td>
+                <td><div class="person"><span class="monogram sm soft">AD</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anjali Deshpande</a><p class="body-sm muted tnum">38 yrs · F · V-1043</p></div></div></td>
+                <td><span class="badge info"><span class="ms">event</span>Appt · 10:30 am</span></td>
+                <td><p class="tnum">10:15 am</p><p class="body-sm tnum wait-long">27 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'kulkarni')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+              <tr data-name="Mohan Verma" data-meta="67 yrs · M · V-1044 · walk-in">
+                <td><span class="qpos">2</span></td>
+                <td><div class="person"><span class="monogram sm soft">MV</span><div><a href="../shared_patient_profile/index.html" class="person-name">Mohan Verma</a><p class="body-sm muted tnum">67 yrs · M · V-1044</p></div></div></td>
+                <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
+                <td><p class="tnum">10:22 am</p><p class="body-sm muted tnum">20 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'kulkarni')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+              <tr data-name="Kavita Rao" data-meta="29 yrs · F · V-1045 · walk-in">
+                <td><span class="qpos">3</span></td>
+                <td><div class="person"><span class="monogram sm soft">KR</span><div><a href="../shared_patient_profile/index.html" class="person-name">Kavita Rao</a><p class="body-sm muted tnum">29 yrs · F · V-1045</p></div></div></td>
+                <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
+                <td><p class="tnum">10:31 am</p><p class="body-sm muted tnum">11 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'kulkarni')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+              <tr data-name="Deepak Sharma" data-meta="45 yrs · M · V-1046 · appt 11:00 am">
+                <td><span class="qpos">4</span></td>
+                <td><div class="person"><span class="monogram sm soft">DS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Deepak Sharma</a><p class="body-sm muted tnum">45 yrs · M · V-1046</p></div></div></td>
+                <td><span class="badge info"><span class="ms">event</span>Appt · 11:00 am</span></td>
+                <td><p class="tnum">10:40 am</p><p class="body-sm muted tnum">2 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'kulkarni')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Doctor queue: Deshmukh -->
+      <section class="panel overflow-hidden" data-doctor="deshmukh" aria-labelledby="h-deshmukh">
+        <div class="panel-head">
+          <span class="monogram">MD</span>
+          <div class="grow">
+            <div class="flex items-center gap-2 flex-wrap"><h2 id="h-deshmukh" class="headline-md">Dr. Meera Deshmukh</h2><span class="badge warning" id="badge-deshmukh"><span class="dot"></span>Delayed</span></div>
+            <p class="body-sm muted">General Physician · Consultation room 2</p>
+          </div>
+          <label class="flex items-center gap-2 body-sm muted">Availability
+            <select class="select sm" style="width:200px" onchange="setAvailability('deshmukh', this.value)">
+              <option value="available">Available</option><option value="delayed" selected>Delayed</option>
+              <option value="temp">Temporarily unavailable</option><option value="absent">Absent</option>
+            </select>
+          </label>
+        </div>
+        <div class="alert warning" style="border-radius:0;border-width:0 0 1px" id="blocked-deshmukh" hidden>
+          <span class="ms">block</span><p class="grow body-sm">New patients can't be added to this queue. The 2 waiting patients stay where they are; reassign them if needed.</p>
+        </div>
+
+        <div class="consulting-band" id="consult-deshmukh">
+          <span class="monogram lg">VJ</span>
+          <div class="min-w-0">
+            <p class="label-sm flex items-center gap-2" style="color:var(--on-primary-container)"><span class="pulse-ring"></span>Consulting now · <span class="tnum">30 min</span></p>
+            <p class="title-md mt-0.5"><a href="../shared_patient_profile/index.html" class="hover:underline" data-name>Vikram Joshi</a> <span class="body-sm muted font-normal" data-meta>41 yrs · M · V-1039 · appointment · started 10:12 am</span></p>
+          </div>
+          <div class="flex gap-2">
+            <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm hide-lg">Open profile</a>
+            <button type="button" class="btn btn-secondary sm" onclick="completeConsult('deshmukh')"><span class="ms" style="color:var(--success)">check_circle</span>Mark completed</button>
+          </div>
+        </div>
+
+        <div class="px-6 pt-4 pb-2"><h3 class="title-sm">Waiting <span class="muted tnum">(<span data-count>2</span>)</span></h3></div>
+        <div class="table-wrap">
+          <table class="table queue">
+            <thead><tr><th style="width:56px">#</th><th>Patient</th><th>Visit type</th><th>Arrived</th><th class="text-right">Actions</th></tr></thead>
+            <tbody data-tbody="deshmukh">
+              <tr data-name="Sneha Kulkarni" data-meta="33 yrs · F · V-1041 · walk-in">
+                <td><span class="qpos next">1</span></td>
+                <td><div class="person"><span class="monogram sm soft">SK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Sneha Kulkarni</a><p class="body-sm muted tnum">33 yrs · F · V-1041</p></div></div></td>
+                <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
+                <td><p class="tnum">10:19 am</p><p class="body-sm tnum wait-long">23 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'deshmukh')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+              <tr data-name="Prakash Sawant" data-meta="58 yrs · M · V-1047 · walk-in">
+                <td><span class="qpos">2</span></td>
+                <td><div class="person"><span class="monogram sm soft">PS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Prakash Sawant</a><p class="body-sm muted tnum">58 yrs · M · V-1047</p></div></div></td>
+                <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
+                <td><p class="tnum">10:36 am</p><p class="body-sm muted tnum">6 min wait</p></td>
+                <td><div class="row-actions">
+                  <button type="button" class="icon-btn sm" aria-label="Move up" onclick="moveRow(this,-1)"><span class="ms">arrow_upward</span></button>
+                  <button type="button" class="icon-btn sm" aria-label="Move down" onclick="moveRow(this,1)"><span class="ms">arrow_downward</span></button>
+                  <button type="button" class="btn btn-tonal xs ml-1" onclick="markConsulting(this,'deshmukh')">Mark consulting</button>
+                  <button type="button" class="btn btn-ghost xs" data-open="dlg-reassign" onclick="pick(this)">Reassign</button>
+                  <button type="button" class="icon-btn sm" aria-label="Cancel visit" data-open="dlg-cancel" onclick="pick(this)"><span class="ms">close</span></button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Reassign -->
+<div class="overlay" id="dlg-reassign" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-reassign-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile"><span class="ms">swap_horiz</span></span>
+      <div class="flex-1">
+        <h2 id="dlg-reassign-t" class="headline-md">Reassign <span data-picked>patient</span></h2>
+        <p class="body-md muted mt-1">Keeps the same visit ID and adds them to the end of the other doctor's queue.</p>
+        <label class="field mt-5"><span class="field-label">Move to</span>
+          <select class="select">
+            <option>Dr. Meera Deshmukh · Delayed · 2 waiting</option>
+            <option>Dr. Rajesh Kulkarni · Available · 4 waiting</option>
+            <option disabled>Dr. Anil Joshi · Absent (can't take patients)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep in this queue</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast(document.querySelector('[data-picked]').textContent + ' reassigned to Dr. M. Deshmukh')">Reassign</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel -->
+<div class="overlay" id="dlg-cancel" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-cancel-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile error"><span class="ms">event_busy</span></span>
+      <div class="flex-1">
+        <h2 id="dlg-cancel-t" class="headline-md">Cancel <span data-picked>patient</span>'s visit?</h2>
+        <p class="body-md muted mt-1">They leave the queue. The visit stays in their history as Cancelled.</p>
+        <label class="field mt-5"><span class="field-label">Reason <span class="opt">(optional)</span></span>
+          <input class="input" type="text" placeholder="For example, patient couldn't wait">
+        </label>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep waiting</button>
+      <button type="button" class="btn btn-danger" data-close onclick="toast(document.querySelector('[data-picked]').textContent + '\'s visit cancelled')">Cancel visit</button>
+    </div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" data-set="state:live">Live</button>
+  <button type="button" data-set="state:stale">Stale</button>
+  <button type="button" data-set="state:offline">Offline</button>
+</div>
+
+<script>
+  const initials = n => n.replace(/^(dr|mr|mrs|ms)\.?\s+/i, "").split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+  function renumber(tbody) {
+    [...tbody.rows].forEach((r, i) => {
+      const q = r.querySelector(".qpos"); q.textContent = i + 1; q.classList.toggle("next", i === 0);
+      r.querySelector('[aria-label="Move up"]').disabled = i === 0;
+      r.querySelector('[aria-label="Move down"]').disabled = i === tbody.rows.length - 1;
+    });
+    const doc = tbody.dataset.tbody;
+    tbody.closest("section").querySelector("[data-count]").textContent = tbody.rows.length;
+    document.getElementById("tabcount-" + doc).textContent = tbody.rows.length;
+    document.getElementById("sum-waiting").textContent = document.querySelectorAll("[data-tbody] tr").length;
+  }
+  function moveRow(btn, dir) {
+    const row = btn.closest("tr"), tb = row.parentElement;
+    const sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!sib) return;
+    dir < 0 ? tb.insertBefore(row, sib) : tb.insertBefore(sib, row);
+    row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+    renumber(tb);
+    toast(`${row.dataset.name} moved to #${[...tb.rows].indexOf(row) + 1}`);
+  }
+  let seen = 11;
+  function setConsult(doc, name, meta) {
+    const band = document.getElementById("consult-" + doc);
+    band.classList.toggle("empty", !name);
+    band.querySelector(".monogram").textContent = name ? initials(name) : "—";
+    band.querySelector("[data-name]").textContent = name || "No one in consultation";
+    band.querySelector("[data-meta]").textContent = name ? meta + " · started just now" : "Mark the next patient Consulting when the doctor is ready.";
+    band.querySelector(".label-sm").innerHTML = name ? '<span class="pulse-ring"></span>Consulting now · <span class="tnum">0 min</span>' : "Room free";
+    band.querySelector(".btn-secondary").disabled = !name;
+  }
+  function bumpSeen() { seen++; document.getElementById("seen").textContent = seen; document.getElementById("seen-bar").style.width = (seen / 17 * 100) + "%"; }
+  function markConsulting(btn, doc) {
+    const row = btn.closest("tr"), tb = row.parentElement;
+    const prev = document.getElementById("consult-" + doc).querySelector("[data-name]").textContent;
+    const hadPrev = !document.getElementById("consult-" + doc).classList.contains("empty");
+    setConsult(doc, row.dataset.name, row.dataset.meta);
+    row.remove(); renumber(tb);
+    if (hadPrev) bumpSeen();
+    toast(hadPrev ? `${row.dataset.name} is consulting · ${prev}'s visit completed` : `${row.dataset.name} is consulting`);
+  }
+  function completeConsult(doc) {
+    const name = document.getElementById("consult-" + doc).querySelector("[data-name]").textContent;
+    setConsult(doc, null); bumpSeen();
+    toast(`${name}'s visit completed`);
+  }
+  function pick(btn) { const n = btn.closest("tr").dataset.name; document.querySelectorAll("[data-picked]").forEach(e => e.textContent = n); }
+  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["error", "Absent"] };
+  function setAvailability(doc, v) {
+    const b = document.getElementById("badge-" + doc);
+    b.className = "badge " + AV[v][0]; b.innerHTML = `<span class="dot"></span>${AV[v][1]}`;
+    document.getElementById("blocked-" + doc).hidden = !(v === "temp" || v === "absent");
+    toast(`Availability set to ${AV[v][1]}`, { undo: false });
+  }
+  document.addEventListener("click", e => {
+    const f = e.target.closest("[data-filter]"); if (!f) return;
+    document.querySelectorAll("[data-filter]").forEach(t => t.setAttribute("aria-selected", String(t === f)));
+    document.querySelectorAll("[data-doctor]").forEach(s => { s.hidden = f.dataset.filter !== "all" && s.dataset.doctor !== f.dataset.filter; });
+  });
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[data-tbody]").forEach(renumber));
+</script>
+</body></html>

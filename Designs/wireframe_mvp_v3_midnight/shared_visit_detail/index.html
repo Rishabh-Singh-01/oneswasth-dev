@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visit VIS-2041 — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .note { border: 1px solid var(--outline-variant); border-radius: 10px; padding: 16px 18px; background: #fff; }
+  .note-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--on-surface-variant); }
+  .amend { margin-left: 18px; padding-left: 18px; border-left: 2px solid #C7CCFF; }
+  .doc-tile { width: 36px; height: 44px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--outline-variant); background: var(--surface-container-low); color: var(--on-surface-variant); }
+</style>
+</head>
+<body data-role="doctor" data-active="queue" data-state="normal">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <a href="../shared_patient_profile/index.html" class="icon-btn sm bordered" aria-label="Back to patient"><span class="ms">arrow_back</span></a>
+          <span class="monogram">RP</span>
+          <h1 class="cmd-name">Visit VIS-2041</h1>
+          <span class="badge info"><span class="dot"></span>Consulting</span>
+          <span class="body-sm muted"><a href="../shared_patient_profile/index.html" class="link">Ramesh Patil</a> · 54 M · 18 Dec 2026, 10:08 am</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="save-state" data-when="state:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>Amendment saved</span>
+          <button type="button" class="btn btn-secondary sm" data-open="dlg-upload"><span class="ms">upload_file</span>Upload document</button>
+          <span class="vdivider"></span>
+          <button type="button" class="btn btn-primary sm" data-when="role:doctor" onclick="openAmend()"><span class="ms">edit_note</span>Add amendment</button>
+          <button type="button" class="btn btn-secondary sm" data-when="role:reception" data-open="dlg-complete"><span class="ms" style="color:var(--success)">check_circle</span>Mark completed</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <section class="panel stats" aria-label="Visit facts">
+        <div class="stat"><p class="stat-label">Doctor</p><p class="stat-value" style="font-size:15px">Dr. Rajesh Kulkarni</p></div>
+        <div class="stat"><p class="stat-label">Visit type</p><p class="stat-value" style="font-size:15px">Walk-in</p></div>
+        <div class="stat"><p class="stat-label">Checked in</p><p class="stat-value" style="font-size:15px">10:08 am</p></div>
+        <div class="stat"><p class="stat-label">Consulting since</p><p class="stat-value" style="font-size:15px">10:15 am <span class="stat-sub muted">27 min</span></p></div>
+        <div class="stat"><p class="stat-label">Reason</p><p class="stat-value" style="font-size:15px">Fever and cough</p></div>
+      </section>
+
+      <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px] items-start">
+        <!-- Notes -->
+        <section class="panel" aria-labelledby="n-h">
+          <div class="panel-head">
+            <div class="grow"><h2 id="n-h" class="headline-md">Consultation notes</h2><p class="body-sm muted">Optional. Amendments are added below; the original is never changed.</p></div>
+            <span class="badge outline" data-when="role:reception"><span class="ms">visibility</span>View only for reception</span>
+          </div>
+          <div class="p-6 flex flex-col gap-4">
+            <article class="note">
+              <div class="note-meta"><span class="badge">Original</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">18 Dec 2026, 10:16 am</span></div>
+              <p class="mt-3" style="line-height:22px">C/O fever and dry cough for 3 days. Temp 100.4°F, SpO2 98% on room air, chest clear. Advised symptomatic treatment and hydration.</p>
+            </article>
+            <div class="amend flex flex-col gap-4" id="amends">
+              <article class="note">
+                <div class="note-meta"><span class="badge info">Amendment</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">18 Dec 2026, 10:21 am</span></div>
+                <p class="mt-3">Review after 7 days if fever persists beyond 48 hours.</p>
+              </article>
+            </div>
+            <div id="amend-form" hidden class="rounded-xl p-5" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+              <label class="field"><span class="field-label">Amendment</span>
+                <textarea class="textarea" id="amend-text" rows="3" placeholder="Add an observation or clarification"></textarea>
+                <span class="field-help">Saved with your name and the time. The original note stays as it is.</span></label>
+              <div class="flex justify-end gap-2 mt-4">
+                <button type="button" class="btn btn-ghost sm" onclick="document.getElementById('amend-form').hidden=true">Cancel</button>
+                <button type="button" class="btn btn-primary sm" onclick="saveAmend()">Save amendment</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="flex flex-col gap-4">
+          <!-- Prescriptions -->
+          <section class="panel" aria-labelledby="rx-h">
+            <div class="panel-head">
+              <div class="grow"><h2 id="rx-h" class="headline-md">Prescriptions</h2><p class="body-sm muted">Handwritten or scanned.</p></div>
+              <button type="button" class="btn btn-ghost sm" data-open="dlg-upload"><span class="ms">add</span>Add</button>
+            </div>
+            <div class="list-row" style="grid-template-columns:auto minmax(0,1fr) auto">
+              <span class="doc-tile"><span class="ms">prescriptions</span></span>
+              <div class="min-w-0"><p class="title-sm">Handwritten Rx</p><p class="body-sm muted tnum">Document date 18 Dec 2026 · Dr. Rajesh Kulkarni</p></div>
+              <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">View</button><button type="button" class="icon-btn sm" aria-label="Change linked visit" title="Change linked visit"><span class="ms">link</span></button></div>
+            </div>
+          </section>
+
+          <!-- Reports -->
+          <section class="panel" aria-labelledby="rep-h">
+            <div class="panel-head">
+              <div class="grow"><h2 id="rep-h" class="headline-md">Medical reports</h2><p class="body-sm muted">Lab or diagnostic reports for this visit.</p></div>
+              <button type="button" class="btn btn-ghost sm" data-open="dlg-upload"><span class="ms">add</span>Add</button>
+            </div>
+            <div class="px-6 py-8 text-center">
+              <span class="empty-icon"><span class="ms">lab_profile</span></span>
+              <p class="body-sm muted mt-2">No reports linked to this visit yet.</p>
+            </div>
+          </section>
+
+          <!-- Follow-up -->
+          <section class="panel" aria-labelledby="fu-h">
+            <div class="panel-head">
+              <h2 id="fu-h" class="headline-md grow">Follow-up</h2>
+              <span class="badge info"><span class="dot"></span>Upcoming</span>
+            </div>
+            <div class="p-6">
+              <p class="title-sm">Review fever recovery after 7 days</p>
+              <p class="body-sm muted tnum mt-0.5">Due 25 Dec 2026 · WhatsApp reminder scheduled</p>
+              <p class="body-sm muted mt-3 flex items-center gap-1.5"><span class="ms ico-16">info</span>Reminder only; no slot is reserved.</p>
+              <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm mt-3" style="margin-left:-12px">Manage on patient profile<span class="ms">arrow_forward</span></a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-upload" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-u-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">upload_file</span></span>
+      <div class="flex-1"><h2 id="dlg-u-t" class="headline-md">Upload document</h2><p class="body-md muted mt-1">Linked to VIS-2041. You can change the link later.</p></div>
+    </div>
+    <div class="mt-5 rounded-lg border border-dashed p-6 text-center" style="border-color:#C7CCFF;background:#F8F9FF">
+      <span class="ms" style="font-size:28px;color:var(--primary)">cloud_upload</span>
+      <p class="label-lg mt-2">Drop a photo or PDF here, or <span class="link">choose a file</span></p>
+    </div>
+    <div class="fields mt-5">
+      <label class="field"><span class="field-label">Type<span class="req">*</span></span><select class="select"><option>Prescription</option><option>Medical report</option><option>Other</option></select></label>
+      <label class="field"><span class="field-label">Document date</span><input class="input tnum" type="date" value="2026-12-18"></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Document uploaded', {undo:false})">Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-complete" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-c-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile success"><span class="ms">check_circle</span></span>
+      <div><h2 id="dlg-c-t" class="headline-md">Mark this visit completed?</h2><p class="body-md muted mt-1">Do this when the doctor says they're done with Ramesh Patil. The doctor can still add notes afterwards.</p></div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('VIS-2041 completed')">Mark completed</button>
+    </div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview (wireframe only)">
+  <span class="lbl">View as</span>
+  <button type="button" data-set="role:doctor">Doctor</button>
+  <button type="button" data-set="role:reception">Receptionist</button>
+</div>
+<script>
+  function openAmend() { const f = document.getElementById("amend-form"); f.hidden = false; document.getElementById("amend-text").focus(); }
+  function saveAmend() {
+    const t = document.getElementById("amend-text").value.trim() || "Patient advised to return earlier if breathless.";
+    document.getElementById("amends").insertAdjacentHTML("beforeend", `<article class="note"><div class="note-meta"><span class="badge info">Amendment</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">just now</span></div><p class="mt-3"></p></article>`);
+    document.querySelector("#amends article:last-child p").textContent = t;
+    document.getElementById("amend-form").hidden = true; document.getElementById("amend-text").value = "";
+    setState("state", "saved"); setTimeout(() => setState("state", "normal"), 2500);
+  }
+</script>
+</body></html>
