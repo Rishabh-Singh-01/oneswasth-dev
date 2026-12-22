@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "./ui/card";
 
-export type Stat = { label: string; value: ReactNode; sub?: ReactNode };
+type Stat = { label: string; value: ReactNode; sub?: ReactNode };
 
 type StatStripProps = {
   /** Names the group for assistive tech. */

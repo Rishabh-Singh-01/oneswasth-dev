@@ -7,7 +7,7 @@ import { QueryState } from "../../components/QueryState";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
-import { SetupBanner, useHours } from "../../features/clinic";
+import { useHours } from "../../features/clinic";
 import {
   DoctorProfileForm,
   DoctorScheduleCard,
@@ -58,7 +58,6 @@ export function DoctorDetailPage() {
               }
             />
             <PageBody>
-              <SetupBanner note={t("staff:doctor.bannerNote")} />
               <DoctorProfileForm doctor={d} onReload={reload} />
               <QueryState query={hours}>
                 {(h) => <DoctorScheduleCard doctor={d} clinicHours={h.weekly} onReload={reload} />}

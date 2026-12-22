@@ -7,9 +7,10 @@ import type {
 import { formatIndianMobile, formatIndianPhone } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
 import { QueryState } from "../../../components/QueryState";
 import { Badge } from "../../../components/ui/badge";
-import { Card, CardBody, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
+import { Card, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
 import { Icon } from "../../../components/ui/icon";
 import { formatClinicDateWithDay, formatTimeOfDay, formatWeekday } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
@@ -28,9 +29,7 @@ function Detail({
 }) {
   return (
     <div className={className}>
-      <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
-        {label}
-      </dt>
+      <dt className="font-label text-label-sm text-on-surface-variant">{label}</dt>
       <dd className={cn("mt-gutter-xs", tabular ? "text-mono-sm tabular" : "text-body-md")}>
         {children}
       </dd>
@@ -50,12 +49,11 @@ const mobile = (v: string | undefined) => (v ? formatIndianMobile(v as MobileE16
 
 function DetailsCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardBody>
-        <h2 className="mb-gutter-lg font-headline text-headline-md">{title}</h2>
-        <dl className="grid gap-gutter-lg sm:grid-cols-2">{children}</dl>
-      </CardBody>
-    </Card>
+    <SettingsPanel>
+      <SettingsRow title={title}>
+        <dl className="col-span-full grid gap-gutter-lg md:grid-cols-2">{children}</dl>
+      </SettingsRow>
+    </SettingsPanel>
   );
 }
 

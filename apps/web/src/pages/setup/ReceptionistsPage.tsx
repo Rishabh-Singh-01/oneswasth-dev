@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
 import { Button } from "../../components/ui/button";
-import { SetupBanner } from "../../features/clinic";
+import { ClinicStatusBadge } from "../../features/clinic";
 import { ContactSupportDialog, ReceptionistsPanel, useReceptionists } from "../../features/staff";
 
 export function ReceptionistsPage() {
@@ -13,17 +13,17 @@ export function ReceptionistsPage() {
   const [adding, setAdding] = useState(false);
   return (
     <>
-      <PageHeader
+      <CommandBar
         title={t("receptionists.title")}
-        description={t("receptionists.description")}
+        status={<ClinicStatusBadge />}
+        meta={t("receptionists.meta")}
         actions={
-          <Button leadingIcon="person_add" onClick={() => setAdding(true)}>
+          <Button size="sm" leadingIcon="person_add" onClick={() => setAdding(true)}>
             {t("receptionists.add")}
           </Button>
         }
       />
       <PageBody>
-        <SetupBanner note={t("receptionists.bannerNote")} />
         <QueryState query={receptionists}>
           {(r) => <ReceptionistsPanel people={r.items} onAdd={() => setAdding(true)} />}
         </QueryState>

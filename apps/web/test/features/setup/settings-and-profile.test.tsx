@@ -37,7 +37,7 @@ beforeEach(async () => {
 describe("/clinic-settings (view-only, doctor and receptionist)", () => {
   it("is in the doctor's rail, and shows the profile with a View-only badge and nothing to edit", async () => {
     openAs("/clinic-settings", DOCTOR_USER);
-    expect(await screen.findByRole("heading", { name: "Clinic information" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Clinic settings" })).toBeInTheDocument();
     expect(screen.getByText("View only")).toBeInTheDocument();
     expect(await screen.findByText("12 MG Road")).toBeInTheDocument();
     expect(screen.getByText("+91 20123 45678")).toBeInTheDocument();

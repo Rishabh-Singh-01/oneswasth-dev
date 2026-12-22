@@ -28,7 +28,7 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
     <Card>
       <CardHeader
         actions={
-          <Button leadingIcon="event_busy" onClick={() => setAdding(true)}>
+          <Button size="sm" variant="secondary" leadingIcon="add" onClick={() => setAdding(true)}>
             {t("holidays.add")}
           </Button>
         }
@@ -65,7 +65,7 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
                 const date = formatClinicDateWithDay(d.date, timezone);
                 return (
                   <TableRow key={d.id}>
-                    <TableCell className="text-mono-sm tabular whitespace-nowrap">{date}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular">{date}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap items-center gap-gutter-sm">
                         <Badge variant={d.kind === "closed" ? "error" : "info"}>
@@ -82,8 +82,7 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
                     <TableCell className="text-right">
                       <Button
                         size="sm"
-                        variant="danger"
-                        className="border-0 bg-transparent"
+                        variant="danger-ghost"
                         aria-label={t("holidays.cancelDay", { date })}
                         onClick={() => setCancelling(d)}
                       >

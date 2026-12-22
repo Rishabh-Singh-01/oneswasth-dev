@@ -101,7 +101,7 @@ export function navFor(roles: readonly Role[], opts: { setupOnly?: boolean } = {
   return { home, items };
 }
 
-export type Workspace = "owner" | "doctor" | "reception";
+type Workspace = "owner" | "doctor" | "reception";
 export type Rail = { workspace: Workspace; sections: NavSection[] };
 
 const inSetup = (pathname: string) => pathname === "/setup" || pathname.startsWith("/setup/");

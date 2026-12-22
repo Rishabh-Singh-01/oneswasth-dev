@@ -5,18 +5,14 @@ import {
   normalizeIndianPhone,
   UpdateClinicRequest,
 } from "@oneswasth/shared";
-import { useForm } from "react-hook-form";
+import type { ReactNode } from "react";
+import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
 import { fieldErrorKey } from "../../../components/field-error";
-import { SaveFooter } from "../../../components/SaveFooter";
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { PageBody } from "../../../components/layout/PageBody";
+import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
+import { SaveActions } from "../../../components/SaveActions";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Textarea } from "../../../components/ui/textarea";
 import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
@@ -41,20 +37,80 @@ const toRequest = (clinic: ClinicResponse) => (v: Values) => ({
   }),
 });
 
+type FieldsProps = {
+  register: UseFormRegister<Values>;
+  errors: FieldErrors<Values>;
+};
+
+function ProfileFields({ register, errors }: FieldsProps) {
+  const { t } = useTranslation(["clinic", "common", "errors"]);
+  const err = (f: keyof Values) =>
+    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
+  return (
+    <SettingsPanel>
+      <SettingsRow title={t("clinic:profile.detailsTitle")} help={t("clinic:profile.detailsHelp")}>
+        <Field
+          className="md:col-span-2"
+          label={t("clinic:profile.name")}
+          required
+          error={err("name")}
+          {...register("name")}
+        />
+        <FieldShell
+          className="md:col-span-2"
+          label={t("clinic:profile.address")}
+          required
+          error={err("address")}
+        >
+          {(a11y) => <Textarea rows={2} {...a11y} {...register("address")} />}
+        </FieldShell>
+        <Field
+          label={t("clinic:profile.city")}
+          required
+          error={err("city")}
+          {...register("city")}
+        />
+        <Field
+          label={t("clinic:profile.phone")}
+          required
+          tabular
+          inputMode="tel"
+          helper={t("clinic:profile.phoneHelp")}
+          error={err("primaryPhoneE164")}
+          {...register("primaryPhoneE164")}
+        />
+        <Field
+          className="md:col-span-2"
+          label={t("clinic:profile.email")}
+          optionalLabel={t("common:optional")}
+          type="email"
+          error={err("email")}
+          {...register("email")}
+        />
+      </SettingsRow>
+    </SettingsPanel>
+  );
+}
+
+const FORM_ID = "clinic-profile";
+
 /** The clinic's name, address, phone and email (`PATCH /v1/clinic`). */
 export function ClinicProfileForm({
   clinic,
   onReload,
+  bar,
 }: {
   clinic: ClinicResponse;
   onReload: () => void;
+  /** The page's command bar, given this form's save state and buttons. */
+  bar: (actions: ReactNode) => ReactNode;
 }) {
-  const { t } = useTranslation(["clinic", "common", "errors"]);
   const save = useUpdateClinic();
   const {
     register,
     handleSubmit,
     watch,
+    reset,
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: requestResolver<Values>(UpdateClinicRequest, toRequest(clinic)),
@@ -62,62 +118,32 @@ export function ClinicProfileForm({
     values: valuesOf(clinic),
   });
   useClearOnEdit(watch, save.reset);
-  const err = (f: keyof Values) =>
-    errors[f] ? t(fieldErrorKey(f, errors[f]?.message)) : undefined;
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit((v) => save.mutate(toRequest(clinic)(v) as UpdateClinicRequest))}
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("clinic:profile.detailsTitle")}</CardTitle>
-          <CardDescription>{t("clinic:profile.detailsHelp")}</CardDescription>
-        </CardHeader>
-        <CardBody className="grid gap-gutter-lg sm:grid-cols-2">
-          <FormProblem className="sm:col-span-2" error={save.error} onReload={onReload} />
-          <Field
-            className="sm:col-span-2"
-            label={t("clinic:profile.name")}
-            required
-            error={err("name")}
-            {...register("name")}
-          />
-          <FieldShell
-            className="sm:col-span-2"
-            label={t("clinic:profile.address")}
-            required
-            error={err("address")}
-          >
-            {(a11y) => <Textarea rows={2} {...a11y} {...register("address")} />}
-          </FieldShell>
-          <Field
-            label={t("clinic:profile.city")}
-            required
-            error={err("city")}
-            {...register("city")}
-          />
-          <Field
-            label={t("clinic:profile.phone")}
-            required
-            tabular
-            inputMode="tel"
-            helper={t("clinic:profile.phoneHelp")}
-            error={err("primaryPhoneE164")}
-            {...register("primaryPhoneE164")}
-          />
-          <Field
-            className="sm:col-span-2"
-            label={t("clinic:profile.email")}
-            optionalLabel={t("common:optional")}
-            type="email"
-            error={err("email")}
-            {...register("email")}
-          />
-        </CardBody>
-        <SaveFooter dirty={isDirty} saving={save.isPending} saved={save.isSuccess && !isDirty} />
-      </Card>
-    </form>
+    <>
+      {bar(
+        <SaveActions
+          form={FORM_ID}
+          dirty={isDirty}
+          saving={save.isPending}
+          saved={save.isSuccess && !isDirty}
+          onDiscard={() => {
+            save.reset();
+            reset();
+          }}
+        />,
+      )}
+      <PageBody>
+        <form
+          id={FORM_ID}
+          noValidate
+          className="flex flex-col gap-gutter-lg"
+          onSubmit={handleSubmit((v) => save.mutate(toRequest(clinic)(v) as UpdateClinicRequest))}
+        >
+          <FormProblem error={save.error} onReload={onReload} />
+          <ProfileFields register={register} errors={errors} />
+        </form>
+      </PageBody>
+    </>
   );
 }

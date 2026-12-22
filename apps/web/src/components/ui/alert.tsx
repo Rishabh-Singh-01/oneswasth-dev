@@ -12,8 +12,6 @@ const alertVariants = cva(
         success: "border-success/20 bg-success-container text-on-success-container",
         warning: "border-warning/20 bg-warning-container text-on-warning-container",
         error: "border-error/20 bg-error-container text-on-error-container",
-        /** The setup progress banner: a soft blue wash with ordinary text. */
-        progress: "border-outline-variant bg-info-container/45 text-on-surface",
       },
     },
     defaultVariants: { variant: "info" },
@@ -25,7 +23,6 @@ const icons = {
   success: "check_circle",
   warning: "warning",
   error: "error",
-  progress: "pending_actions",
 } as const;
 
 const iconTone = {
@@ -33,7 +30,6 @@ const iconTone = {
   success: "text-success",
   warning: "text-warning",
   error: "text-error",
-  progress: "text-primary",
 } as const;
 
 type AlertProps = Omit<ComponentProps<"div">, "title"> &

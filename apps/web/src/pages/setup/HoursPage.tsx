@@ -1,22 +1,44 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
-import { HolidaysCard, HoursCard, SetupBanner, useClinic, useHours } from "../../features/clinic";
+import {
+  ClinicStatusBadge,
+  HolidaysCard,
+  HoursCard,
+  useClinic,
+  useHours,
+} from "../../features/clinic";
 
 export function HoursPage() {
   const { t } = useTranslation("clinic");
   const hours = useHours();
   const clinic = useClinic();
+  const bar = (actions?: ReactNode) => (
+    <CommandBar
+      title={t("hours.title")}
+      status={<ClinicStatusBadge />}
+      meta={t("hours.meta")}
+      actions={actions}
+    />
+  );
+  const holidays = (
+    <QueryState query={clinic}>{(c) => <HolidaysCard timezone={c.timezone} />}</QueryState>
+  );
+  if (hours.data) {
+    return (
+      <HoursCard hours={hours.data} bar={bar} onReload={() => void hours.refetch()}>
+        {holidays}
+      </HoursCard>
+    );
+  }
   return (
     <>
-      <PageHeader title={t("hours.title")} description={t("hours.description")} />
+      {bar()}
       <PageBody>
-        <SetupBanner note={t("hours.bannerNote")} />
-        <QueryState query={hours}>
-          {(h) => <HoursCard hours={h} onReload={() => void hours.refetch()} />}
-        </QueryState>
-        <QueryState query={clinic}>{(c) => <HolidaysCard timezone={c.timezone} />}</QueryState>
+        <QueryState query={hours}>{() => null}</QueryState>
+        {holidays}
       </PageBody>
     </>
   );

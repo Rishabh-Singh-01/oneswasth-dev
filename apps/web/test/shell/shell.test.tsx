@@ -5,7 +5,7 @@ import { initI18n, setLanguage } from "../../src/i18n";
 import { api } from "../../src/lib/api/client";
 import { getSupabase } from "../../src/lib/supabase";
 import { makeSupabase, me, renderApp, SESSION } from "../features/auth/helpers";
-import { CLINIC } from "../features/setup/helpers";
+import { CLINIC, HOURS } from "../features/setup/helpers";
 
 vi.mock("../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -37,6 +37,12 @@ const serve = (path: string, profile: Parameters<typeof me>[0]) => {
   }
   if (path === "/v1/clinic") {
     return CLINIC;
+  }
+  if (path === "/v1/clinic/hours") {
+    return HOURS;
+  }
+  if (["/v1/doctors", "/v1/receptionists", "/v1/clinic/date-exceptions"].includes(path)) {
+    return { items: [] };
   }
   return me(profile);
 };
@@ -83,7 +89,7 @@ describe("role navigation", () => {
   it("owner sees clinic setup and lands on the setup summary", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).getByRole("link", { name: "Receptionists" })).toBeInTheDocument();
     expect(within(rail()).queryByRole("link", { name: "Patients" })).toBeNull();
@@ -129,7 +135,7 @@ describe("role navigation", () => {
   it("an owner who is not a doctor cannot open the doctor queue", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/my-queue");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -191,7 +197,7 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
   it("an inactive clinic's owner gets the shell with only the setup links and a banner", async () => {
     signInSetup({ roles: ["owner"], access: "inactive" });
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).getAllByRole("link").map(label)).toEqual([
       "Setup summary",
@@ -211,13 +217,15 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
     signInSetup({ roles: ["owner"], access: "inactive" }, "pending_activation");
     renderApp("/setup");
     expect(await screen.findByText("Ready for activation")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Contact support" })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Contact support" })[0] as HTMLElement,
+    ).toBeInTheDocument();
   });
 
   it("an owner who is also a doctor sees no doctor links until the clinic is active", async () => {
     signInSetup({ roles: ["owner", "doctor"], access: "inactive" });
     const { router } = renderApp("/my-queue");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
   });
@@ -225,7 +233,7 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
   it("an active clinic shows no banner and does not ask for the setup status", async () => {
     signInSetup({ roles: ["owner"], access: "active" });
     renderApp("/setup");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(screen.queryByText(/steps done/)).toBeNull();
     expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
   });

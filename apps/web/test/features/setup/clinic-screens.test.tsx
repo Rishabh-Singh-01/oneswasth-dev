@@ -33,13 +33,14 @@ beforeEach(async () => {
 });
 
 describe("/setup (summary)", () => {
-  it("lists the five items, links the unfinished ones, and explains the boundary", async () => {
+  it("lists the items with their state, links each page, and explains the boundary", async () => {
     openAs("/setup");
     expect(
       await screen.findByText("3 of 5 steps done — Next: Operating hours & holidays"),
     ).toBeInTheDocument();
-    expect(screen.getByText("1. Clinic profile")).toBeInTheDocument();
-    expect(screen.getByText("4. At least one doctor with a weekly schedule")).toBeInTheDocument();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByText("Clinic profile")).toBeInTheDocument();
+    expect(screen.getByText("At least one doctor with a weekly schedule")).toBeInTheDocument();
     expect(screen.getAllByText("Done")).toHaveLength(4);
     expect(screen.getAllByText("To do")).toHaveLength(2);
     expect(screen.getByText("Optional")).toBeInTheDocument();
@@ -47,10 +48,10 @@ describe("/setup (summary)", () => {
     const links = screen.getAllByRole("link", { name: "Open" }).map((a) => a.getAttribute("href"));
     expect(links).toEqual([
       "/setup/profile",
-      "/setup/contact",
       "/setup/hours",
       "/setup/doctors",
       "/setup/receptionists",
+      "/setup/contact",
     ]);
     expect(screen.getByText(/Only OneSwasth support can activate/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
@@ -176,17 +177,15 @@ describe("/setup/hours", () => {
       }),
     );
     openAs("/setup/hours");
-    const saturday = await screen.findByRole("checkbox", { name: "Saturday: Open" });
+    const saturday = await screen.findByRole("switch", { name: "Saturday: Open" });
     expect(saturday).not.toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Monday: Open" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Monday: Open" })).toBeChecked();
 
-    // overlap on Monday: open its blocks, add a second one starting inside the first
-    const monday = screen.getByRole("checkbox", { name: "Monday: Open" }).closest("label")
-      ?.parentElement as HTMLElement;
-    await userEvent.click(within(monday).getByRole("button", { name: "Edit blocks" }));
+    // overlap on Monday: add a second block starting inside the first
+    const monday = screen.getByTestId("day-1");
     await userEvent.click(within(monday).getByRole("button", { name: /^Add block/ }));
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: opens"), "17:00");
-    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText("Time blocks on the same day can't overlap."),
     ).toBeInTheDocument();
@@ -196,7 +195,7 @@ describe("/setup/hours", () => {
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: opens"), "18:00");
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 2: closes"), "20:00");
     await userEvent.click(saturday);
-    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(body).toBeDefined());
     const sent = body as { expectedVersion: number; weekly: { weekday: number }[] };
     expect(sent.expectedVersion).toBe(4);
@@ -301,7 +300,7 @@ describe("saving feedback", () => {
     await userEvent.click(busy);
     await userEvent.click(busy);
     release();
-    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(await screen.findByText("All changes saved")).toBeInTheDocument();
     expect(calls).toBe(1);
   });
 

@@ -34,11 +34,11 @@ describe("/setup/doctors", () => {
     server.use(mockApi.get("/v1/doctors", () => ({ items: [DOCTOR_SUMMARY] })));
     openAs("/setup/doctors");
     expect(await screen.findByText("Dr Asha Rao")).toBeInTheDocument();
-    expect(screen.getByText("General medicine · Room 1 · Owner")).toBeInTheDocument();
-    expect(screen.getByText("Clinic doctors (1)")).toBeInTheDocument();
+    expect(screen.getByText("General medicine · Owner")).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Room 1" })).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText("Schedule set")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open: Dr Asha Rao/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Dr Asha Rao" })).toHaveAttribute(
       "href",
       `/setup/doctors/${DOCTOR.id}`,
     );

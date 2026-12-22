@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NewPassword } from "@oneswasth/shared";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { PasswordField } from "../../../components/PasswordField";
@@ -35,6 +35,50 @@ const Form = z
     }
   });
 type Form = z.infer<typeof Form>;
+
+type FieldsProps = {
+  forced: boolean;
+  register: UseFormRegister<Form>;
+  errors: FieldErrors<Form>;
+};
+
+/** Current password on its own line, then the new one and its confirmation. */
+function Fields({ forced, register, errors }: FieldsProps) {
+  const { t } = useTranslation(["auth", "errors"]);
+  const current = errors.currentPassword
+    ? t(CURRENT_ERROR[errors.currentPassword.message ?? ""] ?? "auth:login.passwordRequired")
+    : undefined;
+  return (
+    <>
+      <PasswordField
+        className={cn(!forced && "col-span-full max-w-sm")}
+        label={t(
+          forced ? "auth:changePassword.currentLabelForced" : "auth:changePassword.currentLabel",
+        )}
+        autoComplete="current-password"
+        error={current}
+        {...register("currentPassword")}
+      />
+      <PasswordField
+        label={t("auth:changePassword.newLabel")}
+        helper={t("auth:changePassword.rules")}
+        autoComplete="new-password"
+        error={
+          errors.newPassword
+            ? t(NEW_ERROR[errors.newPassword.message ?? ""] ?? "auth:changePassword.rules")
+            : undefined
+        }
+        {...register("newPassword")}
+      />
+      <PasswordField
+        label={t("auth:changePassword.confirmLabel")}
+        autoComplete="new-password"
+        error={errors.confirm ? t("auth:changePassword.mismatch") : undefined}
+        {...register("confirm")}
+      />
+    </>
+  );
+}
 
 /**
  * The change-password form, shared by the forced screen (temporary password) and the profile page.
@@ -85,39 +129,7 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
           {t(errorKey(problem))}
         </Alert>
       ) : null}
-      <PasswordField
-        className={cn(!forced && "col-span-full max-w-sm")}
-        label={t(
-          forced ? "auth:changePassword.currentLabelForced" : "auth:changePassword.currentLabel",
-        )}
-        autoComplete="current-password"
-        error={
-          errors.currentPassword
-            ? t(
-                CURRENT_ERROR[errors.currentPassword.message ?? ""] ??
-                  "auth:login.passwordRequired",
-              )
-            : undefined
-        }
-        {...register("currentPassword")}
-      />
-      <PasswordField
-        label={t("auth:changePassword.newLabel")}
-        helper={t("auth:changePassword.rules")}
-        autoComplete="new-password"
-        error={
-          errors.newPassword
-            ? t(NEW_ERROR[errors.newPassword.message ?? ""] ?? "auth:changePassword.rules")
-            : undefined
-        }
-        {...register("newPassword")}
-      />
-      <PasswordField
-        label={t("auth:changePassword.confirmLabel")}
-        autoComplete="new-password"
-        error={errors.confirm ? t("auth:changePassword.mismatch") : undefined}
-        {...register("confirm")}
-      />
+      <Fields forced={forced} register={register} errors={errors} />
       <div className="col-span-full">
         <Button
           type="submit"

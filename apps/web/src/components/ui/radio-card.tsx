@@ -8,10 +8,16 @@ export function RadioCardGroup({
   className,
   children,
   ...props
-}: Omit<ComponentProps<"fieldset">, "title"> & { legend: ReactNode; description?: ReactNode }) {
+}: Omit<ComponentProps<"fieldset">, "title"> & {
+  /** Leave out when a heading outside names the group; give `aria-label` then. */
+  legend?: ReactNode;
+  description?: ReactNode;
+}) {
   return (
     <fieldset className={cn("flex flex-col gap-gutter-xs", className)} {...props}>
-      <legend className="font-label text-label-lg text-on-surface">{legend}</legend>
+      {legend ? (
+        <legend className="font-label text-label-lg text-on-surface">{legend}</legend>
+      ) : null}
       {description ? <p className="text-body-sm text-on-surface-variant">{description}</p> : null}
       <div className="mt-gutter-xs grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">{children}</div>
     </fieldset>
