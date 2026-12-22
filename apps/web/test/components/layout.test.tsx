@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { AuthSplitLayout } from "../../src/components/layout/AuthSplitLayout";
 import { BrandPanel } from "../../src/components/layout/BrandPanel";
 import { PageBody } from "../../src/components/layout/PageBody";
-import { PageHeader } from "../../src/components/layout/PageHeader";
 import { SideNav } from "../../src/components/layout/SideNav";
 import { SideNavFooter } from "../../src/components/layout/SideNavFooter";
 import { SideNavHeader } from "../../src/components/layout/SideNavHeader";
@@ -47,22 +46,9 @@ describe("AuthSplitLayout", () => {
   });
 });
 
-describe("PageHeader and PageBody", () => {
-  it("renders title, description, status and actions, and spans the full width", () => {
-    render(
-      <>
-        <PageHeader
-          title="Profile"
-          description="Desc"
-          status={<span>Active</span>}
-          actions={<button type="button">Do</button>}
-        />
-        <PageBody data-testid="body" />
-      </>,
-    );
-    expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
-    expect(screen.getByText("Desc")).toBeInTheDocument();
-    expect(screen.getByText("Active")).toBeInTheDocument();
+describe("PageBody", () => {
+  it("spans the full width", () => {
+    render(<PageBody data-testid="body" />);
     expect(screen.getByTestId("body")).toHaveClass("w-full");
   });
 });

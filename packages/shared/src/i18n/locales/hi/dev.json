@@ -154,7 +154,7 @@
     "queryState": "QueryState (लोडिंग, त्रुटि, खाली, डेटा)",
     "queryStateData": "{{count}} पंक्तियाँ लोड हुईं",
     "skeleton": "स्केलेटन (लोड हो रहा है)",
-    "saveFooter": "सहेजें बार: निष्क्रिय, असहेजे बदलाव, सहेजा गया"
+    "saveActions": "सहेजने के बटन"
   },
   "layout": {
     "title": "Layout",

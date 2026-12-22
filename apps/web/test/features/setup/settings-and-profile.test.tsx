@@ -111,7 +111,7 @@ describe("/profile edits", () => {
     await waitFor(() =>
       expect(body).toEqual({ fullName: "Priya N. Nair", email: "priya@example.com" }),
     );
-    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(await screen.findByText("All changes saved")).toBeInTheDocument();
     // the rail's user block shows the answer of the save, without a refetch
     expect(screen.getAllByText("Priya N. Nair").length).toBeGreaterThan(0);
   });

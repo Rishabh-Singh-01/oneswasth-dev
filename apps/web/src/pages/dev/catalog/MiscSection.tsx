@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
-import { SaveFooter } from "../../../components/SaveFooter";
+import { SaveActions } from "../../../components/SaveActions";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { EmptyState } from "../../../components/ui/empty-state";
@@ -26,6 +26,12 @@ const QUERY_STATES = [
   { key: "error", query: { ...idle, isError: true, error: new Error("catalog") } },
   { key: "empty", query: { ...idle, data: [] as string[] } },
   { key: "data", query: { ...idle, data: ["a", "b", "c"] } },
+];
+
+const SAVE_STATES = [
+  { key: "idle", dirty: false, saving: false, saved: false },
+  { key: "dirty", dirty: true, saving: false, saved: false },
+  { key: "saving", dirty: true, saving: true, saved: false },
 ];
 
 export function MiscSection() {
@@ -87,11 +93,13 @@ export function MiscSection() {
           <Skeleton className="h-16 w-full" />
         </div>
       </Sample>
-      <Sample label={t("misc.saveFooter")}>
-        <div className="flex flex-col overflow-hidden rounded-lg border border-outline-variant">
-          <SaveFooter dirty={false} saving={false} saved={false} />
-          <SaveFooter dirty saving={false} saved={false} onSave={() => undefined} />
-          <SaveFooter dirty={false} saving={false} saved />
+      <Sample label={t("misc.saveActions")}>
+        <div className="flex flex-col items-start gap-gutter-md">
+          {SAVE_STATES.map((state) => (
+            <div key={state.key} className="flex items-center gap-gutter-sm">
+              <SaveActions {...state} onDiscard={() => undefined} />
+            </div>
+          ))}
         </div>
       </Sample>
     </Section>

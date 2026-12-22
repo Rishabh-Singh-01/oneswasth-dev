@@ -154,7 +154,7 @@
     "queryState": "QueryState (loading, error, empty, data)",
     "queryStateData": "{{count}} rows loaded",
     "skeleton": "Skeleton (loading)",
-    "saveFooter": "Save footer: idle, unsaved changes, saved"
+    "saveActions": "Save actions"
   },
   "layout": {
     "title": "Layout",
