@@ -7,7 +7,7 @@ import { Button } from "../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardRow, CardTitle } from "../../components/ui/card";
 import { Dialog, DialogBody, DialogContent, DialogHeader } from "../../components/ui/dialog";
 import { ChangePasswordForm, ProfileDetailsForm } from "../../features/account";
-import { isSetupMode, logout, roleLabel, useMe } from "../../features/auth";
+import { roleLabel, useMe } from "../../features/auth";
 
 export function ProfilePage() {
   const { t } = useTranslation(["profile", "nav", "auth", "common"]);
@@ -18,8 +18,6 @@ export function ProfilePage() {
     return null;
   }
   const role = t(`nav:roles.${roleLabel(me.roles)}`);
-  // While the owner is setting up, Sign out sits in the rail (as in the design).
-  const signOutInRail = isSetupMode(me);
 
   return (
     <>
@@ -46,14 +44,6 @@ export function ProfilePage() {
               <Alert variant="success">{t("auth:changePassword.success")}</Alert>
             </div>
           ) : null}
-          {signOutInRail ? null : (
-            <CardRow>
-              <p className="text-body-sm text-on-surface-variant">{t("profile:signOutBody")}</p>
-              <Button variant="danger" size="sm" leadingIcon="logout" onClick={() => void logout()}>
-                {t("profile:signOut")}
-              </Button>
-            </CardRow>
-          )}
         </Card>
       </PageBody>
 

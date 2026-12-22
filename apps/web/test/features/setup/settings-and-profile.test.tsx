@@ -85,7 +85,7 @@ describe("/clinic-settings (view-only, doctor and receptionist)", () => {
   it("a receptionist reaches it from the rail", async () => {
     server.use(mockApi.get("/v1/me", () => me({ roles: ["receptionist"], access: "active" })));
     openAs("/dashboard", { roles: ["receptionist"] });
-    await userEvent.click(await screen.findByRole("link", { name: "Clinic Info" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Clinic settings" }));
     expect(await screen.findByText("View only")).toBeInTheDocument();
   });
 });

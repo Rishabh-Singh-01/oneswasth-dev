@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { Card } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/empty-state";
 
@@ -9,7 +9,7 @@ export function ComingSoon({ title }: { title: string }) {
   const { t } = useTranslation("nav");
   return (
     <>
-      <PageHeader title={title} />
+      <CommandBar title={title} />
       <PageBody>
         <Card>
           <EmptyState

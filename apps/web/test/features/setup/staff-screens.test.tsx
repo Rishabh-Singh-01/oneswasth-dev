@@ -82,9 +82,7 @@ describe("/setup/doctors/:doctorId", () => {
     await userEvent.clear(room);
     await userEvent.type(room, "Room 4");
     await userEvent.selectOptions(screen.getByLabelText("Appointment length"), "20");
-    await userEvent.click(
-      screen.getAllByRole("button", { name: "Save" })[0] as HTMLElement,
-    );
+    await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0] as HTMLElement);
     await waitFor(() =>
       expect(body).toEqual({ expectedVersion: 5, room: "Room 4", slotMinutes: 20 }),
     );
@@ -110,9 +108,7 @@ describe("/setup/doctors/:doctorId", () => {
       ?.parentElement as HTMLElement;
     await userEvent.click(within(monday).getByRole("button", { name: "Edit blocks" }));
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 1: ends"), "15:00");
-    await userEvent.click(
-      screen.getAllByRole("button", { name: "Save" })[1] as HTMLElement,
-    );
+    await userEvent.click(screen.getAllByRole("button", { name: "Save" })[1] as HTMLElement);
     await waitFor(() => expect(body).toBeDefined());
     expect(body).toEqual({
       expectedVersion: 5,

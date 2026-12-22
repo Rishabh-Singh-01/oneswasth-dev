@@ -66,7 +66,7 @@ describe("role navigation", () => {
       "Patients",
       "Appointments",
       "Follow-ups",
-      "Clinic Info",
+      "Clinic settings",
     ]);
   });
 
@@ -75,7 +75,7 @@ describe("role navigation", () => {
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
     const names = within(rail()).getAllByRole("link").map(label);
-    expect(names).toContain("My Queue");
+    expect(names).toContain("My queue");
     expect(names).not.toContain("Doctors");
     expect(names).not.toContain("Queue");
   });
@@ -89,14 +89,21 @@ describe("role navigation", () => {
     expect(within(rail()).queryByRole("link", { name: "Patients" })).toBeNull();
   });
 
-  it("owner + doctor see both, with section titles", async () => {
+  it("owner + doctor switch between two rails", async () => {
     signIn({ roles: ["owner", "doctor"] });
-    renderApp("/");
+    const { router } = renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    expect(within(rail()).getByRole("link", { name: "My Queue" })).toBeInTheDocument();
-    expect(within(rail()).getByRole("link", { name: "Clinic Profile" })).toBeInTheDocument();
-    expect(screen.getByText("Setup")).toBeInTheDocument();
-    expect(screen.getAllByText("Doctor & Clinic Owner").length).toBeGreaterThan(0);
+    expect(within(rail()).getByRole("link", { name: "My queue" })).toBeInTheDocument();
+    expect(within(rail()).queryByRole("link", { name: "Clinic profile" })).toBeNull();
+
+    await userEvent.click(within(rail()).getByRole("link", { name: "Clinic settings" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/setup"));
+    expect(within(rail()).getByRole("link", { name: "Clinic profile" })).toBeInTheDocument();
+    expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
+    expect(within(rail()).getByText("Setup")).toBeInTheDocument();
+
+    await userEvent.click(within(rail()).getByRole("link", { name: "My doctor workspace" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard"));
   });
 
   it("marks the current page with aria-current", async () => {
@@ -132,24 +139,26 @@ describe("role navigation", () => {
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 
-  it("the rail has no sign-out or language controls; the user block links to Profile", async () => {
+  it("the rail has Sign out and no language control; the user block links to Profile", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "हिन्दी" })).toBeNull();
     expect(screen.getByRole("link", { name: /Priya Nair/ })).toHaveAttribute("href", "/profile");
   });
 
-  it("a doctor's rail ends with Profile / Account", async () => {
+  it("the doctor rail has Profile under Me", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    const links = within(rail()).getAllByRole("link").map(label);
-    expect(links.at(-1)).toBe("My Profile");
+    expect(within(rail()).getByRole("link", { name: "Profile and account" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
   });
 
-  it("Sign out (on Profile) ends the session and returns to login", async () => {
+  it("Sign out (in the rail) ends the session and returns to login", async () => {
     signIn({ roles: ["receptionist"] });
     const { router } = renderApp("/profile");
     await screen.findByRole("heading", { name: "My Profile" });
@@ -185,10 +194,10 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
     await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).getAllByRole("link").map(label)).toEqual([
-      "Setup Summary",
-      "Clinic Profile",
-      "Contact & Comms",
-      "Hours & Holidays",
+      "Setup summary",
+      "Clinic profile",
+      "Hours and holidays",
+      "Contact and reminders",
       "Doctors",
       "Receptionists",
     ]);
@@ -210,7 +219,7 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
     const { router } = renderApp("/my-queue");
     await screen.findByRole("heading", { name: "Clinic setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
-    expect(within(rail()).queryByRole("link", { name: "My Queue" })).toBeNull();
+    expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
   });
 
   it("an active clinic shows no banner and does not ask for the setup status", async () => {

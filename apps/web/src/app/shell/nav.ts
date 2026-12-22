@@ -1,6 +1,6 @@
 import type { Role } from "@oneswasth/shared";
 
-/** The signed-in user's own account page; reachable by every role, not part of the sections. */
+/** The signed-in user's own account page; reachable by every role. */
 export const PROFILE_PATH = "/profile";
 
 type NavItem = {
@@ -21,112 +21,136 @@ type NavItem = {
     | "myFollowUps"
     | "myAvailability"
     | "profile"
-    | "backToSetup"
     | "setupSummary"
     | "clinicProfile"
     | "hours"
     | "contact"
     | "manageDoctors"
-    | "manageReceptionists";
+    | "manageReceptionists"
+    | "doctorWorkspace";
 };
 
 type NavSection = {
-  key: "reception" | "doctor" | "clinicSetup" | "account";
+  /** Key under `nav:sections.*`. */
+  key: "reception" | "clinic" | "today" | "patients" | "me" | "setup" | "staff" | "switch";
   items: NavItem[];
 };
 
-const RECEPTION: NavItem[] = [
-  { path: "/dashboard", icon: "dashboard", label: "dashboard" },
+const FRONT_DESK: NavItem[] = [
+  { path: "/dashboard", icon: "space_dashboard", label: "dashboard" },
   { path: "/queue", icon: "format_list_numbered", label: "queue" },
   { path: "/patients", icon: "group", label: "patients" },
   { path: "/appointments", icon: "calendar_today", label: "appointments" },
   { path: "/follow-ups", icon: "event_repeat", label: "followUps" },
-  { path: "/clinic-settings", icon: "settings", label: "clinicSettings" },
 ];
 
-const DOCTOR: NavItem[] = [
-  { path: "/dashboard", icon: "dashboard", label: "dashboard" },
+const CLINIC_INFO: NavItem = { path: "/clinic-settings", icon: "tune", label: "clinicSettings" };
+
+const TODAY: NavItem[] = [
+  { path: "/dashboard", icon: "space_dashboard", label: "dashboard" },
   { path: "/my-queue", icon: "format_list_numbered", label: "myQueue" },
   { path: "/my-appointments", icon: "calendar_today", label: "myAppointments" },
+];
+
+const DOCTOR_PATIENTS: NavItem[] = [
   { path: "/patient-search", icon: "person_search", label: "patientSearch" },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
+];
+
+const ME: NavItem[] = [
   { path: "/my-availability", icon: "schedule", label: "myAvailability" },
-  { path: "/clinic-settings", icon: "settings", label: "clinicSettings" },
   { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
 ];
 
-const OWNER: NavItem[] = [
+const SETUP: NavItem[] = [
   { path: "/setup", icon: "checklist", label: "setupSummary" },
   { path: "/setup/profile", icon: "storefront", label: "clinicProfile" },
-  { path: "/setup/contact", icon: "chat", label: "contact" },
   { path: "/setup/hours", icon: "schedule", label: "hours" },
+  { path: "/setup/contact", icon: "chat", label: "contact" },
+];
+
+const STAFF: NavItem[] = [
   { path: "/setup/doctors", icon: "stethoscope", label: "manageDoctors" },
   { path: "/setup/receptionists", icon: "badge", label: "manageReceptionists" },
 ];
 
-/** What the rail shows on My Profile while the owner is still setting up: a way back, then Profile. */
-const SETUP_ACCOUNT: NavItem[] = [
-  { path: "/setup", icon: "arrow_back", label: "backToSetup" },
-  { path: PROFILE_PATH, icon: "account_circle", label: "profile" },
-];
+/** The rail links that lead into the other workspace (owner who is also a doctor). */
+const TO_DOCTOR: NavItem = { path: "/dashboard", icon: "swap_horiz", label: "doctorWorkspace" };
+const TO_OWNER: NavItem = { path: "/setup", icon: "swap_horiz", label: "clinicSettings" };
 
-const notClinicSettings = (i: NavItem) => i.path !== "/clinic-settings";
-
-export type Nav = { sections: NavSection[]; home: string; items: NavItem[] };
-
-/** The reduced rail of My Profile for an owner in setup (the design's "Back to Setup" and "My Profile"). */
-export function setupAccountNav(): Nav {
-  return {
-    sections: [{ key: "account", items: SETUP_ACCOUNT }],
-    home: "/setup",
-    items: SETUP_ACCOUNT,
-  };
-}
-
-/** The sections a role set gets, in order (before duplicate paths are dropped). */
-function wantedSections(
-  roles: readonly Role[],
-  setupOnly: boolean,
-): [NavSection["key"], NavItem[]][] {
-  const has = (r: Role) => roles.includes(r);
-  if (setupOnly) {
-    return [["clinicSetup", OWNER]];
-  }
-  const wanted: [NavSection["key"], NavItem[]][] = [];
-  if (has("receptionist")) {
-    wanted.push(["reception", RECEPTION]);
-  }
-  if (has("doctor")) {
-    wanted.push(["doctor", has("owner") ? DOCTOR.filter(notClinicSettings) : DOCTOR]);
-  }
-  if (has("owner")) {
-    wanted.push(["clinicSetup", OWNER]);
-  }
-  return wanted;
-}
+export type Nav = { home: string; items: NavItem[] };
 
 /**
- * What the rail shows for a role set (IA §6). This only hides links: the API stays authoritative.
- * A path shared by two roles (the dashboard) appears once, in the first section that has it.
- * `setupOnly` (an owner setting up an inactive clinic) keeps just the owner section.
- * The doctor's view-only Clinic Settings is left out for an owner, who edits it under Setup.
+ * The pages a role set may open (IA §6), and where it starts. This only hides links: the API stays
+ * authoritative. `setupOnly` (an owner setting up an inactive clinic) keeps just the owner pages.
+ * The doctor's view-only Clinic settings is left out for an owner, who edits it under Setup.
  */
 export function navFor(roles: readonly Role[], opts: { setupOnly?: boolean } = {}): Nav {
   const has = (r: Role) => roles.includes(r);
-  const wanted = wantedSections(roles, opts.setupOnly ?? false);
-
-  const seen = new Set<string>();
-  const sections: NavSection[] = [];
-  for (const [key, items] of wanted) {
-    const fresh = items.filter((i) => !seen.has(i.path));
-    for (const i of fresh) {
-      seen.add(i.path);
-    }
-    if (fresh.length) {
-      sections.push({ key, items: fresh });
-    }
-  }
-  const items = sections.flatMap((s) => s.items);
+  const owner = [...SETUP, ...STAFF];
+  const wanted: NavItem[] = opts.setupOnly
+    ? owner
+    : [
+        ...(has("receptionist") ? [...FRONT_DESK, CLINIC_INFO] : []),
+        ...(has("doctor") ? [...TODAY, ...DOCTOR_PATIENTS, ...ME] : []),
+        ...(has("doctor") && !has("owner") ? [CLINIC_INFO] : []),
+        ...(has("owner") ? owner : []),
+      ];
+  const items = wanted.filter((item, i) => wanted.findIndex((o) => o.path === item.path) === i);
   const home = !opts.setupOnly && (has("receptionist") || has("doctor")) ? "/dashboard" : "/setup";
-  return { sections, home, items };
+  return { home, items };
+}
+
+export type Workspace = "owner" | "doctor" | "reception";
+export type Rail = { workspace: Workspace; sections: NavSection[] };
+
+const inSetup = (pathname: string) => pathname === "/setup" || pathname.startsWith("/setup/");
+
+/** Which workspace the URL is in: `/setup*` is the owner's, everything else the person's own. */
+function workspaceOf(roles: readonly Role[], pathname: string, setupOnly: boolean): Workspace {
+  const has = (r: Role) => roles.includes(r);
+  const onlyOwner = !(has("doctor") || has("receptionist"));
+  if (setupOnly || (has("owner") && (onlyOwner || inSetup(pathname)))) {
+    return "owner";
+  }
+  return has("doctor") ? "doctor" : "reception";
+}
+
+function sectionsOf(workspace: Workspace, canSwitch: boolean, isOwner: boolean): NavSection[] {
+  if (workspace === "owner") {
+    return [
+      { key: "setup", items: SETUP },
+      { key: "staff", items: STAFF },
+      ...(canSwitch ? [{ key: "switch" as const, items: [TO_DOCTOR] }] : []),
+    ];
+  }
+  if (workspace === "doctor") {
+    return [
+      { key: "today", items: TODAY },
+      { key: "patients", items: DOCTOR_PATIENTS },
+      { key: "me", items: ME },
+      ...(canSwitch ? [{ key: "switch" as const, items: [TO_OWNER] }] : []),
+      ...(isOwner ? [] : [{ key: "clinic" as const, items: [CLINIC_INFO] }]),
+    ];
+  }
+  return [
+    { key: "reception", items: FRONT_DESK },
+    { key: "clinic", items: [CLINIC_INFO] },
+  ];
+}
+
+/**
+ * What the rail shows at `pathname`. The workspace comes from the URL, so there is no stored state.
+ * The switch links show only to an owner who is also a doctor, in an active clinic.
+ */
+export function railFor(
+  roles: readonly Role[],
+  pathname: string,
+  opts: { setupOnly?: boolean } = {},
+): Rail {
+  const setupOnly = opts.setupOnly ?? false;
+  const isOwner = roles.includes("owner");
+  const workspace = workspaceOf(roles, pathname, setupOnly);
+  const canSwitch = !setupOnly && isOwner && roles.includes("doctor");
+  return { workspace, sections: sectionsOf(workspace, canSwitch, isOwner) };
 }

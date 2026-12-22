@@ -4,11 +4,14 @@
   "close": "मेनू बंद करें",
   "primary": "मुख्य नेविगेशन",
   "sections": {
-    "main": "मेनू",
-    "doctor": "मेरा अभ्यास",
-    "reception": "रिसेप्शन",
-    "clinicSetup": "सेटअप",
-    "account": "खाता"
+    "reception": "फ्रंट डेस्क",
+    "clinic": "क्लिनिक",
+    "today": "आज",
+    "patients": "मरीज़",
+    "me": "मेरा",
+    "setup": "सेटअप",
+    "staff": "स्टाफ़",
+    "switch": "बदलें"
   },
   "items": {
     "dashboard": "डैशबोर्ड",
@@ -16,7 +19,7 @@
     "patients": "मरीज़",
     "appointments": "अपॉइंटमेंट",
     "followUps": "फ़ॉलो-अप",
-    "clinicSettings": "क्लिनिक जानकारी",
+    "clinicSettings": "क्लिनिक सेटिंग्स",
     "myQueue": "मेरी कतार",
     "myAppointments": "मेरे अपॉइंटमेंट",
     "patientSearch": "मरीज़ खोजें",
@@ -28,8 +31,8 @@
     "contact": "संपर्क और संचार",
     "manageDoctors": "डॉक्टर",
     "manageReceptionists": "रिसेप्शनिस्ट",
-    "profile": "मेरी प्रोफ़ाइल",
-    "backToSetup": "सेटअप पर वापस"
+    "profile": "प्रोफ़ाइल और खाता",
+    "doctorWorkspace": "मेरा डॉक्टर कार्यक्षेत्र"
   },
   "roles": {
     "owner": "क्लिनिक स्वामी",
@@ -41,5 +44,10 @@
     "title": "जल्द आ रहा है",
     "body": "यह सुविधा आगामी संस्करण में उपलब्ध होगी।"
   },
-  "myProfileRole": "मेरी प्रोफ़ाइल · {{role}}"
+  "myProfileRole": "मेरी प्रोफ़ाइल · {{role}}",
+  "workspaces": {
+    "owner": "मालिक",
+    "doctor": "डॉक्टर",
+    "reception": "रिसेप्शन"
+  }
 }
