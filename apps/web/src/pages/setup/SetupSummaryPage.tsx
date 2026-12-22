@@ -10,7 +10,7 @@ export function SetupSummaryPage() {
   return (
     <>
       <PageHeader title={t("setup.title")} description={t("setup.description", { clinic })} />
-      <PageBody width="content">
+      <PageBody>
         <SetupChecklist />
       </PageBody>
     </>

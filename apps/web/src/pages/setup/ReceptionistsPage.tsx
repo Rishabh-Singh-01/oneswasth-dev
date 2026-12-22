@@ -22,7 +22,7 @@ export function ReceptionistsPage() {
           </Button>
         }
       />
-      <PageBody width="content">
+      <PageBody>
         <SetupBanner note={t("receptionists.bannerNote")} />
         <QueryState query={receptionists}>
           {(r) => <ReceptionistsPanel people={r.items} onAdd={() => setAdding(true)} />}

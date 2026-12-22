@@ -19,6 +19,7 @@ const buttonVariants = cva(
         link: "h-auto border-0 px-0 text-primary underline-offset-4 hover:underline",
         danger:
           "border-outline-variant bg-surface-container-lowest text-error hover:border-error/30 hover:bg-error-container",
+        "danger-ghost": "text-error hover:bg-error-container",
         destructive: "bg-error text-on-error shadow-primary hover:bg-error-hover",
       },
       size: {

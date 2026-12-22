@@ -57,7 +57,7 @@ export function LayoutSection() {
             }
             actions={<Button variant="secondary">{t("layout.action")}</Button>}
           />
-          <PageBody width="narrow" className="pb-gutter-xl">
+          <PageBody className="pb-gutter-xl">
             <p className="text-body-md text-on-surface-variant">{t("layout.pageBody")}</p>
           </PageBody>
         </div>

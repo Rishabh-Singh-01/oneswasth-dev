@@ -107,7 +107,7 @@ describe("/profile edits", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "Priya N. Nair");
     await userEvent.type(screen.getByLabelText(/^Email/), "priya@example.com");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(body).toEqual({ fullName: "Priya N. Nair", email: "priya@example.com" }),
     );
@@ -128,7 +128,7 @@ describe("/profile edits", () => {
     const name = await screen.findByLabelText(/^Full name/);
     await userEvent.clear(name);
     await userEvent.type(screen.getByLabelText(/^Email/), "not-an-email");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Enter your name.")).toBeInTheDocument();
     expect(
       screen.getByText("Enter a valid email address, e.g. name@example.com."),
@@ -141,7 +141,7 @@ describe("/profile edits", () => {
     openAs("/profile", DOCTOR_USER);
     const name = await screen.findByLabelText(/^Full name/);
     await userEvent.type(name, " Jr");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(name).toHaveValue("Priya Nair Jr");
   });

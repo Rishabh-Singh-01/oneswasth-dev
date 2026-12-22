@@ -62,7 +62,7 @@ export function ClinicSettingsPage() {
           </Badge>
         }
       />
-      <PageBody width="content" className="gap-gutter-lg">
+      <PageBody className="gap-gutter-lg">
         <Tabs aria-label={t("clinic:tabs.label")} className="gap-gutter-xs">
           {TABS.map((id) => (
             <TabItem key={id} asChild active={id === tab} className="px-gutter-lg">

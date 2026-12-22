@@ -57,7 +57,7 @@ export function DoctorDetailPage() {
                 </Button>
               }
             />
-            <PageBody width="content">
+            <PageBody>
               <SetupBanner note={t("staff:doctor.bannerNote")} />
               <DoctorProfileForm doctor={d} onReload={reload} />
               <QueryState query={hours}>

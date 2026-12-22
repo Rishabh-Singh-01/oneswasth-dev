@@ -46,7 +46,7 @@ describe("AuthSplitLayout", () => {
 });
 
 describe("PageHeader and PageBody", () => {
-  it("renders title, description, status and actions, and applies the width token", () => {
+  it("renders title, description, status and actions, and spans the full width", () => {
     render(
       <>
         <PageHeader
@@ -55,13 +55,13 @@ describe("PageHeader and PageBody", () => {
           status={<span>Active</span>}
           actions={<button type="button">Do</button>}
         />
-        <PageBody width="narrow" data-testid="body" />
+        <PageBody data-testid="body" />
       </>,
     );
     expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
     expect(screen.getByText("Desc")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
-    expect(screen.getByTestId("body")).toHaveClass("max-w-narrow");
+    expect(screen.getByTestId("body")).toHaveClass("w-full");
   });
 });
 

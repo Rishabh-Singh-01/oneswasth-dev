@@ -23,7 +23,7 @@ export function DoctorsPage() {
           </Button>
         }
       />
-      <PageBody width="content">
+      <PageBody>
         <SetupBanner note={t("doctors.bannerNote")} />
         <Card>
           <QueryState

@@ -10,7 +10,7 @@ export function ClinicProfilePage() {
   return (
     <>
       <PageHeader title={t("profile.title")} description={t("profile.description")} />
-      <PageBody width="form">
+      <PageBody>
         <SetupBanner note={t("profile.bannerNote")} />
         <QueryState query={clinic}>
           {(c) => <ClinicProfileForm clinic={c} onReload={() => void clinic.refetch()} />}

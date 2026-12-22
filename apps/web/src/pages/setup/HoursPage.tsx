@@ -11,7 +11,7 @@ export function HoursPage() {
   return (
     <>
       <PageHeader title={t("hours.title")} description={t("hours.description")} />
-      <PageBody width="content">
+      <PageBody>
         <SetupBanner note={t("hours.bannerNote")} />
         <QueryState query={hours}>
           {(h) => <HoursCard hours={h} onReload={() => void hours.refetch()} />}

@@ -80,7 +80,7 @@ describe("/setup/profile", () => {
     const city = await screen.findByLabelText(/^City/);
     expect(city).toHaveValue("Pune");
     expect(screen.getByLabelText(/^Main phone/)).toHaveValue("+91 20123 45678");
-    const save = screen.getByRole("button", { name: "Save changes" });
+    const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
 
     await userEvent.clear(city);
@@ -111,7 +111,7 @@ describe("/setup/profile", () => {
     const phone = await screen.findByLabelText(/^Main phone/);
     await userEvent.clear(phone);
     await userEvent.type(phone, "12345");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
         "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",
@@ -129,7 +129,7 @@ describe("/setup/profile", () => {
     openAs("/setup/profile");
     const city = await screen.findByLabelText(/^City/);
     await userEvent.type(city, "x");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/changed by someone else/)).toBeInTheDocument();
 
     current = { ...CLINIC, city: "Nashik", version: 9 };
@@ -151,7 +151,7 @@ describe("/setup/contact", () => {
     const whatsapp = await screen.findByLabelText(/^WhatsApp number/);
     await userEvent.type(whatsapp, "98765 43210");
     await userEvent.click(screen.getByRole("radio", { name: /^WhatsApp/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(body).toEqual({
         expectedVersion: 2,
@@ -292,7 +292,7 @@ describe("saving feedback", () => {
     const city = await screen.findByLabelText(/^City/);
     await userEvent.clear(city);
     await userEvent.type(city, "Mumbai");
-    const save = screen.getByRole("button", { name: "Save changes" });
+    const save = screen.getByRole("button", { name: "Save" });
     await userEvent.click(save);
 
     const busy = await screen.findByRole("button", { name: "Saving…" });
@@ -310,7 +310,7 @@ describe("saving feedback", () => {
     openAs("/setup/profile");
     const city = await screen.findByLabelText(/^City/);
     await userEvent.type(city, "x");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     const form = city.closest("form") as HTMLElement;
     expect(await within(form).findByRole("alert")).toHaveTextContent("Something went wrong");
     await userEvent.type(city, "y");
@@ -331,7 +331,7 @@ describe("/setup/contact location link", () => {
     const link = await screen.findByLabelText(/^Google Maps/);
     await userEvent.clear(link);
     await userEvent.type(link, "maps.google.com/xyz");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText("Enter the full link, starting with https://"),
     ).toBeInTheDocument();
@@ -339,7 +339,7 @@ describe("/setup/contact location link", () => {
 
     await userEvent.clear(link);
     await userEvent.type(link, "https://maps.app.goo.gl/new456");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(body).toEqual({ expectedVersion: 2, locationUrl: "https://maps.app.goo.gl/new456" }),
     );
@@ -348,7 +348,7 @@ describe("/setup/contact location link", () => {
   it("a bad reception phone gets a message that names the fix", async () => {
     openAs("/setup/contact");
     await userEvent.type(await screen.findByLabelText(/^Reception phone/), "not a number");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
         "Enter a valid Indian phone number, e.g. 020 1234 5678 or 98765 43210.",

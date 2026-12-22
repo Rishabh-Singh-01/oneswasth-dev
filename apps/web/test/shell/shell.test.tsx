@@ -278,7 +278,7 @@ describe("profile", () => {
     expect(screen.getByText("Mobile number (read-only)")).toBeInTheDocument();
     expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByText(/Arogya Clinic/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it("changes language from the toggle through PATCH", async () => {

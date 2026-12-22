@@ -15,6 +15,8 @@
     font-family: var(--font-body);
     color: var(--color-on-surface);
     background: var(--color-surface);
+    /* Keeps a focused field clear of the sticky command bar. */
+    scroll-padding-top: 8rem;
   }
   body {
     @apply bg-surface text-body-md text-on-surface antialiased;
@@ -35,6 +37,33 @@
 }
 @utility duration-surface-exit {
   transition-duration: var(--duration-exit);
+}
+
+/* The schedule timeline: day, track, total. Narrow below `lg`. */
+@utility tl-grid {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 64px;
+  align-items: center;
+  column-gap: var(--spacing-gutter-sm);
+  @variant lg {
+    grid-template-columns: var(--spacing-tl-day) minmax(0, 1fr) var(--spacing-tl-total);
+    column-gap: var(--spacing-gutter-lg);
+  }
+}
+/* A day the clinic is closed, and a block outside its hours. */
+@utility hatch-closed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-container-low) 0 6px,
+    var(--color-surface-container-lowest) 6px 12px
+  );
+}
+@utility hatch-warning {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-warning-container) 0 5px,
+    var(--color-warning-container-strong) 5px 10px
+  );
 }
 
 @utility tabular {

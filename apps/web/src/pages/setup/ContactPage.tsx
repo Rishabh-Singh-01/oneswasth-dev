@@ -10,7 +10,7 @@ export function ContactPage() {
   return (
     <>
       <PageHeader title={t("contact.title")} description={t("contact.description")} />
-      <PageBody width="form">
+      <PageBody>
         <SetupBanner note={t("contact.bannerNote")} />
         <QueryState query={clinic}>
           {(c) => <ContactForm clinic={c} onReload={() => void clinic.refetch()} />}

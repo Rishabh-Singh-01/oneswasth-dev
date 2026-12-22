@@ -24,7 +24,7 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title={t("profile:title")} description={t("profile:description")} />
-      <PageBody width="profile">
+      <PageBody>
         <ProfileDetailsForm me={me} role={role} />
 
         <Card>
