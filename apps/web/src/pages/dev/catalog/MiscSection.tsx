@@ -95,8 +95,8 @@ export function MiscSection() {
       </Sample>
       <Sample label={t("misc.saveActions")}>
         <div className="flex flex-col items-start gap-gutter-md">
-          {SAVE_STATES.map((state) => (
-            <div key={state.key} className="flex items-center gap-gutter-sm">
+          {SAVE_STATES.map(({ key, ...state }) => (
+            <div key={key} className="flex items-center gap-gutter-sm">
               <SaveActions {...state} onDiscard={() => undefined} />
             </div>
           ))}

@@ -86,7 +86,7 @@ function Day({ weekday, blocks, rows, onChange, problem }: DayProps) {
         />
       </div>
       {open ? (
-        <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-gutter-xl gap-y-gutter-sm">
+        <div className="flex min-w-0 grow basis-72 flex-wrap items-start gap-x-gutter-xl gap-y-gutter-sm">
           {blocks.map(({ row, index }, n) => (
             <Block
               key={index}

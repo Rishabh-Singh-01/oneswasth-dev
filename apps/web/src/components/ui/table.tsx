@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils";
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className={cn("w-full border-collapse text-body-md", className)} {...props} />
     </div>
   );

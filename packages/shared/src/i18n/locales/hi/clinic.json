@@ -22,7 +22,7 @@
       "doctor": "साप्ताहिक समय-सारणी वाला कम से कम एक डॉक्टर",
       "receptionist": "रिसेप्शनिस्ट",
       "clinic_hours": "कार्य समय",
-      "contact": "संपर्क और संचार"
+      "contact": "संपर्क और रिमाइंडर"
     },
     "done": "पूर्ण",
     "todo": "बाकी",
@@ -78,7 +78,8 @@
       "receptionist": "रिसेप्शनिस्ट",
       "openWeek": "इस सप्ताह खुला",
       "nextHoliday": "अगला अवकाश",
-      "noHoliday": "कोई आगामी नहीं"
+      "noHoliday": "कोई आगामी नहीं",
+      "allScheduled": "सबका शेड्यूल तय"
     }
   },
   "dateExceptionKinds": {

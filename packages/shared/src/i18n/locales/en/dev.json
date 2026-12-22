@@ -1,13 +1,13 @@
 {
   "title": "Components",
-  "intro": "The v2 design system, live. Every primitive and layout part, with its variants and states. Spec: docs/design/DESIGN_SYSTEM.md.",
+  "intro": "The v3 Midnight design system, live. Every primitive and layout part, with its variants and states. Spec: docs/design/DESIGN_SYSTEM.md.",
   "tokens": {
     "title": "Tokens",
-    "note": "Source: styles/tokens.css, mirroring the v2 tailwind config.",
+    "note": "Source: styles/tokens.css, mirroring the v3 wireframe theme.",
     "colours": "Colour (a subset)",
     "type": "Type scale",
     "typeSample": "Clinic queue 12 · क्लिनिक",
-    "radius": "Radius (rounded must be 8px)",
+    "radius": "Radius (controls are rounded-lg, 8px)",
     "icons": "Icon sizes"
   },
   "buttons": {
@@ -63,7 +63,7 @@
   },
   "forms": {
     "title": "Forms",
-    "note": "Filled to white on focus; ring-2 primary/20. Use size lg on auth screens.",
+    "note": "Filled to white on focus; ring-2 primary/20.",
     "states": "Field states",
     "adornments": "Adornments and sizes",
     "controls": "Select and textarea",
@@ -88,7 +88,7 @@
   },
   "cards": {
     "title": "Cards",
-    "note": "Banded header, body, footer and divided rows.",
+    "note": "Header, body, footer and divided rows.",
     "description": "Read-only details",
     "body": "White surface with a hairline border and no shadow.",
     "edit": "Edit",
@@ -103,7 +103,7 @@
   },
   "table": {
     "title": "Table",
-    "note": "Banded head, divided rows, a pagination footer and an in-table empty state.",
+    "note": "Muted head, divided rows, a pagination footer and an in-table empty state.",
     "withRows": "With rows and pagination",
     "empty": "Empty",
     "token": "Token",
@@ -119,7 +119,7 @@
   },
   "tabs": {
     "title": "Tabs",
-    "note": "Underline tabs; state lives in the URL. The second tab shows a count.",
+    "note": "Underline tabs; state lives in the URL. Tabs can show a count and an unsaved dot.",
     "overview": "Overview",
     "visits": "Visits",
     "documents": "Documents",

@@ -17,12 +17,20 @@ function useStaffStats() {
   const { t } = useTranslation("clinic");
   const doctors = useDoctors().data?.items.filter((d) => d.status === "active");
   const desk = useReceptionists().data?.items.filter((r) => r.status === "active");
-  const withSchedule = doctors?.filter((d) => d.weeklyBlockCount > 0).length;
+  const scheduled = () => {
+    if (!doctors?.length) {
+      return undefined;
+    }
+    const count = doctors.filter((d) => d.weeklyBlockCount > 0).length;
+    return count === doctors.length
+      ? t("setup.stats.allScheduled")
+      : t("setup.stats.withSchedule", { count });
+  };
   return [
     {
       label: t("setup.stats.doctors"),
       value: doctors?.length ?? NONE,
-      sub: doctors?.length ? t("setup.stats.withSchedule", { count: withSchedule }) : undefined,
+      sub: scheduled(),
     },
     { label: t("setup.stats.receptionist"), value: desk?.length ?? NONE, sub: desk?.[0]?.fullName },
   ];

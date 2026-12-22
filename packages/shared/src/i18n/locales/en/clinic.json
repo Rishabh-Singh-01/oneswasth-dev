@@ -22,7 +22,7 @@
       "doctor": "At least one doctor with a weekly schedule",
       "receptionist": "A receptionist",
       "clinic_hours": "Operating hours",
-      "contact": "Contact & communication"
+      "contact": "Contact and reminders"
     },
     "done": "Done",
     "todo": "To do",
@@ -78,7 +78,8 @@
       "receptionist": "Receptionist",
       "openWeek": "Open this week",
       "nextHoliday": "Next holiday",
-      "noHoliday": "None coming up"
+      "noHoliday": "None coming up",
+      "allScheduled": "all with a schedule"
     }
   },
   "dateExceptionKinds": {

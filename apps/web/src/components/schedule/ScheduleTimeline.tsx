@@ -2,6 +2,7 @@ import { type ClinicHoursBlock, WEEKDAYS } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { formatDuration, formatShortTimeOfDay } from "../../lib/format";
 import { axisSpan, percentOf, ticksOf, totalMinutes, type WeekBlock } from "../../lib/timeline";
+import { cn } from "../../lib/utils";
 import { TimelineRow } from "./TimelineRow";
 
 type ScheduleTimelineProps = {
@@ -22,11 +23,14 @@ function Axis({ span }: { span: ReturnType<typeof axisSpan> }) {
   return (
     <div aria-hidden="true" className="tl-grid px-gutter-xl pb-gutter-sm">
       <span />
-      <span className="relative block h-4">
-        {ticksOf(span, 120).map((tick) => (
+      <span className="@container relative block h-4">
+        {ticksOf(span, 120).map((tick, i) => (
           <span
             key={tick}
-            className="absolute -translate-x-1/2 whitespace-nowrap text-eyebrow font-normal tracking-normal text-on-surface-variant tabular"
+            className={cn(
+              "absolute -translate-x-1/2 whitespace-nowrap text-eyebrow font-normal tracking-normal text-on-surface-variant tabular",
+              i % 2 === 1 && "@max-[20rem]:hidden",
+            )}
             style={{ left: `${percentOf(tick, span)}%` }}
           >
             {formatShortTimeOfDay(tick)}

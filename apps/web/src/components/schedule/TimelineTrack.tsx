@@ -44,7 +44,7 @@ function Bar({ block, outside, span }: { block: WeekBlock; outside: boolean; spa
     >
       <span
         className={cn(
-          "hidden whitespace-nowrap px-gutter-sm text-label-sm tabular @min-[7rem]:inline",
+          "hidden whitespace-nowrap px-gutter-sm text-label-sm tabular @min-[6rem]:inline",
           outside ? "text-on-warning-container" : "text-on-primary",
         )}
       >

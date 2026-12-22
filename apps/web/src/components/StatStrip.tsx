@@ -28,7 +28,7 @@ export function StatStrip({ label, stats, progress }: StatStripProps) {
             <dd className="mt-gutter-xs flex flex-wrap items-baseline gap-x-gutter-sm">
               <span className="text-stat tabular">{stat.value}</span>
               {stat.sub ? (
-                <span className="min-w-0 truncate text-label-sm text-on-surface-variant">
+                <span className="min-w-0 wrap-break-word text-label-sm text-on-surface-variant">
                   {stat.sub}
                 </span>
               ) : null}
