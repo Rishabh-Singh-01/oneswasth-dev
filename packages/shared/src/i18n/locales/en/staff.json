@@ -38,14 +38,29 @@
     }
   },
   "doctor": {
-    "profileTitle": "Doctor profile",
+    "profileTitle": "Professional details",
     "specialization": "Specialization",
     "registration": "Registration no.",
     "room": "Room",
     "slot": "Appointment length",
     "scheduleTitle": "Weekly schedule",
-    "scheduleHelp": "Up to 6 blocks per day. A block outside the clinic's hours shows a warning but can still be saved.",
-    "pageHelp": "{{specialization}} · Edit clinic profile and weekly consultation schedule."
+    "scheduleHelp": "Choose a day to edit it. Up to 6 blocks a day.",
+    "title": "Doctor",
+    "profileHelp": "Shown to reception and on appointment lists.",
+    "outside_one": "{{count}} block is outside the clinic's opening hours. You can still save.",
+    "outside_other": "{{count}} blocks are outside the clinic's opening hours. You can still save.",
+    "inactiveNote": "{{name}} is deactivated. Their profile and schedule are kept.",
+    "tabs": {
+      "label": "Doctor sections",
+      "profile": "Profile",
+      "schedule": "Weekly schedule"
+    },
+    "stats": {
+      "label": "Doctor facts",
+      "weeklyHours": "Weekly hours",
+      "days": "Days available",
+      "complete": "Profile complete"
+    }
   },
   "deactivate": {
     "button": "Deactivate",
