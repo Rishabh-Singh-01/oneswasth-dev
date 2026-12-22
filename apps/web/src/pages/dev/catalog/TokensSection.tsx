@@ -23,13 +23,22 @@ const SWATCHES = [
   ["error-container", "bg-error-container"],
   ["info", "bg-info"],
   ["info-container", "bg-info-container"],
+  ["input-fill", "bg-input-fill"],
+  ["panel-border", "bg-panel-border"],
+  ["primary-hover", "bg-primary-hover"],
+  ["warning-container-strong", "bg-warning-container-strong"],
+  ["monogram", "bg-monogram"],
 ] as const;
 
 const TYPE = [
   ["display", "font-headline text-display"],
   ["headline-lg", "font-headline text-headline-lg"],
+  ["cmd-name", "font-headline text-cmd-name"],
+  ["stat", "text-stat tabular"],
   ["headline-md", "font-headline text-headline-md"],
   ["title-md", "font-title text-title-md"],
+  ["title-sm", "font-title text-title-sm"],
+  ["eyebrow", "text-eyebrow uppercase"],
   ["body-md", "text-body-md"],
   ["body-sm", "text-body-sm"],
   ["label-lg", "font-label text-label-lg"],
@@ -42,6 +51,8 @@ const RADII = [
   ["rounded", "rounded"],
   ["rounded-md", "rounded-md"],
   ["rounded-lg", "rounded-lg"],
+  ["rounded-xl", "rounded-xl"],
+  ["rounded-2xl", "rounded-2xl"],
   ["rounded-full", "rounded-full"],
 ] as const;
 

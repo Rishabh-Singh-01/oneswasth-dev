@@ -122,7 +122,8 @@
     "note": "Underline tabs; state lives in the URL. The second tab shows a count.",
     "overview": "Overview",
     "visits": "Visits",
-    "documents": "Documents"
+    "documents": "Documents",
+    "unsaved": "असहेजे बदलाव"
   },
   "dialog": {
     "title": "Dialog",
@@ -171,5 +172,17 @@
     "status": "Available",
     "action": "Update availability",
     "pageBody": "Content sits in the page body."
+  },
+  "workspace": {
+    "title": "कार्यक्षेत्र",
+    "stats": "आँकड़ों की पट्टी",
+    "settings": "सेटिंग पंक्तियाँ",
+    "timeline": "शेड्यूल टाइमलाइन",
+    "doctors": "डॉक्टर",
+    "room": "कमरा",
+    "steps": "ज़रूरी चरण",
+    "detailsTitle": "क्लिनिक विवरण",
+    "detailsHelp": "बाईं ओर शीर्षक और मदद, दाईं ओर फ़ील्ड।",
+    "open": "खुला"
   }
 }

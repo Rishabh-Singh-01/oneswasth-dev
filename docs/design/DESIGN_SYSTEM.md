@@ -1,94 +1,89 @@
-# OneSwasth design system (v2)
+# OneSwasth design system (v3, Midnight)
 
-> **Source of truth for the look:** `Designs/wireframe_mvp_v2/*/code.html` (19 screens). `Designs/wireframe_mvp_v1_legacy/` is history and is never a reference.
-> **Source of truth for the code:** `apps/web/src/styles/tokens.css` (tokens), `apps/web/src/components/ui/` (primitives), `apps/web/src/components/layout/` (frames).
+> **Source of truth for the look:** `Designs/wireframe_mvp_v3_midnight/` (values: `_theme/midnight.css`, `_theme/shell.js`, `_theme/timeline.js`). `wireframe_mvp_v1_legacy/` and `wireframe_mvp_v2_legacy/` are history and never a reference.
+> **Source of truth for the code:** `apps/web/src/styles/tokens.css` (tokens), `apps/web/src/components/ui/` (primitives), `apps/web/src/components/layout/` (frames), `apps/web/src/components/` (shared pieces).
 > **Live catalog:** `/dev/components` (dev-only route; `corepack pnpm dev`). Rules: `FE-DS-1`, `FE-DS-2`, `FE-STYLE-1` in `docs/standards/frontend.md`.
-> **Built by:** `docs/plans/UI_FOUNDATION.md`.
+> **Built by:** `docs/plans/V3_MIDNIGHT_UI.md`.
+
+A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page opens with a **sticky command bar**: who or what this is, its save state and its actions on one line, and underline tabs under it. Content sits in white panels with a hairline and a soft shadow on a faintly blue canvas. One indigo accent, Geist, 8px corners, 40px controls.
 
 ## 1. Principles
 
-- **Calm clinical utility.** Light only. White cards on a `#F9F9FF` canvas, hairline `outline-variant` borders instead of shadows (shadow only on a primary button, the dialog and the off-canvas rail).
-- **Semantic-only status colour.** Success, warning, error and info appear only in `Badge`, `CountBadge` and `Alert`. Everything else is primary, neutral or secondary.
-- **Meaning never rides on colour alone.** A status pill has text (and a dot or icon). An icon-only control has an accessible name.
-- **Words are keys.** Every string is an i18n key, `en` and `hi` together (`FE-I18N-1`). Primitives and layouts take already-translated strings as props.
-- **Port, then swap.** A new screen starts from the v2 markup and is rewritten with these components. No raw classes for something a primitive covers.
+1. **Two planes.** The dark plane (rail, drawer, mobile bar, auth brand side) says where you are; the light workspace says what you are doing. Nothing else is dark, overlays aside.
+2. **One accent.** Indigo marks the primary action, the selected tab, links, focus and progress. Status colours appear only in badges, alerts, warnings and the schedule's out-of-hours marks.
+3. **Command bar first.** Identity, save state, Save and the page's main actions live in one sticky bar. Nothing important hides at the bottom of a long page.
+4. **One section at a time.** Detail pages use tabs instead of a long scroll. A dot on a tab marks unsaved edits, a count marks problems.
+5. **Settings rows.** A form panel puts its title and help on the left and the fields on the right.
+6. **Facts at a glance.** Key numbers sit in a stat strip under the bar.
+7. **Quiet until needed.** With nothing to save, Discard hides and Save is secondary and off.
+8. **Meaning never rides on colour alone.** A status pill has text; an icon-only control has an accessible name.
+9. **Words are keys.** Every string is an i18n key, `en` and `hi` together (`FE-I18N-1`). Primitives and layouts take translated strings as props.
 
 ## 2. Tokens (`tokens.css`)
 
-Values are identical to the Tailwind config in every v2 file; the *names* are kept so wireframe markup ports almost verbatim.
-
 | Group | Tokens |
 |---|---|
-| Colour | Material-style roles: `primary`, `secondary`, `surface*`, `on-*`, `outline`, `outline-variant`, and `success`, `warning`, `error`, `info`, each with `-container`/`on-` |
-| Radius | `rounded-sm` 4 · `rounded` **8** · `rounded-md` 10 · `rounded-lg` 12 (cards, buttons, inputs) · `rounded-full` (pills, avatars) |
-| Spacing | `gutter-xs` 4 · `gutter-sm` 8 · `gutter-md` 12 · `gutter-lg` 16 · `gutter-xl` 24 · `section` 32 · `page-margin` 24 |
-| Layout | `w-rail` 256 · `max-w-page` 1200 · `max-w-settings` 1040 · `max-w-narrow` 960 |
-| Font family | `font-headline` (Red Hat Display) · `font-title`/`font-body`/`font-label` (Commissioner) · `font-mono` (Source Code Pro); all fall back to Noto Sans Devanagari |
+| Canvas and panels | `surface` `#F1F4FB` · `surface-container-lowest` `#FFF` · `-low` `#F0F2F7` · `surface-container` `#E8EBF2` · `-high` `#DFE3EC` · `-highest` `#CFD5E1` · `input-fill` `#F9FAFC` |
+| Ink and lines | `on-surface` `#0F172A` · `on-surface-variant` `#4B5565` · `outline` `#646D82` · `outline-variant` `#E3E7EF` · `panel-border` `#EBEEF4` |
+| Accent | `primary` `#4F46E5` (`-hover` `#4338CA`), wash `#EEF0FF` with ink `#3730A3`; `secondary` and `info` are the same indigo |
+| Status | `success` `#047857`, `warning` `#B45309` (`-container-strong` for hatching), `error` `#DC2626` (`-hover`), each with `-container` and `on-` |
+| Brand marks | `monogram`, `on-monogram`, `logo-back`, `logo-front` |
+| Radius | `rounded-sm` 4 · `rounded-md` 6 · `rounded-lg` 8 (controls) · `rounded-xl` 12 (panels) · `rounded-2xl` 16 (dialog) · `rounded-full` |
+| Elevation | `shadow-panel` · `shadow-primary` · `shadow-float` (dialog, drawer) |
+| Spacing and layout | `gutter-xs…xl` 4/8/12/16/24 · `section` 32 · `panel` 28 · `rail` 256 · `srow` 280 · `tl-day` 120 · `tl-total` 88 · `max-w-auth` 440 |
+| Font | Geist Sans 400–700 for everything (numbers use `tabular`); Hindi falls back to Noto Sans Devanagari |
 | Icon size | `text-icon-sm` 16 · `-md` 18 · `-lg` 20 (default) · `-xl` 22 · `-2xl` 32 |
-| Motion | `duration-state-change` 100ms · `duration-surface-enter` 200ms · `duration-surface-exit` 150ms; easing `ease-state-change`, `ease-surface-enter`, `ease-surface-exit` |
+| Motion | `duration-state-change` 100ms · `duration-surface-enter` 200ms · `duration-surface-exit` 150ms |
 
-**Type roles.** Root font size is 16px; `body` is `body-md`.
+**Type roles.** `display` 34 (brand headline) · `headline-lg` 22 (auth `h1`) · `cmd-name` 17 (command-bar `h1`) · `stat` 17 · `headline-md` 15/700 (panel titles) · `title-md` 15 · `title-sm` 14/600 (names, row titles) · `body-md` 14 · `body-sm` 13 · `label-lg` 13/500 (labels, tabs, buttons) · `label-sm` 12/500 (badges, table heads) · `mono-sm` 13 · `eyebrow` 11 caps (rail sections) · `wordmark`. `cn()` knows these names.
 
-| Token | Size / line | Use |
-|---|---|---|
-| `display` | 30/38 | Brand-panel headline only |
-| `headline-lg` | 24/32 | Page title (`h1`) |
-| `headline-md` | 18/26 | Card, dialog and section titles |
-| `title-md` | 15/22 | Names, list item titles, empty-state title |
-| `body-md` | 14/20 | Default text |
-| `body-sm` | 13/18 | Help text, descriptions, table meta |
-| `label-lg` | 14/20, 500 | Buttons, nav, tabs, large field labels |
-| `label-sm` | 12/16, 500 | Pills, field labels in the app, column headers |
-| `mono-sm` | 12/16 | IDs, token numbers, times and **mobile numbers** (with `tabular`) |
+**The dark plane.** `plane-dark` re-points the same colour tokens, so components inside it need no dark variant. Utilities in `globals.css`: `brand-plane` (auth glow and grid), `tl-grid`, `hatch-closed`, `hatch-warning`.
 
-`cn()` (`lib/utils.ts`) knows these names, so `text-label-lg text-primary` keeps both.
+**Contrast.** Ink, muted text, indigo and the status inks on their washes are all at least 4.5:1 (ink on panel 17.9, muted 7.5, indigo 6.3, `outline` placeholder 4.96).
 
 ## 3. Primitives (`components/ui/`)
 
-| Component | Variants and notes | v2 source |
-|---|---|---|
-| `Button` | `primary` (+`shadow-sm`), `secondary` (white, border), `tonal`, `ghost` (primary text), `danger` (outline, red text), `destructive` (solid red); sizes `sm` 32 · `md` 40 · `lg` 44; `leadingIcon`, `trailingIcon`, `asChild` | `receptionist_dashboard` |
-| `IconButton` | `ghost` or `secondary`, `sm`/`md`; `label` is required | shell, dialogs |
-| `Icon` | Material Symbols; `size` sm–2xl; hidden from AT unless `label` | everywhere |
-| `Input` | `size` md 40 / lg 48, `mono`, `leading` and `trailing` slots (icon, `+91`, show/hide); filled `low/40`, white on focus, `ring-2 ring-primary/20`, red when `aria-invalid` | `patient_registration`, `auth_login` |
-| `Select`, `Textarea` | Same control look; the select is native with a chevron | `patient_registration` |
-| `Field`, `FieldShell` | Label (always `label-lg`), control, helper or error, `required` marker or `optionalLabel` ("(optional)"); `Field size` md/lg sets the input height | all forms |
-| `Badge` | Status pill: `neutral`, `info`, `success`, `warning`, `error`, `secondary`; `dot` or `icon` | queue, follow-ups |
-| `CountBadge` | Number only (`min-w-6 h-6`, mono): `primary`, `warning`, `neutral`; give it `label` or mark it `decorative` | rail, tabs |
-| `Alert` | `info`, `success`, `warning`, `error`, `progress` (setup banner, blue wash); optional `title`, `icon` and `action`; `role=alert` for warning and error | `receptionist_dashboard` |
-| `Card` family | `Card`, banded `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` | `doctor_profile_account` |
-| `Table` family | banded head, divided rows, hover `low/60`, `TablePagination`, `TableEmpty` | `patient_list` |
-| `Tabs`, `TabItem` | Underline tabs; `asChild` around a `NavLink`; optional count | `shared_patient_profile`, `follow_ups` |
-| `Dialog` family | overlay `inverse-surface/60`; `DialogHeader` (title, description, labelled close, optional round `icon` tile with `tone` info/warning/error), `DialogBody`, `DialogFooter` | `shared_patient_profile` |
-| `Avatar` | Initials; sizes sm 32 · md 36 · lg 40 · xl 44; tones `info`, `secondary`, `neutral` | rail, profile |
-| `EmptyState` | 32px icon, title, body, CTA | `patient_list` |
-| `SegmentedControl` | 2–3 exclusive choices (language); toggle buttons with `aria-pressed` | new (language) |
-| `Spinner` | Indeterminate, decorative | loading |
-| `Skeleton` | Pulsing placeholder block; `QueryState` uses it while loading | setup screens |
-| `RadioCardGroup`, `RadioCard` | Fieldset with legend and a 2-column grid of native radios styled as cards (checked: primary border) | `setup_contact_communication` |
+| Component | Variants and notes |
+|---|---|
+| `Button` | `primary`, `secondary`, `tonal`, `ghost` (muted), `link`, `danger` (outline red), `danger-ghost`, `destructive`; sizes `xs` 28 · `sm` 34 · `md` 40 · `lg` 44; `leadingIcon`, `trailingIcon`, `loading`, `asChild` |
+| `IconButton` | `ghost` or `secondary`; `label` required |
+| `Input`, `Select`, `Textarea` | One 40px control look: faint fill at rest, white with indigo border and ring on focus, red when `aria-invalid` |
+| `Field`, `FieldShell` | Label, control, helper or error, `required` or `optionalLabel`, `labelAction` |
+| `Switch` | Native checkbox with the switch role |
+| `Badge` | `neutral`, `info`, `success`, `warning`, `error`, `secondary`, `outline`; `dot` or `icon` |
+| `CountBadge` | Number only; `label` or `decorative` |
+| `Alert` | `info`, `success`, `warning`, `error`; `title`, `icon`, `action` |
+| `Card` family | Hairline plus soft shadow; `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` |
+| `Table` family | Sentence-case muted heads on a subtle fill, hairline rows |
+| `Tabs`, `TabItem` | Underline tabs; `count`, `countTone="warning"`, `dirtyLabel` (amber dot, read out) |
+| `Dialog` family | `shadow-float`, 16px corners, round tone icon |
+| `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
+| `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-App-level pieces built from these: `SaveFooter` (grey form footer: "Saved" / "No unsaved changes" and Save), `TimeSelect`, `WeekEditor` (collapsed days with "Edit blocks"), `SupportDialog`.
+**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`.
 
-## 4. Layout (`components/layout/`)
+## 4. Layout
 
-- **Shell:** `SideNav` (header, items, footer; 256px from `lg`), `SideNavHeader` (logo, clinic, role badge), `SideNavItem` (icon, `count`; `asChild` for `NavLink`; the active item is `info-container/70` + primary text), `SideNavFooter`, `UserBlock` (avatar, name, role; links to Profile). Role badge: Reception and Owner `secondary`, Doctor `info`.
-- **Page frame:** `PageHeader` (white bar: `h1`, description, a status pill and actions on the right) then `PageBody` (`p-page-margin pb-24 gap-gutter-xl`) with `width="page" | "settings" | "narrow" | "content" | "form" | "profile"` (1200, 1040, 960, 896, 768, 672; the last three are centred and used by the P2 setup screens). `PageHeader` takes `leading` (back button) and shows `status` beside the title.
-- **Auth:** `AuthSplitLayout` (brand panel, top bar, centred `max-w-md` column with the `h1`, optional `aboveTitle`, footer) and `BrandPanel` (lockup on a white tile, chip, eyebrow, headline, body, pillars, security footer). The app wires the copy in `components/AuthBrandPanel.tsx` (`auth:brand.*`).
+- **Shell.** `SideNav` on the dark plane (256px from `lg`; an off-canvas drawer below, opened from a dark top bar), with `SideNavHeader` (logo, workspace chip, clinic), sections of `SideNavItem`s, and `SideNavFooter` (`UserBlock` linking to Profile, Sign out).
+- **Workspaces.** The URL picks the rail: `/setup*` is the owner's (Setup, Staff), everything else the person's own (doctor: Today, Patients, Me; receptionist: Front desk, Clinic). An owner who is also a doctor in an active clinic gets a Switch link in each. In setup mode the owner rail shows everywhere.
+- **Command bar** (`layout/CommandBar`). Sticky; `leading` (back link), `monogram`, the page's one `h1`, `status` badge, `meta`, `actions`, `tabs`. Owner pages show the clinic status badge.
+- **Work area** (`layout/PageBody`). Full width, 32px sides, 16px between blocks. No page-width caps.
+- **Settings rows** (`layout/SettingsPanel`, `SettingsRow`). Title and help in a 280px column from `xl`, a two-column field grid beside it.
+- **Stat strip** (`StatStrip`). One panel split by hairlines; the last cell is progress. Two columns below `lg`.
+- **Auth** (`AuthSplitLayout`, `BrandPanel`). Navy brand side, one panel on the canvas. Sign-in shows a decorative, `aria-hidden` queue preview.
 
-## 5. Normalisation decisions (where the v2 files disagree)
+**Save model.** One Save per page, in the command bar (`SaveActions`): "Up to date", "Unsaved changes" with Discard, "Saving…", "All changes saved" for 2.5 s. It submits the form by `id`, so Enter works. Where one page has two endpoints (doctor detail), both drafts are validated first, then sent in order with the version the first returned; a failed second call leaves its draft unsaved and never claims everything saved. A 409 shows an alert with Reload.
 
-| Topic | v2 varies | The system does |
-|---|---|---|
-| Field label | `label-lg` on auth, `label-sm` in the app (older screens); the P2 premium screens use `label-lg` | `label-lg` everywhere |
-| Input fill | `low/40`, `low/50`, `lowest` | `low/40`, white on focus |
-| Focus ring | `ring-1` or `ring-2`, `/20` | `ring-2 ring-primary/20` (buttons and links keep the 2px primary outline) |
-| Modal overlay | `/40` or `/60` | `/60` |
-| Rail width | 240 in the old docs, `w-64` in v2 | 256 (`w-rail`) |
-| Brand headline | arbitrary `text-[30px]` | `text-display` token |
+## 5. Schedule timeline
+
+The weekly schedule is drawn as a time grid, so "outside the clinic's hours" is seen. Maths in `lib/timeline.ts`; UI in `components/schedule/`. Without `onChange` it is read-only.
+
+- One row per day: short day name, a 44px track, the day's total or "Off".
+- Axis every 2 hours, 7 am to 10 pm, widened to fit. The clinic's opening is a dashed indigo band, the doctor's blocks indigo bars (label hidden when narrow), outside-hours blocks amber hatching with a dot by the day, invalid blocks a red sliver, a closed day hatched "Clinic closed".
+- Each row is a button named with the day's schedule; it opens the day editor: start and end per block (15-minute steps), "Add block (n remaining)" up to 6, quick fill (Morning 9–1, Evening 5–9, Match clinic hours), Copy to Mon–Fri, Clear day, Done. A day with a validation problem opens by itself.
+- Footer: legend and week total.
 
 ## 6. Status to tone map
-
-Use `Badge` with these tones; the label comes from i18n.
 
 | Tone | Statuses |
 |---|---|
@@ -96,86 +91,74 @@ Use `Badge` with these tones; the label comes from i18n.
 | `info` | Consulting, Scheduled, Upcoming |
 | `success` | Completed, Complete, Active, Available, Arrived (appointment checked in) |
 | `error` | Overdue, Cancelled, No-show |
-| `neutral` | Walk-in, Absent, View-only |
-| `secondary` | Role and source chips (Reception, Owner, "Appointment · 11:00 AM") |
+| `neutral` | Walk-in, Absent, View-only, Deactivated |
+| `secondary` | Role and source chips |
 
-"Arrived" is `warning` in the live queue (still waiting for the doctor) and `success` on an appointment row. Add new statuses here first.
+Add new statuses here first.
 
 ## 7. Patterns: specified now, built when a phase first uses them
 
 | Pattern | Spec | Built in |
 |---|---|---|
-| `StatTile` / `StatStrip` | Card with a `label-sm` caption, a `headline-lg` number (`mono` for counts) and an optional delta pill; a responsive grid of 3–4 | P9 dashboards |
-| `QuickActionTile` | Card-like link: icon in an `info-container` square, title, body, chevron | P9 dashboards |
-| Toast / undo snackbar | `inverse-surface` bar, bottom-centre, `inverse-on-surface` text, one text action (Undo); 6s; `role=status` | P4 queue |
-| `SpotlightCard` | Card with an `info-container/40` band: the patient currently being consulted, primary action Complete | P4 doctor queue |
-| `FilterBar` | One row: search `Input` (leading `search`), `CountBadge` of results, `Select`s; state in the URL (`FE-STATE-1`) | P3 patient list |
-| `DuplicatePanel` | `warning` `Alert` listing matches with an Open action | P3 registration |
-| `<QueryState>` | Loading spinner, `EmptyState`, error `Alert` with Retry (`FE-ASYNC-1`) | P2 ✅ |
-| Status map | Section 6 | P4 |
+| Toast / undo snackbar | `inverse-surface` bar, bottom centre, one text action; 6s; `role=status` | P4 |
+| `SpotlightCard` | The patient being consulted, primary action Complete | P4 |
+| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`) | P3 |
+| `DuplicatePanel` | `warning` alert listing matches with an Open action | P3 |
+| `QuickActionTile` | Card-like link: icon square, title, body, chevron | P9 |
 
-## 8. Screen to component map (all 19 v2 screens)
+## 8. Screen to component map
 
-| v2 screen | Built from | Phase |
+| v3 screen | Built from | Phase |
 |---|---|---|
-| `auth_login` | `AuthSplitLayout`, `BrandPanel`, `Field lg`, `PasswordField`, `Alert`, `Button lg` | P1 ✅ |
-| `auth_inactive_clinic_access` | `AuthSplitLayout`, `BrandPanel`, `Avatar`, `Badge`, `Alert`, `Button` | P1 ✅ |
-| `auth_invitation_account_activation` | Not built (**deviation**, see section 9) | – |
-| `doctor_profile_account` | `PageHeader`, `PageBody narrow`, `Card`/`CardHeader`/`CardRow`, `Avatar`, `Dialog`, `SegmentedControl`, `Button danger` | P1 ✅ |
-| `clinic_owner_clinic_settings` | `PageHeader`, `PageBody settings`, `Tabs`, `Card` family, `Field`/`Select`/`Textarea`, `Table`, `Dialog`, `Badge` | P2 ✅ (owner: separate `/setup/*` pages; doctor and receptionist: view-only `/clinic-settings` tabs) |
-| `receptionist_dashboard` | `PageHeader`, `PageBody`, StatStrip, `QuickActionTile`, `Table`, `Alert`, `Button` | P9 |
-| `receptionist_queue` | `PageHeader`, `Table` + `Badge` (status map), `CountBadge`, `Dialog` (reassign), Toast, `Button` | P4 |
-| `receptionist_patient_list` | `PageHeader`, FilterBar, `Table`, `TablePagination`, `TableEmpty`, `Avatar`, `Button` | P3 |
-| `receptionist_patient_registration` | `PageHeader`, `PageBody narrow`, `Card`, `Field`/`Select`, DuplicatePanel, `Alert` | P3 |
-| `receptionist_appointments` | `PageHeader`, `Tabs`, `Table`, `Badge`, `Dialog` (book, reschedule), `Field`/`Select` | P6 |
-| `receptionist_follow_ups` | `PageHeader`, `Tabs` with `CountBadge`, `Table`, `Badge` (due, overdue), `Dialog` | P7 |
-| `doctor_dashboard` | `PageHeader`, StatStrip, SpotlightCard, `Table`/list, `Badge` | P9 (spotlight from P4) |
-| `doctor_my_queue` | `PageHeader`, SpotlightCard, `Card` rows, `Badge`, `Button`, Toast | P4 |
-| `doctor_my_appointments` | `PageHeader`, `Table`, `Badge`, `Tabs` | P6 |
-| `doctor_patient_search` | `PageHeader`, FilterBar, `Table`, `Avatar`, `EmptyState` | P3 |
-| `doctor_my_follow_ups` | `PageHeader`, `Tabs`, `Table`, `Badge`, `Dialog` | P7 |
-| `doctor_my_availability` | `PageHeader`, `Card`, `Field`/`Select`, `Table` (weekly hours), `Alert`, `Dialog` | P4 |
-| `shared_patient_profile` | `PageHeader` with `Avatar`, `Tabs` (overview, visits, documents) with `CountBadge`, `Card` family, `Table`, `Dialog` (upload, preview) | P3 |
-| `shared_visit_detail` | `PageHeader` (visit id in mono), `Card` family, `Badge`, `Tabs`/sections, `Dialog` (note correction) | P5 |
+| `auth_login` | `AuthSplitLayout`, `BrandPanel`, `Field`, `PasswordField`, `Alert`, `Button` | ✅ |
+| `auth_inactive_clinic_access` | `AuthSplitLayout`, `BrandPanel`, `Avatar`, `Badge`, `Button` | ✅ |
+| `auth_invitation_account_activation` | Not built (deviation) | – |
+| `clinic_owner_clinic_settings` | `CommandBar`, `StatStrip`, `SettingsPanel`, `Table`, `Switch`, `SaveActions` as `/setup/*`; view-only `/clinic-settings` tabs | ✅ |
+| `clinic_owner_doctor_detail` | `CommandBar` with tabs, `StatStrip`, `SettingsPanel`, `ScheduleTimeline`, `Dialog` | ✅ |
+| `doctor_profile_account` | `CommandBar` with tabs, `SettingsPanel`, `SegmentedControl` | ✅ |
+| `receptionist_dashboard`, `doctor_dashboard` | `CommandBar`, `StatStrip`, `QuickActionTile`, `Table`, `Alert` | P9 |
+| `receptionist_queue`, `doctor_my_queue` | `CommandBar`, SpotlightCard, `Table`, `Badge`, Toast | P4 |
+| `receptionist_patient_list`, `doctor_patient_search` | `CommandBar`, FilterBar, `Table`, `EmptyState` | P3 |
+| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, DuplicatePanel | P3 |
+| `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
+| `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
+| `doctor_my_availability` | `CommandBar`, `ScheduleTimeline` (read-only), `Alert`, `Dialog` | P4 |
+| `shared_patient_profile` | `CommandBar` with monogram and tabs, `Card`, `Table`, `Dialog` | P3 |
+| `shared_visit_detail` | `CommandBar`, `SettingsPanel`, `Badge`, `Dialog` | P5 |
 
-## 9. Deviations from v2 (deliberate)
+## 9. Deviations from the wireframes (deliberate)
 
 | Deviation | Why |
 |---|---|
-| Login takes a **mobile number only** (with a `+91` prefix), not "email or mobile" | Product decision: accounts sign in by mobile (`loginEmailFor`). |
-| **No activation link** on login and no `auth_invitation_account_activation` screen | Accounts are provisioned by the platform admin; the first login forces a password change. |
-| No state-preview tabs on login | Mockup scaffolding. The banners come from real states (`?reason=`, sign-in errors). |
-| "Check again" on the inactive screen | Functional extra: lets a user in once the subscription is reactivated. |
-| The inactive footer shows "Signed in as … · clinic" without a reference code | The reference code is internal. |
-| Below `lg`, the rail is an off-canvas drawer opened from a top bar (v2 stacks the rail above the page) | Gets the rail out of the way on small screens; the full tablet pass is P9. |
-| Change password lives on Profile in a dialog (v2 has no such control); language and sign-out moved to Profile | v2's rail has no room for them. |
-| `change-password` (forced) has no v2 wireframe | Built in the same split layout as login. |
-| Brand-panel version string ("v1.0 MVP") omitted | No build-time version exists. `BrandPanel` has a `footerMeta` slot for later. |
-| Hindi brand and profile copy is a draft | Native review is part of P9. |
-| The owner's clinic settings are **separate pages** under `/setup/*` (summary, profile, hours and holidays, contact, doctors, receptionists), not one scrolling page with tabs | Each screen saves on its own with its own version, and the rail doubles as the setup checklist's navigation. The tabbed layout is kept for the view-only `/clinic-settings` that doctors and receptionists see. |
-| The **setup summary** (a five-item checklist with a status badge and the permission-boundary note) has no v2 wireframe | The owner setup checklist is on the missing-wireframes list (ROADMAP); built from `Card`, `Badge` and `Alert`. |
-| **Add Doctor / Add Receptionist** open a "contact OneSwasth support" dialog instead of a form | Staff accounts are created by the CLI in the MVP. |
-| No logo upload, doctor photo or room-assignment logic | Out of P2's scope (storage is P7). |
-| Time pickers step by 15 minutes (a stored 5-minute value stays selectable) | 288 options per select is unusable; the API accepts 5-minute steps. |
-| The profile card on `/profile` edits name and email, with the mobile number read-only | The mobile number is the login ID (CLI only). |
-| The setup rail is reduced (Setup label, six links, user block with chevron, Sign Out); "My Profile" in setup mode shows "Back to Setup" | Matches the `*_premium` P2 designs. |
-| The setup checklist counts the API's five items (profile, hours, doctor, receptionist, owner account); "Contact & communication" is shown as an optional row, not counted | The domain requires a receptionist and has no contact step; the design shows 5 steps with the receptionist optional. Open product decision. |
-| Hours allow 3 blocks a day, doctor schedules 6 | API limits (`MAX_BLOCKS_PER_DAY`); the design shows "N remaining". |
-| Doctor profile and weekly schedule keep **separate Save footers** | Two endpoints with separate versions; the design has one Save. |
-| Change password and Sign out stay on Profile (Sign out moves to the rail in setup mode) | v2's profile has no such controls. |
-| Language radio cards apply **immediately** instead of on Save | The language switch is an instant, account-wide action. |
-| Button labels are sentence case ("Save changes") | App-wide copy convention; the designs use Title Case. |
-| The support dialog has no support-hours row; the view-only page subtitle has no owner name | No config or data for them. |
-| The receptionists screen keeps a "Previous receptionists" card with Reactivate | Needed to reactivate; not in the design. |
-| The `/clinic-settings` rail label is "Clinic Info" | Matches the design's page. |
-
-Visual differences found in the side-by-side pass are appended here (WP7).
+| Upcoming appointments, last sign-in, sign-in email and the doctor's mobile are left out | The API does not return them (UI-only change). |
+| Doctor stats show appointment length and room instead of appointments and last sign-in | Same. |
+| The doctors list says "Schedule set" / "No schedule yet", not weekly hours or an outside-hours count | The list endpoint returns only the block count. |
+| The doctor's name is read-only in the command bar | `UpdateDoctorRequest` has no name. |
+| The doctor profile keeps an appointment-length field | The API has it. |
+| `/profile` shows no specialty or consultation room | `/v1/me` does not return them. |
+| No "Summary" tab on the receptionist's clinic settings | The setup endpoint is owner-only. |
+| No counts in the rail | They arrive with the queue (P4). |
+| The doctor rail has a Switch link for owner-doctors, and a Clinic settings link for other doctors | The wireframe shows only one of these cases. |
+| Out-of-hours blocks only badge the Weekly schedule tab; it does not open by itself | The owner chooses where to look; saving is allowed. |
+| No toasts; the updated page is the feedback | Toasts arrive in P4. |
+| The deactivate dialog lists only what the impact endpoint returns | No appointments or queue yet. |
+| Login takes a mobile number only, with no activation link or activation screen | Accounts are provisioned by OneSwasth and sign in by mobile. |
+| No state-preview controls; no reference code on the inactive screen; "Check again" added | Mockup scaffolding; the code is internal; it lets a reactivated user in. |
+| The forced change-password screen has no wireframe | Built in the sign-in frame. |
+| Add Doctor and Add Receptionist open "contact OneSwasth support"; the dialog has no support-hours line | Staff are created by the CLI; no config for hours. |
+| The receptionists page keeps "Previous receptionists" with Reactivate | Needed to reactivate. |
+| The owner's clinic settings are separate `/setup/*` pages | Each saves on its own version; the rail doubles as the checklist's navigation. |
+| The checklist counts the API's five items; contact is an optional row | The domain requires a receptionist and has no contact step. Open product decision. |
+| Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |
+| Language applies at once, not on Save | It is an instant, account-wide action. |
+| No logo upload, doctor photo or dark mode | Out of scope. |
+| Hindi copy is a draft | Native review is part of P9. |
 
 ## 10. How to build a new screen
 
-1. Open the v2 file and the row in section 8. Read the standards for the area (`frontend.md`).
-2. Create the page under `pages/<area>/` (thin) and the logic under `features/<name>/`. Start with `PageHeader` + `PageBody`.
-3. Port the markup, replacing raw class soup with the primitives. If a pattern appears twice and no primitive covers it, add the primitive to `components/ui/` (or `layout/`) and to the catalog **first** (`FE-DS-1`).
-4. Strings go through i18n keys (`en` + `hi`); numbers, mobiles and times use the shared formatters; mobiles and IDs are `font-mono`.
-5. Cover loading, empty and error states (`FE-ASYNC-1`), keyboard use (tab order, visible focus, `Esc` on dialogs) and the Hindi layout.
+1. Open the v3 file and its row in section 8. Read `docs/standards/frontend.md`.
+2. Create the page under `pages/<area>/` (thin) and the logic under `features/<name>/`. Start with `CommandBar` + `PageBody`.
+3. Compose the primitives. If a pattern is needed twice and nothing covers it, add it to `components/` and the catalog first (`FE-DS-1`).
+4. Strings go through i18n keys (`en` + `hi`); numbers, mobiles and times use the shared formatters.
+5. Cover loading, empty and error states (`FE-ASYNC-1`), keyboard use (tab order, visible focus on both planes, `Esc`) and the Hindi layout.
 6. Add any new deviation to section 9.
