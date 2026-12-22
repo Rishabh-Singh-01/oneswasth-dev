@@ -66,7 +66,7 @@ function PersonRow({
   return (
     <CardRow>
       <div className="flex items-start gap-gutter-md">
-        <Avatar size="xl" tone={active ? "info" : "neutral"} name={person.fullName} />
+        <Avatar size="lg" tone={active ? "solid" : "soft"} name={person.fullName} />
         <div>
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <p className="font-title text-title-md">{person.fullName}</p>

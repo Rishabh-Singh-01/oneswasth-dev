@@ -5,7 +5,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface",
+        "overflow-hidden rounded-xl border border-panel-border bg-surface-container-lowest text-on-surface shadow-panel",
         className,
       )}
       {...props}
@@ -13,7 +13,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** Banded header: title and description on the left, optional actions on the right. */
+/** Title and description on the left, optional actions on the right, above a hairline. */
 export function CardHeader({
   className,
   actions,
@@ -23,12 +23,12 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface-container-low/50 px-gutter-xl py-gutter-lg",
+        "flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant px-gutter-xl py-4.5",
         className,
       )}
       {...props}
     >
-      <div className="flex min-w-0 flex-col gap-gutter-xs">{children}</div>
+      <div className="flex min-w-0 flex-col">{children}</div>
       {actions ? <div className="flex shrink-0 items-center gap-gutter-sm">{actions}</div> : null}
     </div>
   );
@@ -40,7 +40,7 @@ export function CardDescription({ className, ...props }: ComponentProps<"p">) {
   return <p className={cn("text-body-sm text-on-surface-variant", className)} {...props} />;
 }
 export function CardBody({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("p-gutter-xl", className)} {...props} />;
+  return <div className={cn("p-5 md:p-panel", className)} {...props} />;
 }
 export function CardFooter({ className, ...props }: ComponentProps<"div">) {
   return (

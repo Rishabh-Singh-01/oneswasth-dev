@@ -1,13 +1,10 @@
 import { cva } from "class-variance-authority";
 
-/** Shared look of text-entry controls (input, select, textarea): filled to white on focus. */
+/** Shared look of text-entry controls (input, select, textarea): a faint fill, white on focus. */
 export const controlVariants = cva(
-  "w-full rounded-lg border border-outline-variant bg-surface-container-low/40 px-gutter-md text-body-md text-on-surface placeholder:text-outline transition-colors duration-state-change hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-error disabled:opacity-50",
+  "h-10 w-full rounded-lg border border-outline-variant bg-input-fill px-gutter-md text-body-md text-on-surface placeholder:text-outline transition-colors duration-state-change hover:border-surface-container-highest focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-error disabled:opacity-50",
   {
-    variants: {
-      size: { md: "h-10", lg: "h-12" },
-      tabular: { true: "tabular", false: "" },
-    },
-    defaultVariants: { size: "md", tabular: false },
+    variants: { tabular: { true: "tabular", false: "" } },
+    defaultVariants: { tabular: false },
   },
 );

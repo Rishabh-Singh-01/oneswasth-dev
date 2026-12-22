@@ -8,7 +8,7 @@ export function ForgotPassword() {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col items-start gap-gutter-sm">
-      <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <Button variant="link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {t("login.forgotLabel")}
       </Button>
       {open ? (

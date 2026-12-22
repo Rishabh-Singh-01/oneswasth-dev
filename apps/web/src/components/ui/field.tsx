@@ -37,7 +37,7 @@ export function FieldShell({
   const descId = `${id}-desc`;
   const text = error ?? helper;
   return (
-    <div className={cn("flex flex-col gap-gutter-xs", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-label-lg text-on-surface">
         {label}
         {optionalLabel ? (
@@ -46,7 +46,7 @@ export function FieldShell({
           </span>
         ) : null}
         {required ? (
-          <span aria-hidden="true" className="ml-gutter-xs text-error">
+          <span aria-hidden="true" className="ml-0.5 text-error">
             {"*"}
           </span>
         ) : null}
@@ -59,7 +59,10 @@ export function FieldShell({
       {text ? (
         <p
           id={descId}
-          className={cn("text-body-sm", error ? "text-error" : "text-on-surface-variant")}
+          className={cn(
+            "text-label-sm font-normal",
+            error ? "text-error" : "text-on-surface-variant",
+          )}
         >
           {text}
         </p>
@@ -68,11 +71,7 @@ export function FieldShell({
   );
 }
 
-type FieldProps = ShellProps &
-  Omit<ComponentProps<typeof Input>, "id" | "size"> & {
-    /** Control height: `lg` on auth screens, `md` (default) in the app. */
-    size?: "md" | "lg" | undefined;
-  };
+type FieldProps = ShellProps & Omit<ComponentProps<typeof Input>, "id">;
 
 /** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
 export function Field({
@@ -81,7 +80,6 @@ export function Field({
   error,
   required,
   optionalLabel,
-  size,
   className,
   ...props
 }: FieldProps) {
@@ -94,7 +92,7 @@ export function Field({
       optionalLabel={optionalLabel}
       className={className}
     >
-      {(a11y) => <Input {...a11y} size={size} required={required} {...props} />}
+      {(a11y) => <Input {...a11y} required={required} {...props} />}
     </FieldShell>
   );
 }

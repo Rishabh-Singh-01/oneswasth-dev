@@ -53,7 +53,7 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
       <Card>
         <CardHeader>
           <div className="flex items-center gap-gutter-md">
-            <Avatar size="xl" className="size-12" name={me.user.fullName} />
+            <Avatar size="lg" name={me.user.fullName} />
             <div>
               <p className="font-title text-title-md">{me.user.fullName}</p>
               <p className="text-body-sm text-on-surface-variant">

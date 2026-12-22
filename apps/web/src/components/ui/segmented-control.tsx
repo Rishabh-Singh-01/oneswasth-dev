@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset
       className={cn(
-        "m-0 inline-flex min-w-0 gap-gutter-xs rounded-lg border border-outline-variant bg-surface-container-low p-gutter-xs",
+        "m-0 inline-flex h-10 min-w-0 items-center gap-0.5 rounded-lg border border-outline-variant bg-surface-container-low p-0.75",
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({
           aria-pressed={o.value === value}
           disabled={disabled}
           onClick={() => onValueChange(o.value)}
-          className="rounded px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface disabled:opacity-50 aria-pressed:bg-surface-container-lowest aria-pressed:text-primary aria-pressed:shadow-sm"
+          className="h-8 rounded-md px-gutter-lg font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:text-on-surface disabled:opacity-50 aria-pressed:bg-surface-container-lowest aria-pressed:text-on-surface aria-pressed:shadow-panel aria-pressed:ring-1 aria-pressed:ring-outline-variant"
         >
           {o.label}
         </button>

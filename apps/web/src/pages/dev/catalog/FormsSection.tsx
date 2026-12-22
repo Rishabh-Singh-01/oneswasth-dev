@@ -35,7 +35,6 @@ export function FormsSection() {
               placeholder={t("forms.mobilePlaceholder")}
             />
             <PasswordField label={t("forms.password")} />
-            <Field size="lg" label={t("forms.large")} placeholder={t("forms.large")} />
           </div>
         </Sample>
         <Sample label={t("forms.controls")}>

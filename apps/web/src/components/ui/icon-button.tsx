@@ -8,7 +8,7 @@ const iconButtonVariants = cva(
   {
     variants: {
       variant: {
-        ghost: "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+        ghost: "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
         secondary:
           "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
       },
@@ -42,7 +42,7 @@ export function IconButton({
       className={cn(iconButtonVariants({ variant, size }), className)}
       {...props}
     >
-      <Icon name={icon} />
+      <Icon name={icon} size={size === "sm" ? "md" : "lg"} />
     </button>
   );
 }

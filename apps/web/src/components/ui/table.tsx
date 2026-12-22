@@ -9,7 +9,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
   );
 }
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
-  return <thead className={cn("bg-surface-container-low/50", className)} {...props} />;
+  return <thead className={cn("bg-surface-container-low", className)} {...props} />;
 }
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
   return <tbody className={cn("divide-y divide-outline-variant", className)} {...props} />;
@@ -18,7 +18,7 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "transition-colors duration-state-change hover:bg-surface-container-low/60",
+        "transition-colors duration-state-change hover:bg-surface-container-low/40",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "border-b border-outline-variant px-gutter-lg py-gutter-md text-left font-label text-label-sm text-on-surface-variant",
+        "whitespace-nowrap border-b border-outline-variant px-gutter-lg py-2.5 text-left font-label text-label-sm text-on-surface-variant first:pl-gutter-xl last:pr-gutter-xl",
         className,
       )}
       {...props}
@@ -38,7 +38,12 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   );
 }
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("px-gutter-lg py-gutter-md", className)} {...props} />;
+  return (
+    <td
+      className={cn("px-gutter-lg py-gutter-md first:pl-gutter-xl last:pr-gutter-xl", className)}
+      {...props}
+    />
+  );
 }
 
 /** Footer under a table: a summary on the left, paging controls (children) on the right. */

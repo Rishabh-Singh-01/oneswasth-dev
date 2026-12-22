@@ -3,13 +3,13 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
 const countBadgeVariants = cva(
-  "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-gutter-sm text-mono-sm tabular",
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-label-sm tabular",
   {
     variants: {
       variant: {
-        primary: "bg-primary/10 text-primary",
+        primary: "bg-primary-container text-on-primary-container",
         warning: "bg-warning-container text-on-warning-container",
-        neutral: "bg-surface-container-high text-on-surface-variant",
+        neutral: "bg-surface-container text-on-surface-variant",
       },
     },
     defaultVariants: { variant: "primary" },

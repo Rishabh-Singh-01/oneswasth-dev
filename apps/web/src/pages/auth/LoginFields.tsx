@@ -21,7 +21,6 @@ export function LoginFields({ onSubmit, register, errors, isSubmitting }: LoginF
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-gutter-lg">
       <Field
-        size="lg"
         tabular
         label={t("login.mobileLabel")}
         helper={t("login.mobileHint")}
@@ -39,7 +38,6 @@ export function LoginFields({ onSubmit, register, errors, isSubmitting }: LoginF
         {...register("mobile")}
       />
       <PasswordField
-        size="lg"
         label={t("login.passwordLabel")}
         error={errors.password ? t("login.passwordRequired") : undefined}
         autoComplete="current-password"

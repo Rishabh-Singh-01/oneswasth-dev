@@ -1,15 +1,10 @@
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { controlVariants } from "./control";
 
-const adornedVariants = cva(
-  "flex w-full items-center gap-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low/40 px-gutter-md text-on-surface transition-colors duration-state-change hover:border-outline focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 has-[input[aria-invalid=true]]:border-error has-[input:disabled]:opacity-50",
-  {
-    variants: { size: { md: "h-10", lg: "h-12" } },
-    defaultVariants: { size: "md" },
-  },
-);
+const ADORNED =
+  "flex h-10 w-full items-center gap-gutter-sm rounded-lg border border-outline-variant bg-input-fill px-gutter-md text-on-surface transition-colors duration-state-change hover:border-surface-container-highest focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 has-[input[aria-invalid=true]]:border-error has-[input:disabled]:opacity-50";
 
 type InputProps = Omit<ComponentProps<"input">, "size"> &
   VariantProps<typeof controlVariants> & {
@@ -19,12 +14,12 @@ type InputProps = Omit<ComponentProps<"input">, "size"> &
     trailing?: ReactNode;
   };
 
-export function Input({ className, size, tabular, leading, trailing, ...props }: InputProps) {
+export function Input({ className, tabular, leading, trailing, ...props }: InputProps) {
   if (!leading && !trailing) {
-    return <input className={cn(controlVariants({ size, tabular }), className)} {...props} />;
+    return <input className={cn(controlVariants({ tabular }), className)} {...props} />;
   }
   return (
-    <div className={cn(adornedVariants({ size }), className)}>
+    <div className={cn(ADORNED, className)}>
       {leading ? (
         <span className="flex shrink-0 items-center text-on-surface-variant">{leading}</span>
       ) : null}

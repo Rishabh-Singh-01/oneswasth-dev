@@ -7,11 +7,11 @@ import { Icon } from "./icon";
 type SelectProps = Omit<ComponentProps<"select">, "size"> & VariantProps<typeof controlVariants>;
 
 /** Native `<select>` with the shared control look and a chevron. */
-export function Select({ className, size, tabular, children, ...props }: SelectProps) {
+export function Select({ className, tabular, children, ...props }: SelectProps) {
   return (
     <div className="relative">
       <select
-        className={cn(controlVariants({ size, tabular }), "appearance-none pr-10", className)}
+        className={cn(controlVariants({ tabular }), "appearance-none pr-10", className)}
         {...props}
       >
         {children}

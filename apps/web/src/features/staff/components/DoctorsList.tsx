@@ -21,7 +21,7 @@ function DoctorRow({ doctor }: { doctor: DoctorSummary }) {
   return (
     <CardRow className={cn(!active && "bg-surface-container-low/30")}>
       <div className="flex items-start gap-gutter-md">
-        <Avatar size="lg" tone={active ? "info" : "neutral"} name={doctor.fullName} />
+        <Avatar size="lg" tone={active ? "solid" : "soft"} name={doctor.fullName} />
         <div>
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <p

@@ -4,8 +4,7 @@ import { FieldShell } from "./ui/field";
 import { Icon } from "./ui/icon";
 import { Input } from "./ui/input";
 
-type Props = Omit<ComponentProps<"input">, "id" | "type" | "size"> & {
-  size?: "md" | "lg" | undefined;
+type Props = Omit<ComponentProps<"input">, "id" | "type"> & {
   /** Icon shown inside the field before the value. */
   leading?: ReactNode;
   label: string;
@@ -14,7 +13,7 @@ type Props = Omit<ComponentProps<"input">, "id" | "type" | "size"> & {
 };
 
 /** A password input with a show/hide toggle; label, helper and error are wired for assistive tech. */
-export function PasswordField({ label, helper, error, size, className, ...props }: Props) {
+export function PasswordField({ label, helper, error, className, ...props }: Props) {
   const { t } = useTranslation("auth");
   const [visible, setVisible] = useState(false);
   return (
@@ -22,7 +21,6 @@ export function PasswordField({ label, helper, error, size, className, ...props 
       {(a11y) => (
         <Input
           {...a11y}
-          size={size}
           type={visible ? "text" : "password"}
           trailing={
             <button

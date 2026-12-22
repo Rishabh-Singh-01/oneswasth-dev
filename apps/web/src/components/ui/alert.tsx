@@ -4,16 +4,16 @@ import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
 const alertVariants = cva(
-  "flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-outline-variant px-gutter-lg py-gutter-md text-body-md",
+  "flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border px-gutter-lg py-gutter-md text-body-md",
   {
     variants: {
       variant: {
-        info: "bg-info-container text-on-info-container",
-        success: "bg-success-container text-on-success-container",
-        warning: "bg-warning-container text-on-warning-container",
-        error: "bg-error-container text-on-error-container",
+        info: "border-info/20 bg-info-container text-on-info-container",
+        success: "border-success/20 bg-success-container text-on-success-container",
+        warning: "border-warning/20 bg-warning-container text-on-warning-container",
+        error: "border-error/20 bg-error-container text-on-error-container",
         /** The setup progress banner: a soft blue wash with ordinary text. */
-        progress: "bg-info-container/45 text-on-surface",
+        progress: "border-outline-variant bg-info-container/45 text-on-surface",
       },
     },
     defaultVariants: { variant: "info" },
@@ -28,7 +28,13 @@ const icons = {
   progress: "pending_actions",
 } as const;
 
-const iconTone = { progress: "text-primary" } as const;
+const iconTone = {
+  info: "text-info",
+  success: "text-success",
+  warning: "text-warning",
+  error: "text-error",
+  progress: "text-primary",
+} as const;
 
 type AlertProps = Omit<ComponentProps<"div">, "title"> &
   VariantProps<typeof alertVariants> & {
@@ -49,10 +55,10 @@ export function Alert({ className, variant, title, icon, action, children, ...pr
       <div className="flex min-w-0 flex-1 items-start gap-gutter-md">
         <Icon
           name={icon ?? icons[variant ?? "info"]}
-          className={cn("shrink-0", variant === "progress" && iconTone.progress)}
+          className={cn("shrink-0", iconTone[variant ?? "info"])}
         />
         <div className="min-w-0 flex-1">
-          {title ? <p className="font-label text-label-lg">{title}</p> : null}
+          {title ? <p className="font-semibold">{title}</p> : null}
           {children ? <div>{children}</div> : null}
         </div>
       </div>
