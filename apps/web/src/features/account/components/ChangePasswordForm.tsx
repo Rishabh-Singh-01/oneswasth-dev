@@ -8,6 +8,7 @@ import { PasswordField } from "../../../components/PasswordField";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { ApiError, errorKey } from "../../../lib/api/client";
+import { cn } from "../../../lib/utils";
 import { useChangePassword } from "../api";
 
 /** Form error code -> i18n key, so the messages are data, not nested ternaries. */
@@ -73,14 +74,19 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
   return (
     <form
       noValidate
-      className="flex flex-col gap-gutter-lg"
+      className={cn("grid content-start gap-gutter-lg", !forced && "md:grid-cols-2")}
       onSubmit={handleSubmit((v) => {
         setProblem(null);
         change.mutate(v);
       })}
     >
-      {problem ? <Alert variant="error">{t(errorKey(problem))}</Alert> : null}
+      {problem ? (
+        <Alert variant="error" className="col-span-full">
+          {t(errorKey(problem))}
+        </Alert>
+      ) : null}
       <PasswordField
+        className={cn(!forced && "col-span-full max-w-sm")}
         label={t(
           forced ? "auth:changePassword.currentLabelForced" : "auth:changePassword.currentLabel",
         )}
@@ -112,9 +118,17 @@ export function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone
         error={errors.confirm ? t("auth:changePassword.mismatch") : undefined}
         {...register("confirm")}
       />
-      <Button type="submit" disabled={change.isPending}>
-        {change.isPending ? t("auth:changePassword.submitting") : t("auth:changePassword.submit")}
-      </Button>
+      <div className="col-span-full">
+        <Button
+          type="submit"
+          variant={forced ? "primary" : "secondary"}
+          size={forced ? "lg" : "sm"}
+          className={cn(forced && "w-full")}
+          disabled={change.isPending}
+        >
+          {change.isPending ? t("auth:changePassword.submitting") : t("auth:changePassword.submit")}
+        </Button>
+      </div>
     </form>
   );
 }

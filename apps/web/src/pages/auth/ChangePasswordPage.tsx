@@ -15,18 +15,24 @@ export function ChangePasswordPage() {
   return (
     <AuthSplitLayout
       brand={<AuthBrandPanel variant="login" />}
-      topBar={
-        <>
-          <span className="font-label text-label-sm text-on-surface-variant">
+      panelHeader={
+        <div className="flex items-start justify-between gap-gutter-md">
+          <span className="text-label-sm text-on-surface-variant">
             {t("changePassword.topLabel")}
           </span>
-          <div className="flex items-start gap-gutter-md">
-            <LanguageSwitcher />
-            <Button variant="ghost" onClick={() => void logout()}>
-              {t("changePassword.signOut")}
-            </Button>
-          </div>
-        </>
+          <LanguageSwitcher />
+        </div>
+      }
+      topBar={
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon="logout"
+          className="ml-auto"
+          onClick={() => void logout()}
+        >
+          {t("changePassword.signOut")}
+        </Button>
       }
       title={t("changePassword.title")}
       subtitle={t("changePassword.forcedIntro")}

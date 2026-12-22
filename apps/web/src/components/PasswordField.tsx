@@ -10,14 +10,21 @@ type Props = Omit<ComponentProps<"input">, "id" | "type"> & {
   label: string;
   helper?: string | undefined;
   error?: string | undefined;
+  labelAction?: ReactNode;
 };
 
 /** A password input with a show/hide toggle; label, helper and error are wired for assistive tech. */
-export function PasswordField({ label, helper, error, className, ...props }: Props) {
+export function PasswordField({ label, helper, error, labelAction, className, ...props }: Props) {
   const { t } = useTranslation("auth");
   const [visible, setVisible] = useState(false);
   return (
-    <FieldShell label={label} helper={helper} error={error} className={className}>
+    <FieldShell
+      label={label}
+      helper={helper}
+      error={error}
+      labelAction={labelAction}
+      className={className}
+    >
       {(a11y) => (
         <Input
           {...a11y}

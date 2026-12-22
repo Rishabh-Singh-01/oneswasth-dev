@@ -23,11 +23,11 @@ describe("i18n", () => {
         <LoginPage />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("heading", { name: "साइन इन करें" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "अपने क्लिनिक में साइन इन करें" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "English" }));
     await waitFor(() =>
-      expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument(),
+      expect(screen.getByRole("heading", { name: "Sign in to your clinic" })).toBeInTheDocument(),
     );
     expect(document.documentElement.lang).toBe("en");
   });

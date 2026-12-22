@@ -22,6 +22,14 @@ type LoginForm = z.infer<typeof LoginForm>;
 
 type Notice = "invalidCredentials" | "deactivated" | "expired" | "rateLimited" | "network";
 
+const NOTICE_LOOK = {
+  invalidCredentials: { variant: "error", icon: "error" },
+  deactivated: { variant: "warning", icon: "person_off" },
+  expired: { variant: "info", icon: "schedule" },
+  rateLimited: { variant: "warning", icon: "hourglass_top" },
+  network: { variant: "error", icon: "cloud_off" },
+} as const satisfies Record<Notice, object>;
+
 /** Maps a Supabase sign-in failure to one of our notices (never reveals which part was wrong). */
 function noticeFor(error: { status?: number; code?: string } | null): Notice | null {
   if (!error) {
@@ -86,24 +94,33 @@ export function LoginPage() {
   return (
     <AuthSplitLayout
       brand={<AuthBrandPanel variant="login" />}
-      topBar={
-        <>
-          <span className="font-label text-label-sm text-on-surface-variant">
-            {t("login.staffAuth")}
-          </span>
+      panelHeader={
+        <div className="flex items-start justify-between gap-gutter-md">
+          <span className="text-label-sm text-on-surface-variant">{t("login.staffAuth")}</span>
           <LanguageSwitcher />
-        </>
+        </div>
       }
       title={t("login.title")}
       subtitle={t("login.subtitle")}
-      footer={t("login.footer")}
+      below={t("login.help")}
+      footer={
+        <>
+          <span>{t("login.footer")}</span>
+          <span className="flex items-center gap-1.5">
+            <Icon name="lock" size="sm" />
+            {t("login.encrypted")}
+          </span>
+        </>
+      }
     >
       {notice ? (
         <Alert
-          variant={notice === "expired" ? "warning" : "error"}
+          role="alert"
+          variant={NOTICE_LOOK[notice].variant}
+          icon={NOTICE_LOOK[notice].icon}
           title={t(`noticeTitle.${notice}`)}
         >
-          {t(`notice.${notice}`)}
+          <span className="text-body-sm">{t(`notice.${notice}`)}</span>
         </Alert>
       ) : null}
       <LoginFields
@@ -112,8 +129,8 @@ export function LoginPage() {
         errors={errors}
         isSubmitting={isSubmitting}
       />
-      <p className="flex items-start gap-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-sm text-on-surface-variant">
-        <Icon name="info" size="md" className="shrink-0" />
+      <p className="flex gap-gutter-md border-t border-outline-variant pt-5 text-body-sm text-on-surface-variant">
+        <Icon name="mark_email_read" size="md" className="shrink-0 text-primary" />
         {t("login.provisioning")}
       </p>
     </AuthSplitLayout>

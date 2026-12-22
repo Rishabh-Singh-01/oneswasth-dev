@@ -28,6 +28,8 @@ describe("AuthSplitLayout", () => {
           />
         }
         topBar={<span>Top</span>}
+        panelHeader={<span>Header</span>}
+        below="Below"
         title="Sign in"
         subtitle="Sub"
         footer="Foot"
@@ -39,7 +41,7 @@ describe("AuthSplitLayout", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Headline" })).toBeInTheDocument();
     expect(screen.getByText("Pillar")).toBeInTheDocument();
-    for (const text of ["Top", "Form", "Foot", "Encrypted", "Portal"]) {
+    for (const text of ["Top", "Header", "Form", "Below", "Foot", "Encrypted", "Portal"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
   });

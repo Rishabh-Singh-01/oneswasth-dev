@@ -33,7 +33,9 @@ describe("session gates", () => {
   it("sends a signed-out visitor from / to the login page", async () => {
     useSupabase(null);
     const { router } = renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Sign in to your clinic" }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
   });
 
@@ -143,7 +145,7 @@ describe("login", () => {
   it("signs in with the email derived from the normalized mobile", async () => {
     useSupabase(null);
     renderApp("/login");
-    await screen.findByRole("heading", { name: "Sign in" });
+    await screen.findByRole("heading", { name: "Sign in to your clinic" });
     await fill("98765 43210", "Secret123");
     await waitFor(() =>
       expect(supa.fake.auth.signInWithPassword).toHaveBeenCalledWith({
@@ -156,7 +158,7 @@ describe("login", () => {
   it("rejects an invalid mobile before calling Supabase", async () => {
     useSupabase(null);
     renderApp("/login");
-    await screen.findByRole("heading", { name: "Sign in" });
+    await screen.findByRole("heading", { name: "Sign in to your clinic" });
     await fill("12345", "Secret123");
     expect(await screen.findByText("Enter a valid 10-digit mobile number")).toBeInTheDocument();
     expect(supa.fake.auth.signInWithPassword).not.toHaveBeenCalled();
@@ -177,7 +179,7 @@ describe("login", () => {
     useSupabase(null);
     supa.fake.auth.signInWithPassword.mockResolvedValue({ error: err } as never);
     renderApp("/login");
-    await screen.findByRole("heading", { name: "Sign in" });
+    await screen.findByRole("heading", { name: "Sign in to your clinic" });
     await fill("9876543210", "Secret123");
     expect(await screen.findByText(text)).toBeInTheDocument();
   });
@@ -293,7 +295,9 @@ describe("auth screens (v2 split layout)", () => {
   it("login: brand panel, language toggle, +91 prefix, no activation link", async () => {
     useSupabase(null);
     renderApp("/login");
-    expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Sign in to your clinic" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: /Digitise the friction/ }),
     ).toBeInTheDocument();

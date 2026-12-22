@@ -10,6 +10,8 @@ type ShellProps = {
   required?: boolean | undefined;
   /** The translated word "optional": shown muted after the label, in brackets. */
   optionalLabel?: string | undefined;
+  /** A small action at the right of the label row, e.g. "Forgot password?". */
+  labelAction?: ReactNode;
 };
 
 /**
@@ -23,6 +25,7 @@ export function FieldShell({
   error,
   required,
   optionalLabel,
+  labelAction,
   className,
   children,
 }: ShellProps & {
@@ -38,19 +41,22 @@ export function FieldShell({
   const text = error ?? helper;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-label-lg text-on-surface">
-        {label}
-        {optionalLabel ? (
-          <span className="ml-gutter-xs font-normal text-on-surface-variant">
-            {`(${optionalLabel})`}
-          </span>
-        ) : null}
-        {required ? (
-          <span aria-hidden="true" className="ml-0.5 text-error">
-            {"*"}
-          </span>
-        ) : null}
-      </label>
+      <div className="flex items-center justify-between gap-gutter-sm">
+        <label htmlFor={id} className="text-label-lg text-on-surface">
+          {label}
+          {optionalLabel ? (
+            <span className="ml-gutter-xs font-normal text-on-surface-variant">
+              {`(${optionalLabel})`}
+            </span>
+          ) : null}
+          {required ? (
+            <span aria-hidden="true" className="ml-0.5 text-error">
+              {"*"}
+            </span>
+          ) : null}
+        </label>
+        {labelAction}
+      </div>
       {children({
         id,
         "aria-invalid": error ? true : undefined,
