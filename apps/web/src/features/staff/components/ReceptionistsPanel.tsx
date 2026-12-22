@@ -72,7 +72,7 @@ function PersonRow({
             <p className="font-title text-title-md">{person.fullName}</p>
             <Badge variant={active ? "success" : "neutral"}>{t(`status.${person.status}`)}</Badge>
           </div>
-          <p className="mt-gutter-xs font-mono text-mono-sm tabular text-on-surface-variant">
+          <p className="mt-gutter-xs text-mono-sm tabular text-on-surface-variant">
             {formatIndianMobile(person.mobileE164)}
           </p>
         </div>

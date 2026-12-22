@@ -69,7 +69,7 @@ export function ProfileDetailsForm({ me, role }: { me: MeResponse; role: string 
               <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
                 {t("profile:mobileReadOnly")}
               </dt>
-              <dd className="mt-gutter-xs font-mono text-mono-sm tabular">
+              <dd className="mt-gutter-xs text-mono-sm tabular">
                 {formatIndianMobile(me.user.mobileE164)}
               </dd>
               <dd className="mt-gutter-xs text-body-sm text-on-surface-variant">

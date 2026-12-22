@@ -22,7 +22,7 @@ export function LoginFields({ onSubmit, register, errors, isSubmitting }: LoginF
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-gutter-lg">
       <Field
         size="lg"
-        mono
+        tabular
         label={t("login.mobileLabel")}
         helper={t("login.mobileHint")}
         error={errors.mobile ? t("login.invalidMobile") : undefined}
@@ -33,7 +33,7 @@ export function LoginFields({ onSubmit, register, errors, isSubmitting }: LoginF
         leading={
           <>
             <Icon name="smartphone" size="md" />
-            <span className="font-mono text-mono-sm">{t("login.mobilePrefix")}</span>
+            <span className="text-mono-sm tabular">{t("login.mobilePrefix")}</span>
           </>
         }
         {...register("mobile")}

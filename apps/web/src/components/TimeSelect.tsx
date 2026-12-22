@@ -19,7 +19,7 @@ export function TimeSelect({
   const options = OPTIONS.includes(value) ? OPTIONS : [...OPTIONS, value].sort();
   return (
     <Select
-      mono
+      tabular
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}

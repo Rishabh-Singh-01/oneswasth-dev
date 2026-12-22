@@ -48,7 +48,7 @@ export function BrandPanel({
           </div>
           <span className="font-headline text-headline-lg">{name}</span>
         </div>
-        <span className="inline-flex items-center rounded-full border border-on-primary/20 bg-primary-container/70 px-gutter-md py-gutter-xs font-label text-label-sm">
+        <span className="inline-flex items-center rounded-full border border-on-primary/20 bg-primary-hover/70 px-gutter-md py-gutter-xs font-label text-label-sm">
           {chip}
         </span>
       </div>
@@ -82,7 +82,7 @@ export function BrandPanel({
           <span className="text-body-sm">{footer.label}</span>
         </div>
         {footerMeta ? (
-          <span className="font-mono text-mono-sm text-on-primary/70">{footerMeta}</span>
+          <span className="text-mono-sm tabular text-on-primary/70">{footerMeta}</span>
         ) : null}
       </div>
     </aside>

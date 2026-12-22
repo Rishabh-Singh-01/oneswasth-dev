@@ -17,12 +17,12 @@ import { useDateExceptions } from "../api";
 
 function Detail({
   label,
-  mono = false,
+  tabular = false,
   className,
   children,
 }: {
   label: string;
-  mono?: boolean;
+  tabular?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -31,7 +31,7 @@ function Detail({
       <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
         {label}
       </dt>
-      <dd className={cn("mt-gutter-xs", mono ? "font-mono text-mono-sm tabular" : "text-body-md")}>
+      <dd className={cn("mt-gutter-xs", tabular ? "text-mono-sm tabular" : "text-body-md")}>
         {children}
       </dd>
     </div>
@@ -73,7 +73,7 @@ export function ClinicProfileView({ clinic }: { clinic: ClinicResponse }) {
       <Detail label={t("profile.address")} className="sm:col-span-2">
         <Value value={clinic.address} />
       </Detail>
-      <Detail label={t("profile.phone")} mono>
+      <Detail label={t("profile.phone")} tabular>
         <Value value={landline(clinic.primaryPhoneE164)} />
       </Detail>
       <Detail label={t("profile.email")}>
@@ -89,10 +89,10 @@ export function ContactView({ clinic }: { clinic: ClinicResponse }) {
   const { settings: s } = clinic;
   return (
     <DetailsCard title={t("contact.title")}>
-      <Detail label={t("contact.receptionPhone")} mono>
+      <Detail label={t("contact.receptionPhone")} tabular>
         <Value value={landline(s.receptionPhoneE164)} />
       </Detail>
-      <Detail label={t("contact.whatsapp")} mono>
+      <Detail label={t("contact.whatsapp")} tabular>
         <Value value={mobile(s.whatsappNumberE164)} />
       </Detail>
       <Detail label={t("contact.channel")}>
@@ -160,7 +160,7 @@ export function WeeklyHoursView({ hours }: { hours: ClinicHoursResponse }) {
               <dd
                 className={
                   g.text
-                    ? "font-mono text-mono-sm tabular"
+                    ? "text-mono-sm tabular"
                     : "font-label text-label-sm text-on-surface-variant"
                 }
               >
@@ -193,7 +193,7 @@ export function HolidaysView({ timezone }: { timezone: string }) {
             {page.items.map((d) => (
               <li key={d.id}>
                 <CardRow>
-                  <span className="font-mono text-mono-sm tabular">
+                  <span className="text-mono-sm tabular">
                     {[formatClinicDateWithDay(d.date, timezone), d.note]
                       .filter(Boolean)
                       .join(" — ")}

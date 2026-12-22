@@ -19,9 +19,9 @@ type InputProps = Omit<ComponentProps<"input">, "size"> &
     trailing?: ReactNode;
   };
 
-export function Input({ className, size, mono, leading, trailing, ...props }: InputProps) {
+export function Input({ className, size, tabular, leading, trailing, ...props }: InputProps) {
   if (!leading && !trailing) {
-    return <input className={cn(controlVariants({ size, mono }), className)} {...props} />;
+    return <input className={cn(controlVariants({ size, tabular }), className)} {...props} />;
   }
   return (
     <div className={cn(adornedVariants({ size }), className)}>
@@ -31,7 +31,7 @@ export function Input({ className, size, mono, leading, trailing, ...props }: In
       <input
         className={cn(
           "h-full min-w-0 flex-1 bg-transparent text-body-md placeholder:text-outline focus:outline-none",
-          mono && "font-mono tabular",
+          tabular && "tabular",
         )}
         {...props}
       />

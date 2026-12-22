@@ -65,16 +65,14 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
                 const date = formatClinicDateWithDay(d.date, timezone);
                 return (
                   <TableRow key={d.id}>
-                    <TableCell className="font-mono text-mono-sm tabular whitespace-nowrap">
-                      {date}
-                    </TableCell>
+                    <TableCell className="text-mono-sm tabular whitespace-nowrap">{date}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap items-center gap-gutter-sm">
                         <Badge variant={d.kind === "closed" ? "error" : "info"}>
                           {t(`dateExceptionKinds.${d.kind}`)}
                         </Badge>
                         {d.opensAt && d.closesAt ? (
-                          <span className="font-mono text-mono-sm tabular">
+                          <span className="text-mono-sm tabular">
                             {`${formatTimeOfDay(d.opensAt)} – ${formatTimeOfDay(d.closesAt)}`}
                           </span>
                         ) : null}

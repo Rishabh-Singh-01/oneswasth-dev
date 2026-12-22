@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
 const countBadgeVariants = cva(
-  "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-gutter-sm font-mono text-mono-sm tabular",
+  "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-gutter-sm text-mono-sm tabular",
   {
     variants: {
       variant: {

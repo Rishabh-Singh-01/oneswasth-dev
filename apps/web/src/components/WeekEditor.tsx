@@ -211,7 +211,7 @@ function DayRow({ weekday, editing, onEdit, ...props }: DayProps) {
         )}
         {open && !expanded ? (
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span className="font-mono text-mono-sm tabular text-on-surface">{summary}</span>
+            <span className="text-mono-sm tabular text-on-surface">{summary}</span>
             <Button variant="ghost" size="sm" onClick={onEdit}>
               {t("week.editBlocks")}
             </Button>

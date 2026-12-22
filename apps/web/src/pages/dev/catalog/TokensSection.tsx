@@ -34,7 +34,7 @@ const TYPE = [
   ["body-sm", "text-body-sm"],
   ["label-lg", "font-label text-label-lg"],
   ["label-sm", "font-label text-label-sm"],
-  ["mono-sm", "font-mono text-mono-sm tabular"],
+  ["mono-sm", "text-mono-sm tabular"],
 ] as const;
 
 const RADII = [
@@ -56,7 +56,7 @@ export function TokensSection() {
           {SWATCHES.map(([name, bg]) => (
             <li key={name} className="flex items-center gap-gutter-sm">
               <span className={`size-8 shrink-0 rounded border border-outline-variant ${bg}`} />
-              <span className="min-w-0 truncate font-mono text-mono-sm">{name}</span>
+              <span className="min-w-0 truncate text-mono-sm tabular">{name}</span>
             </li>
           ))}
         </ul>
@@ -65,7 +65,7 @@ export function TokensSection() {
         <ul className="flex flex-col gap-gutter-sm">
           {TYPE.map(([name, cls]) => (
             <li key={name} className="flex items-baseline gap-gutter-lg">
-              <span className="w-28 shrink-0 font-mono text-mono-sm text-on-surface-variant">
+              <span className="w-28 shrink-0 text-mono-sm tabular text-on-surface-variant">
                 {name}
               </span>
               <span className={cls}>{t("tokens.typeSample")}</span>
@@ -78,7 +78,7 @@ export function TokensSection() {
           {RADII.map(([name, cls]) => (
             <li key={name} className="flex flex-col items-center gap-gutter-xs">
               <span className={`size-12 border border-outline bg-surface-container ${cls}`} />
-              <span className="font-mono text-mono-sm">{name}</span>
+              <span className="text-mono-sm tabular">{name}</span>
             </li>
           ))}
         </ul>
@@ -88,7 +88,7 @@ export function TokensSection() {
           {ICON_SIZES.map((size) => (
             <li key={size} className="flex flex-col items-center gap-gutter-xs">
               <Icon name="stethoscope" size={size} />
-              <span className="font-mono text-mono-sm">{size}</span>
+              <span className="text-mono-sm tabular">{size}</span>
             </li>
           ))}
         </ul>

@@ -102,7 +102,7 @@ export function ContactForm({
           <Field
             label={t("clinic:contact.receptionPhone")}
             optionalLabel={t("common:optional")}
-            mono
+            tabular
             inputMode="tel"
             helper={t("clinic:contact.receptionHelp")}
             error={err("receptionPhoneE164")}
@@ -111,7 +111,7 @@ export function ContactForm({
           <Field
             label={t("clinic:contact.whatsapp")}
             optionalLabel={t("common:optional")}
-            mono
+            tabular
             inputMode="tel"
             helper={t("clinic:contact.whatsappHelp")}
             error={err("whatsappNumberE164")}

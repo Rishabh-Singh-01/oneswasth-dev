@@ -101,7 +101,7 @@ export function ClinicProfileForm({
           <Field
             label={t("clinic:profile.phone")}
             required
-            mono
+            tabular
             inputMode="tel"
             helper={t("clinic:profile.phoneHelp")}
             error={err("primaryPhoneE164")}

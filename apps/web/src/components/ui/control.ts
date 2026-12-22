@@ -6,8 +6,8 @@ export const controlVariants = cva(
   {
     variants: {
       size: { md: "h-10", lg: "h-12" },
-      mono: { true: "font-mono tabular", false: "" },
+      tabular: { true: "tabular", false: "" },
     },
-    defaultVariants: { size: "md", mono: false },
+    defaultVariants: { size: "md", tabular: false },
   },
 );

@@ -103,9 +103,7 @@ function Progress({ done, total }: { done: number; total: number }) {
           style={{ width: `${total ? (done / total) * 100 : 0}%` }}
         />
       </div>
-      <span className="font-mono text-mono-sm tabular text-on-surface-variant">
-        {`${done} / ${total}`}
-      </span>
+      <span className="text-mono-sm tabular text-on-surface-variant">{`${done} / ${total}`}</span>
     </div>
   );
 }

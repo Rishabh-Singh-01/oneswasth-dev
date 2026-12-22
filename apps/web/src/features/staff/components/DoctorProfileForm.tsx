@@ -76,7 +76,7 @@ export function DoctorProfileForm({
           <Field
             label={t("staff:doctor.registration")}
             optionalLabel={t("common:optional")}
-            mono
+            tabular
             error={err("registrationNumber")}
             {...register("registrationNumber")}
           />
