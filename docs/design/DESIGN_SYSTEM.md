@@ -147,6 +147,7 @@ Add new statuses here first.
 | The forced change-password screen has no wireframe | Built in the sign-in frame. |
 | Add Doctor and Add Receptionist open "contact OneSwasth support"; the dialog has no support-hours line | Staff are created by the CLI; no config for hours. |
 | The receptionists page keeps "Previous receptionists" with Reactivate | Needed to reactivate. |
+| On a narrow timeline only every other hour is labelled | The labels overlap on a phone. |
 | The owner's clinic settings are separate `/setup/*` pages | Each saves on its own version; the rail doubles as the checklist's navigation. |
 | The checklist counts the API's five items; contact is an optional row | The domain requires a receptionist and has no contact step. Open product decision. |
 | Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |

@@ -1,9 +1,9 @@
 # Move the UI to the v3 Midnight design system
 
-> **Status:** 🟡 approved 23 Dec 2026, in progress. Keep this line up to date.
+> **Status:** 🟡 built 23 Dec 2026; waiting for the user's visual check. Initial JS 274.56 kB gzip (budget lowered to 278).
 > **Baseline:** initial JS 288.52 kB gzip (budget 289).
 > **Branch:** `design/v3-midnight-wireframes` (current) · **Delivery:** one PR, one commit per work package
-> **Look:** `Designs/wireframe_mvp_v3_midnight/` (values: `_theme/midnight.css`) · **Rules:** `docs/design/DESIGN_SYSTEM_V3_MIDNIGHT.md`
+> **Look:** `Designs/wireframe_mvp_v3_midnight/` (values: `_theme/midnight.css`) · **Rules:** `docs/design/DESIGN_SYSTEM.md`
 
 ## Context
 
