@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { BrandPanel } from "./layout/BrandPanel";
+import { QueuePreview } from "./QueuePreview";
 
 const LOGIN_ITEMS = [
   { key: "queue", icon: "format_list_numbered" },
@@ -19,7 +20,7 @@ export function AuthBrandPanel({ variant }: { variant: "login" | "inactive" }) {
     return (
       <BrandPanel
         name={t("common:app.name")}
-        chip={t("auth:brand.chip")}
+        chip={t("auth:brand.inactive.chip")}
         eyebrow={t("auth:brand.inactive.eyebrow")}
         headline={t("auth:brand.inactive.headline")}
         body={t("auth:brand.inactive.body")}
@@ -39,6 +40,7 @@ export function AuthBrandPanel({ variant }: { variant: "login" | "inactive" }) {
       eyebrow={t("auth:brand.eyebrow")}
       headline={t("auth:brand.headline")}
       body={t("auth:brand.body")}
+      preview={<QueuePreview />}
       items={LOGIN_ITEMS.map(({ key, icon }) => ({
         icon,
         title: t(`auth:brand.items.${key}.title`),

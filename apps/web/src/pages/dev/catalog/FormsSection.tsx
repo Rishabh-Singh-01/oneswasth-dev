@@ -24,18 +24,17 @@ export function FormsSection() {
           <div className="flex flex-col gap-gutter-lg">
             <Field
               label={t("forms.mobile")}
-              mono
+              tabular
               inputMode="numeric"
               leading={
                 <>
                   <Icon name="smartphone" size="md" />
-                  <span className="font-mono text-mono-sm">{"+91"}</span>
+                  <span className="text-mono-sm tabular">{"+91"}</span>
                 </>
               }
               placeholder={t("forms.mobilePlaceholder")}
             />
             <PasswordField label={t("forms.password")} />
-            <Field size="lg" label={t("forms.large")} placeholder={t("forms.large")} />
           </div>
         </Sample>
         <Sample label={t("forms.controls")}>

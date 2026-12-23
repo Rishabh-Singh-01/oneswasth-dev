@@ -22,7 +22,9 @@ export function EmptyState({
         className,
       )}
     >
-      <Icon name={icon} size="2xl" className="text-on-surface-variant" />
+      <span className="flex size-12 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant">
+        <Icon name={icon} size="xl" />
+      </span>
       <p className="font-title text-title-md text-on-surface">{title}</p>
       {body ? <p className="max-w-md text-body-sm text-on-surface-variant">{body}</p> : null}
       {action ? <div className="mt-gutter-sm">{action}</div> : null}

@@ -1,5 +1,5 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
@@ -13,14 +13,25 @@ export function DialogContent({
   children,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content>) {
+  // Radix returns focus to a `DialogTrigger` only; dialogs opened from state have none.
+  const opener = useRef<Element | null>(null);
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-inverse-surface/60" />
       <DialogPrimitive.Content
         className={cn(
-          "dialog-content fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg",
+          "dialog-content fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-surface-container-lowest shadow-float",
           className,
         )}
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current instanceof HTMLElement && opener.current.isConnected) {
+            event.preventDefault();
+            opener.current.focus();
+          }
+        }}
         {...props}
       >
         {children}
@@ -55,7 +66,7 @@ export function DialogHeader({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-gutter-md border-b border-outline-variant px-gutter-xl py-gutter-lg",
+        "flex items-start justify-between gap-gutter-lg px-gutter-xl pt-gutter-xl",
         className,
       )}
     >
@@ -86,13 +97,13 @@ export function DialogHeader({
   );
 }
 export function DialogBody({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("p-gutter-xl", className)} {...props} />;
+  return <div className={cn("px-gutter-xl pt-gutter-lg", className)} {...props} />;
 }
 export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex justify-end gap-gutter-sm border-t border-outline-variant px-gutter-xl py-gutter-md",
+        "flex flex-wrap justify-end gap-gutter-sm px-gutter-xl py-gutter-xl",
         className,
       )}
       {...props}

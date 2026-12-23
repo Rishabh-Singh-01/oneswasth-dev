@@ -1,16 +1,12 @@
 import { createBrowserRouter } from "react-router";
 import { config } from "../config";
 import { AuthProvider, Gate } from "../features/auth";
-import { ProfilePage } from "../pages/account/ProfilePage";
-import { ChangePasswordPage } from "../pages/auth/ChangePasswordPage";
-import { InactiveClinicPage } from "../pages/auth/InactiveClinicPage";
 import { LoginPage } from "../pages/auth/LoginPage";
-import { AppShell } from "./shell/AppShell";
 import { OwnerOnly } from "./shell/OwnerOnly";
 import { ShellRoute } from "./shell/ShellRoute";
 
-/** The owner's setup screens are split out of the initial bundle (the other roles never load them). */
-const setupPage =
+/** Every screen but sign-in is split out of the initial bundle (PERF-WEB-2). */
+const lazyPage =
   <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
   async () => ({ Component: (await load())[name] });
 
@@ -21,22 +17,36 @@ export const routes = [
       { path: "/login", element: <LoginPage /> },
       {
         element: <Gate allow="change-password" />,
-        children: [{ path: "/change-password", element: <ChangePasswordPage /> }],
+        children: [
+          {
+            path: "/change-password",
+            lazy: lazyPage(() => import("../pages/auth/ChangePasswordPage"), "ChangePasswordPage"),
+          },
+        ],
       },
       {
         element: <Gate allow="inactive" />,
-        children: [{ path: "/inactive", element: <InactiveClinicPage /> }],
+        children: [
+          {
+            path: "/inactive",
+            lazy: lazyPage(() => import("../pages/auth/InactiveClinicPage"), "InactiveClinicPage"),
+          },
+        ],
       },
       {
         element: <Gate allow={["ok", "setup"]} />,
         children: [
           {
-            element: <AppShell />,
+            // The signed-in frame (rail, drawer) is not needed to sign in.
+            lazy: lazyPage(() => import("./shell/AppShell"), "AppShell"),
             children: [
-              { path: "/profile", element: <ProfilePage /> },
+              {
+                path: "/profile",
+                lazy: lazyPage(() => import("../pages/account/ProfilePage"), "ProfilePage"),
+              },
               {
                 path: "/clinic-settings",
-                lazy: setupPage(
+                lazy: lazyPage(
                   () => import("../pages/clinic/ClinicSettingsPage"),
                   "ClinicSettingsPage",
                 ),
@@ -46,40 +56,40 @@ export const routes = [
                 children: [
                   {
                     path: "/setup",
-                    lazy: setupPage(
+                    lazy: lazyPage(
                       () => import("../pages/setup/SetupSummaryPage"),
                       "SetupSummaryPage",
                     ),
                   },
                   {
                     path: "/setup/profile",
-                    lazy: setupPage(
+                    lazy: lazyPage(
                       () => import("../pages/setup/ClinicProfilePage"),
                       "ClinicProfilePage",
                     ),
                   },
                   {
                     path: "/setup/hours",
-                    lazy: setupPage(() => import("../pages/setup/HoursPage"), "HoursPage"),
+                    lazy: lazyPage(() => import("../pages/setup/HoursPage"), "HoursPage"),
                   },
                   {
                     path: "/setup/contact",
-                    lazy: setupPage(() => import("../pages/setup/ContactPage"), "ContactPage"),
+                    lazy: lazyPage(() => import("../pages/setup/ContactPage"), "ContactPage"),
                   },
                   {
                     path: "/setup/doctors",
-                    lazy: setupPage(() => import("../pages/setup/DoctorsPage"), "DoctorsPage"),
+                    lazy: lazyPage(() => import("../pages/setup/DoctorsPage"), "DoctorsPage"),
                   },
                   {
                     path: "/setup/doctors/:doctorId",
-                    lazy: setupPage(
+                    lazy: lazyPage(
                       () => import("../pages/setup/DoctorDetailPage"),
                       "DoctorDetailPage",
                     ),
                   },
                   {
                     path: "/setup/receptionists",
-                    lazy: setupPage(
+                    lazy: lazyPage(
                       () => import("../pages/setup/ReceptionistsPage"),
                       "ReceptionistsPage",
                     ),

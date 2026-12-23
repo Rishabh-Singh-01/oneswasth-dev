@@ -25,7 +25,7 @@ export function SideNavItem({
   return (
     <Comp
       className={cn(
-        "flex items-center gap-gutter-md rounded-lg px-gutter-md py-gutter-sm font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface aria-[current=page]:bg-info-container/70 aria-[current=page]:text-primary",
+        "flex h-10 items-center gap-gutter-md rounded-lg px-gutter-md font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface aria-[current=page]:bg-secondary-container aria-[current=page]:text-on-secondary-container",
         className,
       )}
       {...props}

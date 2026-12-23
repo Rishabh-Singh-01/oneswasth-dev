@@ -1,13 +1,13 @@
 {
   "title": "Components",
-  "intro": "The v2 design system, live. Every primitive and layout part, with its variants and states. Spec: docs/design/DESIGN_SYSTEM.md.",
+  "intro": "The v3 Midnight design system, live. Every primitive and layout part, with its variants and states. Spec: docs/design/DESIGN_SYSTEM.md.",
   "tokens": {
     "title": "Tokens",
-    "note": "Source: styles/tokens.css, mirroring the v2 tailwind config.",
+    "note": "Source: styles/tokens.css, mirroring the v3 wireframe theme.",
     "colours": "Colour (a subset)",
     "type": "Type scale",
     "typeSample": "Clinic queue 12 · क्लिनिक",
-    "radius": "Radius (rounded must be 8px)",
+    "radius": "Radius (controls are rounded-lg, 8px)",
     "icons": "Icon sizes"
   },
   "buttons": {
@@ -63,7 +63,7 @@
   },
   "forms": {
     "title": "Forms",
-    "note": "Filled to white on focus; ring-2 primary/20. Use size lg on auth screens.",
+    "note": "Filled to white on focus; ring-2 primary/20.",
     "states": "Field states",
     "adornments": "Adornments and sizes",
     "controls": "Select and textarea",
@@ -74,7 +74,6 @@
     "mobile": "Mobile number",
     "mobilePlaceholder": "98765 43210",
     "password": "Password",
-    "large": "Large field",
     "gender": "Gender",
     "female": "Female",
     "male": "Male",
@@ -89,7 +88,7 @@
   },
   "cards": {
     "title": "Cards",
-    "note": "Banded header, body, footer and divided rows.",
+    "note": "Header, body, footer and divided rows.",
     "description": "Read-only details",
     "body": "White surface with a hairline border and no shadow.",
     "edit": "Edit",
@@ -104,7 +103,7 @@
   },
   "table": {
     "title": "Table",
-    "note": "Banded head, divided rows, a pagination footer and an in-table empty state.",
+    "note": "Muted head, divided rows, a pagination footer and an in-table empty state.",
     "withRows": "With rows and pagination",
     "empty": "Empty",
     "token": "Token",
@@ -120,10 +119,11 @@
   },
   "tabs": {
     "title": "Tabs",
-    "note": "Underline tabs; state lives in the URL. The second tab shows a count.",
+    "note": "Underline tabs; state lives in the URL. Tabs can show a count and an unsaved dot.",
     "overview": "Overview",
     "visits": "Visits",
-    "documents": "Documents"
+    "documents": "Documents",
+    "unsaved": "Unsaved changes"
   },
   "dialog": {
     "title": "Dialog",
@@ -155,7 +155,7 @@
     "queryState": "QueryState (loading, error, empty, data)",
     "queryStateData": "{{count}} rows loaded",
     "skeleton": "Skeleton (loading)",
-    "saveFooter": "Save footer: idle, unsaved changes, saved"
+    "saveActions": "Save actions"
   },
   "layout": {
     "title": "Layout",
@@ -172,5 +172,17 @@
     "status": "Available",
     "action": "Update availability",
     "pageBody": "Content sits in the page body."
+  },
+  "workspace": {
+    "title": "Workspace",
+    "stats": "Stat strip",
+    "settings": "Settings rows",
+    "timeline": "Schedule timeline",
+    "doctors": "Doctors",
+    "room": "Room",
+    "steps": "Required steps",
+    "detailsTitle": "Clinic details",
+    "detailsHelp": "Title and help on the left, fields on the right.",
+    "open": "Open"
   }
 }

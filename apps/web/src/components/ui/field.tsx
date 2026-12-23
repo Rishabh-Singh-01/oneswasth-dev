@@ -10,6 +10,8 @@ type ShellProps = {
   required?: boolean | undefined;
   /** The translated word "optional": shown muted after the label, in brackets. */
   optionalLabel?: string | undefined;
+  /** A small action at the right of the label row, e.g. "Forgot password?". */
+  labelAction?: ReactNode;
 };
 
 /**
@@ -23,6 +25,7 @@ export function FieldShell({
   error,
   required,
   optionalLabel,
+  labelAction,
   className,
   children,
 }: ShellProps & {
@@ -37,20 +40,23 @@ export function FieldShell({
   const descId = `${id}-desc`;
   const text = error ?? helper;
   return (
-    <div className={cn("flex flex-col gap-gutter-xs", className)}>
-      <label htmlFor={id} className="text-label-lg text-on-surface">
-        {label}
-        {optionalLabel ? (
-          <span className="ml-gutter-xs font-normal text-on-surface-variant">
-            {`(${optionalLabel})`}
-          </span>
-        ) : null}
-        {required ? (
-          <span aria-hidden="true" className="ml-gutter-xs text-error">
-            {"*"}
-          </span>
-        ) : null}
-      </label>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <div className="flex items-center justify-between gap-gutter-sm">
+        <label htmlFor={id} className="text-label-lg text-on-surface">
+          {label}
+          {optionalLabel ? (
+            <span className="ml-gutter-xs font-normal text-on-surface-variant">
+              {`(${optionalLabel})`}
+            </span>
+          ) : null}
+          {required ? (
+            <span aria-hidden="true" className="ml-0.5 text-error">
+              {"*"}
+            </span>
+          ) : null}
+        </label>
+        {labelAction}
+      </div>
       {children({
         id,
         "aria-invalid": error ? true : undefined,
@@ -59,7 +65,10 @@ export function FieldShell({
       {text ? (
         <p
           id={descId}
-          className={cn("text-body-sm", error ? "text-error" : "text-on-surface-variant")}
+          className={cn(
+            "text-label-sm font-normal",
+            error ? "text-error" : "text-on-surface-variant",
+          )}
         >
           {text}
         </p>
@@ -68,11 +77,7 @@ export function FieldShell({
   );
 }
 
-type FieldProps = ShellProps &
-  Omit<ComponentProps<typeof Input>, "id" | "size"> & {
-    /** Control height: `lg` on auth screens, `md` (default) in the app. */
-    size?: "md" | "lg" | undefined;
-  };
+type FieldProps = ShellProps & Omit<ComponentProps<typeof Input>, "id">;
 
 /** Label + Input + helper/error text, with aria-invalid and aria-describedby wired. */
 export function Field({
@@ -81,7 +86,6 @@ export function Field({
   error,
   required,
   optionalLabel,
-  size,
   className,
   ...props
 }: FieldProps) {
@@ -94,7 +98,7 @@ export function Field({
       optionalLabel={optionalLabel}
       className={className}
     >
-      {(a11y) => <Input {...a11y} size={size} required={required} {...props} />}
+      {(a11y) => <Input {...a11y} required={required} {...props} />}
     </FieldShell>
   );
 }

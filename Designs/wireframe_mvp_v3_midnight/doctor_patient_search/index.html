@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient search — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+</head>
+<body data-role="doctor" data-active="patients">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">Patient search</h1>
+          <span class="body-sm muted">Look up any patient at the clinic, not just today's</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <label class="search">
+        <span class="ms">search</span>
+        <input class="input" id="q" type="search" placeholder="Search by name or mobile number" oninput="filter()" aria-label="Search patients" autofocus>
+        <kbd>/</kbd>
+      </label>
+
+      <section class="panel overflow-hidden">
+        <div class="panel-head">
+          <h2 class="headline-md grow" id="ttl">Recently seen</h2>
+          <span class="body-sm muted tnum" id="count">4 patients</span>
+        </div>
+        <div class="table-wrap" id="tbl">
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Age · gender</th><th>Mobile</th><th>Last visit</th><th></th></tr></thead>
+            <tbody>
+              <tr data-q="ramesh patil 9823044120"><td><div class="person"><span class="monogram sm soft">RP</span><div><a href="../shared_patient_profile/index.html?role=doctor" class="person-name">Ramesh Patil</a><p class="body-sm muted tnum">PAT-1042</p></div></div></td><td>54 · Male</td><td class="tnum">+91 98230 44120</td><td class="tnum">18 Dec 2026</td><td class="text-right"><a href="../shared_patient_profile/index.html?role=doctor" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-q="anita deshmukh 9822119044"><td><div class="person"><span class="monogram sm soft">AD</span><div><a href="../shared_patient_profile/index.html?role=doctor" class="person-name">Anita Deshmukh</a><p class="body-sm muted tnum">PAT-1041</p></div></div></td><td>38 · Female</td><td class="tnum">+91 98221 19044</td><td class="tnum">18 Dec 2026</td><td class="text-right"><a href="../shared_patient_profile/index.html?role=doctor" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-q="vikram joshi 9765432108"><td><div class="person"><span class="monogram sm soft">VJ</span><div><a href="../shared_patient_profile/index.html?role=doctor" class="person-name">Vikram Joshi</a><p class="body-sm muted tnum">PAT-1039</p></div></div></td><td>61 · Male</td><td class="tnum">+91 97654 32108</td><td class="tnum">11 Dec 2026</td><td class="text-right"><a href="../shared_patient_profile/index.html?role=doctor" class="btn btn-ghost xs">Open profile</a></td></tr>
+              <tr data-q="meera kulkarni 9890112233"><td><div class="person"><span class="monogram sm soft">MK</span><div><a href="../shared_patient_profile/index.html?role=doctor" class="person-name">Meera Kulkarni</a><p class="body-sm muted tnum">PAT-1035</p></div></div></td><td>29 · Female</td><td class="tnum">+91 98901 12233</td><td class="tnum">05 Dec 2026</td><td class="text-right"><a href="../shared_patient_profile/index.html?role=doctor" class="btn btn-ghost xs">Open profile</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty" hidden>
+          <span class="empty-icon"><span class="ms">person_search</span></span>
+          <p class="title-md mt-3">No patients found</p>
+          <p class="body-sm muted mt-1">Try part of the name or the last digits of the mobile. Reception registers new patients.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" onclick="q.value='';filter()">Recent</button>
+  <button type="button" onclick="q.value='98230';filter()">Search</button>
+  <button type="button" onclick="q.value='zzz';filter()">No results</button>
+</div>
+<script>
+  function filter() {
+    const v = q.value.trim().toLowerCase().replace(/\s/g, ""); let n = 0;
+    document.querySelectorAll("tbody tr").forEach(r => { const ok = !v || r.dataset.q.replace(/\s/g, "").includes(v); r.hidden = !ok; if (ok) n++; });
+    tbl.hidden = !n; empty.hidden = !!n;
+    ttl.textContent = v ? "Results" : "Recently seen"; count.textContent = `${n} patient${n === 1 ? "" : "s"}`;
+  }
+  document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+</script>
+</body></html>

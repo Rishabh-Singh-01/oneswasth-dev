@@ -5,7 +5,7 @@ import { initI18n, setLanguage } from "../../src/i18n";
 import { api } from "../../src/lib/api/client";
 import { getSupabase } from "../../src/lib/supabase";
 import { makeSupabase, me, renderApp, SESSION } from "../features/auth/helpers";
-import { CLINIC } from "../features/setup/helpers";
+import { CLINIC, HOURS } from "../features/setup/helpers";
 
 vi.mock("../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -38,6 +38,12 @@ const serve = (path: string, profile: Parameters<typeof me>[0]) => {
   if (path === "/v1/clinic") {
     return CLINIC;
   }
+  if (path === "/v1/clinic/hours") {
+    return HOURS;
+  }
+  if (["/v1/doctors", "/v1/receptionists", "/v1/clinic/date-exceptions"].includes(path)) {
+    return { items: [] };
+  }
   return me(profile);
 };
 /** The visible label of a rail link (its icon ligature is a separate, hidden span). */
@@ -66,7 +72,7 @@ describe("role navigation", () => {
       "Patients",
       "Appointments",
       "Follow-ups",
-      "Clinic Info",
+      "Clinic settings",
     ]);
   });
 
@@ -75,7 +81,7 @@ describe("role navigation", () => {
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
     const names = within(rail()).getAllByRole("link").map(label);
-    expect(names).toContain("My Queue");
+    expect(names).toContain("My queue");
     expect(names).not.toContain("Doctors");
     expect(names).not.toContain("Queue");
   });
@@ -83,20 +89,27 @@ describe("role navigation", () => {
   it("owner sees clinic setup and lands on the setup summary", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).getByRole("link", { name: "Receptionists" })).toBeInTheDocument();
     expect(within(rail()).queryByRole("link", { name: "Patients" })).toBeNull();
   });
 
-  it("owner + doctor see both, with section titles", async () => {
+  it("owner + doctor switch between two rails", async () => {
     signIn({ roles: ["owner", "doctor"] });
-    renderApp("/");
+    const { router } = renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    expect(within(rail()).getByRole("link", { name: "My Queue" })).toBeInTheDocument();
-    expect(within(rail()).getByRole("link", { name: "Clinic Profile" })).toBeInTheDocument();
-    expect(screen.getByText("Setup")).toBeInTheDocument();
-    expect(screen.getAllByText("Doctor & Clinic Owner").length).toBeGreaterThan(0);
+    expect(within(rail()).getByRole("link", { name: "My queue" })).toBeInTheDocument();
+    expect(within(rail()).queryByRole("link", { name: "Clinic profile" })).toBeNull();
+
+    await userEvent.click(within(rail()).getByRole("link", { name: "Clinic settings" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/setup"));
+    expect(within(rail()).getByRole("link", { name: "Clinic profile" })).toBeInTheDocument();
+    expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
+    expect(within(rail()).getByText("Setup")).toBeInTheDocument();
+
+    await userEvent.click(within(rail()).getByRole("link", { name: "My doctor workspace" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard"));
   });
 
   it("marks the current page with aria-current", async () => {
@@ -122,7 +135,7 @@ describe("role navigation", () => {
   it("an owner who is not a doctor cannot open the doctor queue", async () => {
     signIn({ roles: ["owner"] });
     const { router } = renderApp("/my-queue");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
   });
 
@@ -132,27 +145,29 @@ describe("role navigation", () => {
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 
-  it("the rail has no sign-out or language controls; the user block links to Profile", async () => {
+  it("the rail has Sign out and no language control; the user block links to Profile", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "हिन्दी" })).toBeNull();
     expect(screen.getByRole("link", { name: /Priya Nair/ })).toHaveAttribute("href", "/profile");
   });
 
-  it("a doctor's rail ends with Profile / Account", async () => {
+  it("the doctor rail has Profile under Me", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/");
     await screen.findByRole("heading", { name: "Dashboard" });
-    const links = within(rail()).getAllByRole("link").map(label);
-    expect(links.at(-1)).toBe("My Profile");
+    expect(within(rail()).getByRole("link", { name: "Profile and account" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
   });
 
-  it("Sign out (on Profile) ends the session and returns to login", async () => {
+  it("Sign out (in the rail) ends the session and returns to login", async () => {
     signIn({ roles: ["receptionist"] });
     const { router } = renderApp("/profile");
-    await screen.findByRole("heading", { name: "My Profile" });
+    await screen.findByRole("heading", { name: "Priya Nair" });
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(supa.fake.auth.signOut).toHaveBeenCalled();
@@ -182,13 +197,13 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
   it("an inactive clinic's owner gets the shell with only the setup links and a banner", async () => {
     signInSetup({ roles: ["owner"], access: "inactive" });
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).getAllByRole("link").map(label)).toEqual([
-      "Setup Summary",
-      "Clinic Profile",
-      "Contact & Comms",
-      "Hours & Holidays",
+      "Setup summary",
+      "Clinic profile",
+      "Hours and holidays",
+      "Contact and reminders",
       "Doctors",
       "Receptionists",
     ]);
@@ -202,21 +217,23 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
     signInSetup({ roles: ["owner"], access: "inactive" }, "pending_activation");
     renderApp("/setup");
     expect(await screen.findByText("Ready for activation")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Contact support" })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Contact support" })[0] as HTMLElement,
+    ).toBeInTheDocument();
   });
 
   it("an owner who is also a doctor sees no doctor links until the clinic is active", async () => {
     signInSetup({ roles: ["owner", "doctor"], access: "inactive" });
     const { router } = renderApp("/my-queue");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(router.state.location.pathname).toBe("/setup");
-    expect(within(rail()).queryByRole("link", { name: "My Queue" })).toBeNull();
+    expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
   });
 
   it("an active clinic shows no banner and does not ask for the setup status", async () => {
     signInSetup({ roles: ["owner"], access: "active" });
     renderApp("/setup");
-    await screen.findByRole("heading", { name: "Clinic setup summary" });
+    await screen.findByRole("heading", { name: "Setup summary" });
     expect(screen.queryByText(/steps done/)).toBeNull();
     expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
   });
@@ -246,9 +263,9 @@ describe("language", () => {
   it("the switcher saves to the account, then switches", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "My Profile" });
+    await screen.findByRole("heading", { name: "Priya Nair" });
     PATCH.mockResolvedValue(ok(me({ roles: ["receptionist"], language: "hi" })));
-    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledWith("/v1/me", { body: { preferredLanguage: "hi" } });
     expect(localStorage.getItem("oneswasth.lang")).toBe("hi");
@@ -257,15 +274,15 @@ describe("language", () => {
   it("a failed save leaves the language unchanged and says so", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "My Profile" });
+    await screen.findByRole("heading", { name: "Priya Nair" });
     PATCH.mockResolvedValue(problem("internal_error", 500));
-    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     expect(
       await screen.findByText("Could not save your language. Please try again."),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
     expect(localStorage.getItem("oneswasth.lang")).toBe("en");
-    expect(screen.getByRole("heading", { name: "My Profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Priya Nair" })).toBeInTheDocument();
   });
 });
 
@@ -273,20 +290,20 @@ describe("profile", () => {
   it("shows the user's details: name and email editable, mobile read-only, Save off until a change", async () => {
     signIn({ roles: ["owner", "doctor"] });
     renderApp("/profile");
-    expect(await screen.findByRole("heading", { name: "My Profile" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Priya Nair" })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Full name/)).toHaveValue("Priya Nair");
     expect(screen.getByText("Mobile number (read-only)")).toBeInTheDocument();
     expect(screen.getByText("+91 90000 00001")).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByText(/Arogya Clinic/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(within(screen.getByRole("banner")).getByText(/Arogya Clinic/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it("changes language from the toggle through PATCH", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "My Profile" });
+    await screen.findByRole("heading", { name: "Priya Nair" });
     PATCH.mockResolvedValue(ok(me({ roles: ["doctor"], language: "hi" })));
-    await userEvent.click(screen.getByRole("radio", { name: "हिन्दी" }));
+    await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
     expect(PATCH).toHaveBeenCalledTimes(1);
   });
@@ -294,10 +311,10 @@ describe("profile", () => {
   it("changes the password in place and confirms it", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
-    await screen.findByRole("heading", { name: "My Profile" });
+    await screen.findByRole("heading", { name: "Priya Nair" });
     const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
     POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
-    await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+    await userEvent.click(screen.getByRole("link", { name: "Password" }));
     await userEvent.type(await screen.findByLabelText("Current password"), "Old12345pw");
     await userEvent.type(screen.getByLabelText("New password"), "Newpass123");
     await userEvent.type(screen.getByLabelText("Confirm new password"), "Newpass123");

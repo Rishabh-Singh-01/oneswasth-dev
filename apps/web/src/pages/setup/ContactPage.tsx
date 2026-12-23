@@ -1,20 +1,29 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
-import { ContactForm, SetupBanner, useClinic } from "../../features/clinic";
+import { ClinicStatusBadge, ContactForm, useClinic } from "../../features/clinic";
 
 export function ContactPage() {
   const { t } = useTranslation("clinic");
   const clinic = useClinic();
+  const bar = (actions?: ReactNode) => (
+    <CommandBar
+      title={t("contact.title")}
+      status={<ClinicStatusBadge />}
+      meta={t("contact.meta")}
+      actions={actions}
+    />
+  );
+  if (clinic.data) {
+    return <ContactForm clinic={clinic.data} bar={bar} onReload={() => void clinic.refetch()} />;
+  }
   return (
     <>
-      <PageHeader title={t("contact.title")} description={t("contact.description")} />
-      <PageBody width="form">
-        <SetupBanner note={t("contact.bannerNote")} />
-        <QueryState query={clinic}>
-          {(c) => <ContactForm clinic={c} onReload={() => void clinic.refetch()} />}
-        </QueryState>
+      {bar()}
+      <PageBody>
+        <QueryState query={clinic}>{() => null}</QueryState>
       </PageBody>
     </>
   );

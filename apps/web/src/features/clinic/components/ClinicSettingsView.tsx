@@ -7,9 +7,10 @@ import type {
 import { formatIndianMobile, formatIndianPhone } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
 import { QueryState } from "../../../components/QueryState";
 import { Badge } from "../../../components/ui/badge";
-import { Card, CardBody, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
+import { Card, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
 import { Icon } from "../../../components/ui/icon";
 import { formatClinicDateWithDay, formatTimeOfDay, formatWeekday } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
@@ -17,21 +18,19 @@ import { useDateExceptions } from "../api";
 
 function Detail({
   label,
-  mono = false,
+  tabular = false,
   className,
   children,
 }: {
   label: string;
-  mono?: boolean;
+  tabular?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div className={className}>
-      <dt className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
-        {label}
-      </dt>
-      <dd className={cn("mt-gutter-xs", mono ? "font-mono text-mono-sm tabular" : "text-body-md")}>
+      <dt className="font-label text-label-sm text-on-surface-variant">{label}</dt>
+      <dd className={cn("mt-gutter-xs", tabular ? "text-mono-sm tabular" : "text-body-md")}>
         {children}
       </dd>
     </div>
@@ -50,12 +49,11 @@ const mobile = (v: string | undefined) => (v ? formatIndianMobile(v as MobileE16
 
 function DetailsCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardBody>
-        <h2 className="mb-gutter-lg font-headline text-headline-md">{title}</h2>
-        <dl className="grid gap-gutter-lg sm:grid-cols-2">{children}</dl>
-      </CardBody>
-    </Card>
+    <SettingsPanel>
+      <SettingsRow title={title}>
+        <dl className="col-span-full grid gap-gutter-lg md:grid-cols-2">{children}</dl>
+      </SettingsRow>
+    </SettingsPanel>
   );
 }
 
@@ -73,7 +71,7 @@ export function ClinicProfileView({ clinic }: { clinic: ClinicResponse }) {
       <Detail label={t("profile.address")} className="sm:col-span-2">
         <Value value={clinic.address} />
       </Detail>
-      <Detail label={t("profile.phone")} mono>
+      <Detail label={t("profile.phone")} tabular>
         <Value value={landline(clinic.primaryPhoneE164)} />
       </Detail>
       <Detail label={t("profile.email")}>
@@ -89,10 +87,10 @@ export function ContactView({ clinic }: { clinic: ClinicResponse }) {
   const { settings: s } = clinic;
   return (
     <DetailsCard title={t("contact.title")}>
-      <Detail label={t("contact.receptionPhone")} mono>
+      <Detail label={t("contact.receptionPhone")} tabular>
         <Value value={landline(s.receptionPhoneE164)} />
       </Detail>
-      <Detail label={t("contact.whatsapp")} mono>
+      <Detail label={t("contact.whatsapp")} tabular>
         <Value value={mobile(s.whatsappNumberE164)} />
       </Detail>
       <Detail label={t("contact.channel")}>
@@ -160,7 +158,7 @@ export function WeeklyHoursView({ hours }: { hours: ClinicHoursResponse }) {
               <dd
                 className={
                   g.text
-                    ? "font-mono text-mono-sm tabular"
+                    ? "text-mono-sm tabular"
                     : "font-label text-label-sm text-on-surface-variant"
                 }
               >
@@ -193,7 +191,7 @@ export function HolidaysView({ timezone }: { timezone: string }) {
             {page.items.map((d) => (
               <li key={d.id}>
                 <CardRow>
-                  <span className="font-mono text-mono-sm tabular">
+                  <span className="text-mono-sm tabular">
                     {[formatClinicDateWithDay(d.date, timezone), d.note]
                       .filter(Boolean)
                       .join(" — ")}

@@ -40,7 +40,7 @@ export function TableSection() {
             <TableBody>
               {ROWS.map(([token, patient, tone, status]) => (
                 <TableRow key={token}>
-                  <TableCell className="font-mono text-mono-sm tabular">{token}</TableCell>
+                  <TableCell className="text-mono-sm tabular">{token}</TableCell>
                   <TableCell>{patient}</TableCell>
                   <TableCell>
                     <Badge variant={tone} dot>

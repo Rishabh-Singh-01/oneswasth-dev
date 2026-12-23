@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
-import { SetupBanner } from "../../features/clinic";
+import { ClinicStatusBadge } from "../../features/clinic";
 import { ContactSupportDialog, DoctorsList, useDoctors } from "../../features/staff";
 
 export function DoctorsPage() {
@@ -14,17 +14,17 @@ export function DoctorsPage() {
   const [adding, setAdding] = useState(false);
   return (
     <>
-      <PageHeader
+      <CommandBar
         title={t("doctors.title")}
-        description={t("doctors.description")}
+        status={<ClinicStatusBadge />}
+        meta={t("doctors.meta")}
         actions={
-          <Button leadingIcon="person_add" onClick={() => setAdding(true)}>
+          <Button size="sm" leadingIcon="person_add" onClick={() => setAdding(true)}>
             {t("doctors.add")}
           </Button>
         }
       />
-      <PageBody width="content">
-        <SetupBanner note={t("doctors.bannerNote")} />
+      <PageBody>
         <Card>
           <QueryState
             query={doctors}

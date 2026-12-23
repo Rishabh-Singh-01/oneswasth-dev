@@ -19,7 +19,6 @@
   },
   "doctors": {
     "title": "Doctors",
-    "description": "Doctors at this clinic and their weekly consultation schedules.",
     "add": "Add doctor",
     "ownerChip": "Owner",
     "emptyTitle": "No doctors added yet",
@@ -27,23 +26,41 @@
     "edit": "Open",
     "all": "All doctors",
     "emptyAction": "Contact support to add a doctor",
-    "listTitle": "Clinic doctors ({{count}})",
-    "listHelp": "Open a doctor to edit their profile and weekly schedule",
     "scheduleSet": "Schedule set",
     "noSchedule": "No schedule yet",
-    "removedNote": "{{details}} · role removed at this clinic",
-    "bannerNote": "At least one active doctor with a weekly schedule is required before clinic activation."
+    "meta": "Profiles and weekly schedules",
+    "scheduleKept": "Kept · not taking patients",
+    "columns": {
+      "doctor": "Doctor",
+      "room": "Room",
+      "schedule": "Weekly schedule",
+      "status": "Status"
+    }
   },
   "doctor": {
-    "profileTitle": "Doctor profile",
+    "profileTitle": "Professional details",
     "specialization": "Specialization",
     "registration": "Registration no.",
     "room": "Room",
     "slot": "Appointment length",
     "scheduleTitle": "Weekly schedule",
-    "scheduleHelp": "Up to 6 blocks per day. A block outside the clinic's hours shows a warning but can still be saved.",
-    "pageHelp": "{{specialization}} · Edit clinic profile and weekly consultation schedule.",
-    "bannerNote": "Doctor schedules can have up to 6 blocks per day in 12-hour clinic-local time."
+    "scheduleHelp": "Choose a day to edit it. Up to 6 blocks a day.",
+    "title": "Doctor",
+    "profileHelp": "Shown to reception and on appointment lists.",
+    "outside_one": "{{count}} block is outside the clinic's opening hours. You can still save.",
+    "outside_other": "{{count}} blocks are outside the clinic's opening hours. You can still save.",
+    "inactiveNote": "{{name}} is deactivated. Their profile and schedule are kept.",
+    "tabs": {
+      "label": "Doctor sections",
+      "profile": "Profile",
+      "schedule": "Weekly schedule"
+    },
+    "stats": {
+      "label": "Doctor facts",
+      "weeklyHours": "Weekly hours",
+      "days": "Days available",
+      "complete": "Profile complete"
+    }
   },
   "deactivate": {
     "button": "Deactivate",
@@ -63,7 +80,6 @@
   },
   "receptionists": {
     "title": "Receptionists",
-    "description": "The front-desk account. A clinic can have at most one active receptionist at a time.",
     "emptyTitle": "No receptionist assigned",
     "emptyBody": "A clinic needs a receptionist account before OneSwasth can activate it. Contact OneSwasth support to add one.",
     "add": "Add receptionist",
@@ -71,10 +87,15 @@
     "deactivateBody": "{{name}} will immediately lose receptionist access to this clinic. Their OneSwasth account itself is not deleted.",
     "reactivateTitle": "Reactivate {{name}}?",
     "reactivateBody": "They can sign in to the clinic again right away.",
-    "activeTitle": "Active receptionist",
     "limit": "Maximum 1 active receptionist per clinic",
     "earlierTitle": "Previous receptionists",
-    "bannerNote": "The front-desk account is needed before activation. A clinic can have one active receptionist."
+    "meta": "Front-desk account",
+    "columns": {
+      "name": "Receptionist",
+      "mobile": "Mobile",
+      "status": "Status",
+      "action": "Action"
+    }
   },
   "staffList": {
     "title": "Clinic staff",

@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PageHeader } from "../../components/layout/PageHeader";
 import { QueryState } from "../../components/QueryState";
+import { Alert } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import {
@@ -53,25 +54,29 @@ export function ClinicSettingsPage() {
   const clinic = useClinic();
   return (
     <>
-      <PageHeader
+      <CommandBar
         title={t("clinic:viewOnlyTitle")}
-        description={t("clinic:viewOnlyNote")}
         status={
           <Badge variant="neutral" icon="visibility">
             {t("clinic:viewOnly")}
           </Badge>
         }
+        tabs={
+          <Tabs aria-label={t("clinic:tabs.label")}>
+            {TABS.map((id) => (
+              <TabItem key={id} asChild active={id === tab}>
+                <Link to={`?tab=${id}`} replace>
+                  {t(`clinic:tabs.${id}`)}
+                </Link>
+              </TabItem>
+            ))}
+          </Tabs>
+        }
       />
-      <PageBody width="content" className="gap-gutter-lg">
-        <Tabs aria-label={t("clinic:tabs.label")} className="gap-gutter-xs">
-          {TABS.map((id) => (
-            <TabItem key={id} asChild active={id === tab} className="px-gutter-lg">
-              <Link to={`?tab=${id}`} replace>
-                {t(`clinic:tabs.${id}`)}
-              </Link>
-            </TabItem>
-          ))}
-        </Tabs>
+      <PageBody>
+        <Alert variant="info">
+          <span className="text-body-sm">{t("clinic:viewOnlyNote")}</span>
+        </Alert>
         {tab === "profile" ? (
           <QueryState query={clinic}>{(c) => <ClinicProfileView clinic={c} />}</QueryState>
         ) : null}

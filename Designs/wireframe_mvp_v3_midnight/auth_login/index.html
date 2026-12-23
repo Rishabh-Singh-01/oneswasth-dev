@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .brand-plane { position: relative; overflow: hidden; }
+  .brand-plane::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(600px 400px at 100% 0%, rgb(79 70 229 / .22), transparent 60%),
+      radial-gradient(500px 360px at 0% 100%, rgb(99 102 241 / .12), transparent 60%);
+  }
+  .brand-plane::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgb(255 255 255 / .03) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  }
+  .pillar-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-container); color: #C7D2FE; border: 1px solid var(--outline-variant); }
+  .queue-peek { border: 1px solid var(--outline-variant); background: rgb(20 26 46 / .7); border-radius: 12px; backdrop-filter: blur(4px); }
+</style>
+</head>
+<body data-state="default">
+<div class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Dark plane: brand and trust -->
+  <aside class="plane-dark brand-plane lg:w-[44%] xl:w-[46%] flex flex-col px-8 py-8 lg:px-14 lg:py-12">
+    <div class="relative z-10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5"><span id="logo-dark"></span><span class="wordmark">OneSwasth</span></div>
+      <span class="role-chip">Clinic portal</span>
+    </div>
+
+    <div class="relative z-10 hidden lg:flex flex-col justify-center flex-1 max-w-[460px] py-12">
+      <p class="eyebrow" style="color:#A5B4FC">Outpatient clinic operations</p>
+      <h2 class="mt-4" style="font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.8px">Digitise the friction,<br>not the doctor.</h2>
+      <p class="body-md muted mt-4 max-w-[400px]">Calm, fast coordination for independent clinics, keeping reception, doctors and patient records in sync.</p>
+
+      <!-- A quiet product glimpse instead of stock illustration -->
+      <div class="queue-peek mt-10 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="label-sm muted">Live queue · Dr. R. Kulkarni</span>
+          <span class="badge" style="background:#0F2A22;color:#6EE7B7"><span class="dot" style="background:#34D399"></span>Available</span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-3 rounded-lg px-3 py-2" style="background:#242A43">
+            <span class="monogram sm">SD</span><span class="title-sm flex-1">Sunita Deshmukh</span><span class="label-sm" style="color:#C7D2FE">Consulting · 24m</span>
+          </div>
+          <div class="flex items-center gap-3 px-3 py-1.5">
+            <span class="qpos" style="background:#141A2E;border-color:#232B45;color:#E7EAF3">1</span><span class="body-sm flex-1">Anjali Deshpande</span><span class="body-sm muted tnum">27m wait</span>
+          </div>
+          <div class="flex items-center gap-3 px-3 py-1.5">
+            <span class="qpos" style="background:#141A2E;border-color:#232B45;color:#E7EAF3">2</span><span class="body-sm flex-1">Mohan Verma</span><span class="body-sm muted tnum">20m wait</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="mt-10 flex flex-col gap-5">
+        <li class="flex gap-4"><span class="pillar-icon"><span class="ms ico-18">format_list_numbered</span></span>
+          <div><p class="title-sm">Live queue and walk-in flow</p><p class="body-sm muted mt-0.5">Real-time view between the front desk and consultation rooms.</p></div></li>
+        <li class="flex gap-4"><span class="pillar-icon"><span class="ms ico-18">folder_shared</span></span>
+          <div><p class="title-sm">Preserved visit history</p><p class="body-sm muted mt-0.5">Patient profiles, prescriptions and reports in one place.</p></div></li>
+        <li class="flex gap-4"><span class="pillar-icon"><span class="ms ico-18">verified_user</span></span>
+          <div><p class="title-sm">Role-based workspaces</p><p class="body-sm muted mt-0.5">Focused views for doctors, receptionists and clinic owners.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="relative z-10 hidden lg:flex items-center justify-between body-sm muted">
+      <span class="flex items-center gap-2"><span class="ms ico-16">lock</span>Encrypted clinic session</span>
+      <span class="tnum">v1.0 MVP</span>
+    </div>
+  </aside>
+
+  <!-- Light plane: the form -->
+  <main class="flex-1 flex flex-col">
+    <div class="flex-1 grid place-items-center px-4 py-10 sm:px-8">
+      <div class="w-full max-w-[440px]">
+        <div class="panel panel-pad" style="padding:36px">
+          <div class="flex items-center justify-between mb-6">
+            <span class="label-sm muted">Staff sign in</span>
+            <button type="button" class="badge outline" aria-label="Change language"><span class="ms">translate</span>English</button>
+          </div>
+          <h1 class="headline-lg">Sign in to your clinic</h1>
+          <p class="body-md muted mt-1.5">Use your registered email or mobile number.</p>
+
+          <!-- State banners -->
+          <div class="alert error mt-6" role="alert" data-when="state:invalid">
+            <span class="ms">error</span>
+            <div class="grow"><p class="alert-title">Incorrect email, mobile or password</p><p class="body-sm mt-0.5">Check your details and try again.</p></div>
+          </div>
+          <div class="alert warning mt-6" role="alert" data-when="state:deactivated">
+            <span class="ms">person_off</span>
+            <div class="grow"><p class="alert-title">Account deactivated</p><p class="body-sm mt-0.5">Your account can't access this clinic right now. Ask your clinic administrator to reactivate it.</p></div>
+          </div>
+          <div class="alert info mt-6" role="status" data-when="state:expired">
+            <span class="ms">schedule</span>
+            <div class="grow"><p class="alert-title">Your session has expired</p><p class="body-sm mt-0.5">For patient privacy you were signed out after inactivity. Sign in again to continue.</p></div>
+          </div>
+
+          <form class="mt-6 flex flex-col gap-4" novalidate onsubmit="event.preventDefault(); setState('state','submitting'); setTimeout(()=>setState('state','default'),1400)">
+            <label class="field">
+              <span class="field-label">Email or mobile number</span>
+              <span class="input-icon">
+                <span class="ms ico-18">person</span>
+                <input class="input" id="identifier" type="text" autocomplete="username" value="priya.nair@arogyaclinic.in" placeholder="name@clinic.in or 98XXX XXXXX">
+              </span>
+            </label>
+            <div class="field">
+              <div class="flex items-center justify-between">
+                <label for="password" class="field-label">Password</label>
+                <button type="button" class="link label-lg" onclick="document.getElementById('pw-help').hidden = !document.getElementById('pw-help').hidden">Forgot password?</button>
+              </div>
+              <span class="input-icon">
+                <span class="ms ico-18">lock</span>
+                <input class="input" id="password" type="password" autocomplete="current-password" value="correcthorse" placeholder="Enter your password" style="padding-right:44px">
+                <button type="button" class="icon-btn sm trail" aria-label="Show password" onclick="const i=document.getElementById('password');i.type=i.type==='password'?'text':'password';this.firstElementChild.textContent=i.type==='password'?'visibility':'visibility_off'"><span class="ms">visibility</span></button>
+              </span>
+              <p id="pw-help" class="field-help" hidden>Ask your clinic administrator to reset your password or send a new activation link.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary lg w-full mt-2" data-when="state:default,invalid,deactivated,expired">Sign in<span class="ms">arrow_forward</span></button>
+            <button type="button" class="btn btn-primary lg w-full mt-2" disabled data-when="state:submitting" style="opacity:.8"><span class="ms" style="animation:spin 1s linear infinite">progress_activity</span>Signing in…</button>
+          </form>
+
+          <div class="hairline mt-6 pt-5 flex gap-3 body-sm muted">
+            <span class="ms ico-18" style="color:var(--primary)">mark_email_read</span>
+            <p>Accounts are created by your clinic administrator. Have an invitation link? <a href="../auth_invitation_account_activation/index.html" class="link">Activate your account</a></p>
+          </div>
+        </div>
+        <p class="body-sm muted text-center mt-6">Need help? Contact your clinic administrator.</p>
+      </div>
+    </div>
+    <footer class="px-8 pb-6 flex justify-between body-sm muted">
+      <span>OneSwasth · Outpatient clinic operations</span>
+      <span class="flex items-center gap-1.5"><span class="ms ico-16">lock</span>Encrypted session</span>
+    </footer>
+  </main>
+</div>
+
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" data-set="state:default">Default</button>
+  <button type="button" data-set="state:invalid">Invalid</button>
+  <button type="button" data-set="state:deactivated">Deactivated</button>
+  <button type="button" data-set="state:expired">Expired</button>
+  <button type="button" data-set="state:submitting">Signing in</button>
+</div>
+<script>document.getElementById('logo-dark').innerHTML = OS_LOGO.dark;</script>
+</body></html>

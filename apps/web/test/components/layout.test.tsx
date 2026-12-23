@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { AuthSplitLayout } from "../../src/components/layout/AuthSplitLayout";
 import { BrandPanel } from "../../src/components/layout/BrandPanel";
 import { PageBody } from "../../src/components/layout/PageBody";
-import { PageHeader } from "../../src/components/layout/PageHeader";
 import { SideNav } from "../../src/components/layout/SideNav";
 import { SideNavFooter } from "../../src/components/layout/SideNavFooter";
 import { SideNavHeader } from "../../src/components/layout/SideNavHeader";
@@ -28,6 +27,8 @@ describe("AuthSplitLayout", () => {
           />
         }
         topBar={<span>Top</span>}
+        panelHeader={<span>Header</span>}
+        below="Below"
         title="Sign in"
         subtitle="Sub"
         footer="Foot"
@@ -39,29 +40,16 @@ describe("AuthSplitLayout", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Headline" })).toBeInTheDocument();
     expect(screen.getByText("Pillar")).toBeInTheDocument();
-    for (const text of ["Top", "Form", "Foot", "Encrypted", "Portal"]) {
+    for (const text of ["Top", "Header", "Form", "Below", "Foot", "Encrypted", "Portal"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
   });
 });
 
-describe("PageHeader and PageBody", () => {
-  it("renders title, description, status and actions, and applies the width token", () => {
-    render(
-      <>
-        <PageHeader
-          title="Profile"
-          description="Desc"
-          status={<span>Active</span>}
-          actions={<button type="button">Do</button>}
-        />
-        <PageBody width="narrow" data-testid="body" />
-      </>,
-    );
-    expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
-    expect(screen.getByText("Desc")).toBeInTheDocument();
-    expect(screen.getByText("Active")).toBeInTheDocument();
-    expect(screen.getByTestId("body")).toHaveClass("max-w-narrow");
+describe("PageBody", () => {
+  it("spans the full width", () => {
+    render(<PageBody data-testid="body" />);
+    expect(screen.getByTestId("body")).toHaveClass("w-full");
   });
 });
 

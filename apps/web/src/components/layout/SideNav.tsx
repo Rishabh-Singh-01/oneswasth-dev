@@ -11,18 +11,18 @@ type SideNavProps = {
   children: ReactNode;
 };
 
-/** The left rail frame (256px from `lg`): header on top, items, then a footer pinned to the bottom. */
+/** The rail frame (256px from `lg`), on the dark plane: header, items, then a footer at the bottom. */
 export function SideNav({ label, header, footer, className, children }: SideNavProps) {
   return (
     <div
       className={cn(
-        "flex w-full shrink-0 flex-col justify-between gap-gutter-xl bg-surface-container-lowest p-gutter-lg lg:w-rail lg:border-r lg:border-outline-variant",
+        "plane-dark flex w-full shrink-0 flex-col justify-between gap-gutter-xl px-gutter-md pt-5 pb-gutter-md lg:w-rail",
         className,
       )}
     >
-      <div className="flex flex-col gap-gutter-xl">
+      <div className="flex flex-col gap-gutter-xs">
         {header}
-        <nav aria-label={label} className="flex flex-col gap-gutter-xs">
+        <nav aria-label={label} className="flex flex-col">
           {children}
         </nav>
       </div>

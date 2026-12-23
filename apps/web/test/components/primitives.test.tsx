@@ -84,6 +84,12 @@ describe("Avatar", () => {
     expect(initialsOf("Ramesh Kumar")).toBe("RK");
     expect(initialsOf("  priya ")).toBe("P");
     expect(initialsOf("")).toBe("");
+    expect(initialsOf("Dr. Ananya Rao")).toBe("AR");
+    expect(initialsOf("Dr Asha Rao")).toBe("AR");
+    expect(initialsOf("dr.Meera Deshmukh")).toBe("MD");
+    expect(initialsOf("डॉ. अनन्या राव")).toBe("अर");
+    // only a title at the start counts: a name that merely begins with "Dr" is kept
+    expect(initialsOf("Drishti Shah")).toBe("DS");
     render(<Avatar name="Asha Rao" data-testid="a" />);
     expect(screen.getByTestId("a")).toHaveTextContent("AR");
   });
@@ -159,6 +165,6 @@ describe("Card, table and form controls", () => {
       </>,
     );
     expect(screen.getByRole("combobox", { name: "Gender" })).toHaveClass("rounded-lg");
-    expect(screen.getByRole("textbox", { name: "Notes" })).toHaveClass("min-h-24");
+    expect(screen.getByRole("textbox", { name: "Notes" })).toHaveClass("min-h-24", "h-auto");
   });
 });

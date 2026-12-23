@@ -4,11 +4,14 @@
   "close": "Close menu",
   "primary": "Main navigation",
   "sections": {
-    "main": "Menu",
-    "doctor": "My practice",
     "reception": "Front desk",
-    "clinicSetup": "Setup",
-    "account": "Account"
+    "clinic": "Clinic",
+    "today": "Today",
+    "patients": "Patients",
+    "me": "Me",
+    "setup": "Setup",
+    "staff": "Staff",
+    "switch": "Switch"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -16,30 +19,35 @@
     "patients": "Patients",
     "appointments": "Appointments",
     "followUps": "Follow-ups",
-    "clinicSettings": "Clinic Info",
-    "myQueue": "My Queue",
-    "myAppointments": "My Appointments",
-    "patientSearch": "Patient Search",
-    "myFollowUps": "My Follow-ups",
-    "myAvailability": "My Availability",
-    "setupSummary": "Setup Summary",
-    "clinicProfile": "Clinic Profile",
-    "hours": "Hours & Holidays",
-    "contact": "Contact & Comms",
+    "clinicSettings": "Clinic settings",
+    "myQueue": "My queue",
+    "myAppointments": "My appointments",
+    "patientSearch": "Patient search",
+    "myFollowUps": "My follow-ups",
+    "myAvailability": "My availability",
+    "setupSummary": "Setup summary",
+    "clinicProfile": "Clinic profile",
+    "hours": "Hours and holidays",
+    "contact": "Contact and reminders",
     "manageDoctors": "Doctors",
     "manageReceptionists": "Receptionists",
-    "profile": "My Profile",
-    "backToSetup": "Back to Setup"
+    "profile": "Profile and account",
+    "doctorWorkspace": "My doctor workspace"
   },
   "roles": {
-    "owner": "Clinic Owner",
+    "owner": "Clinic owner",
     "receptionist": "Receptionist",
     "doctor": "Doctor",
-    "ownerDoctor": "Doctor & Clinic Owner"
+    "ownerDoctor": "Doctor and owner"
   },
   "comingSoon": {
     "title": "Coming soon",
     "body": "Available in a later release."
   },
-  "myProfileRole": "My Profile · {{role}}"
+  "myProfileRole": "My profile · {{role}}",
+  "workspaces": {
+    "owner": "Owner",
+    "doctor": "Doctor",
+    "reception": "Reception"
+  }
 }

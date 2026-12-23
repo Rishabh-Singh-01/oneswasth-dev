@@ -48,7 +48,7 @@ function HolidayFields({ draft, set, err }: FieldsProps) {
       <Field
         label={t("holidays.date")}
         type="date"
-        mono
+        tabular
         required
         value={draft.date}
         error={err("date")}

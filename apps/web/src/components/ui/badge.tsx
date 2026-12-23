@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-gutter-xs rounded-full px-gutter-sm py-gutter-xs font-label text-label-sm",
+  "inline-flex h-5.5 items-center gap-1.5 whitespace-nowrap rounded-full px-gutter-sm font-label text-label-sm",
   {
     variants: {
       variant: {
@@ -13,7 +13,9 @@ const badgeVariants = cva(
         error: "bg-error-container text-on-error-container",
         info: "bg-info-container text-on-info-container",
         secondary: "bg-secondary-container text-on-secondary-container",
-        neutral: "bg-surface-container-high text-on-surface-variant",
+        neutral: "bg-surface-container text-on-surface-variant",
+        outline:
+          "border border-outline-variant bg-surface-container-lowest text-on-surface-variant",
       },
     },
     defaultVariants: { variant: "neutral" },
@@ -27,6 +29,7 @@ const dotColor = {
   info: "bg-info",
   secondary: "bg-secondary",
   neutral: "bg-outline",
+  outline: "bg-outline",
 } as const;
 
 type BadgeProps = ComponentProps<"span"> &
@@ -42,7 +45,7 @@ export function Badge({ className, variant, dot, icon, children, ...props }: Bad
   return (
     <span className={cn(badgeVariants({ variant }), className)} {...props}>
       {dot ? (
-        <span aria-hidden className={cn("size-2 rounded-full", dotColor[variant ?? "neutral"])} />
+        <span aria-hidden className={cn("size-1.5 rounded-full", dotColor[variant ?? "neutral"])} />
       ) : null}
       {icon ? <Icon name={icon} size="sm" /> : null}
       {children}

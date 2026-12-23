@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activate account — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .rule { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--on-surface-variant); }
+  .rule.ok { color: var(--on-success-container); }
+  .rule .ms { font-size: 16px; }
+</style>
+</head>
+<body data-state="activate">
+<div class="auth-split">
+
+  <aside class="plane-dark brand-plane lg:w-[44%] xl:w-[46%] flex flex-col px-8 py-8 lg:px-14 lg:py-12">
+    <div class="relative z-10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5"><span data-logo></span><span class="wordmark">OneSwasth</span></div>
+      <span class="role-chip">Staff invitation</span>
+    </div>
+    <div class="relative z-10 hidden lg:flex flex-col justify-center flex-1 max-w-[460px] py-12">
+      <p class="eyebrow" style="color:#A5B4FC">Clinic onboarding</p>
+      <h2 class="mt-4" style="font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.8px">You're invited to<br>Arogya Clinic.</h2>
+      <p class="body-md muted mt-4 max-w-[400px]">Your clinic administrator added you to OneSwasth. Set a password once and you're in.</p>
+      <ul class="mt-10 flex flex-col gap-5">
+        <li class="flex gap-4"><span class="pillar-icon"><span class="ms ico-18">verified_user</span></span>
+          <div><p class="title-sm">Private and role-scoped</p><p class="body-sm muted mt-0.5">Your access is already set for your role at the clinic.</p></div></li>
+        <li class="flex gap-4"><span class="pillar-icon"><span class="ms ico-18">bolt</span></span>
+          <div><p class="title-sm">Ready in one step</p><p class="body-sm muted mt-0.5">Set your password and sign in. Nothing else to configure.</p></div></li>
+      </ul>
+    </div>
+    <div class="relative z-10 hidden lg:flex items-center justify-between body-sm muted">
+      <span class="flex items-center gap-2"><span class="ms ico-16">lock</span>Time-limited secure invite</span>
+      <span class="tnum">v1.0 MVP</span>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col">
+    <div class="flex-1 grid place-items-center px-4 py-10 sm:px-8">
+      <div class="w-full max-w-[460px]">
+        <div class="panel" style="padding:36px">
+
+          <!-- Activate -->
+          <div data-when="state:activate,error,saving">
+            <span class="label-sm muted">Account activation</span>
+            <h1 class="headline-lg mt-4">Activate your account</h1>
+            <p class="body-md muted mt-1.5">Set a password to join your clinic on OneSwasth.</p>
+
+            <div class="mt-6 flex items-center gap-3 rounded-lg p-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+              <span class="monogram lg">PN</span>
+              <div class="min-w-0 flex-1"><p class="title-sm">Arogya Clinic, Pune</p><p class="body-sm muted truncate">priya.nair@arogyaclinic.in</p></div>
+              <span class="badge info">Receptionist</span>
+            </div>
+
+            <div class="alert error mt-5" role="alert" data-when="state:error">
+              <span class="ms">error</span>
+              <p class="grow body-sm">Use at least 8 characters and make sure both passwords match.</p>
+            </div>
+
+            <form class="mt-6 flex flex-col gap-4" novalidate onsubmit="event.preventDefault(); submitAct()">
+              <label class="field"><span class="field-label">Full name</span>
+                <span class="input-icon"><span class="ms ico-18">person</span><input class="input" type="text" value="Priya Nair"></span>
+              </label>
+              <label class="field"><span class="field-label">Create password</span>
+                <span class="input-icon"><span class="ms ico-18">lock</span><input class="input" id="pw" type="password" placeholder="At least 8 characters" oninput="rules()"></span>
+              </label>
+              <label class="field"><span class="field-label">Confirm password</span>
+                <span class="input-icon"><span class="ms ico-18">lock_reset</span><input class="input" id="pw2" type="password" placeholder="Type it again" oninput="rules()"></span>
+              </label>
+              <div class="flex gap-4 flex-wrap">
+                <span class="rule" id="r-len"><span class="ms">radio_button_unchecked</span>8 or more characters</span>
+                <span class="rule" id="r-match"><span class="ms">radio_button_unchecked</span>Passwords match</span>
+              </div>
+              <button type="submit" class="btn btn-primary lg w-full mt-2" data-when="state:activate,error"><span class="ms">check_circle</span>Activate account</button>
+              <button type="button" class="btn btn-primary lg w-full mt-2" disabled data-when="state:saving" style="opacity:.85"><span class="ms spin">progress_activity</span>Activating…</button>
+            </form>
+          </div>
+
+          <!-- Expired -->
+          <div data-when="state:expired" class="text-center">
+            <span class="state-icon mx-auto" style="background:var(--warning-container);color:var(--warning)"><span class="ms">hourglass_disabled</span></span>
+            <h1 class="headline-lg mt-5">Invitation link expired</h1>
+            <p class="body-md muted mt-2">For security, this invitation can no longer be used.</p>
+            <div class="alert info mt-6 text-left"><span class="ms">info</span><p class="grow body-sm"><strong class="font-semibold">What to do next:</strong> ask your clinic administrator at Arogya Clinic, Pune to send a new invitation link.</p></div>
+            <a href="../auth_login/index.html" class="btn btn-secondary lg w-full mt-6"><span class="ms">arrow_back</span>Back to sign in</a>
+          </div>
+
+          <!-- Invalid -->
+          <div data-when="state:invalid" class="text-center">
+            <span class="state-icon mx-auto" style="background:var(--error-container);color:var(--error)"><span class="ms">link_off</span></span>
+            <h1 class="headline-lg mt-5">This invitation link can't be used</h1>
+            <p class="body-md muted mt-2">It may have been revoked, mistyped or already used.</p>
+            <div class="alert info mt-6 text-left"><span class="ms">info</span><p class="grow body-sm">If you already activated your account, sign in. Otherwise ask your clinic administrator for a fresh invitation.</p></div>
+            <a href="../auth_login/index.html" class="btn btn-primary lg w-full mt-6"><span class="ms">login</span>Go to sign in</a>
+          </div>
+
+          <!-- Success -->
+          <div data-when="state:success" class="text-center">
+            <span class="state-icon mx-auto" style="background:var(--success-container);color:var(--success)"><span class="ms">verified</span></span>
+            <h1 class="headline-lg mt-5">Account activated</h1>
+            <p class="body-md muted mt-2">Your OneSwasth account for <strong class="ink font-semibold">Arogya Clinic, Pune</strong> is ready. Sign in with your email and the password you just set.</p>
+            <a href="../auth_login/index.html" class="btn btn-primary lg w-full mt-6">Sign in to your clinic<span class="ms">arrow_forward</span></a>
+          </div>
+        </div>
+        <p class="body-sm muted text-center mt-6">Already activated? <a href="../auth_login/index.html" class="link">Sign in</a></p>
+      </div>
+    </div>
+    <footer class="px-8 pb-6 flex justify-between body-sm muted">
+      <span>OneSwasth · Outpatient clinic operations</span>
+      <span class="flex items-center gap-1.5"><span class="ms ico-16">lock</span>Encrypted session</span>
+    </footer>
+  </main>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" data-set="state:activate">Activate</button>
+  <button type="button" data-set="state:error">Error</button>
+  <button type="button" data-set="state:expired">Expired</button>
+  <button type="button" data-set="state:invalid">Invalid</button>
+  <button type="button" data-set="state:success">Success</button>
+</div>
+<script>
+  document.querySelectorAll("[data-logo]").forEach(e => e.innerHTML = OS_LOGO.dark);
+  function mark(id, ok) { const r = document.getElementById(id); r.classList.toggle("ok", ok); r.querySelector(".ms").textContent = ok ? "check_circle" : "radio_button_unchecked"; }
+  function rules() { const a = pw.value, b = pw2.value; mark("r-len", a.length >= 8); mark("r-match", a.length > 0 && a === b); return a.length >= 8 && a === b; }
+  function submitAct() { if (!rules()) { setState("state", "error"); return; } setState("state", "saving"); setTimeout(() => setState("state", "success"), 1200); }
+</script>
+</body></html>

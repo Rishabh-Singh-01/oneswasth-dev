@@ -4,18 +4,18 @@ type SideNavHeaderProps = {
   logo: ReactNode;
   /** The clinic name under the logo. */
   subtitle: string;
-  /** A role `Badge`, shown top right. */
+  /** A role `Badge`, shown beside the logo. */
   badge?: ReactNode;
 };
 
 export function SideNavHeader({ logo, subtitle, badge }: SideNavHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-gutter-xs px-gutter-xs">
-      <div className="min-w-0">
+    <div className="flex flex-col gap-gutter-xs px-gutter-sm">
+      <div className="flex items-center justify-between gap-gutter-sm">
         {logo}
-        <p className="mt-gutter-sm text-body-sm text-on-surface-variant">{subtitle}</p>
+        {badge}
       </div>
-      {badge ? <div className="shrink-0">{badge}</div> : null}
+      <p className="text-body-sm text-on-surface-variant">{subtitle}</p>
     </div>
   );
 }

@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Meera Deshmukh — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<script src="../_theme/timeline.js"></script>
+</head>
+<body data-role="owner" data-active="doctors" data-save="idle" data-doc="active" data-load="ready" data-stale="no">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row" data-when="load:ready">
+        <div class="cmdbar-id">
+          <a href="../clinic_owner_clinic_settings/index.html#doctors" class="icon-btn sm bordered" aria-label="Back to doctors"><span class="ms">arrow_back</span></a>
+          <span class="monogram">MD</span>
+          <h1 class="cmd-name">Dr. Meera Deshmukh</h1>
+          <span class="badge success" data-when="doc:active"><span class="dot"></span>Active</span>
+          <span class="badge neutral" data-when="doc:inactive"><span class="dot"></span>Deactivated</span>
+          <span class="body-sm muted tnum">General Physician · MMC-2014-08812 · Room 2</span>
+        </div>
+        <div class="cmdbar-actions">
+          <span class="save-state" data-when="save:idle">Up to date</span>
+          <span class="save-state" data-when="save:dirty"><span class="dot amber"></span>Unsaved changes</span>
+          <span class="save-state" data-when="save:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>All changes saved</span>
+          <button type="button" class="btn btn-ghost sm" data-when="save:dirty" onclick="discard()">Discard</button>
+          <button type="button" class="btn btn-ghost sm" data-when="save:saving" disabled>Discard</button>
+          <button type="button" class="btn btn-secondary sm" data-when="save:idle,saved">Save</button>
+          <button type="button" class="btn btn-primary sm" data-when="save:dirty" onclick="save()">Save</button>
+          <button type="button" class="btn btn-primary sm" data-when="save:saving" disabled style="opacity:.85"><span class="ms spin">progress_activity</span>Saving…</button>
+          <span class="vdivider"></span>
+          <button type="button" class="btn btn-danger-outline sm" data-when="doc:active" data-open="dlg-deact"><span class="ms">person_off</span>Deactivate</button>
+          <button type="button" class="btn btn-primary sm" data-when="doc:inactive" onclick="setState('doc','active');toast('Dr. Meera Deshmukh reactivated',{undo:false})"><span class="ms">person_check</span>Reactivate</button>
+        </div>
+      </div>
+      <div class="cmdbar-row" data-when="load:loading"><div class="sk" style="width:32px;height:32px;border-radius:999px"></div><div class="sk h-5 w-56"></div><div class="sk h-8 w-40 ml-auto"></div></div>
+      <nav class="tabs" role="tablist" aria-label="Doctor sections">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="profile">Profile <span class="dot amber" id="dot-profile" hidden></span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="schedule">Weekly schedule <span class="dot amber" id="dot-schedule" hidden></span><span class="count warn" id="warn-count">1</span></button>
+      </nav>
+    </header>
+
+    <main class="work">
+      <div class="alert error" role="alert" data-when="stale:yes">
+        <span class="ms">sync_problem</span>
+        <p class="grow"><strong class="font-semibold">Someone else updated this.</strong> Reload to see their changes; your edits here weren't saved.</p>
+        <button type="button" class="btn btn-secondary sm" onclick="setState('stale','no');discard()">Reload</button>
+      </div>
+      <div class="alert info" role="status" data-when="doc:inactive">
+        <span class="ms">info</span>
+        <p class="grow">Dr. Meera Deshmukh is deactivated. Her appointments and waiting patients are kept, and reception can't assign her new patients.</p>
+      </div>
+
+      <div data-when="load:loading" class="flex flex-col gap-4">
+        <div class="panel stats"><div class="stat"><div class="sk h-3 w-20"></div><div class="sk h-5 w-14 mt-3"></div></div><div class="stat"><div class="sk h-3 w-20"></div><div class="sk h-5 w-14 mt-3"></div></div><div class="stat"><div class="sk h-3 w-20"></div><div class="sk h-5 w-14 mt-3"></div></div><div class="stat"><div class="sk h-3 w-20"></div><div class="sk h-5 w-14 mt-3"></div></div><div class="stat"><div class="sk h-3 w-20"></div><div class="sk h-2 w-full mt-5"></div></div></div>
+        <div class="panel panel-pad"><div class="sk h-4 w-40"></div><div class="sk h-40 w-full mt-4"></div></div>
+      </div>
+
+      <div data-when="load:ready" class="flex flex-col gap-4">
+        <section class="panel stats" aria-label="Doctor facts">
+          <div class="stat"><p class="stat-label">Weekly hours</p><p class="stat-value" id="s-hours">22 h 30 min</p></div>
+          <div class="stat"><p class="stat-label">Days available</p><p class="stat-value">5 <span class="stat-sub muted">Mon–Fri</span></p></div>
+          <div class="stat"><p class="stat-label">Appointments, next 7 days</p><p class="stat-value">18</p></div>
+          <div class="stat"><p class="stat-label">Signed in</p><p class="stat-value" style="font-size:15px">Today, 9:41 am</p></div>
+          <div class="stat">
+            <div class="flex justify-between"><p class="stat-label">Profile complete</p><p class="label-lg tnum">4 / 5</p></div>
+            <div class="progress"><i style="width:80%"></i></div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section data-panel="profile" class="panel panel-pad">
+          <div class="srow">
+            <div><h2 class="headline-md">Professional details</h2><p class="body-sm muted mt-1">Shown to reception and on appointment lists.</p></div>
+            <div class="fields">
+              <label class="field"><span class="field-label">Full name<span class="req">*</span></span><input class="input" value="Dr. Meera Deshmukh" oninput="dirty('profile')"></label>
+              <label class="field"><span class="field-label">Specialization<span class="req">*</span></span><input class="input" value="General Physician" oninput="dirty('profile')"></label>
+              <label class="field"><span class="field-label">Registration number <span class="opt">(optional)</span></span><input class="input tnum" value="MMC-2014-08812" oninput="dirty('profile')"></label>
+              <label class="field"><span class="field-label">Consultation room <span class="opt">(optional)</span></span><input class="input" value="Room 2" oninput="dirty('profile')"></label>
+            </div>
+          </div>
+          <div class="srow">
+            <div><h2 class="headline-md">Contact</h2><p class="body-sm muted mt-1">For the clinic only; never shown to patients.</p></div>
+            <div class="fields">
+              <label class="field"><span class="field-label">Mobile <span class="opt">(optional)</span></span><input class="input tnum" placeholder="98765 43210" oninput="dirty('profile')"></label>
+              <div class="field"><span class="field-label">Sign-in email</span><span class="input flex items-center" style="background:var(--surface-container-low);border-style:dashed">meera.deshmukh@arogyaclinic.in</span><span class="field-help">Changed by OneSwasth support.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCHEDULE -->
+        <section data-panel="schedule" hidden class="panel overflow-hidden">
+          <div class="panel-head">
+            <div class="grow"><h2 class="headline-md">Weekly schedule</h2><p class="body-sm muted">Click a day to edit it. Changes flag affected appointments for reception; nothing is cancelled.</p></div>
+          </div>
+          <div class="alert warning" style="border-radius:0;border-width:0 0 1px" id="out-alert"><span class="ms">schedule</span><p class="grow body-sm" id="out-text">1 block is outside the clinic's opening hours. You can still save.</p></div>
+          <div id="tl" class="pt-4"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-deact" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-d-t">
+  <div class="dialog">
+    <div class="flex gap-4"><span class="dialog-tile error"><span class="ms">person_off</span></span>
+      <div><h2 id="dlg-d-t" class="headline-md">Deactivate Dr. Meera Deshmukh?</h2>
+        <p class="body-md muted mt-1">Here's what happens:</p>
+        <ul class="mt-3 flex flex-col gap-2 body-sm">
+          <li class="flex gap-2"><span class="ms ico-18 muted">logout</span>She's signed out of the doctor screens.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">event</span>Her 18 upcoming appointments are kept and flagged for reception.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">groups</span>2 patients waiting in her queue stay there; reception can reassign them.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">block</span>Reception can't assign her new patients.</li>
+          <li class="flex gap-2"><span class="ms ico-18 muted">history</span>Her schedule and history are kept. You can reactivate her any time.</li>
+        </ul></div></div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-danger" data-close onclick="setState('doc','inactive')">Deactivate</button></div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">State</span>
+  <button type="button" onclick="discard();setState('load','ready')">Normal</button>
+  <button type="button" onclick="dirty('profile')">Dirty</button>
+  <button type="button" onclick="makeInvalid()">Validation error</button>
+  <button type="button" data-set="stale:yes">Stale (409)</button>
+  <button type="button" data-set="doc:inactive">Inactive</button>
+  <button type="button" onclick="setState('load','loading');setTimeout(()=>setState('load','ready'),1800)">Loading</button>
+</div>
+
+<script>
+  const wk = [[9, 20]];
+  const CLINIC = { 1: wk, 2: wk, 3: wk, 4: wk, 5: wk, 6: [[9, 14]], 7: [] };
+  const DOC = { 1: [[10, 13], [17, 19]], 2: [[10, 13], [17, 19]], 3: [[10, 13]], 4: [[10, 13], [17, 19]], 5: [[10, 13], [18, 21]], 6: [], 7: [] };
+  const tl = OSTimeline.mount(document.getElementById("tl"), {
+    clinic: CLINIC, doctor: DOC, editable: true,
+    onDirty: () => dirty("schedule"),
+    onChange: p => {
+      const n = p.outside, wc = document.getElementById("warn-count");
+      wc.hidden = !n && !p.invalid; wc.textContent = n + p.invalid;
+      document.getElementById("out-alert").hidden = !n;
+      document.getElementById("out-text").textContent = `${n} block${n === 1 ? " is" : "s are"} outside the clinic's opening hours. You can still save.`;
+    },
+  });
+  function dirty(tab) { setState("save", "dirty"); document.getElementById("dot-" + tab).hidden = false; }
+  function clean() { ["profile", "schedule"].forEach(t => document.getElementById("dot-" + t).hidden = true); }
+  function discard() { tl.reset(DOC); clean(); setState("save", "idle"); }
+  function save() {
+    const bad = tl.firstProblemDay();
+    if (bad) { selectTab("schedule"); tl.openDay(bad); toast("Fix the highlighted block before saving", { undo: false }); return; }
+    setState("save", "saving");
+    setTimeout(() => { clean(); setState("save", "saved"); setTimeout(() => setState("save", "idle"), 2500); }, 1000);
+  }
+  function makeInvalid() {
+    const d = JSON.parse(JSON.stringify(DOC)); d[3] = [[10, 13], [16, 15]];
+    tl.reset(d); dirty("schedule"); selectTab("schedule"); tl.openDay(3);
+  }
+</script>
+</body></html>

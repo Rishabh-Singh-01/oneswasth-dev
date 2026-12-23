@@ -1,7 +1,7 @@
 import { ChangePasswordRequest, MeResponse, Problem, UpdateMeRequest } from "@oneswasth/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { anyRole, guardedSchema, ownAccount } from "../../plugins/auth";
+import { guardedSchema, ownAccount } from "../../plugins/auth";
 import {
   type AccountAuth,
   changePasswordInAuth,
@@ -31,7 +31,9 @@ export const accountRoutes =
     app.patch(
       "/me",
       {
-        config: { access: anyRole },
+        // Open like the other own-account routes because the first-login and inactive screens
+        // offer the language switcher; the service keeps name and email behind both gates.
+        config: { access: ownAccount },
         schema: guardedSchema({
           tags,
           summary: "Update the signed-in user's own language, name and email",

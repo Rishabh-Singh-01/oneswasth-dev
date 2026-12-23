@@ -6,25 +6,30 @@ import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-gutter-sm whitespace-nowrap rounded-lg font-label text-label-lg transition-colors duration-state-change ease-state disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-gutter-sm whitespace-nowrap rounded-lg border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-on-primary shadow-sm hover:bg-primary-container",
+        primary: "bg-primary text-on-primary shadow-primary hover:bg-primary-hover",
         secondary:
-          "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
-        tonal: "bg-surface-container-low text-on-surface hover:bg-surface-container",
-        ghost: "text-primary hover:bg-info-container",
+          "border-outline-variant bg-surface-container-lowest text-on-surface shadow-panel hover:border-surface-container-high hover:bg-surface-container-low",
+        tonal: "bg-primary-container text-on-primary-container hover:brightness-95",
+        ghost: "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface",
+        /** Inline text action, e.g. "Forgot password?". */
+        link: "h-auto border-0 px-0 text-primary underline-offset-4 hover:underline",
         danger:
-          "border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container/30",
-        destructive: "bg-error text-on-error hover:opacity-90",
+          "border-outline-variant bg-surface-container-lowest text-error hover:border-error/30 hover:bg-error-container",
+        "danger-ghost": "text-error hover:bg-error-container",
+        destructive: "bg-error text-on-error shadow-primary hover:bg-error-hover",
       },
       size: {
-        sm: "h-8 px-gutter-md",
+        xs: "h-7 rounded-md px-2.5 text-label-sm",
+        sm: "h-8.5 px-gutter-md",
         md: "h-10 px-gutter-lg",
-        lg: "h-11 px-gutter-xl",
+        lg: "h-11 px-5 text-body-md font-medium",
       },
     },
+    compoundVariants: [{ variant: "link", size: ["xs", "sm", "md", "lg"], class: "h-auto px-0" }],
     defaultVariants: { variant: "primary", size: "md" },
   },
 );
@@ -54,7 +59,12 @@ export function Button({
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
-  const lead = loading ? <Spinner /> : leadingIcon && <Icon name={leadingIcon} />;
+  const iconSize = size === "xs" ? "sm" : "md";
+  const lead = loading ? (
+    <Spinner className="text-icon-md" />
+  ) : (
+    leadingIcon && <Icon name={leadingIcon} size={iconSize} />
+  );
   return (
     <Comp
       className={cn(buttonVariants({ variant, size }), className)}
@@ -69,7 +79,7 @@ export function Button({
         <>
           {lead}
           {children}
-          {trailingIcon ? <Icon name={trailingIcon} /> : null}
+          {trailingIcon ? <Icon name={trailingIcon} size={iconSize} /> : null}
         </>
       )}
     </Comp>

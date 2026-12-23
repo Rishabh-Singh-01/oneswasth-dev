@@ -10,7 +10,7 @@
     "hi": "हिन्दी"
   },
   "close": "Close",
-  "save": "Save changes",
+  "save": "Save",
   "saving": "Saving…",
   "saved": "Saved",
   "cancel": "Cancel",
@@ -32,9 +32,27 @@
     "available": "Available",
     "notAvailable": "Not available",
     "editBlocks": "Edit blocks",
-    "outsideNote": "This block is outside the clinic's opening hours on {{day}}. You can still save this schedule."
+    "outsideNote": "This block is outside the clinic's opening hours on {{day}}. You can still save this schedule.",
+    "quickFill": "Quick fill",
+    "morning": "Morning 9–1",
+    "evening": "Evening 5–9",
+    "matchClinic": "Match clinic hours",
+    "copyWeekdays": "Copy to Mon–Fri",
+    "clearDay": "Clear day",
+    "done": "Done",
+    "clinicOpen": "clinic open {{times}}",
+    "clinicClosed": "clinic closed",
+    "clinicClosedShort": "Clinic closed",
+    "noBlocks": "Not available on this day.",
+    "off": "Off",
+    "offLower": "off",
+    "range": "{{from}} to {{to}}",
+    "outsideLabel": "outside clinic hours",
+    "weekTotal": "Week total · {{duration}}",
+    "legendOpen": "Clinic open",
+    "legendBlock": "Doctor available",
+    "legendOutside": "Outside clinic hours"
   },
-  "noChanges": "No unsaved changes",
   "optional": "optional",
   "loadFailedHint": "Check your connection and try again.",
   "staleTitle": "Someone else updated this",
@@ -42,5 +60,14 @@
   "support": {
     "phone": "Phone / WhatsApp",
     "email": "Email"
+  },
+  "upToDate": "Up to date",
+  "unsaved": "Unsaved changes",
+  "discard": "Discard",
+  "allSaved": "All changes saved",
+  "duration": {
+    "full": "{{h}} h {{m}} min",
+    "hours": "{{h}} h",
+    "minutes": "{{m}} min"
   }
 }

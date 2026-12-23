@@ -19,11 +19,11 @@ export function TimeSelect({
   const options = OPTIONS.includes(value) ? OPTIONS : [...OPTIONS, value].sort();
   return (
     <Select
-      mono
+      tabular
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-32"
+      className="h-8.5 w-32 text-body-sm"
     >
       {options.map((o) => (
         <option key={o} value={o}>

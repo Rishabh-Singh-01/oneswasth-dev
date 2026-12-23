@@ -7,7 +7,7 @@ export function Logo() {
   return (
     <div className="flex items-center gap-gutter-sm">
       <LogoMark className="size-6 shrink-0" />
-      <span className="font-headline text-headline-md text-primary">{t("app.name")}</span>
+      <span className="font-headline text-wordmark text-on-surface">{t("app.name")}</span>
     </div>
   );
 }

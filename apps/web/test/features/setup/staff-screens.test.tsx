@@ -34,11 +34,11 @@ describe("/setup/doctors", () => {
     server.use(mockApi.get("/v1/doctors", () => ({ items: [DOCTOR_SUMMARY] })));
     openAs("/setup/doctors");
     expect(await screen.findByText("Dr Asha Rao")).toBeInTheDocument();
-    expect(screen.getByText("General medicine · Room 1 · Owner")).toBeInTheDocument();
-    expect(screen.getByText("Clinic doctors (1)")).toBeInTheDocument();
+    expect(screen.getByText("General medicine · Owner")).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Room 1" })).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText("Schedule set")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open: Dr Asha Rao/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Dr Asha Rao" })).toHaveAttribute(
       "href",
       `/setup/doctors/${DOCTOR.id}`,
     );
@@ -82,13 +82,15 @@ describe("/setup/doctors/:doctorId", () => {
     await userEvent.clear(room);
     await userEvent.type(room, "Room 4");
     await userEvent.selectOptions(screen.getByLabelText("Appointment length"), "20");
-    await userEvent.click(
-      screen.getAllByRole("button", { name: "Save changes" })[0] as HTMLElement,
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(body).toEqual({ expectedVersion: 5, room: "Room 4", slotMinutes: 20 }),
     );
   });
+
+  const monday = () => screen.getByRole("button", { name: /^Monday:/ });
+  const save = () => userEvent.click(screen.getByRole("button", { name: "Save" }));
+  const openTab = (name: RegExp) => userEvent.click(screen.getByRole("link", { name }));
 
   it("warns about a block outside the clinic hours, and still saves the schedule", async () => {
     serveDoctor();
@@ -99,20 +101,15 @@ describe("/setup/doctors/:doctorId", () => {
         return DOCTOR;
       }),
     );
-    openAs(`/setup/doctors/${DOCTOR.id}`);
+    openAs(`/setup/doctors/${DOCTOR.id}?tab=schedule`);
     // Saturday 10:00-20:00 is outside the clinic's hours (closed Saturdays), Monday 10-14 is inside
     expect(
-      await screen.findByText(/outside the clinic's opening hours on Saturday/),
+      await screen.findByText(/1 block is outside the clinic's opening hours/),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Outside the clinic's opening hours")).toHaveLength(1);
 
-    const monday = screen.getByRole("checkbox", { name: "Monday: Available" }).closest("label")
-      ?.parentElement as HTMLElement;
-    await userEvent.click(within(monday).getByRole("button", { name: "Edit blocks" }));
+    await userEvent.click(monday());
     await userEvent.selectOptions(screen.getByLabelText("Monday, block 1: ends"), "15:00");
-    await userEvent.click(
-      screen.getAllByRole("button", { name: "Save changes" })[1] as HTMLElement,
-    );
+    await save();
     await waitFor(() => expect(body).toBeDefined());
     expect(body).toEqual({
       expectedVersion: 5,
@@ -121,6 +118,102 @@ describe("/setup/doctors/:doctorId", () => {
         { weekday: 6, startsAt: "10:00", endsAt: "20:00" },
       ],
     });
+  });
+
+  /** Edits the room on Profile and Monday's end on Weekly schedule. */
+  const editBoth = async () => {
+    const room = await screen.findByLabelText(/^Room/);
+    await userEvent.clear(room);
+    await userEvent.type(room, "Room 4");
+    await openTab(/^Weekly schedule/);
+    await userEvent.click(monday());
+    await userEvent.selectOptions(screen.getByLabelText("Monday, block 1: ends"), "15:00");
+  };
+
+  it("one Save sends the schedule with the version the profile call returned", async () => {
+    let doctor: DoctorDetail = DOCTOR;
+    serveDoctor(() => doctor);
+    const versions: number[] = [];
+    server.use(
+      mockApi.patch("/v1/doctors/{doctorId}", ({ body }) => {
+        versions.push(body.expectedVersion);
+        doctor = { ...doctor, room: "Room 4", version: 6 };
+        return doctor;
+      }),
+      mockApi.patch("/v1/doctors/{doctorId}/schedule", ({ body }) => {
+        versions.push(body.expectedVersion);
+        doctor = { ...doctor, blocks: body.blocks, version: 7 };
+        return doctor;
+      }),
+    );
+    openAs(`/setup/doctors/${DOCTOR.id}`);
+    await editBoth();
+    await save();
+    expect(await screen.findByText("All changes saved")).toBeInTheDocument();
+    expect(versions).toEqual([5, 6]);
+  });
+
+  it("if the schedule fails, the profile stays saved and the schedule stays unsaved", async () => {
+    let doctor: DoctorDetail = DOCTOR;
+    serveDoctor(() => doctor);
+    server.use(
+      mockApi.patch("/v1/doctors/{doctorId}", () => {
+        doctor = { ...doctor, room: "Room 4", version: 6 };
+        return doctor;
+      }),
+      mockApi.patch("/v1/doctors/{doctorId}/schedule", () => problem("internal_error", 500)),
+    );
+    openAs(`/setup/doctors/${DOCTOR.id}`);
+    await editBoth();
+    await save();
+    expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+    expect(screen.getByText("Unsaved changes", { selector: "[role=status]" })).toBeInTheDocument();
+    expect(screen.queryByText("All changes saved")).toBeNull();
+    expect(screen.getByLabelText("Monday, block 1: ends")).toHaveValue("15:00");
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+
+  it("drafts survive a tab switch, and Discard drops both", async () => {
+    serveDoctor();
+    openAs(`/setup/doctors/${DOCTOR.id}`);
+    await editBoth();
+    await openTab(/^Profile/);
+    expect(screen.getByLabelText(/^Room/)).toHaveValue("Room 4");
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.getByLabelText(/^Room/)).toHaveValue("Room 1");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
+
+  it("an invalid block sends nothing and opens its tab and day", async () => {
+    serveDoctor();
+    const patch = vi.fn();
+    server.use(
+      mockApi.patch("/v1/doctors/{doctorId}", () => {
+        patch();
+        return DOCTOR;
+      }),
+    );
+    openAs(`/setup/doctors/${DOCTOR.id}`);
+    await editBoth();
+    await userEvent.selectOptions(screen.getByLabelText("Monday, block 1: ends"), "09:00");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await openTab(/^Profile/);
+    await save();
+    const error = await screen.findByText("The end time must be after the start time.");
+    // The error can render one commit before the router's transition shows the Schedule tab.
+    await waitFor(() => expect(error).toBeVisible());
+    expect(monday()).toHaveAttribute("aria-expanded", "true");
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("someone saved first: says so, with Reload", async () => {
+    serveDoctor();
+    server.use(mockApi.patch("/v1/doctors/{doctorId}", () => problem("stale_version", 409)));
+    openAs(`/setup/doctors/${DOCTOR.id}`);
+    await userEvent.type(await screen.findByLabelText(/^Room/), "x");
+    await save();
+    expect(await screen.findByText(/changed by someone else/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
   });
 
   it("deactivate: reads the impact first, lists it, and confirms; the page then shows the new status", async () => {

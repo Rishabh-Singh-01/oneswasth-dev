@@ -1,19 +1,23 @@
 {
-  "title": "My Profile",
   "language": "Language",
-  "languageHelp": "Used across the app. A change is saved to your account straight away.",
+  "languageHelp": "For your screens. A change is saved to your account straight away.",
   "languageSaveFailed": "Could not save your language. Please try again.",
   "signOut": "Sign out",
-  "description": "Manage your name, email and preferred language across OneSwasth.",
-  "changePassword": "Change password",
-  "passwordBody": "Choose a new password. Other devices are signed out.",
+  "passwordBody": "You'll stay signed in on this device. Other devices are signed out.",
   "signOutBody": "Sign out of OneSwasth on this device.",
   "mobileHint": "To change your mobile number, contact OneSwasth support.",
   "nameField": "Full name",
   "emailField": "Email",
   "roleAt": "{{role}} · {{clinic}}",
   "mobileReadOnly": "Mobile number (read-only)",
-  "roleReadOnly": "Role (read-only)",
-  "securityTitle": "Security",
-  "securityDescription": "Your password and sign-in"
+  "active": "Active",
+  "detailsTitle": "Your details",
+  "detailsHelp": "Your name is shown to reception and on appointment lists.",
+  "accessHelp": "Your roles at {{clinic}}.",
+  "tabs": {
+    "label": "Profile sections",
+    "profile": "Profile",
+    "password": "Password",
+    "access": "Clinic access"
+  }
 }

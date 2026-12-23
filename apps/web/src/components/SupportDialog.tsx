@@ -46,10 +46,7 @@ export function SupportDialog({
                 <div className="flex items-center justify-between gap-gutter-md">
                   <dt className="text-body-sm text-on-surface-variant">{t("support.phone")}</dt>
                   <dd>
-                    <a
-                      className="font-mono text-mono-sm tabular hover:underline"
-                      href={`tel:${phone}`}
-                    >
+                    <a className="text-mono-sm tabular hover:underline" href={`tel:${phone}`}>
                       {phone}
                     </a>
                   </dd>
@@ -59,7 +56,7 @@ export function SupportDialog({
                 <div className="flex items-center justify-between gap-gutter-md">
                   <dt className="text-body-sm text-on-surface-variant">{t("support.email")}</dt>
                   <dd>
-                    <a className="font-mono text-mono-sm hover:underline" href={`mailto:${email}`}>
+                    <a className="text-mono-sm tabular hover:underline" href={`mailto:${email}`}>
                       {email}
                     </a>
                   </dd>

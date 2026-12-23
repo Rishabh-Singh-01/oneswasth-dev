@@ -13,7 +13,9 @@ export function TabsSection() {
         <TabItem href="#tabs" count={6}>
           {t("tabs.visits")}
         </TabItem>
-        <TabItem href="#tabs">{t("tabs.documents")}</TabItem>
+        <TabItem href="#tabs" count={1} countTone="warning" dirtyLabel={t("tabs.unsaved")}>
+          {t("tabs.documents")}
+        </TabItem>
       </Tabs>
     </Section>
   );

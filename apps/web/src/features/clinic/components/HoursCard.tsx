@@ -1,12 +1,14 @@
 import { type ClinicHoursResponse, UpdateClinicHoursRequest } from "@oneswasth/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormProblem } from "../../../components/FormProblem";
-import { SaveFooter } from "../../../components/SaveFooter";
+import { PageBody } from "../../../components/layout/PageBody";
+import { SaveActions } from "../../../components/SaveActions";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
-import { WeekEditor, type WeekRow } from "../../../components/WeekEditor";
+import type { WeekBlock as WeekRow } from "../../../lib/timeline";
 import { useUpdateHours } from "../api";
+import { HoursEditor } from "./HoursEditor";
 
 const rowsOf = (h: ClinicHoursResponse): WeekRow[] =>
   h.weekly.map((b) => ({ weekday: b.weekday, start: b.opensAt, end: b.closesAt }));
@@ -18,9 +20,15 @@ const same = (a: WeekRow[], b: WeekRow[]) => JSON.stringify(a) === JSON.stringif
 export function HoursCard({
   hours,
   onReload,
+  bar,
+  children,
 }: {
   hours: ClinicHoursResponse;
   onReload: () => void;
+  /** The page's command bar, given this week's save state and buttons. */
+  bar: (actions: ReactNode) => ReactNode;
+  /** What follows the weekly hours on the page (holidays). */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation(["clinic", "common", "errors"]);
   const save = useUpdateHours();
@@ -51,45 +59,49 @@ export function HoursCard({
   };
 
   return (
-    <Card>
-      <CardHeader
-        actions={
-          <Button variant="secondary" leadingIcon="content_copy" onClick={copyMonday}>
-            {t("clinic:hours.copyMonday")}
-          </Button>
-        }
-      >
-        <CardTitle>{t("clinic:hours.weeklyTitle")}</CardTitle>
-        <CardDescription>{t("clinic:hours.weeklyHelp")}</CardDescription>
-      </CardHeader>
-      {save.error ? (
-        <div className="px-gutter-xl pt-gutter-lg">
-          <FormProblem error={save.error} onReload={onReload} />
-        </div>
-      ) : null}
-      <WeekEditor
-        kind="hours"
-        rows={current.rows}
-        problem={problem}
-        onChange={(rows) => {
-          save.reset();
-          setDraft({ base: saved, rows });
-        }}
-      />
-      <SaveFooter
-        dirty={dirty}
-        saving={save.isPending}
-        saved={save.isSuccess && !dirty}
-        idleHint={t("clinic:hours.idleHint")}
-        savedLabel={t("clinic:hours.saved")}
-        label={t("clinic:hours.save")}
-        onSave={() => {
-          setAttempted(true);
-          if (parsed.success) {
-            save.mutate(parsed.data);
-          }
-        }}
-      />
-    </Card>
+    <>
+      {bar(
+        <SaveActions
+          dirty={dirty}
+          saving={save.isPending}
+          saved={save.isSuccess && !dirty}
+          onDiscard={() => {
+            save.reset();
+            setAttempted(false);
+            setDraft({ base: saved, rows: saved });
+          }}
+          onSave={() => {
+            setAttempted(true);
+            if (parsed.success) {
+              save.mutate(parsed.data);
+            }
+          }}
+        />,
+      )}
+      <PageBody>
+        <FormProblem error={save.error} onReload={onReload} />
+        <Card>
+          <CardHeader
+            actions={
+              <Button size="sm" variant="secondary" leadingIcon="content_copy" onClick={copyMonday}>
+                {t("clinic:hours.copyMonday")}
+              </Button>
+            }
+          >
+            <CardTitle>{t("clinic:hours.weeklyTitle")}</CardTitle>
+            <CardDescription>{t("clinic:hours.weeklyHelp")}</CardDescription>
+          </CardHeader>
+          <HoursEditor
+            rows={current.rows}
+            problem={problem}
+            onChange={(rows) => {
+              save.reset();
+              setDraft({ base: saved, rows });
+            }}
+          />
+        </Card>
+        {children}
+      </PageBody>
+    </>
   );
 }

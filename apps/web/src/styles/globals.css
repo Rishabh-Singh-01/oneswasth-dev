@@ -1,20 +1,23 @@
 @import "tailwindcss";
 @import "./tokens.css";
-@import "@fontsource/red-hat-display/600.css";
-@import "@fontsource/commissioner/400.css";
-@import "@fontsource/commissioner/500.css";
-@import "@fontsource/commissioner/600.css";
-@import "@fontsource/source-code-pro/500.css";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+@import "@fontsource/geist-sans/700.css";
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/500.css";
 @import "@fontsource/noto-sans-devanagari/600.css";
-@import "material-symbols/outlined.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+/* Layered, so the icon size and layout utilities win over its 24px default. */
+@import "material-symbols/outlined.css" layer(base);
 
 @layer base {
   html {
     font-family: var(--font-body);
     color: var(--color-on-surface);
     background: var(--color-surface);
+    /* Keeps a focused field clear of the sticky command bar. */
+    scroll-padding-top: 8rem;
   }
   body {
     @apply bg-surface text-body-md text-on-surface antialiased;
@@ -35,6 +38,73 @@
 }
 @utility duration-surface-exit {
   transition-duration: var(--duration-exit);
+}
+
+/* The schedule timeline: day, track, total. Narrow below `lg`. */
+@utility tl-grid {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 64px;
+  align-items: center;
+  column-gap: var(--spacing-gutter-sm);
+  @variant lg {
+    grid-template-columns: var(--spacing-tl-day) minmax(0, 1fr) var(--spacing-tl-total);
+    column-gap: var(--spacing-gutter-lg);
+  }
+}
+/* A day the clinic is closed, and a block outside its hours. */
+@utility hatch-closed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-container-low) 0 6px,
+    var(--color-surface-container-lowest) 6px 12px
+  );
+}
+@utility hatch-warning {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-warning-container) 0 5px,
+    var(--color-warning-container-strong) 5px 10px
+  );
+}
+
+/* The auth screens' navy side: two soft indigo glows and a faint grid. */
+@utility brand-plane {
+  position: relative;
+  overflow: hidden;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  &::before {
+    background:
+      radial-gradient(
+        600px 400px at 100% 0%,
+        color-mix(in srgb, var(--color-info) 22%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        500px 360px at 0% 100%,
+        color-mix(in srgb, var(--color-info) 12%, transparent),
+        transparent 60%
+      );
+  }
+  &::after {
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--color-on-surface) 2%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-on-surface) 2%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, transparent, black 30%, black 70%, transparent);
+  }
 }
 
 @utility tabular {

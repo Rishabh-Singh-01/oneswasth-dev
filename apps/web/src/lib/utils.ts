@@ -5,13 +5,18 @@ import { extendTailwindMerge } from "tailwind-merge";
 const FONT_SIZES = [
   "display",
   "headline-lg",
+  "cmd-name",
+  "wordmark",
+  "stat",
   "headline-md",
   "title-md",
+  "title-sm",
   "body-md",
   "body-sm",
   "label-lg",
   "label-sm",
   "mono-sm",
+  "eyebrow",
   "icon-sm",
   "icon-md",
   "icon-lg",
@@ -23,6 +28,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "font-size": [{ text: FONT_SIZES }],
+      shadow: [{ shadow: ["panel", "primary", "float"] }],
     },
   },
 });

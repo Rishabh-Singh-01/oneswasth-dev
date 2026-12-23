@@ -69,6 +69,28 @@ export function formatTimeOfDay(hhmm: string, lng?: string): string {
   }).format(new Date(Date.UTC(1970, 0, 1, h, m)));
 }
 
+/** `9 am` or `9:30 am`: the short form used on the schedule timeline. */
+export function formatShortTimeOfDay(minutes: number, lng?: string): string {
+  return new Intl.DateTimeFormat(localeOf(lng), {
+    hour: "numeric",
+    ...(minutes % 60 === 0 ? {} : { minute: "2-digit" }),
+    hour12: true,
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(1970, 0, 1, 0, minutes)));
+}
+
+/** `6 h 30 min`, `6 h` or `30 min`. */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) {
+    return i18n.t("common:duration.minutes", { m });
+  }
+  return m === 0
+    ? i18n.t("common:duration.hours", { h })
+    : i18n.t("common:duration.full", { h, m });
+}
+
 /** ISO weekday (1 = Monday … 7 = Sunday) as its name. */
 export function formatWeekday(
   isoWeekday: number,

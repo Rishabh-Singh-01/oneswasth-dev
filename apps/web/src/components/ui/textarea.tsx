@@ -4,9 +4,6 @@ import { controlVariants } from "./control";
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <textarea
-      className={cn(controlVariants({ size: null }), "min-h-24 py-gutter-sm", className)}
-      {...props}
-    />
+    <textarea className={cn(controlVariants(), "h-auto min-h-24 py-2.5", className)} {...props} />
   );
 }

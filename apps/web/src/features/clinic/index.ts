@@ -1,4 +1,5 @@
-export { useClinic, useHours } from "./api";
+export { useClinic, useDateExceptions, useHours, useSetup } from "./api";
+export { ActivationSupportDialog } from "./components/ActivationSupportDialog";
 export { ClinicProfileForm } from "./components/ClinicProfileForm";
 export {
   ClinicProfileView,
@@ -6,8 +7,9 @@ export {
   HolidaysView,
   WeeklyHoursView,
 } from "./components/ClinicSettingsView";
+export { ClinicStatusBadge } from "./components/ClinicStatusBadge";
 export { ContactForm } from "./components/ContactForm";
 export { HolidaysCard } from "./components/HolidaysCard";
 export { HoursCard } from "./components/HoursCard";
-export { SetupBanner } from "./components/SetupBanner";
 export { SetupChecklist } from "./components/SetupChecklist";
+export { progressOf } from "./setup-progress";

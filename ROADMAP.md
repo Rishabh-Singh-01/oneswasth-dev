@@ -77,7 +77,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
 - ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
 - ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
-- ✅ UI parity was rebuilt on the v2 design system (see the block below). ✅ The visual side-by-side check against `Designs/wireframe_mvp_v2/` is done.
+- ✅ UI parity was rebuilt on the v2 design system (see the block below). ✅ The visual side-by-side check against `Designs/wireframe_mvp_v2_legacy/` (then v2) is done.
 
 **Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
 _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the deployed part of M1 waits for the cloud deploy._
@@ -124,6 +124,15 @@ _Met locally and in CI: the cross-tenant, role and pipeline suites pass; the dep
 **Exit:** a fresh clinic can be fully configured through the UI, and every change shows up in the audit log. ✅ (`setup-flow.int.test.ts` runs it end to end; the manual walk-through and the visual check are the user's, plan §6.)
 
 Also built: setup mode (an owner works in an inactive clinic), the owner's own name and email edit on Profile, and the activation guard (`clinic:subscription active` needs a complete checklist, `--force` overrides and is audited).
+
+### ✅ v3 Midnight UI (between P2 and P3)
+
+**Detailed plan:** `docs/plans/V3_MIDNIGHT_UI.md`; the spec is `docs/design/DESIGN_SYSTEM.md`. Branch `design/v3-midnight-wireframes`.
+
+- ✅ v3 wireframes are the only reference; v2 moved to `Designs/wireframe_mvp_v2_legacy/`
+- ✅ Tokens, fonts and primitives; command bar, stat strip, settings rows, save actions, schedule timeline
+- ✅ Navy rail with owner and doctor workspaces; auth, owner setup, doctor detail, profile and view-only clinic settings rebuilt
+- ⬜ The user's final visual check (tablet pass stays in P9)
 
 ### ⬜ P3 — Patients · 1.5 wk
 

@@ -5,7 +5,7 @@ import { Alert } from "../../../components/ui/alert";
 import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
-import { Card, CardDescription, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
+import { Card, CardHeader, CardTitle } from "../../../components/ui/card";
 import {
   Dialog,
   DialogBody,
@@ -14,6 +14,14 @@ import {
   DialogHeader,
 } from "../../../components/ui/dialog";
 import { EmptyState } from "../../../components/ui/empty-state";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../../components/ui/table";
 import { errorKey } from "../../../lib/api/client";
 import { useSetReceptionistStatus } from "../api";
 
@@ -64,28 +72,61 @@ function PersonRow({
   const active = person.status === "active";
   const verb = t(active ? "deactivate.button" : "reactivate.button");
   return (
-    <CardRow>
-      <div className="flex items-start gap-gutter-md">
-        <Avatar size="xl" tone={active ? "info" : "neutral"} name={person.fullName} />
-        <div>
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <p className="font-title text-title-md">{person.fullName}</p>
-            <Badge variant={active ? "success" : "neutral"}>{t(`status.${person.status}`)}</Badge>
-          </div>
-          <p className="mt-gutter-xs font-mono text-mono-sm tabular text-on-surface-variant">
-            {formatIndianMobile(person.mobileE164)}
-          </p>
+    <TableRow>
+      <TableCell>
+        <div className="flex items-center gap-gutter-md">
+          <Avatar tone={active ? "solid" : "soft"} name={person.fullName} />
+          <span className="font-title text-title-sm">{person.fullName}</span>
         </div>
-      </div>
-      <Button
-        variant={active ? "danger" : "secondary"}
-        leadingIcon={active ? "person_off" : "person_add"}
-        aria-label={`${verb}: ${person.fullName}`}
-        onClick={() => onAction(person)}
-      >
-        {verb}
-      </Button>
-    </CardRow>
+      </TableCell>
+      <TableCell className="whitespace-nowrap tabular">
+        {formatIndianMobile(person.mobileE164)}
+      </TableCell>
+      <TableCell>
+        <Badge variant={active ? "success" : "neutral"} dot>
+          {t(`status.${person.status}`)}
+        </Badge>
+      </TableCell>
+      <TableCell className="text-right">
+        <Button
+          size="sm"
+          variant={active ? "danger" : "secondary"}
+          aria-label={`${verb}: ${person.fullName}`}
+          onClick={() => onAction(person)}
+        >
+          {verb}
+        </Button>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function People({
+  people,
+  onAction,
+}: {
+  people: ReceptionistSummary[];
+  onAction: (p: ReceptionistSummary) => void;
+}) {
+  const { t } = useTranslation("staff");
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("receptionists.columns.name")}</TableHead>
+          <TableHead>{t("receptionists.columns.mobile")}</TableHead>
+          <TableHead>{t("receptionists.columns.status")}</TableHead>
+          <TableHead>
+            <span className="sr-only">{t("receptionists.columns.action")}</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {people.map((p) => (
+          <PersonRow key={p.id} person={p} onAction={onAction} />
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -106,15 +147,12 @@ export function ReceptionistsPanel({
   const earlier = people.filter((p) => p.status !== "active");
   return (
     <>
+      <Alert variant="info">
+        <span className="text-body-sm">{t("receptionists.limit")}</span>
+      </Alert>
       <Card>
         {active ? (
-          <>
-            <CardHeader>
-              <CardTitle>{t("receptionists.activeTitle")}</CardTitle>
-              <CardDescription>{t("receptionists.limit")}</CardDescription>
-            </CardHeader>
-            <PersonRow person={active} onAction={setTarget} />
-          </>
+          <People people={[active]} onAction={setTarget} />
         ) : (
           <EmptyState
             icon="badge"
@@ -133,9 +171,7 @@ export function ReceptionistsPanel({
           <CardHeader>
             <CardTitle>{t("receptionists.earlierTitle")}</CardTitle>
           </CardHeader>
-          {earlier.map((p) => (
-            <PersonRow key={p.id} person={p} onAction={setTarget} />
-          ))}
+          <People people={earlier} onAction={setTarget} />
         </Card>
       ) : null}
       {target ? <ConfirmDialog person={target} onClose={() => setTarget(null)} /> : null}

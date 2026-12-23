@@ -17,4 +17,15 @@ describe("cn", () => {
   it("lets the last radius win", () => {
     expect(cn("rounded", "rounded-lg")).toBe("rounded-lg");
   });
+
+  it("keeps the v3 type names next to a text colour", () => {
+    for (const size of ["cmd-name", "wordmark", "stat", "title-sm", "eyebrow"]) {
+      expect(cn(`text-${size}`, "text-primary")).toBe(`text-${size} text-primary`);
+    }
+  });
+
+  it("treats the v3 shadows as sizes: the last one wins, and a colour does not replace it", () => {
+    expect(cn("shadow-panel", "shadow-float")).toBe("shadow-float");
+    expect(cn("shadow-sm", "shadow-primary")).toBe("shadow-primary");
+  });
 });

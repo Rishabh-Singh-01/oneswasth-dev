@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointments — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .daynav { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; border: 1px solid var(--outline-variant); background: #fff; }
+  .daynav .lbl { padding: 0 10px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 180px; padding: 4px; background: #fff; border: 1px solid var(--outline-variant); border-radius: 8px; box-shadow: var(--shadow-float); text-align: left; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  .menu button:hover { background: var(--surface-container-low); }
+</style>
+</head>
+<body data-role="reception" data-active="appointments">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <h1 class="cmd-name">Appointments</h1>
+          <span class="daynav">
+            <button type="button" class="icon-btn sm" aria-label="Previous day"><span class="ms">chevron_left</span></button>
+            <span class="lbl tnum">Today · Fri 18 Dec 2026</span>
+            <button type="button" class="icon-btn sm" aria-label="Next day"><span class="ms">chevron_right</span></button>
+          </span>
+          <span class="body-sm muted">Confirming arrival doesn't add to the queue</span>
+        </div>
+        <div class="cmdbar-actions">
+          <select class="select sm" style="width:200px" aria-label="Doctor" onchange="docFilter(this.value)">
+            <option value="all">All doctors</option><option value="kulkarni">Dr. Rajesh Kulkarni</option><option value="deshmukh">Dr. Meera Deshmukh</option>
+          </select>
+          <span class="vdivider"></span>
+          <button type="button" class="btn btn-primary sm" data-open="dlg-new"><span class="ms">event_available</span>New appointment</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Appointment status">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-st="upcoming">Scheduled <span class="count" id="c-upcoming">3</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-st="arrived">Arrived <span class="count" id="c-arrived">1</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-st="completed">Completed <span class="count">1</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-st="cancelled">Cancelled and no-show <span class="count">1</span></button>
+      </nav>
+    </header>
+
+    <main class="work">
+      <div class="alert warning" role="status">
+        <span class="ms">event_busy</span>
+        <p class="grow"><strong class="font-semibold">1 appointment is flagged.</strong> Dr. Meera Deshmukh's schedule changed and Snehal Joshi's 11:15 am slot is now outside it. Nothing was cancelled; reschedule or keep it.</p>
+      </div>
+
+      <div class="alert info" role="status" id="arrival" hidden>
+        <span class="ms">how_to_reg</span>
+        <p class="grow"><strong class="font-semibold" id="arrival-name"></strong> is marked Arrived. Add them to the queue when you're ready.</p>
+        <button type="button" class="btn btn-primary sm" onclick="selectSt('arrived')">Add to queue</button>
+      </div>
+
+      <section class="panel overflow-hidden">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:110px">Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+            <tbody id="rows">
+              <tr data-st="upcoming" data-doc="kulkarni">
+                <td class="label-lg tnum">10:45 am</td>
+                <td><div class="person"><span class="monogram sm soft">DK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Deepak Kulkarni</a><p class="body-sm muted tnum">+91 98231 77410</p></div></div></td>
+                <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Diabetes review</td>
+                <td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
+                  <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
+                  <button type="button" class="btn btn-ghost xs">Reschedule</button>
+                  <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
+                </div></td>
+              </tr>
+              <tr data-st="upcoming" data-doc="deshmukh">
+                <td class="label-lg tnum">11:15 am</td>
+                <td><div class="person"><span class="monogram sm soft">SJ</span><div><a href="../shared_patient_profile/index.html" class="person-name">Snehal Joshi</a><p class="body-sm muted tnum">+91 97650 88219</p></div></div></td>
+                <td>Dr. Meera Deshmukh</td><td class="body-sm">Migraine follow-up</td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Outside schedule</span></div></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
+                  <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
+                  <button type="button" class="btn btn-secondary xs">Reschedule</button>
+                  <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
+                </div></td>
+              </tr>
+              <tr data-st="upcoming" data-doc="kulkarni">
+                <td class="label-lg tnum">12:00 pm</td>
+                <td><div class="person"><span class="monogram sm soft">PG</span><div><a href="../shared_patient_profile/index.html" class="person-name">Prakash Gokhale</a><p class="body-sm muted tnum">+91 98220 33104</p></div></div></td>
+                <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Thyroid lab report review</td>
+                <td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
+                  <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
+                  <button type="button" class="btn btn-ghost xs">Reschedule</button>
+                  <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
+                </div></td>
+              </tr>
+              <tr data-st="arrived" data-doc="kulkarni">
+                <td class="label-lg tnum">10:15 am</td>
+                <td><div class="person"><span class="monogram sm soft">AP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anjali Patwardhan</a><p class="body-sm muted tnum">+91 98904 11220</p></div></div></td>
+                <td>Dr. Rajesh Kulkarni</td><td class="body-sm">BP check</td>
+                <td><span class="badge success"><span class="dot"></span>Arrived · 10:09 am</span></td>
+                <td class="text-right"><button type="button" class="btn btn-primary xs" onclick="queued(this)"><span class="ms">format_list_numbered</span>Add to queue</button></td>
+              </tr>
+              <tr data-st="completed" data-doc="kulkarni">
+                <td class="label-lg tnum">9:30 am</td>
+                <td><div class="person"><span class="monogram sm soft">MM</span><div><a href="../shared_patient_profile/index.html" class="person-name">Manohar More</a><p class="body-sm muted tnum">+91 98234 55001</p></div></div></td>
+                <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Routine checkup</td>
+                <td><span class="badge success"><span class="dot"></span>Completed</span></td>
+                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></td>
+              </tr>
+              <tr data-st="cancelled" data-doc="deshmukh">
+                <td class="label-lg tnum">9:45 am</td>
+                <td><div class="person"><span class="monogram sm soft">RN</span><div><a href="../shared_patient_profile/index.html" class="person-name">Rohit Nene</a><p class="body-sm muted tnum">+91 98812 30455</p></div></div></td>
+                <td>Dr. Meera Deshmukh</td><td class="body-sm">Skin allergy</td>
+                <td><span class="badge error"><span class="dot"></span>No-show</span></td>
+                <td class="text-right"><button type="button" class="btn btn-ghost xs">Rebook</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty" hidden>
+          <span class="empty-icon"><span class="ms">event_available</span></span>
+          <p class="title-md mt-3">Nothing here for this filter</p>
+          <p class="body-sm muted mt-1">Try another tab or doctor.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-new" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-new-t">
+  <div class="dialog wide">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_available</span></span>
+      <div class="flex-1"><h2 id="dlg-new-t" class="headline-md">New appointment</h2><p class="body-md muted mt-1">An expected arrival. It doesn't add anyone to the queue.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="fields mt-5">
+      <label class="field span-2"><span class="field-label">Patient<span class="req">*</span></span>
+        <span class="input-icon"><span class="ms ico-18">search</span><input class="input" placeholder="Search name or mobile, or register someone new"></span></label>
+      <label class="field"><span class="field-label">Doctor<span class="req">*</span></span><select class="select"><option>Dr. Rajesh Kulkarni</option><option>Dr. Meera Deshmukh</option></select></label>
+      <label class="field"><span class="field-label">Date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-18"></label>
+      <div class="field span-2"><span class="field-label">Time<span class="req">*</span></span>
+        <div class="chips" role="radiogroup" aria-label="Free slots">
+          <button type="button" class="chip" aria-pressed="false">11:30 am</button><button type="button" class="chip" aria-pressed="true">11:45 am</button>
+          <button type="button" class="chip" aria-pressed="false">12:15 pm</button><button type="button" class="chip" aria-pressed="false">12:30 pm</button>
+          <button type="button" class="chip" aria-pressed="false">5:00 pm</button><button type="button" class="chip" aria-pressed="false">5:15 pm</button>
+        </div>
+        <span class="field-help">Free slots in Dr. Rajesh Kulkarni's schedule.</span></div>
+      <label class="field span-2"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, follow-up review"></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Appointment booked for 11:45 am', {undo:false})">Book appointment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let st = "upcoming", doc = "all";
+  function apply() {
+    let n = 0;
+    document.querySelectorAll("#rows tr").forEach(r => { const ok = r.dataset.st === st && (doc === "all" || r.dataset.doc === doc); r.hidden = !ok; if (ok) n++; });
+    empty.hidden = n > 0;
+  }
+  function selectSt(s) { st = s; document.querySelectorAll("[data-st].tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.st === s))); apply(); }
+  function docFilter(v) { doc = v; apply(); }
+  function count() { ["upcoming", "arrived"].forEach(s => document.getElementById("c-" + s).textContent = document.querySelectorAll(`#rows tr[data-st="${s}"]`).length); }
+  function arrive(b) {
+    const r = b.closest("tr"), name = r.querySelector(".person-name").textContent;
+    r.dataset.st = "arrived";
+    r.cells[4].innerHTML = '<span class="badge success"><span class="dot"></span>Arrived · just now</span>';
+    r.cells[5].innerHTML = '<button type="button" class="btn btn-primary xs" onclick="queued(this)"><span class="ms">format_list_numbered</span>Add to queue</button>';
+    document.getElementById("arrival-name").textContent = name; arrival.hidden = false;
+    count(); apply();
+  }
+  function queued(b) { const r = b.closest("tr"); r.cells[5].innerHTML = '<span class="body-sm muted tnum">In queue · #5</span>'; toast(r.querySelector(".person-name").textContent + " added to the queue at #5"); }
+  function menu(b) {
+    const open = b.parentElement.querySelector(".menu"); document.querySelectorAll(".menu").forEach(m => m.remove()); if (open) return;
+    b.insertAdjacentHTML("afterend", '<div class="menu"><button type="button"><span class="ms ico-18 muted">person_off</span>Mark no-show</button><button type="button" style="color:var(--error)"><span class="ms ico-18">event_busy</span>Cancel appointment</button></div>');
+  }
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".tab[data-st]"); if (t) selectSt(t.dataset.st);
+    if (!e.target.closest("[aria-label=More]") && !e.target.closest(".menu")) document.querySelectorAll(".menu").forEach(m => m.remove());
+    const c = e.target.closest(".dialog .chip"); if (c) c.parentElement.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+  });
+  document.addEventListener("DOMContentLoaded", apply);
+</script>
+</body></html>

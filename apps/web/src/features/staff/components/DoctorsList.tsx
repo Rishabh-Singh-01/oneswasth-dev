@@ -3,78 +3,97 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
-import { Button } from "../../../components/ui/button";
-import { CardDescription, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
+import { Icon } from "../../../components/ui/icon";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../../components/ui/table";
 import { cn } from "../../../lib/utils";
 
-/** `General Physician · Room 1 · Owner`: whatever of the three there is. */
+/** `General Physician · Owner`: whatever of the two there is. */
 function detailsOf(d: DoctorSummary, ownerChip: string): string {
-  return [d.specialization, d.room, d.roles.includes("owner") ? ownerChip : undefined]
+  return [d.specialization, d.roles.includes("owner") ? ownerChip : undefined]
     .filter(Boolean)
     .join(" · ");
+}
+
+/** The list endpoint says only whether there is a schedule, not how many hours it has. */
+function scheduleKey(d: DoctorSummary) {
+  if (d.weeklyBlockCount === 0) {
+    return "noSchedule";
+  }
+  return d.status === "active" ? "scheduleSet" : "scheduleKept";
 }
 
 function DoctorRow({ doctor }: { doctor: DoctorSummary }) {
   const { t } = useTranslation("staff");
   const active = doctor.status === "active";
-  const hasSchedule = doctor.weeklyBlockCount > 0;
+  const to = `/setup/doctors/${doctor.id}`;
+  const missing = active && doctor.weeklyBlockCount === 0;
   return (
-    <CardRow className={cn(!active && "bg-surface-container-low/30")}>
-      <div className="flex items-start gap-gutter-md">
-        <Avatar size="lg" tone={active ? "info" : "neutral"} name={doctor.fullName} />
-        <div>
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <p
+    <TableRow>
+      <TableCell>
+        <div className="flex items-center gap-gutter-md">
+          <Avatar tone={active ? "solid" : "soft"} name={doctor.fullName} />
+          <div>
+            <Link
+              to={to}
               className={cn(
-                "font-title text-title-md",
-                active ? "text-on-surface" : "text-on-surface-variant",
+                "font-title text-title-sm hover:text-primary hover:underline",
+                !active && "text-on-surface-variant",
               )}
             >
               {doctor.fullName}
+            </Link>
+            <p className="text-body-sm text-on-surface-variant">
+              {detailsOf(doctor, t("doctors.ownerChip"))}
             </p>
-            <Badge variant={active ? "success" : "neutral"}>{t(`status.${doctor.status}`)}</Badge>
-            {active ? (
-              <Badge
-                variant={hasSchedule ? "info" : "warning"}
-                icon={hasSchedule ? "event_available" : "schedule"}
-              >
-                {t(hasSchedule ? "doctors.scheduleSet" : "doctors.noSchedule")}
-              </Badge>
-            ) : null}
           </div>
-          <p className="mt-gutter-xs text-body-sm text-on-surface-variant">
-            {active
-              ? detailsOf(doctor, t("doctors.ownerChip"))
-              : t("doctors.removedNote", {
-                  details: detailsOf(doctor, t("doctors.ownerChip")),
-                })}
-          </p>
         </div>
-      </div>
-      <Button asChild variant="secondary" trailingIcon="chevron_right">
-        <Link
-          to={`/setup/doctors/${doctor.id}`}
-          aria-label={`${t("doctors.edit")}: ${doctor.fullName}`}
-        >
-          {t("doctors.edit")}
+      </TableCell>
+      <TableCell className="whitespace-nowrap">{doctor.room}</TableCell>
+      <TableCell className={cn(missing ? "text-on-warning-container" : "text-on-surface-variant")}>
+        {t(`doctors.${scheduleKey(doctor)}`)}
+      </TableCell>
+      <TableCell>
+        <Badge variant={active ? "success" : "neutral"} dot>
+          {t(`status.${doctor.status}`)}
+        </Badge>
+      </TableCell>
+      <TableCell className="text-right">
+        <Link to={to} tabIndex={-1} aria-hidden="true" className="text-on-surface-variant">
+          <Icon name="chevron_right" />
         </Link>
-      </Button>
-    </CardRow>
+      </TableCell>
+    </TableRow>
   );
 }
 
-/** The clinic's doctors, one row each; a row opens the doctor's profile and weekly schedule. */
+/** The clinic's doctors; a name opens that doctor's profile and weekly schedule. */
 export function DoctorsList({ doctors }: { doctors: DoctorSummary[] }) {
   const { t } = useTranslation("staff");
   return (
-    <>
-      <CardHeader>
-        <CardTitle>{t("doctors.listTitle", { count: doctors.length })}</CardTitle>
-        <CardDescription>{t("doctors.listHelp")}</CardDescription>
-      </CardHeader>
-      {doctors.map((d) => (
-        <DoctorRow key={d.id} doctor={d} />
-      ))}
-    </>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("doctors.columns.doctor")}</TableHead>
+          <TableHead>{t("doctors.columns.room")}</TableHead>
+          <TableHead>{t("doctors.columns.schedule")}</TableHead>
+          <TableHead>{t("doctors.columns.status")}</TableHead>
+          <TableHead>
+            <span className="sr-only">{t("doctors.edit")}</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {doctors.map((d) => (
+          <DoctorRow key={d.id} doctor={d} />
+        ))}
+      </TableBody>
+    </Table>
   );
 }

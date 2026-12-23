@@ -21,10 +21,16 @@ export function UserBlock({
 }: UserBlockProps) {
   const Comp = asChild ? Slot : "div";
   return (
-    <Comp className={cn("flex min-w-0 flex-1 items-center gap-gutter-md", className)} {...props}>
+    <Comp
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-gutter-sm hover:bg-surface-container-low",
+        className,
+      )}
+      {...props}
+    >
       <Avatar name={name} />
-      <span className="min-w-0">
-        <span className="block truncate font-title text-title-md text-on-surface">{name}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-title text-title-sm text-on-surface">{name}</span>
         {subtitle ? (
           <span className="block truncate text-body-sm text-on-surface-variant">{subtitle}</span>
         ) : null}

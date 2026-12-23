@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Logo } from "../../../components/Logo";
+import { CommandBar } from "../../../components/layout/CommandBar";
 import { PageBody } from "../../../components/layout/PageBody";
-import { PageHeader } from "../../../components/layout/PageHeader";
 import { SideNav } from "../../../components/layout/SideNav";
 import { SideNavFooter } from "../../../components/layout/SideNavFooter";
 import { SideNavHeader } from "../../../components/layout/SideNavHeader";
@@ -47,9 +47,9 @@ export function LayoutSection() {
       </Sample>
       <Sample label={t("layout.pageHeader")}>
         <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface">
-          <PageHeader
+          <CommandBar
             title={t("layout.pageTitle")}
-            description={t("layout.pageDescription")}
+            meta={t("layout.pageDescription")}
             status={
               <Badge variant="success" dot>
                 {t("layout.status")}
@@ -57,7 +57,7 @@ export function LayoutSection() {
             }
             actions={<Button variant="secondary">{t("layout.action")}</Button>}
           />
-          <PageBody width="narrow" className="pb-gutter-xl">
+          <PageBody className="pb-gutter-xl">
             <p className="text-body-md text-on-surface-variant">{t("layout.pageBody")}</p>
           </PageBody>
         </div>
