@@ -2,8 +2,11 @@ import { newId, type Role } from "@oneswasth/shared";
 import postgres from "postgres";
 import { URLS } from "../env";
 
-/** P2 tenant tables, children first, so a clinic's rows can be removed before its memberships. */
-export const SETUP_TABLES = [
+/** Tenant tables since P2, children first, so a clinic's rows can be removed before its memberships. */
+export const TENANT_TABLES = [
+  "patient_correction_suggestions",
+  "patients",
+  "patient_counters",
   "doctor_schedule_blocks",
   "doctor_profiles",
   "clinic_hours",
@@ -75,7 +78,7 @@ export function rawSeed() {
     async cleanup() {
       if (ids.clinics.length) {
         await admin`delete from app.audit_events where clinic_id in ${admin(ids.clinics)}`;
-        for (const table of SETUP_TABLES) {
+        for (const table of TENANT_TABLES) {
           await admin`delete from ${admin(`app.${table}`)} where clinic_id in ${admin(ids.clinics)}`;
         }
         await admin`delete from app.clinic_memberships where clinic_id in ${admin(ids.clinics)}`;
