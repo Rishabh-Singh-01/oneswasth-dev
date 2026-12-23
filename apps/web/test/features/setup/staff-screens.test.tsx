@@ -199,7 +199,9 @@ describe("/setup/doctors/:doctorId", () => {
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     await openTab(/^Profile/);
     await save();
-    expect(await screen.findByText("The end time must be after the start time.")).toBeVisible();
+    const error = await screen.findByText("The end time must be after the start time.");
+    // The error can render one commit before the router's transition shows the Schedule tab.
+    await waitFor(() => expect(error).toBeVisible());
     expect(monday()).toHaveAttribute("aria-expanded", "true");
     expect(patch).not.toHaveBeenCalled();
   });
