@@ -251,17 +251,32 @@ describe("PATCH /v1/me", () => {
     });
   });
 
-  it("is blocked by the pipeline while the password must change or the clinic is inactive", async () => {
-    const c = await clinic();
-    const must = await person(c.code, ["doctor"]);
-    expect(code(await req("PATCH", "/v1/me", must.token, { preferredLanguage: "hi" }))).toBe(
-      "password_change_required",
-    );
-    const i = await clinic("inactive");
-    const u = await person(i.code, ["doctor"], "Known1234pw");
-    expect(code(await req("PATCH", "/v1/me", u.token, { preferredLanguage: "hi" }))).toBe(
-      "clinic_inactive",
-    );
+  it("saves the language, but not name or email, while the password must change or the clinic is closed", async () => {
+    const cases = [
+      { state: "active", password: undefined, refused: "password_change_required" },
+      { state: "inactive", password: "Known1234pw", refused: "clinic_inactive" },
+      { state: "suspended", password: "Known1234pw", refused: "clinic_inactive" },
+    ] as const;
+    for (const { state, password, refused } of cases) {
+      const c = await clinic(state === "suspended" ? "active" : state);
+      const u = await person(c.code, ["doctor"], password);
+      if (state === "suspended") {
+        await platform.suspend({ clinicCode: c.code, reason: "test" });
+      }
+      const res = await req("PATCH", "/v1/me", u.token, { preferredLanguage: "hi" });
+      expect(res.statusCode).toBe(200);
+      for (const payload of [{ fullName: "New Name" }, { email: "new@example.com" }]) {
+        const blocked = await req("PATCH", "/v1/me", u.token, {
+          preferredLanguage: "en",
+          ...payload,
+        });
+        expect(code(blocked)).toBe(refused);
+      }
+      expect(await dbUser(u.id)).toMatchObject({
+        preferred_language: "hi",
+        full_name: "Asha Verma",
+      });
+    }
   });
 });
 

@@ -51,12 +51,22 @@ export function toMeResponse(
 /**
  * Update the caller's own language, name and/or email. The audit row keeps the language value but
  * only the *names* of the name and email fields that changed, never their values (user data).
+ * The language alone can be changed while the password must change or the clinic is closed; any
+ * other field is refused then, with the same codes as the pipeline.
  */
 export async function updateMe(
   ctx: ClinicCtx,
   auth: AuthSummary,
   body: UpdateMeRequest,
 ): Promise<MeResponse> {
+  if (body.fullName !== undefined || body.email !== undefined) {
+    if (auth.user.mustChangePassword) {
+      throw new AppError("password_change_required");
+    }
+    if (auth.clinic.access !== "active") {
+      throw new AppError("clinic_inactive");
+    }
+  }
   // DOM-NAME-1: one fullName, whitespace collapsed (the schema has already trimmed it).
   const next = definedFields({
     ...body,
