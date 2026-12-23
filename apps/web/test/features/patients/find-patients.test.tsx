@@ -1,0 +1,173 @@
+import type { SearchPatientsRequest } from "@oneswasth/shared";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { initI18n, setLanguage } from "../../../src/i18n";
+import { mockApi, problem } from "../../msw/http";
+import { server } from "../../msw/server";
+import { me } from "../auth/helpers";
+import { openAs } from "../setup/helpers";
+import { CORRECTION, DETAIL, DOCTOR, patient, RAMESH, RECEPTION } from "./helpers";
+
+vi.mock("../../../src/lib/supabase", () => ({
+  getSupabase: vi.fn(),
+  isSupabaseConfigured: () => true,
+}));
+
+let searches: SearchPatientsRequest[];
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+beforeEach(async () => {
+  await setLanguage("en");
+  searches = [];
+  server.use(
+    mockApi.get("/v1/me", () => me(RECEPTION)),
+    mockApi.get("/v1/patients/count", () => ({ count: 148 })),
+    mockApi.get("/v1/patient-corrections", () => ({ items: [] })),
+    mockApi.post("/v1/patients/search", ({ body }) => {
+      const asked = body as SearchPatientsRequest;
+      searches.push(asked);
+      if (asked.query) {
+        return { items: asked.query.startsWith("ram") ? [RAMESH] : [] };
+      }
+      return asked.cursor
+        ? { items: [patient(1)] }
+        : { items: [patient(3), patient(2)], nextCursor: "next" };
+    }),
+  );
+});
+
+const box = () => screen.findByRole("searchbox", { name: "Search patients" });
+
+describe("/patients (receptionist)", () => {
+  it("lists patients with the total, and loads more", async () => {
+    openAs("/patients", RECEPTION);
+    expect(await screen.findByText("148 registered")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Patient 3" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Load more" }));
+    expect(await screen.findByRole("link", { name: "Patient 1" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Patient 3" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(searches.at(-1)?.cursor).toBe("next");
+  });
+
+  it("searches once typing stops, and keeps the text out of the URL", async () => {
+    const { router } = openAs("/patients", RECEPTION);
+    await screen.findByRole("link", { name: "Patient 3" });
+    await userEvent.type(await box(), "ramesh");
+    const row = (await screen.findByRole("link", { name: "Ramesh Patil" })).closest("tr");
+    expect(within(row as HTMLElement).getByText("PAT-1042")).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText("54 yrs · Male")).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText("+91 98230 44120")).toBeInTheDocument();
+    expect(searches.filter((s) => s.query).map((s) => s.query)).toEqual(["ramesh"]);
+    expect(router.state.location.search).toBe("");
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(await screen.findByRole("link", { name: "Patient 3" })).toBeInTheDocument();
+  });
+
+  it("a search with no match offers to register", async () => {
+    openAs("/patients", RECEPTION);
+    await userEvent.type(await box(), "zzz");
+    expect(await screen.findByText("No patients match your search")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Register patient/ })).toHaveLength(2);
+  });
+
+  it("/ focuses the search from the page, and stays a character inside it", async () => {
+    openAs("/patients", RECEPTION);
+    const input = await box();
+    await userEvent.keyboard("/");
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    await userEvent.keyboard("/");
+    expect(input).toHaveValue("/");
+  });
+
+  it("a failed search says so and can be retried", async () => {
+    server.use(mockApi.post("/v1/patients/search", () => problem("rate_limited", 429)));
+    openAs("/patients", RECEPTION);
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeInTheDocument();
+  });
+});
+
+describe("the Corrections tab", () => {
+  it("shows the count, and marking one as done removes it", async () => {
+    let open = [{ ...CORRECTION, patientName: "Ramesh Patil", patientNumber: 1042 }];
+    server.use(
+      mockApi.get("/v1/patient-corrections", () => ({ items: open })),
+      mockApi.post("/v1/patient-corrections/{correctionId}/apply", () => {
+        open = [];
+        return { ...CORRECTION, status: "applied" as const };
+      }),
+    );
+    openAs("/patients", RECEPTION);
+    await userEvent.click(await screen.findByRole("link", { name: /Corrections\s*1/ }));
+    expect(await screen.findByText("Age should be 45")).toBeInTheDocument();
+    expect(screen.getByText("Dr Asha Rao")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mark as done" }));
+    expect(await screen.findByText("Nothing to correct")).toBeInTheDocument();
+  });
+
+  it("one a colleague already resolved: says so", async () => {
+    server.use(
+      mockApi.get("/v1/patient-corrections", () => ({
+        items: [{ ...CORRECTION, patientName: "Ramesh Patil", patientNumber: 1042 }],
+      })),
+      mockApi.post("/v1/patient-corrections/{correctionId}/dismiss", () =>
+        problem("invalid_transition", 409),
+      ),
+    );
+    openAs("/patients?tab=corrections", RECEPTION);
+    await userEvent.click(await screen.findByRole("button", { name: "Dismiss" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("/patient-search (doctor)", () => {
+  beforeEach(() => {
+    server.use(
+      mockApi.get("/v1/me", () => me(DOCTOR)),
+      mockApi.get("/v1/patients/{patientId}", () => DETAIL),
+    );
+  });
+
+  it("starts with the recently registered, never offers to register, and opens a profile", async () => {
+    openAs("/patient-search", DOCTOR);
+    expect(await screen.findByText("Recently registered")).toBeInTheDocument();
+    await userEvent.type(await box(), "zzz");
+    expect(await screen.findByText(/Reception registers new patients/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Register patient/ })).toBeNull();
+
+    await userEvent.clear(await box());
+    await userEvent.type(await box(), "ram");
+    await userEvent.click(await screen.findByRole("link", { name: "Ramesh Patil" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Ramesh Patil" })).toBeVisible();
+    // The profile is part of Patient search in the doctor's rail.
+    expect(screen.getByRole("link", { name: /Patient search/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});
+
+describe("pages of another role", () => {
+  it.each([
+    ["doctor", DOCTOR, "/patients"],
+    ["doctor", DOCTOR, "/patients/new"],
+    ["doctor", DOCTOR, `/patients/${RAMESH.id}/edit`],
+    ["receptionist", RECEPTION, "/patient-search"],
+  ])("%s: %s", async (_who, profile, path) => {
+    server.use(mockApi.get("/v1/me", () => me(profile)));
+    const { router } = openAs(path, profile);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard"));
+  });
+
+  it("an owner without another role is sent to setup, also from a profile", async () => {
+    const owner = { roles: ["owner" as const], access: "active" as const };
+    server.use(mockApi.get("/v1/me", () => me(owner)));
+    const { router } = openAs(`/patients/${RAMESH.id}`, owner);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/setup"));
+  });
+});

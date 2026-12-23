@@ -1,6 +1,6 @@
 import type { MeResponse } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { Link, matchPath, NavLink, useLocation } from "react-router";
 import { Logo } from "../../components/Logo";
 import { SideNav } from "../../components/layout/SideNav";
 import { SideNavFooter } from "../../components/layout/SideNavFooter";
@@ -28,6 +28,7 @@ export function LeftRail({
   onNavigate?: () => void;
 }) {
   const { t } = useTranslation(["nav", "profile"]);
+  const { pathname } = useLocation();
   const role = t(`nav:workspaces.${rail.workspace}`);
   return (
     <SideNav
@@ -65,9 +66,15 @@ export function LeftRail({
           </p>
           {section.items.map((item) => (
             <SideNavItem key={item.label} asChild icon={item.icon}>
-              <NavLink to={item.path} end={item.path === "/setup"} onClick={onNavigate}>
-                {t(`nav:items.${item.label}`)}
-              </NavLink>
+              {item.also && matchPath({ path: item.also, end: false }, pathname) ? (
+                <Link to={item.path} aria-current="page" onClick={onNavigate}>
+                  {t(`nav:items.${item.label}`)}
+                </Link>
+              ) : (
+                <NavLink to={item.path} end={item.path === "/setup"} onClick={onNavigate}>
+                  {t(`nav:items.${item.label}`)}
+                </NavLink>
+              )}
             </SideNavItem>
           ))}
         </div>

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PasswordField } from "../../../components/PasswordField";
+import { SearchField } from "../../../components/SearchField";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Icon } from "../../../components/ui/icon";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
@@ -9,6 +11,7 @@ import { Sample, Section } from "./Section";
 
 export function FormsSection() {
   const { t } = useTranslation("dev");
+  const [query, setQuery] = useState("");
   return (
     <Section id="forms" title={t("forms.title")} note={t("forms.note")}>
       <div className="grid gap-gutter-xl md:grid-cols-2">
@@ -35,6 +38,13 @@ export function FormsSection() {
               placeholder={t("forms.mobilePlaceholder")}
             />
             <PasswordField label={t("forms.password")} />
+            <SearchField
+              label={t("forms.search")}
+              placeholder={t("forms.search")}
+              clearLabel={t("forms.searchClear")}
+              value={query}
+              onValueChange={setQuery}
+            />
           </div>
         </Sample>
         <Sample label={t("forms.controls")}>

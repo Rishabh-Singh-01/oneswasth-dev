@@ -6,6 +6,8 @@ export const PROFILE_PATH = "/profile";
 type NavItem = {
   /** Route path, also the key used to look the item up from the URL. */
   path: string;
+  /** Pages opened from this item that live under another path: the item stays marked on them. */
+  also?: string;
   icon: string;
   /** Key under `nav:items.*`. */
   label:
@@ -53,7 +55,7 @@ const TODAY: NavItem[] = [
 ];
 
 const DOCTOR_PATIENTS: NavItem[] = [
-  { path: "/patient-search", icon: "person_search", label: "patientSearch" },
+  { path: "/patient-search", also: "/patients", icon: "person_search", label: "patientSearch" },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
 ];
 
