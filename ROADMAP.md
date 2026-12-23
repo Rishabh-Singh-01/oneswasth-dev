@@ -134,7 +134,9 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ✅ Navy rail with owner and doctor workspaces; auth, owner setup, doctor detail, profile and view-only clinic settings rebuilt
 - ⬜ The user's final visual check (tablet pass stays in P9)
 
-### ⬜ P3 — Patients · 1.5 wk
+### 🟡 P3 — Patients · 1.5 wk
+
+**Detailed plan:** `docs/plans/P3_PATIENTS.md` (branch `feat/p3-patients`)
 
 **Goal:** reliable registration and lookup without duplicates.
 
