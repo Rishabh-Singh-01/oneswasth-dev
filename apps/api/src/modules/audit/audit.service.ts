@@ -25,7 +25,12 @@ type AuditAction =
   | "doctor.profile_updated"
   | "doctor.schedule_updated"
   | "membership.deactivated"
-  | "membership.reactivated";
+  | "membership.reactivated"
+  | "patient.registered"
+  | "patient.updated"
+  | "patient_correction.suggested"
+  | "patient_correction.applied"
+  | "patient_correction.dismissed";
 
 type AuditInput = {
   action: AuditAction;

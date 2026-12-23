@@ -1,0 +1,62 @@
+import type { CreatePatientRequest, Gender } from "@oneswasth/shared";
+
+type DemoPatient = Omit<CreatePatientRequest, "id" | "acknowledgedDuplicateIds">;
+
+const p = (
+  fullName: string,
+  gender: Gender | undefined,
+  age: number | string | undefined,
+  mobile?: string,
+  additionalContact?: string,
+): DemoPatient => ({
+  fullName,
+  ...(gender ? { gender } : {}),
+  ...(typeof age === "number" ? { ageYears: age } : {}),
+  ...(typeof age === "string" ? { dob: age } : {}),
+  ...(mobile ? { mobileE164: `+91${mobile}` } : {}),
+  ...(additionalContact ? { additionalContact } : {}),
+});
+
+/** Invented people. Includes a family on one mobile, Hindi names and records with gaps. */
+export const demoPatients: DemoPatient[] = [
+  p("Ramesh Patil", "male", "1972-03-12", "9800000101", "Kothrud, Pune"),
+  p("Sunita Patil", "female", 49, "9800000101", "Husband Ramesh, same mobile"),
+  p("Aarav Patil", "male", "2015-08-02", "9800000101"),
+  p("Rameshwar Pawar", "male", 61, "9800000102"),
+  p("Suresh Patil", "male", 45, "9800000103"),
+  p("Meena Kulkarni", "female", 38, "9800000104", "Baner, Pune"),
+  p("Anil Deshmukh", "male", "1965-11-30", "9800000105"),
+  p("Kavita Joshi", "female", 29, "9800000106"),
+  p("Imran Shaikh", "male", 34, "9800000107"),
+  p("Farida Shaikh", "female", 58, "9800000108"),
+  p("राजेश कुमार", "male", 52, "9800000109"),
+  p("सुनीता देवी", "female", 47, "9800000110"),
+  p("अनिल शर्मा", "male", 36, "9800000111"),
+  p("Priya Nair", "female", "1994-02-28", "9800000112"),
+  p("Joseph D'Souza", "male", 66, "9800000113", "Camp, Pune"),
+  p("Lakshmi Iyer", "female", 71, "9800000114", "Daughter Priya handles calls"),
+  p("Vikram Singh", "male", 41, "9800000115"),
+  p("Neha Gupta", "female", 26, "9800000116"),
+  p("Baby of Neha Gupta", undefined, 0, "9800000116"),
+  p("Sanjay Chavan", "male", 55, "9800000117"),
+  p("Pooja Chavan", "female", 50, "9800000118"),
+  p("Ganesh More", "male", 33, "9800000119"),
+  p("Rekha Jadhav", "female", 44, "9800000120"),
+  p("Mahesh Jadhav", "male", 48, "9800000121"),
+  p("Shalini Rao", "female", "1988-07-19", "9800000122"),
+  p("Arjun Reddy", "male", 31, "9800000123"),
+  p("Zoya Khan", "female", 23, "9800000124"),
+  p("Harpreet Kaur", "female", 39, "9800000125"),
+  p("Gurpreet Singh", "male", 43, "9800000126"),
+  p("Vandana Bhosale", "female", 62),
+  p("Dattatray Bhosale", "male", 78),
+  p("Nitin Shinde", "male", undefined, "9800000127"),
+  p("Asha Shinde", "female", undefined, "9800000128"),
+  p("Kiran Kale", "other", 37, "9800000129"),
+  p("Tanvi Kale", "female", 12, "9800000130"),
+  p("Rohit Verma", "male", 28, "9800000131"),
+  p("Manisha Verma", "female", 54, "9800000132"),
+  p("Prakash Gaikwad", "male", 69, "9800000133"),
+  p("Sneha Gaikwad", "female", 21, "9800000134"),
+  p("Omkar Sawant", "male", "2001-12-05", "9800000135"),
+];

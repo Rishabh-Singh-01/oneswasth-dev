@@ -21,7 +21,12 @@ type Clinic = FixtureClinic<Users>;
  */
 const CROSS_TENANT_FIXTURES: Record<
   string,
-  (b: Clinic) => { params: Record<string, string>; body?: object }
+  (b: Clinic) => {
+    params: Record<string, string>;
+    body?: object;
+    /** Whose token of clinic A to use: a role the route admits. The owner unless stated. */
+    as?: Users;
+  }
 > = {
   "POST /v1/clinic/date-exceptions/:exceptionId/cancel": () => ({
     params: { exceptionId: exceptionOfB },
@@ -46,6 +51,25 @@ const CROSS_TENANT_FIXTURES: Record<
   "POST /v1/receptionists/:receptionistId/reactivate": (b) => ({
     params: { receptionistId: b.users.reception.membershipIds[0] ?? "" },
   }),
+  "GET /v1/patients/:patientId": () => ({ as: "reception", params: { patientId: patientOfB } }),
+  "PATCH /v1/patients/:patientId": () => ({
+    as: "reception",
+    params: { patientId: patientOfB },
+    body: { expectedVersion: 1, fullName: "Hijacked" },
+  }),
+  "POST /v1/patients/:patientId/corrections": () => ({
+    as: "other",
+    params: { patientId: patientOfB },
+    body: { id: newId(), note: "Hijacked" },
+  }),
+  "POST /v1/patient-corrections/:correctionId/apply": () => ({
+    as: "reception",
+    params: { correctionId: correctionOfB },
+  }),
+  "POST /v1/patient-corrections/:correctionId/dismiss": () => ({
+    as: "reception",
+    params: { correctionId: correctionOfB },
+  }),
 };
 
 /** The doctor id (= the doctor membership id) of a fixture clinic's doctor user. */
@@ -53,6 +77,9 @@ const doctorOf = (c: Clinic): string => c.users.other.membershipIds[0] ?? "";
 
 /** Clinic B's date exception, seeded in `beforeAll`. */
 let exceptionOfB = "";
+/** Clinic B's patient and its open correction suggestion, seeded in `beforeAll`. */
+let patientOfB = "";
+let correctionOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -75,6 +102,14 @@ beforeAll(async () => {
   await suite.fx
     .admin`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
     values (${exceptionOfB}, ${b.id}, '2099-01-01', 'closed', ${b.users.owner.id})`;
+  patientOfB = newId();
+  correctionOfB = newId();
+  await suite.fx.admin`
+    insert into app.patients (id, clinic_id, patient_number, full_name, name_search, mobile_e164, created_by)
+    values (${patientOfB}, ${b.id}, 1001, 'Bina Shah', 'bina shah', '+919811111111', ${b.users.reception.id})`;
+  await suite.fx.admin`
+    insert into app.patient_correction_suggestions (id, clinic_id, patient_id, note, suggested_by)
+    values (${correctionOfB}, ${b.id}, ${patientOfB}, 'Wrong age', ${b.users.other.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -92,10 +127,10 @@ describe("coverage rule", () => {
   it("fails for a new route that has neither (the rule has teeth)", () => {
     const withNew: CollectedRoute[] = [
       ...suite.routes,
-      { methods: ["GET"], url: "/v1/patients/:id", access: anyRole },
+      { methods: ["GET"], url: "/v1/not-covered/:id", access: anyRole },
     ];
     expect(coverageProblems(withNew, CROSS_TENANT_FIXTURES, NO_TENANT_RESOURCE)).toEqual([
-      "GET /v1/patients/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
+      "GET /v1/not-covered/:id has no cross-tenant fixture and no NO_TENANT_RESOURCE entry",
     ]);
   });
 
@@ -120,12 +155,12 @@ describe("another clinic's IDs", () => {
   it.each(entries)("%s -> 404 not_found with clinic A's token and B's IDs", async (key, make) => {
     const [method, template] = key.split(" ") as [string, string];
     expect(hasParams(template)).toBe(true);
-    const { params, body } = make(b);
+    const { params, body, as = "owner" } = make(b);
     const url = template.replace(/:(\w+)/g, (_m, name: string) => params[name] ?? "");
     const res = await suite.app.inject({
       method: method as "GET",
       url,
-      headers: { authorization: `Bearer ${a.users.owner.token}` },
+      headers: { authorization: `Bearer ${a.users[as].token}` },
       ...(body ? { payload: body } : {}),
     });
     expect(res.statusCode).toBe(404);
@@ -166,6 +201,33 @@ describe("another clinic's IDs", () => {
       headers: { authorization: `Bearer ${a.users.owner.token}` },
     });
     expect(own.statusCode).toBe(200);
+  });
+
+  it("clinic B's patient and correction are untouched, and never appear in A's lists", async () => {
+    const [patient] = await suite.fx
+      .admin`select full_name, version from app.patients where id = ${patientOfB}`;
+    expect(patient).toEqual({ full_name: "Bina Shah", version: 1 });
+    const corrections = await suite.fx
+      .admin`select id, status from app.patient_correction_suggestions where clinic_id = ${b.id}`;
+    expect(corrections).toEqual([{ id: correctionOfB, status: "open" }]);
+
+    const token = a.users.reception.token;
+    const post = (url: string, payload: object) =>
+      suite.app.inject({
+        method: "POST",
+        url,
+        headers: { authorization: `Bearer ${token}` },
+        payload,
+      });
+    expect((await post("/v1/patients/search", { query: "bina" })).json().items).toEqual([]);
+    const probe = { fullName: "Bina Shah", mobileE164: "+919811111111" };
+    expect((await post("/v1/patients/find-duplicates", probe)).json().items).toEqual([]);
+    expect((await get("/v1/patients/count", token)).json()).toEqual({ count: 0 });
+    expect((await get("/v1/patient-corrections", token)).json().items).toEqual([]);
+
+    // An id already used in clinic B cannot be created in A, and says nothing about B.
+    const taken = await post("/v1/patients", { id: patientOfB, fullName: "Someone Else" });
+    expect([taken.statusCode, problemOf(taken).code]).toEqual([400, "validation_failed"]);
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {

@@ -1,4 +1,5 @@
 import { Writable } from "node:stream";
+import { DrizzleQueryError } from "drizzle-orm";
 import Fastify from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { type App, buildApp } from "../../src/app";
@@ -128,5 +129,34 @@ describe("request logs", () => {
     const out = lines.join("");
     expect(out).toContain("/v1/x");
     expect(out).not.toMatch(/Sharma|9876543210|\?q=/);
+  });
+
+  it("a failed query is logged without its values (names, mobiles)", async () => {
+    const lines: string[] = [];
+    const stream = new Writable({
+      write(chunk, _enc, cb) {
+        lines.push(String(chunk));
+        cb();
+      },
+    });
+    const app = Fastify({ logger: { ...loggerOptions("info"), stream } });
+    const pg = Object.assign(new Error('duplicate key value violates "patients_x_key"'), {
+      severity: "ERROR",
+      code: "23505",
+      detail: "Key (mobile_e164)=(+919876543210) already exists.",
+      constraint_name: "patients_x_key",
+    });
+    const query = "insert into patients (full_name) values ($1)";
+    app.get("/fail", async (req) => {
+      req.log.error({ err: new DrizzleQueryError(query, ["Asha Sharma"], pg) }, "unhandled error");
+      return null;
+    });
+    await app.inject("/fail");
+    await app.close();
+    const out = lines.join("");
+    expect(out).toContain("23505");
+    expect(out).toContain("patients_x_key");
+    expect(out).toContain("insert into patients");
+    expect(out).not.toMatch(/Sharma|9876543210/);
   });
 });

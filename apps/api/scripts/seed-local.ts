@@ -1,8 +1,11 @@
 import { newId, type Role, type SubscriptionStatus } from "@oneswasth/shared";
 import { loadCliEnv } from "../src/config/env";
 import { closeDb, initDb } from "../src/db/client";
+import type { ClinicCtx } from "../src/db/with-clinic-tx";
 import { createAuthClient } from "../src/lib/supabase-auth";
+import { findDuplicates, getPatientCount, registerPatient } from "../src/modules/patients";
 import { createPlatform, PlatformError } from "../src/modules/platform";
+import { demoPatients } from "./lib/demo-patients";
 import { assertLocal } from "./lib/local-db";
 
 /**
@@ -39,6 +42,32 @@ const clinics: {
   },
 ];
 
+/** Demo patients in the active clinic, registered by its receptionist. Skipped if any exist. */
+async function seedPatients() {
+  const { clinic, members } = await platform.showClinic({ clinicCode: "demo" });
+  const userId = members.find((m) => m.roles.some((r) => r.role === "receptionist"))?.userId;
+  if (!userId) {
+    throw new Error("the demo clinic has no receptionist");
+  }
+  const ctx: ClinicCtx = {
+    clinicId: clinic.id,
+    userId,
+    roles: ["receptionist"],
+    actorKind: "user",
+    requestId: "seed",
+  };
+  if ((await getPatientCount(ctx)).count > 0) {
+    console.log("exists  demo: patients");
+    return;
+  }
+  for (const p of demoPatients) {
+    const { items } = await findDuplicates(ctx, p);
+    const acknowledgedDuplicateIds = items.map((m) => m.id);
+    await registerPatient(ctx, { id: newId(), ...p, acknowledgedDuplicateIds });
+  }
+  console.log(`created demo: ${demoPatients.length} patients`);
+}
+
 initDb(env.DATABASE_URL_API, { max: 2 });
 const auth = createAuthClient({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
 const platform = createPlatform({ auth: auth.admin, requestId: `seed-${newId()}` });
@@ -72,6 +101,7 @@ try {
       }
     }
   }
+  await seedPatients();
   console.log(`\nAll demo users sign in with password: ${DEV_PASSWORD}`);
 } finally {
   await closeDb();
