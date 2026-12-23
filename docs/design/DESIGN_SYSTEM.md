@@ -60,7 +60,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`.
+**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `SearchField` (focus with `/`, clear with Escape).
 
 ## 4. Layout
 
@@ -102,8 +102,7 @@ Add new statuses here first.
 |---|---|---|
 | Toast / undo snackbar | `inverse-surface` bar, bottom centre, one text action; 6s; `role=status` | P4 |
 | `SpotlightCard` | The patient being consulted, primary action Complete | P4 |
-| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`) | P3 |
-| `DuplicatePanel` | `warning` alert listing matches with an Open action | P3 |
+| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField` | P4 |
 | `QuickActionTile` | Card-like link: icon square, title, body, chevron | P9 |
 
 ## 8. Screen to component map
@@ -118,12 +117,12 @@ Add new statuses here first.
 | `doctor_profile_account` | `CommandBar` with tabs, `SettingsPanel`, `SegmentedControl` | ✅ |
 | `receptionist_dashboard`, `doctor_dashboard` | `CommandBar`, `StatStrip`, `QuickActionTile`, `Table`, `Alert` | P9 |
 | `receptionist_queue`, `doctor_my_queue` | `CommandBar`, SpotlightCard, `Table`, `Badge`, Toast | P4 |
-| `receptionist_patient_list`, `doctor_patient_search` | `CommandBar`, FilterBar, `Table`, `EmptyState` | P3 |
-| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, DuplicatePanel | P3 |
+| `receptionist_patient_list`, `doctor_patient_search` | `CommandBar` (tabs for reception: All patients, Corrections), `SearchField`, `Table`, `EmptyState` | ✅ |
+| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: a panel with a `warning` header, one row per match with the reason and Open profile in a new tab) | ✅ |
 | `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
 | `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
 | `doctor_my_availability` | `CommandBar`, `ScheduleTimeline` (read-only), `Alert`, `Dialog` | P4 |
-| `shared_patient_profile` | `CommandBar` with monogram and tabs, `Card`, `Table`, `Dialog` | P3 |
+| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; the other tabs fill in P5 and P7 | ✅ |
 | `shared_visit_detail` | `CommandBar`, `SettingsPanel`, `Badge`, `Dialog` | P5 |
 
 ## 9. Deviations from the wireframes (deliberate)
@@ -153,6 +152,11 @@ Add new statuses here first.
 | Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |
 | Language applies at once, not on Save | It is an instant, account-wide action. |
 | No logo upload, doctor photo or dark mode | Out of scope. |
+| Patients: no "Add to queue", "Use this patient" or today's visit, no last-visit and today columns, no filter chips | They need visits (P4/P5) and follow-ups (P7). |
+| Patients: "Load more" instead of page numbers | Lists are cursor-paged (API-LIST-1). |
+| Doctor search starts with "Recently registered", not "Recently seen" | There are no visits yet. |
+| The profile has no stat strip | Its numbers come from visits, documents and follow-ups. |
+| A Corrections tab on the patient list, and a correction alert on the profile and the edit page | Reception needs a place to work through what doctors suggest; no wireframe. |
 | Hindi copy is a draft | Native review is part of P9. |
 
 ## 10. How to build a new screen

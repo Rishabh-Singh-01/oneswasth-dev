@@ -69,7 +69,7 @@ Basic security, backups and data integrity are required from day one.
 - **Owner/Admin:** Setup & Configuration Summary · Clinic Profile · Operating Hours & Holidays · Contact & Communication · Manage Doctors · Manage Receptionists.
 - **Shared Patient Profile:** Overview, Visit History, Documents, Follow-ups. A doctor can _suggest_ corrections to registration details, but only the receptionist edits them.
 - **Shared Visit Detail:** Visit Info, Consultation Notes, Prescriptions, Medical Reports, Follow-up.
-- **Registration:** a full-screen flow. Name required, age or DOB at least one, mobile preferred, gender optional.
+- **Registration:** a full-screen flow. Only the name is required. Mobile is preferred; age or date of birth is optional with a hint (decided 24 Dec 2026); gender is optional. Possible duplicates are shown while typing, and the API refuses a registration whose matches were not shown.
 - **Search:** name or mobile, partial match, search-as-you-type with debounce, paginated.
 - **Follow-up reminder channels:** WhatsApp, SMS (preference only), Phone (manual), None.
 - **Other entities:** Clinic, User, Doctor/Receptionist Profile, Consultation Note, Clinic Schedule, Doctor Schedule, Live Availability, Audit Event, Communication event.
@@ -95,7 +95,7 @@ Document rules: the receptionist and the doctor upload and view. Any doctor in t
 ## 8. Design (Designs/wireframe_mvp_v3_midnight)
 
 - **Brand:** the logo is two interlocking links. It is in `Designs/logos/`.
-- **Screens (static `index.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings, doctor detail). There are no wireframes yet for Close Clinic Day, onboarding or duplicate-match flows.
+- **Screens (static `index.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings, doctor detail). There are no wireframes yet for Close Clinic Day or onboarding.
 - **Look:** a dark navy rail beside a bright, full-width workspace, light mode only. One indigo accent (`#4F46E5`), a blue-tint canvas (`#F1F4FB`), white panels with a hairline and a soft shadow. Status colours are semantic only.
 - **Type:** Geist for everything (tabular figures for times and numbers), Noto Sans Devanagari for Hindi.
 - **Layout:** desktop-first, 256px rail (a drawer on smaller screens), a sticky command bar with the page's save state and actions, a split brand panel for auth screens. 8px controls, 12px panels. Motion is 100–200ms and functional only.

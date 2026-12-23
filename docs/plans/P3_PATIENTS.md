@@ -1,6 +1,6 @@
 # OneSwasth: P3 patients plan
 
-> **Phase:** P3 Patients · **Status:** 🟡 planned 24 Dec 2026
+> **Phase:** P3 Patients · **Status:** ✅ built 24 Dec 2026, waiting for its PR
 > **Branch:** `feat/p3-patients`, cut from an up-to-date `main`. **All P3 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P3_PATIENTS.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (12, 17), §6, §7 · `ARCHITECTURE_DECISIONS.md` §2, §3, §8, §9, §12 · `DATA_MODEL.md` §3 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · wireframes `receptionist_patient_list`, `receptionist_patient_registration`, `doctor_patient_search`, `shared_patient_profile` in `Designs/wireframe_mvp_v3_midnight/`.
@@ -157,6 +157,41 @@ After P2 a clinic can be set up, but the Patients and Patient search pages are s
 - Merging patients, a duplicate-review screen, Hindi-to-English name matching, and an edit-history screen → post-MVP.
 
 ## Implementation notes
-_(filled in per WP during the build)_
-
 **WP0 (baseline, 24 Dec 2026).** 447 unit and web tests, 611 integration tests, depcruise 0 violations (360 modules), lint 5 warnings (all older), initial JS 274.56 kB of 278 kB. Only 3.4 kB of the bundle budget is left, so the new `patients` texts must not land in the initial bundle.
+
+**WP1.** The `dev` texts (component catalog) moved out of the shared `resources` into `@oneswasth/shared/i18n/dev`, loaded by the catalog's own chunk. That freed about 5 kB, so the `patients` texts can stay in the initial bundle like every other namespace, with typed keys and no loading state.
+
+**WP2.** The counter column is `last_number`, not `next_number` (same behaviour, no off-by-one to explain). `SETUP_TABLES` in the test helpers is now `TENANT_TABLES`. Bootstrap and migrate were each run twice on the existing local database; `db:reset` was not run (it wipes local data), so the first build from an empty database is CI's.
+
+**WP3 and WP4** were built and committed together: the profile response already carries the open corrections, and the coverage rules need every route's fixtures at once.
+- Added beyond the plan: database errors are logged without their values. Drizzle puts the query parameters (names, mobiles) in the error message, which path redaction cannot reach. A live API at `debug` level with a failing query showed no personal data.
+- An edit that changes nothing keeps the version and writes no audit row.
+- Performance, 20,000 patients in one clinic, local, through the services as `app_api`:
+
+| Call | p50 | p95 |
+|---|---|---|
+| list, first page | 4.2 ms | 8.7 ms |
+| search "ram" | 2.2 ms | 2.4 ms |
+| search, no match (worst case) | 3.1 ms | 3.3 ms |
+| search, last 4 digits | 6.3 ms | 7.5 ms |
+| find-duplicates, name + mobile | 29.9 ms | 35.9 ms |
+| register | 42.4 ms | 46.9 ms |
+
+**WP5 to WP7** were committed together.
+- `OwnerOnly` is replaced by `RoleOnly allow={["owner"]}`, not kept as a wrapper.
+- The field messages live in `patients:fieldErrors.*`, not in `components/field-error.ts`, which holds the clinic and staff messages.
+- A date of birth in the future is refused by the API only, because only it knows the clinic's date (ADR §8). The form shows that refusal on the field.
+- "Open profile" on a match opens a new tab, so the typed form is not lost.
+- A name under 3 letters is not checked while typing. If the API then finds a match, the form checks it anyway, so there is no dead end.
+
+**Verified in a browser** (headless Chromium, local stack): search by name, last digits and a Hindi name with nothing in the URL; registering over a match; two windows registering the same person at the same moment (one registered, the other shown the match); doctor suggests, reception edits and marks done; Hindi and a 390 px phone width without sideways scrolling; no console errors.
+
+**Found, not fixed (older than P3, every module):** a NUL character inside any text field gives a 500 instead of a 400, because Postgres refuses it.
+
+| Metric | Before | After |
+|---|---|---|
+| Unit and web tests | 447 | 515 |
+| Integration tests | 611 | 795 |
+| depcruise | 360 modules, 0 violations | 410 modules, 0 violations |
+| Lint warnings | 5 | 5 (the same) |
+| Initial JS (budget 278 kB) | 274.56 kB | 275.35 kB |

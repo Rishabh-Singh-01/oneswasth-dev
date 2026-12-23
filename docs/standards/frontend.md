@@ -56,7 +56,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 **Rule.** Server state lives only in TanStack Query. Filters, tabs and pagination go in the URL (search params). Everything else is local `useState`. React context only for cross-cutting concerns (auth, i18n). No global store library. Derived values are computed during render, never mirrored into state.
 **Why.** One source of truth per kind of state.
 **Do / Don't.** `const isEmpty = items.length === 0` / `useEffect(() => setIsEmpty(…))`.
-**Exceptions.** none.
+**Exceptions.** Search text that can hold a patient's name or mobile stays in `useState`, never in the URL (SEC-PHI-1).
 
 ### FE-EFFECT-1 · Effects sync with the outside world  `[biome: correctness/useExhaustiveDependencies]`
 **Rule.** `useEffect` only to sync with something outside React (timers, subscriptions, the DOM). Never use it to fetch data, derive state or respond to an event.
