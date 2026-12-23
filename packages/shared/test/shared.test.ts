@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { CursorQuery, cursorPage, newId, ProblemCode, Uuid } from "../src";
 import { namespaces, resources } from "../src/i18n";
+import { devResources } from "../src/i18n/dev";
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -13,6 +14,7 @@ describe("i18n", () => {
     for (const ns of namespaces) {
       expect(keys(resources.hi[ns]).sort()).toEqual(keys(resources.en[ns]).sort());
     }
+    expect(keys(devResources.hi).sort()).toEqual(keys(devResources.en).sort());
   });
   it("every ProblemCode has an errors.* key in both languages", () => {
     for (const code of ProblemCode.options) {

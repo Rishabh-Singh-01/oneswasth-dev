@@ -1,0 +1,139 @@
+{
+  "title": "Patients",
+  "searchTitle": "Patient search",
+  "searchMeta": "Look up any patient at the clinic, not just today's",
+  "listMeta": "Find anyone by name, mobile or patient ID",
+  "registered_one": "{{count}} registered",
+  "registered_other": "{{count}} registered",
+  "register": "Register patient",
+  "back": "Back to patients",
+  "backToProfile": "Back to the profile",
+  "tabs": {
+    "label": "Patient sections",
+    "all": "All patients",
+    "corrections": "Corrections"
+  },
+  "search": {
+    "label": "Search patients",
+    "placeholder": "Search by name, mobile or patient ID",
+    "clear": "Clear search",
+    "failed": "Could not search"
+  },
+  "list": {
+    "title": "Registered patients",
+    "recent": "Recently registered",
+    "results": "Results",
+    "showing_one": "Showing {{count}} patient",
+    "showing_other": "Showing {{count}} patients",
+    "loadMore": "Load more",
+    "open": "Open profile",
+    "emptyTitle": "No patients yet",
+    "emptyBody": "Patients appear here once reception registers them.",
+    "noMatchTitle": "No patients match your search",
+    "noMatchReception": "Try part of the name or the last digits of the mobile, or register them.",
+    "noMatchDoctor": "Try part of the name or the last digits of the mobile. Reception registers new patients."
+  },
+  "columns": {
+    "patient": "Patient",
+    "ageGender": "Age · gender",
+    "mobile": "Mobile",
+    "registered": "Registered",
+    "actions": "Actions"
+  },
+  "age_one": "{{count}} yr",
+  "age_other": "{{count}} yrs",
+  "ageUnderOne": "Under 1 yr",
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "none": "Not given"
+  },
+  "form": {
+    "title": "Register patient",
+    "meta": "Only the name is required. We check for existing patients as you type.",
+    "editTitle": "Edit registration",
+    "details": "Patient details",
+    "detailsHelp": "Mobile and age help the front desk find this patient again.",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "As the patient says it",
+    "mobile": "Mobile number",
+    "preferred": "preferred",
+    "gender": "Gender",
+    "age": "Age in years",
+    "dob": "Date of birth",
+    "dobHelp": "If both are given, date of birth wins.",
+    "ageNudge": "No age or date of birth yet. Either one helps find this patient later.",
+    "contact": "Other contact details",
+    "contactHelp": "Locality, an alternate phone or a family contact.",
+    "additionalContact": "Additional contact",
+    "additionalContactPlaceholder": "For example, Kothrud, Pune · spouse Sunita 98230 44121",
+    "submit": "Register patient",
+    "submitNew": "Register as new patient",
+    "submitting": "Registering…"
+  },
+  "fieldErrors": {
+    "fullName": "Enter the patient's full name (up to 120 characters).",
+    "mobileE164": "Enter a 10-digit Indian mobile number.",
+    "ageYears": "Enter an age from 0 to 120.",
+    "dob": "Enter a date of birth that is not in the future.",
+    "additionalContact": "Use at most 300 characters.",
+    "note": "Say what is wrong (up to 500 characters)."
+  },
+  "duplicates": {
+    "title_one": "{{count}} possible existing patient",
+    "title_other": "{{count}} possible existing patients",
+    "help": "Family members can share a mobile, so check the name and age too. Nothing is merged automatically.",
+    "none": "No existing patients match this name or mobile.",
+    "carryOn": "Not the same person? Carry on; a new patient will be created.",
+    "failed": "Could not check for existing patients. You can still register; we check again when you save.",
+    "reasons": {
+      "mobile": "Same mobile",
+      "name": "Similar name"
+    }
+  },
+  "done": {
+    "title": "{{name}} is registered as {{number}}",
+    "another": "Register another",
+    "open": "Open profile"
+  },
+  "profile": {
+    "tabsLabel": "Patient profile sections",
+    "tabs": {
+      "overview": "Overview",
+      "visits": "Visit history",
+      "documents": "Documents",
+      "followUps": "Follow-ups"
+    },
+    "edit": "Edit registration",
+    "suggest": "Suggest correction",
+    "registration": "Registration details",
+    "registrationHelp": "The patient's record at this clinic. Every change is kept in history.",
+    "viewOnly": "View only for doctors",
+    "number": "Patient ID",
+    "ageDob": "Age / date of birth",
+    "ageWithDob": "{{age}} ({{dob}})",
+    "registeredBy": "{{date}} by {{name}}",
+    "notGiven": "Not given"
+  },
+  "corrections": {
+    "alertTitle": "Correction suggested",
+    "byLine": "{{name}} · {{date}}",
+    "done": "Mark as done",
+    "dismiss": "Dismiss",
+    "sent": "Reception will check this and update the record.",
+    "dialogTitle": "Suggest a correction",
+    "dialogHelp": "Reception checks it with the patient and updates the record.",
+    "whatIsWrong": "What is wrong?",
+    "placeholder": "For example, date of birth should be 12 Mar 1971",
+    "send": "Send to reception",
+    "listTitle": "Suggested corrections",
+    "listHelp": "From doctors, oldest first. Update the record, then mark it as done.",
+    "emptyTitle": "Nothing to correct",
+    "emptyBody": "Corrections that doctors suggest appear here.",
+    "columns": {
+      "correction": "Correction",
+      "suggestedBy": "Suggested by"
+    }
+  }
+}

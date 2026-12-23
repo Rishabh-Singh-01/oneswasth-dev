@@ -12,6 +12,7 @@
   "invalid_transition": "That action isn't allowed in the current state.",
   "doctor_unavailable": "The doctor is not available.",
   "duplicate_active_visit": "This patient already has an active visit.",
+  "possible_duplicate": "यह मौजूदा मरीज़ हो सकता है। मिलते-जुलते मरीज़ देखें, फिर आगे बढ़ें।",
   "receptionist_already_active": "इस क्लिनिक में पहले से एक सक्रिय रिसेप्शनिस्ट है। पहले उन्हें निष्क्रिय करें।",
   "date_exception_exists": "उस तारीख के लिए अवकाश या विशेष समय पहले से मौजूद है।",
   "rate_limited": "Too many requests. Please wait a moment and try again.",
