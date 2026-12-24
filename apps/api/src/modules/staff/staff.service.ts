@@ -17,31 +17,17 @@ import {
   type UpdateDoctorScheduleRequest,
 } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
+import { toTimeOfDay } from "../../lib/clinic-date";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { mapDbError } from "../../lib/db-errors";
 import { AppError } from "../../lib/errors";
-import { actorOf, definedFields } from "../../lib/service-utils";
+import { foundOr404 } from "../../lib/rows";
+import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { loadSetupFacts, lockClinicForSetup, refreshSetupStatus } from "../clinic";
 import * as repo from "./staff.repo";
 
 type DoctorRow = NonNullable<Awaited<ReturnType<typeof repo.selectDoctor>>>;
-
-/** Postgres `time` comes back as `09:00:00`; the API speaks `HH:MM`. */
-const hhmm = (t: string): string => t.slice(0, 5);
-
-const staleUnless = (actual: number, expected: number): void => {
-  if (actual !== expected) {
-    throw new AppError("stale_version");
-  }
-};
-
-/** Start of every setup mutation: the clinic lock comes first, in every module (BE-TX-3). */
-async function lockClinic(tx: Tx, clinicId: string): Promise<void> {
-  if (!(await lockClinicForSetup(tx, clinicId))) {
-    throw new AppError("not_found");
-  }
-}
 
 const toSummary = (d: DoctorRow, roles: Role[]): DoctorSummary => ({
   id: d.id,
@@ -64,10 +50,7 @@ const rolesByUser = async (tx: Tx, clinicId: string, userIds: string[]) => {
 };
 
 async function loadDoctorDetail(tx: Tx, clinicId: string, doctorId: string): Promise<DoctorDetail> {
-  const doctor = await repo.selectDoctor(tx, clinicId, doctorId);
-  if (!doctor) {
-    throw new AppError("not_found");
-  }
+  const doctor = foundOr404(await repo.selectDoctor(tx, clinicId, doctorId));
   const [roles, blocks] = await Promise.all([
     rolesByUser(tx, clinicId, [doctor.userId]),
     repo.selectActiveBlocks(tx, clinicId, doctorId),
@@ -77,8 +60,8 @@ async function loadDoctorDetail(tx: Tx, clinicId: string, doctorId: string): Pro
     ...(doctor.registrationNumber ? { registrationNumber: doctor.registrationNumber } : {}),
     blocks: blocks.map((b) => ({
       weekday: b.weekday,
-      startsAt: hhmm(b.startsAt),
-      endsAt: hhmm(b.endsAt),
+      startsAt: toTimeOfDay(b.startsAt),
+      endsAt: toTimeOfDay(b.endsAt),
     })),
     version: doctor.version,
   };
@@ -104,11 +87,8 @@ export function getDoctor(ctx: ClinicCtx, doctorId: string): Promise<DoctorDetai
 
 /** Clinic lock, then the doctor's row; 404 for an id that is not a doctor of this clinic. */
 async function lockedDoctor(tx: Tx, ctx: ClinicCtx, doctorId: string) {
-  await lockClinic(tx, ctx.clinicId);
-  const doctor = await repo.lockDoctor(tx, ctx.clinicId, doctorId);
-  if (!doctor) {
-    throw new AppError("not_found");
-  }
+  await lockClinicForSetup(tx, ctx.clinicId);
+  const doctor = foundOr404(await repo.lockDoctor(tx, ctx.clinicId, doctorId));
   return doctor;
 }
 
@@ -119,7 +99,7 @@ export function updateDoctor(
 ): Promise<DoctorDetail> {
   return withClinicTx(ctx, async (tx) => {
     const doctor = await lockedDoctor(tx, ctx, doctorId);
-    staleUnless(doctor.version, body.expectedVersion);
+    assertVersion(doctor.version, body.expectedVersion);
     const { expectedVersion: _v, ...patch } = body;
     const before = {
       specialization: doctor.specialization,
@@ -128,7 +108,7 @@ export function updateDoctor(
       slotMinutes: doctor.slotMinutes,
     };
     const after = { ...before, ...definedFields(patch) };
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
+    if (hasChanges(before, after)) {
       await repo.updateDoctorProfile(tx, ctx.clinicId, doctorId, actorOf(ctx), after);
       await recordAudit(tx, ctx, {
         action: "doctor.profile_updated",
@@ -150,7 +130,7 @@ export function updateDoctorSchedule(
 ): Promise<DoctorDetail> {
   return withClinicTx(ctx, async (tx) => {
     const doctor = await lockedDoctor(tx, ctx, doctorId);
-    staleUnless(doctor.version, body.expectedVersion);
+    assertVersion(doctor.version, body.expectedVersion);
     const actor = actorOf(ctx);
     const previous = await repo.selectActiveBlocks(tx, ctx.clinicId, doctorId);
     await repo.retireActiveBlocks(tx, ctx.clinicId, doctorId);
@@ -174,8 +154,8 @@ export function updateDoctorSchedule(
       before: {
         weekly: previous.map((b) => ({
           weekday: b.weekday,
-          startsAt: hhmm(b.startsAt),
-          endsAt: hhmm(b.endsAt),
+          startsAt: toTimeOfDay(b.startsAt),
+          endsAt: toTimeOfDay(b.endsAt),
         })),
       },
       after: { weekly: body.blocks },
@@ -191,10 +171,7 @@ export function getDeactivationImpact(
   doctorId: string,
 ): Promise<DeactivationImpact> {
   return withClinicTx(ctx, async (tx) => {
-    const target = await repo.selectMembership(tx, ctx.clinicId, doctorId, "doctor");
-    if (!target) {
-      throw new AppError("not_found");
-    }
+    const target = foundOr404(await repo.selectMembership(tx, ctx.clinicId, doctorId, "doctor"));
     const [facts, activeDoctors, blocks] = await Promise.all([
       loadSetupFacts(tx, ctx.clinicId),
       repo.countActiveDoctors(tx, ctx.clinicId),
@@ -224,11 +201,8 @@ async function changeMembership(
   ctx: ClinicCtx,
   input: { id: string; role: Role; to: MembershipStatus },
 ): Promise<void> {
-  await lockClinic(tx, ctx.clinicId);
-  const m = await repo.lockMembership(tx, ctx.clinicId, input.id, input.role);
-  if (!m) {
-    throw new AppError("not_found");
-  }
+  await lockClinicForSetup(tx, ctx.clinicId);
+  const m = foundOr404(await repo.lockMembership(tx, ctx.clinicId, input.id, input.role));
   if (!canTransitionMembership(m.status, input.to)) {
     throw new AppError("invalid_transition", {
       detail: `The ${input.role} is already ${m.status}`,
@@ -278,10 +252,7 @@ export async function setReceptionistStatus(
   try {
     return await withClinicTx(ctx, async (tx) => {
       await changeMembership(tx, ctx, { id: receptionistId, role: "receptionist", to });
-      const row = await repo.selectReceptionist(tx, ctx.clinicId, receptionistId);
-      if (!row) {
-        throw new AppError("not_found");
-      }
+      const row = foundOr404(await repo.selectReceptionist(tx, ctx.clinicId, receptionistId));
       return row;
     });
   } catch (err) {

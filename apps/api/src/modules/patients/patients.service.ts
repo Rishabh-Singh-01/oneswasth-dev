@@ -1,23 +1,25 @@
-import type {
-  CreatePatientRequest,
-  PatientCountResponse,
-  PatientDetail,
-  PatientListResponse,
-  SearchPatientsRequest,
-  UpdatePatientRequest,
+import {
+  type CreatePatientRequest,
+  cleanName,
+  type PatientCountResponse,
+  type PatientDetail,
+  type PatientListResponse,
+  type SearchPatientsRequest,
+  type UpdatePatientRequest,
 } from "@oneswasth/shared";
 import { z } from "zod";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { AppError } from "../../lib/errors";
-import { actorOf, definedFields } from "../../lib/service-utils";
+import { foundOr404 } from "../../lib/rows";
+import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
+import { clinicDateOf } from "../clinic";
 import { toCorrection } from "./patients.corrections";
 import { matchDuplicates } from "./patients.duplicates";
 import { toPatientSummary } from "./patients.mapper";
 import * as repo from "./patients.repo";
-import { cleanName, normalizeName, parseSearch, similarWords } from "./patients.search";
-import { clinicDateOf } from "./patients.today";
+import { normalizeName, parseSearch, similarWords } from "./patients.search";
 
 /** The first patient of a clinic is PAT-1001. */
 const NUMBER_BEFORE_FIRST = 1000;
@@ -55,10 +57,7 @@ async function loadDetail(
   patientId: string,
   today: string,
 ): Promise<PatientDetail> {
-  const patient = await repo.selectPatient(tx, clinicId, patientId);
-  if (!patient) {
-    throw new AppError("not_found");
-  }
+  const patient = foundOr404(await repo.selectPatient(tx, clinicId, patientId));
   const open = await repo.selectOpenCorrectionsOf(tx, clinicId, patientId, MAX_OPEN_CORRECTIONS);
   return {
     ...toPatientSummary(patient, today),
@@ -190,13 +189,8 @@ export function updatePatient(
   body: UpdatePatientRequest,
 ): Promise<PatientDetail> {
   return withClinicTx(ctx, async (tx) => {
-    const stored = await repo.lockPatient(tx, ctx.clinicId, patientId);
-    if (!stored) {
-      throw new AppError("not_found");
-    }
-    if (stored.version !== body.expectedVersion) {
-      throw new AppError("stale_version");
-    }
+    const stored = foundOr404(await repo.lockPatient(tx, ctx.clinicId, patientId));
+    assertVersion(stored.version, body.expectedVersion);
     const today = await clinicDateOf(tx, ctx.clinicId);
     assertNotFuture(body.dob, today);
 
@@ -216,7 +210,7 @@ export function updatePatient(
       ...patchedAge(stored, { dob, ageYears }, today),
     };
     after.fullName = cleanName(after.fullName);
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
+    if (hasChanges(before, after)) {
       await repo.updatePatient(tx, ctx.clinicId, patientId, actorOf(ctx), {
         ...after,
         nameSearch: normalizeName(after.fullName),

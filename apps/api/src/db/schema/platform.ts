@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TIMEZONE,
   Language,
   MembershipStatus,
   Role,
@@ -48,7 +49,7 @@ export const clinics = app.table(
     primaryPhone: text("primary_phone"),
     email: text("email"),
     logoPath: text("logo_path"),
-    timezone: text("timezone").notNull().default("Asia/Kolkata"),
+    timezone: text("timezone").notNull().default(DEFAULT_TIMEZONE),
     subscriptionStatus: subscriptionStatus("subscription_status").notNull().default("inactive"),
     suspendedAt: ts("suspended_at"),
     suspensionReason: text("suspension_reason"),

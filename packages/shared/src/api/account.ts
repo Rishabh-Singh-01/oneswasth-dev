@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { NewPassword } from "../auth/password";
 import { Role } from "../auth/roles";
+import { FullName, NOT_EMPTY } from "../contract";
 import { MobileE164 } from "../domain/phone";
 import type { SubscriptionStatus } from "../domain/status";
 import { Language } from "../language";
@@ -46,10 +47,10 @@ export type MeResponse = z.infer<typeof MeResponse>;
 export const UpdateMeRequest = z
   .strictObject({
     preferredLanguage: Language.optional(),
-    fullName: z.string().trim().min(1).max(120).optional(),
+    fullName: FullName.optional(),
     email: z.string().trim().max(254).pipe(z.email()).optional(),
   })
-  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: "empty_update" });
+  .refine(...NOT_EMPTY);
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequest>;
 
 export const ChangePasswordRequest = z

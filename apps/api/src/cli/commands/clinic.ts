@@ -1,4 +1,4 @@
-import { clinicAccessOf } from "@oneswasth/shared";
+import { clinicAccessOf, DEFAULT_TIMEZONE } from "@oneswasth/shared";
 import { type Command, Option } from "commander";
 import { yesOption } from "../options";
 import { runCommand } from "../runtime";
@@ -9,7 +9,7 @@ export function registerClinicCommands(program: Command): void {
     .description("Create a clinic (inactive, setup incomplete)")
     .requiredOption("--code <code>", "short unique slug, e.g. sharma-clinic")
     .requiredOption("--name <name>", "clinic name")
-    .option("--timezone <tz>", "IANA timezone", "Asia/Kolkata")
+    .option("--timezone <tz>", "IANA timezone", DEFAULT_TIMEZONE)
     .option("--address <text>")
     .option("--phone <text>")
     .option("--email <email>")

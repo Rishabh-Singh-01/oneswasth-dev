@@ -14,9 +14,6 @@ export const normalizeName = (name: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Trims and collapses whitespace, keeping the case (DOM-NAME-1). */
-export const cleanName = (name: string): string => name.replace(/\s+/g, " ").trim();
-
 /** A `LIKE` pattern matching `text` anywhere, with its own `%`, `_` and `\` taken literally. */
 export const containsPattern = (text: string): string =>
   `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;

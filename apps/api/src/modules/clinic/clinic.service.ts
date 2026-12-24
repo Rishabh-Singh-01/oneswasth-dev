@@ -15,26 +15,19 @@ import {
   type UpdateClinicSettingsRequest,
 } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
-import { clinicToday } from "../../lib/clinic-date";
+import { toTimeOfDay } from "../../lib/clinic-date";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { mapDbError } from "../../lib/db-errors";
 import { AppError } from "../../lib/errors";
-import { actorOf, definedFields } from "../../lib/service-utils";
+import { foundOr404 } from "../../lib/rows";
+import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import * as repo from "./clinic.repo";
-import { loadSetupFacts, refreshSetupStatus } from "./clinic.setup";
+import { loadSetupFacts, lockClinicForSetup, refreshSetupStatus } from "./clinic.setup";
+import { clinicDateOf } from "./clinic.today";
 
 type ClinicRow = NonNullable<Awaited<ReturnType<typeof repo.lockClinic>>>;
 type SettingsRow = NonNullable<Awaited<ReturnType<typeof repo.lockSettings>>>;
-
-/** Postgres `time` comes back as `09:00:00`; the API speaks `HH:MM`. */
-const hhmm = (t: string): string => t.slice(0, 5);
-
-const staleUnless = (actual: number, expected: number): void => {
-  if (actual !== expected) {
-    throw new AppError("stale_version");
-  }
-};
 
 const toClinicResponse = (c: ClinicRow, s: SettingsRow): ClinicResponse => ({
   id: c.id,
@@ -65,8 +58,8 @@ const toHoursResponse = (
   hoursVersion,
   weekly: rows.map((r) => ({
     weekday: r.weekday,
-    opensAt: hhmm(r.opensAt),
-    closesAt: hhmm(r.closesAt),
+    opensAt: toTimeOfDay(r.opensAt),
+    closesAt: toTimeOfDay(r.closesAt),
   })),
 });
 
@@ -81,17 +74,14 @@ const toException = (r: {
   id: r.id,
   date: r.date,
   kind: r.kind,
-  ...(r.opensAt ? { opensAt: hhmm(r.opensAt) } : {}),
-  ...(r.closesAt ? { closesAt: hhmm(r.closesAt) } : {}),
+  ...(r.opensAt ? { opensAt: toTimeOfDay(r.opensAt) } : {}),
+  ...(r.closesAt ? { closesAt: toTimeOfDay(r.closesAt) } : {}),
   ...(r.note ? { note: r.note } : {}),
 });
 
 /** The clinic and its settings, unlocked (reads). */
 async function readClinic(tx: Tx, clinicId: string) {
-  const row = await repo.selectClinicWithSettings(tx, clinicId);
-  if (!row) {
-    throw new AppError("not_found");
-  }
+  const row = foundOr404(await repo.selectClinicWithSettings(tx, clinicId));
   return row;
 }
 
@@ -104,20 +94,8 @@ export function getClinic(ctx: ClinicCtx): Promise<ClinicResponse> {
   return withClinicTx(ctx, (tx) => loadClinicResponse(tx, ctx.clinicId));
 }
 
-/** Start of every setup mutation: the clinic lock (first in the lock order), or fail loudly. */
-async function lockedClinic(tx: Tx, clinicId: string): Promise<ClinicRow> {
-  const clinic = await repo.lockClinic(tx, clinicId);
-  if (!clinic) {
-    throw new AppError("not_found");
-  }
-  return clinic;
-}
-
 async function lockedSettings(tx: Tx, clinicId: string): Promise<SettingsRow> {
-  const settings = await repo.lockSettings(tx, clinicId);
-  if (!settings) {
-    throw new AppError("not_found");
-  }
+  const settings = foundOr404(await repo.lockSettings(tx, clinicId));
   return settings;
 }
 
@@ -126,8 +104,8 @@ export function updateClinicProfile(
   body: UpdateClinicRequest,
 ): Promise<ClinicResponse> {
   return withClinicTx(ctx, async (tx) => {
-    const clinic = await lockedClinic(tx, ctx.clinicId);
-    staleUnless(clinic.version, body.expectedVersion);
+    const clinic = await lockClinicForSetup(tx, ctx.clinicId);
+    assertVersion(clinic.version, body.expectedVersion);
     const { expectedVersion: _v, ...patch } = body;
     const next = definedFields(patch);
     const before = {
@@ -138,7 +116,7 @@ export function updateClinicProfile(
       email: clinic.email,
     };
     const after = { ...before, ...next };
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
+    if (hasChanges(before, after)) {
       await repo.updateClinicProfile(tx, ctx.clinicId, {
         name: after.name,
         address: after.address,
@@ -164,9 +142,9 @@ export function updateClinicSettings(
   body: UpdateClinicSettingsRequest,
 ): Promise<ClinicResponse> {
   return withClinicTx(ctx, async (tx) => {
-    await lockedClinic(tx, ctx.clinicId);
+    await lockClinicForSetup(tx, ctx.clinicId);
     const settings = await lockedSettings(tx, ctx.clinicId);
-    staleUnless(settings.version, body.expectedVersion);
+    assertVersion(settings.version, body.expectedVersion);
     const { expectedVersion: _v, ...patch } = body;
     const before = {
       receptionPhoneE164: settings.receptionPhoneE164,
@@ -175,7 +153,7 @@ export function updateClinicSettings(
       defaultReminderChannel: settings.defaultReminderChannel,
     };
     const after = { ...before, ...definedFields(patch) };
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
+    if (hasChanges(before, after)) {
       await repo.updateSettings(tx, ctx.clinicId, actorOf(ctx), after);
       await recordAudit(tx, ctx, {
         action: "clinic.settings_updated",
@@ -205,9 +183,9 @@ export function updateHours(
   body: UpdateClinicHoursRequest,
 ): Promise<ClinicHoursResponse> {
   return withClinicTx(ctx, async (tx) => {
-    await lockedClinic(tx, ctx.clinicId);
+    await lockClinicForSetup(tx, ctx.clinicId);
     const settings = await lockedSettings(tx, ctx.clinicId);
-    staleUnless(settings.hoursVersion, body.expectedVersion);
+    assertVersion(settings.hoursVersion, body.expectedVersion);
     const actor = actorOf(ctx);
     const previous = await repo.selectActiveHours(tx, ctx.clinicId);
     await repo.retireActiveHours(tx, ctx.clinicId);
@@ -243,8 +221,7 @@ export function listDateExceptions(
   query: DateExceptionListQuery,
 ): Promise<DateExceptionListResponse> {
   return withClinicTx(ctx, async (tx) => {
-    const { clinic } = await readClinic(tx, ctx.clinicId);
-    const today = await clinicToday(tx, clinic.timezone);
+    const today = await clinicDateOf(tx, ctx.clinicId);
     const after = query.cursor ? decodeCursor(query.cursor, ClinicDate) : undefined;
     const rows = await repo.selectUpcomingDateExceptions(
       tx,
@@ -265,8 +242,7 @@ export async function addDateException(
 ): Promise<{ exception: DateException; created: boolean }> {
   try {
     return await withClinicTx(ctx, async (tx) => {
-      const { clinic } = await readClinic(tx, ctx.clinicId);
-      if (body.date < (await clinicToday(tx, clinic.timezone))) {
+      if (body.date < (await clinicDateOf(tx, ctx.clinicId))) {
         throw new AppError("validation_failed", { detail: "The date is in the past" });
       }
       const inserted = await repo.insertDateException(tx, {
@@ -309,10 +285,7 @@ export async function addDateException(
 
 export function cancelDateException(ctx: ClinicCtx, exceptionId: string): Promise<DateException> {
   return withClinicTx(ctx, async (tx) => {
-    const row = await repo.lockDateException(tx, ctx.clinicId, exceptionId);
-    if (!row) {
-      throw new AppError("not_found");
-    }
+    const row = foundOr404(await repo.lockDateException(tx, ctx.clinicId, exceptionId));
     if (row.cancelledAt) {
       throw new AppError("invalid_transition", { detail: "Already cancelled" });
     }

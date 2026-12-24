@@ -9,6 +9,7 @@ import {
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { AppError } from "../../lib/errors";
+import { foundOr404 } from "../../lib/rows";
 import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import * as repo from "./patients.repo";
@@ -31,9 +32,7 @@ export function suggestCorrection(
   body: SuggestCorrectionRequest,
 ): Promise<{ correction: PatientCorrection; created: boolean }> {
   return withClinicTx(ctx, async (tx) => {
-    if (!(await repo.selectPatient(tx, ctx.clinicId, patientId))) {
-      throw new AppError("not_found");
-    }
+    foundOr404(await repo.selectPatient(tx, ctx.clinicId, patientId));
     const inserted = await repo.insertCorrection(tx, {
       id: body.id,
       clinicId: ctx.clinicId,
@@ -83,10 +82,7 @@ export function resolveCorrection(
   to: Exclude<CorrectionStatus, "open">,
 ): Promise<PatientCorrection> {
   return withClinicTx(ctx, async (tx) => {
-    const locked = await repo.lockCorrection(tx, ctx.clinicId, correctionId);
-    if (!locked) {
-      throw new AppError("not_found");
-    }
+    const locked = foundOr404(await repo.lockCorrection(tx, ctx.clinicId, correctionId));
     if (!canTransitionCorrection(locked.status, to)) {
       throw new AppError("invalid_transition", {
         detail: `The suggestion is already ${locked.status}`,
@@ -100,10 +96,7 @@ export function resolveCorrection(
       before: { status: locked.status },
       after: { status: to, patientId: locked.patientId },
     });
-    const row = await repo.selectCorrection(tx, ctx.clinicId, correctionId);
-    if (!row) {
-      throw new AppError("not_found");
-    }
+    const row = foundOr404(await repo.selectCorrection(tx, ctx.clinicId, correctionId));
     return toCorrection(row);
   });
 }

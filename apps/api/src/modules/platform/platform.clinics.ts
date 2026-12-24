@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TIMEZONE,
   newId,
   type Role,
   type SetupChecklist,
@@ -10,9 +11,10 @@ import {
 } from "@oneswasth/shared";
 import { withAdminTx } from "../../db/with-admin-tx";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
+import { mapDbError } from "../../lib/db-errors";
 import { recordAudit } from "../audit";
 import { loadSetupFacts } from "../clinic";
-import { PlatformError, rethrowUnique } from "./platform.errors";
+import { PlatformError } from "./platform.errors";
 import { ClinicInput, parseInput, parseTimezone, SuspensionReason } from "./platform.input";
 import { clinicByCode, type PlatformCtx } from "./platform.lookup";
 import * as repo from "./platform.repo";
@@ -53,7 +55,7 @@ export function createClinics({ auth, scope }: PlatformCtx) {
     email?: string;
   }): Promise<{ id: string; created: boolean }> {
     const { name } = parseInput(ClinicInput, input);
-    const timezone = parseTimezone(input.timezone ?? "Asia/Kolkata");
+    const timezone = parseTimezone(input.timezone ?? DEFAULT_TIMEZONE);
     const id = input.id ?? newId();
     try {
       return await withAdminTx(scope(id), async (tx, ctx) => {
@@ -92,7 +94,7 @@ export function createClinics({ auth, scope }: PlatformCtx) {
         return { id, created: true };
       });
     } catch (err) {
-      return rethrowUnique(err, {
+      throw mapDbError(err, {
         clinics_code_unique: () =>
           new PlatformError("conflict", `Clinic code "${input.code}" is already taken`),
       });

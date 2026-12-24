@@ -1,5 +1,3 @@
-import type { AppError } from "./errors";
-
 type Pg = { code?: string; constraint_name?: string; constraint?: string; cause?: unknown };
 
 /** Postgres error classes mapped here: unique violation and foreign-key violation. */
@@ -27,9 +25,9 @@ export const isDbTimeout = (err: unknown): boolean => pgErrorOf(err, TIMEOUTS) !
 /**
  * BE-ERR-2: turn a known constraint violation into its domain error. Use as
  * `throw mapDbError(err, { clinic_date_exceptions_clinic_id_date_key: () => new AppError(...) })`.
- * Anything not listed comes back unchanged, so it still ends up as a 500.
+ * The platform services map to `PlatformError` the same way. Anything not listed comes back unchanged, so it still ends up as a 500.
  */
-export function mapDbError(err: unknown, byConstraint: Record<string, () => AppError>): unknown {
+export function mapDbError(err: unknown, byConstraint: Record<string, () => Error>): unknown {
   const pg = pgErrorOf(err, MAPPED);
   const name = pg?.constraint_name ?? pg?.constraint;
   const make = name ? byConstraint[name] : undefined;

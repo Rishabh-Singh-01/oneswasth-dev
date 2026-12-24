@@ -1,14 +1,13 @@
 import { z } from "zod";
+import { FullName, NOT_EMPTY, text, Version } from "../contract";
 import { CorrectionStatus } from "../domain/correction";
 import { Gender } from "../domain/patient";
 import { MobileE164 } from "../domain/phone";
 import { ClinicDate } from "../domain/schedule";
 import { CursorQuery, cursorPage } from "../pagination";
 
-const Version = z.number().int().min(1);
-const FullName = z.string().trim().min(1).max(120);
 const AgeYears = z.number().int().min(0).max(120);
-const AdditionalContact = z.string().trim().min(1).max(300);
+const AdditionalContact = text(300);
 /** Not before 1900. "Not in the future" needs the clinic's date, so the API checks it. */
 const Dob = ClinicDate.refine((d) => d >= "1900-01-01", { message: "invalid_date" });
 
@@ -111,14 +110,12 @@ export const UpdatePatientRequest = z
     gender: Gender.nullable().optional(),
     additionalContact: AdditionalContact.nullable().optional(),
   })
-  .refine((v) => Object.entries(v).some(([k, x]) => k !== "expectedVersion" && x !== undefined), {
-    message: "empty_update",
-  });
+  .refine(...NOT_EMPTY);
 export type UpdatePatientRequest = z.infer<typeof UpdatePatientRequest>;
 
 export const SuggestCorrectionRequest = z.strictObject({
   id: z.uuid(),
-  note: z.string().trim().min(1).max(500),
+  note: text(500),
 });
 export type SuggestCorrectionRequest = z.infer<typeof SuggestCorrectionRequest>;
 

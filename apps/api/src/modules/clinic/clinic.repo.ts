@@ -2,8 +2,7 @@ import type { SetupFacts, SetupStatus } from "@oneswasth/shared";
 import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import { clinicDateExceptions, clinicHours, clinicSettings, clinics } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
-
-const first = <T>(rows: T[]): T | undefined => rows[0];
+import { firstRow } from "../../lib/rows";
 
 const profileColumns = {
   id: clinics.id,
@@ -35,14 +34,26 @@ export const selectClinicWithSettings = (tx: Tx, clinicId: string) =>
     .from(clinics)
     .innerJoin(clinicSettings, eq(clinicSettings.clinicId, clinics.id))
     .where(eq(clinics.id, clinicId))
-    .then(first);
+    .then(firstRow);
+
+export const selectTimezone = (tx: Tx, clinicId: string) =>
+  tx
+    .select({ timezone: clinics.timezone })
+    .from(clinics)
+    .where(eq(clinics.id, clinicId))
+    .then((r) => r[0]?.timezone);
 
 /**
  * Every setup mutation starts here: the clinic row is the first lock (BE-TX-3), then settings,
  * then doctor rows. One lock order, so two setup edits can never deadlock.
  */
 export const lockClinic = (tx: Tx, clinicId: string) =>
-  tx.select(profileColumns).from(clinics).where(eq(clinics.id, clinicId)).for("update").then(first);
+  tx
+    .select(profileColumns)
+    .from(clinics)
+    .where(eq(clinics.id, clinicId))
+    .for("update")
+    .then(firstRow);
 
 export const updateClinicProfile = (
   tx: Tx,
@@ -67,7 +78,7 @@ export const lockSettings = (tx: Tx, clinicId: string) =>
     .from(clinicSettings)
     .where(eq(clinicSettings.clinicId, clinicId))
     .for("update")
-    .then(first);
+    .then(firstRow);
 
 export const updateSettings = (
   tx: Tx,
@@ -135,14 +146,14 @@ export const insertDateException = (tx: Tx, row: typeof clinicDateExceptions.$in
     .values(row)
     .onConflictDoNothing({ target: clinicDateExceptions.id })
     .returning(exceptionColumns)
-    .then(first);
+    .then(firstRow);
 
 export const selectDateException = (tx: Tx, clinicId: string, id: string) =>
   tx
     .select(exceptionColumns)
     .from(clinicDateExceptions)
     .where(and(eq(clinicDateExceptions.clinicId, clinicId), eq(clinicDateExceptions.id, id)))
-    .then(first);
+    .then(firstRow);
 
 /** Row-locked, with its cancel state, for the cancel command. */
 export const lockDateException = (tx: Tx, clinicId: string, id: string) =>
@@ -151,7 +162,7 @@ export const lockDateException = (tx: Tx, clinicId: string, id: string) =>
     .from(clinicDateExceptions)
     .where(and(eq(clinicDateExceptions.clinicId, clinicId), eq(clinicDateExceptions.id, id)))
     .for("update")
-    .then(first);
+    .then(firstRow);
 
 export const cancelDateException = (tx: Tx, clinicId: string, id: string, userId: string) =>
   tx

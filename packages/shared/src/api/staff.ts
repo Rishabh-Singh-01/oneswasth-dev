@@ -1,12 +1,10 @@
 import { z } from "zod";
 import { Role } from "../auth/roles";
+import { NOT_EMPTY, text, Version } from "../contract";
 import { MobileE164 } from "../domain/phone";
 import { DoctorScheduleBlock, WeeklyBlocks } from "../domain/schedule";
 import { MembershipStatus } from "../domain/status";
 import { CursorQuery, cursorPage } from "../pagination";
-
-const Version = z.number().int().min(1);
-const text = (max: number) => z.string().trim().min(1).max(max);
 
 /** Slot lengths a doctor can use: 5-minute steps up to an hour. */
 const SlotMinutes = z.number().int().min(5).max(60).multipleOf(5);
@@ -46,13 +44,7 @@ export const UpdateDoctorRequest = z
     room: text(50).nullable().optional(),
     slotMinutes: SlotMinutes.optional(),
   })
-  .refine(
-    (v) =>
-      Object.keys(v).some((k) => k !== "expectedVersion" && v[k as keyof typeof v] !== undefined),
-    {
-      message: "empty_update",
-    },
-  );
+  .refine(...NOT_EMPTY);
 export type UpdateDoctorRequest = z.infer<typeof UpdateDoctorRequest>;
 
 export const UpdateDoctorScheduleRequest = z.strictObject({

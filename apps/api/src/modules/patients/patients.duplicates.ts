@@ -5,10 +5,10 @@ import {
   type PatientMatch,
 } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
+import { clinicDateOf } from "../clinic";
 import { toPatientSummary } from "./patients.mapper";
 import * as repo from "./patients.repo";
 import { normalizeName } from "./patients.search";
-import { clinicDateOf } from "./patients.today";
 
 /**
  * When an existing patient counts as a possible duplicate. Tune here. At 0.5, "Ramesh Patil" matches

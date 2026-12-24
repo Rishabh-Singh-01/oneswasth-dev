@@ -1,23 +1,9 @@
 import type { CorrectionStatus, Gender } from "@oneswasth/shared";
 import { and, asc, desc, eq, gt, lt, or, type SQL, sql } from "drizzle-orm";
-import {
-  clinics,
-  patientCorrectionSuggestions,
-  patientCounters,
-  patients,
-  users,
-} from "../../db/schema";
+import { patientCorrectionSuggestions, patientCounters, patients, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
+import { firstRow } from "../../lib/rows";
 import { containsPattern, type SearchTerm } from "./patients.search";
-
-const first = <T>(rows: T[]): T | undefined => rows[0];
-
-export const selectTimezone = (tx: Tx, clinicId: string) =>
-  tx
-    .select({ timezone: clinics.timezone })
-    .from(clinics)
-    .where(eq(clinics.id, clinicId))
-    .then((r) => r[0]?.timezone);
 
 // ---- patients --------------------------------------------------------------------------------------
 
@@ -114,7 +100,7 @@ export const selectPatient = (tx: Tx, clinicId: string, patientId: string) =>
     .from(patients)
     .innerJoin(users, eq(users.id, patients.createdBy))
     .where(and(eq(patients.clinicId, clinicId), eq(patients.id, patientId)))
-    .then(first);
+    .then(firstRow);
 
 export const lockPatient = (tx: Tx, clinicId: string, patientId: string) =>
   tx
@@ -122,7 +108,7 @@ export const lockPatient = (tx: Tx, clinicId: string, patientId: string) =>
     .from(patients)
     .where(and(eq(patients.clinicId, clinicId), eq(patients.id, patientId)))
     .for("update")
-    .then(first);
+    .then(firstRow);
 
 /** `undefined` when the id is already taken (a replay, or another clinic's row). */
 export const insertPatient = (tx: Tx, row: typeof patients.$inferInsert) =>
@@ -131,7 +117,7 @@ export const insertPatient = (tx: Tx, row: typeof patients.$inferInsert) =>
     .values(row)
     .onConflictDoNothing({ target: patients.id })
     .returning({ id: patients.id })
-    .then(first);
+    .then(firstRow);
 
 export const updatePatient = (
   tx: Tx,
@@ -231,7 +217,7 @@ export const selectCorrection = (tx: Tx, clinicId: string, id: string) =>
     .from(corrections)
     .innerJoin(users, eq(users.id, corrections.suggestedBy))
     .where(and(eq(corrections.clinicId, clinicId), eq(corrections.id, id)))
-    .then(first);
+    .then(firstRow);
 
 /** A patient's open suggestions, oldest first. */
 export const selectOpenCorrectionsOf = (
@@ -289,7 +275,7 @@ export const insertCorrection = (tx: Tx, row: typeof corrections.$inferInsert) =
     .values(row)
     .onConflictDoNothing({ target: corrections.id })
     .returning({ id: corrections.id })
-    .then(first);
+    .then(firstRow);
 
 export const lockCorrection = (tx: Tx, clinicId: string, id: string) =>
   tx
@@ -297,7 +283,7 @@ export const lockCorrection = (tx: Tx, clinicId: string, id: string) =>
     .from(corrections)
     .where(and(eq(corrections.clinicId, clinicId), eq(corrections.id, id)))
     .for("update")
-    .then(first);
+    .then(firstRow);
 
 export const resolveCorrection = (
   tx: Tx,

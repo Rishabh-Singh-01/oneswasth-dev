@@ -1,9 +1,10 @@
 import { isAllowedRoleSet, loginEmailFor, type MobileE164, type Role } from "@oneswasth/shared";
 import { withAdminLookupTx, withAdminTx } from "../../db/with-admin-tx";
+import { mapDbError } from "../../lib/db-errors";
 import { AuthApiError } from "../../lib/supabase-auth";
 import { recordAudit } from "../audit";
 import { refreshSetupStatus } from "../clinic";
-import { PlatformError, rethrowUnique } from "./platform.errors";
+import { PlatformError } from "./platform.errors";
 import { parseInput, UserInput } from "./platform.input";
 import {
   clinicByCode,
@@ -115,7 +116,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           `Provisioning failed and auth user ${authId} could not be removed; delete it in Supabase`,
         );
       }
-      return rethrowUnique(err, {
+      throw mapDbError(err, {
         users_mobile_e164_unique: () => mobileRegistered(mobile),
         clinic_memberships_one_receptionist: () => receptionistTaken(clinic.code),
       });
@@ -155,7 +156,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
         await refreshSetupStatus(tx, ctx);
       });
     } catch (err) {
-      rethrowUnique(err, {
+      throw mapDbError(err, {
         clinic_memberships_one_receptionist: () => receptionistTaken(clinic.code),
       });
     }
@@ -238,7 +239,7 @@ export function createUsers({ auth, scope, newPassword }: PlatformCtx) {
           await refreshSetupStatus(tx, ctx);
         });
       } catch (err) {
-        rethrowUnique(err, {
+        throw mapDbError(err, {
           clinic_memberships_one_receptionist: () => receptionistTaken(clinic.code, "another"),
         });
       }

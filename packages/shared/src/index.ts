@@ -6,6 +6,7 @@ export * from "./auth/password";
 export * from "./auth/roles";
 export * from "./domain/correction";
 export * from "./domain/membership";
+export * from "./domain/name";
 export * from "./domain/patient";
 export * from "./domain/phone";
 export * from "./domain/reminder";
