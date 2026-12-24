@@ -1,12 +1,10 @@
 import type { SearchPatientsRequest } from "@oneswasth/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initI18n, setLanguage } from "../../../src/i18n";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { me, openAs, startInEnglish } from "../../app";
 import { mockApi, problem } from "../../msw/http";
 import { server } from "../../msw/server";
-import { me } from "../auth/helpers";
-import { openAs } from "../setup/helpers";
 import { CORRECTION, DETAIL, DOCTOR, patient, RAMESH, RECEPTION } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
@@ -16,11 +14,8 @@ vi.mock("../../../src/lib/supabase", () => ({
 
 let searches: SearchPatientsRequest[];
 
-beforeAll(async () => {
-  await initI18n("en");
-});
-beforeEach(async () => {
-  await setLanguage("en");
+startInEnglish();
+beforeEach(() => {
   searches = [];
   server.use(
     mockApi.get("/v1/me", () => me(RECEPTION)),

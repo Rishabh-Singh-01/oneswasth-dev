@@ -1,64 +1,60 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initI18n, setLanguage } from "../../src/i18n";
-import { api } from "../../src/lib/api/client";
-import { getSupabase } from "../../src/lib/supabase";
-import { makeSupabase, me, renderApp, SESSION } from "../features/auth/helpers";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeSession, me, type Profile, renderApp, startInEnglish } from "../app";
 import { CLINIC, HOURS } from "../features/setup/helpers";
+import { mockApi, noContent, problem } from "../msw/http";
+import { server } from "../msw/server";
 
 vi.mock("../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
   isSupabaseConfigured: () => true,
 }));
-vi.mock("../../src/lib/api/client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/lib/api/client")>();
-  return { ...actual, api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn() } };
-});
 
-const GET = vi.mocked(api.GET) as unknown as ReturnType<typeof vi.fn>;
-const PATCH = vi.mocked(api.PATCH) as unknown as ReturnType<typeof vi.fn>;
-const ok = (data: unknown) => ({ data, response: new Response() });
-const problem = (code: string, status: number) => ({
-  error: { type: "about:blank", title: code, status, code, requestId: "req-1" },
-  response: new Response(null, { status }),
-});
-
-let supa: ReturnType<typeof makeSupabase>;
-const signIn = (profile: Parameters<typeof me>[0]) => {
-  supa = makeSupabase(SESSION);
-  vi.mocked(getSupabase).mockReturnValue(supa.fake as never);
-  GET.mockImplementation(async (path: string) => ok(serve(path, profile)));
+type Sent = { method: string; path: string; body: unknown };
+/** Every request the app sent, answered or not. */
+let requests: Sent[];
+const record = async ({ request }: { request: Request }) => {
+  const sentBody = request.clone();
+  const entry: Sent = {
+    method: request.method,
+    path: new URL(request.url).pathname,
+    body: undefined,
+  };
+  requests.push(entry);
+  entry.body = await sentBody.json().catch(() => undefined);
 };
-/** What the API answers for each path; everything else is the signed-in user. */
-const serve = (path: string, profile: Parameters<typeof me>[0]) => {
-  if (path === "/v1/clinic/setup") {
-    return { status: "setup_incomplete", isComplete: false, items: [] };
-  }
-  if (path === "/v1/clinic") {
-    return CLINIC;
-  }
-  if (path === "/v1/clinic/hours") {
-    return HOURS;
-  }
-  if (["/v1/doctors", "/v1/receptionists", "/v1/clinic/date-exceptions"].includes(path)) {
-    return { items: [] };
-  }
-  return me(profile);
+const sent = (method: string) => requests.filter((r) => r.method === method);
+
+let supa: ReturnType<typeof fakeSession>;
+const signIn = (profile: Profile) => {
+  supa = fakeSession();
+  server.use(
+    mockApi.get("/v1/me", () => me(profile)),
+    mockApi.get("/v1/clinic/setup", {
+      status: "setup_incomplete",
+      isComplete: false,
+      items: [],
+    }),
+    mockApi.get("/v1/clinic", () => CLINIC),
+    mockApi.get("/v1/clinic/hours", () => HOURS),
+    mockApi.get("/v1/clinic/date-exceptions", () => ({ items: [] })),
+    mockApi.get("/v1/doctors", () => ({ items: [] })),
+    mockApi.get("/v1/receptionists", () => ({ items: [] })),
+  );
 };
 /** The visible label of a rail link (its icon ligature is a separate, hidden span). */
 const label = (a: HTMLElement) => a.lastChild?.textContent;
 const rail = () => screen.getAllByRole("navigation", { name: "Main navigation" })[0] as HTMLElement;
 
-beforeAll(async () => {
-  await initI18n("en");
+// Before the language is set, which is stored there too.
+beforeEach(() => localStorage.clear());
+startInEnglish();
+beforeEach(() => {
+  requests = [];
+  server.events.on("request:start", record);
 });
-beforeEach(async () => {
-  GET.mockReset();
-  PATCH.mockReset();
-  localStorage.clear();
-  await setLanguage("en");
-});
+afterEach(() => server.events.removeListener("request:start", record));
 
 describe("role navigation", () => {
   it("receptionist sees the front-desk links and none of the others", async () => {
@@ -176,21 +172,19 @@ describe("role navigation", () => {
 
 describe("setup mode (owner of a clinic that is not active yet)", () => {
   const signInSetup = (
-    profile: Parameters<typeof me>[0],
+    profile: Profile,
     status: "setup_incomplete" | "pending_activation" = "setup_incomplete",
   ) => {
     signIn(profile);
-    GET.mockImplementation(async (path: string) =>
-      path === "/v1/clinic/setup"
-        ? ok({
-            status,
-            isComplete: status === "pending_activation",
-            items: [
-              { item: "clinic_profile", done: true },
-              { item: "clinic_hours", done: status === "pending_activation" },
-            ],
-          })
-        : ok(serve(path, profile)),
+    server.use(
+      mockApi.get("/v1/clinic/setup", {
+        status,
+        isComplete: status === "pending_activation",
+        items: [
+          { item: "clinic_profile", done: true },
+          { item: "clinic_hours", done: status === "pending_activation" },
+        ],
+      }),
     );
   };
 
@@ -232,10 +226,17 @@ describe("setup mode (owner of a clinic that is not active yet)", () => {
 
   it("an active clinic shows no banner and does not ask for the setup status", async () => {
     signInSetup({ roles: ["owner"], access: "active" });
-    renderApp("/setup");
+    const { router } = renderApp("/setup");
     await screen.findByRole("heading", { name: "Setup summary" });
     expect(screen.queryByText(/steps done/)).toBeNull();
-    expect(GET).not.toHaveBeenCalledWith("/v1/clinic/setup", expect.anything());
+
+    // The summary page reads the status for its own checklist, so a fresh app on another page.
+    cleanup();
+    router.dispose();
+    requests = [];
+    renderApp("/profile");
+    await screen.findByRole("heading", { name: "Priya Nair" });
+    expect(sent("GET").map((r) => r.path)).not.toContain("/v1/clinic/setup");
   });
 
   it.each([
@@ -264,10 +265,14 @@ describe("language", () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
     await screen.findByRole("heading", { name: "Priya Nair" });
-    PATCH.mockResolvedValue(ok(me({ roles: ["receptionist"], language: "hi" })));
+    server.use(mockApi.patch("/v1/me", () => me({ roles: ["receptionist"], language: "hi" })));
     await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
-    expect(PATCH).toHaveBeenCalledWith("/v1/me", { body: { preferredLanguage: "hi" } });
+    expect(sent("PATCH")).toContainEqual({
+      method: "PATCH",
+      path: "/v1/me",
+      body: { preferredLanguage: "hi" },
+    });
     expect(localStorage.getItem("oneswasth.lang")).toBe("hi");
   });
 
@@ -275,7 +280,7 @@ describe("language", () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/profile");
     await screen.findByRole("heading", { name: "Priya Nair" });
-    PATCH.mockResolvedValue(problem("internal_error", 500));
+    server.use(mockApi.patch("/v1/me", () => problem("internal_error", 500)));
     await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     expect(
       await screen.findByText("Could not save your language. Please try again."),
@@ -302,18 +307,17 @@ describe("profile", () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
     await screen.findByRole("heading", { name: "Priya Nair" });
-    PATCH.mockResolvedValue(ok(me({ roles: ["doctor"], language: "hi" })));
+    server.use(mockApi.patch("/v1/me", () => me({ roles: ["doctor"], language: "hi" })));
     await userEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
-    expect(PATCH).toHaveBeenCalledTimes(1);
+    expect(sent("PATCH")).toHaveLength(1);
   });
 
   it("changes the password in place and confirms it", async () => {
     signIn({ roles: ["doctor"] });
     renderApp("/profile");
     await screen.findByRole("heading", { name: "Priya Nair" });
-    const POST = vi.mocked(api.POST) as unknown as ReturnType<typeof vi.fn>;
-    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    server.use(mockApi.post("/v1/me/password", () => noContent()));
     await userEvent.click(screen.getByRole("link", { name: "Password" }));
     await userEvent.type(await screen.findByLabelText("Current password"), "Old12345pw");
     await userEvent.type(screen.getByLabelText("New password"), "Newpass123");
@@ -322,7 +326,9 @@ describe("profile", () => {
     expect(
       await screen.findByText("Password changed. Other devices have been signed out."),
     ).toBeInTheDocument();
-    expect(POST).toHaveBeenCalledWith("/v1/me/password", {
+    expect(sent("POST")).toContainEqual({
+      method: "POST",
+      path: "/v1/me/password",
       body: { currentPassword: "Old12345pw", newPassword: "Newpass123" },
     });
     expect(supa.fake.auth.refreshSession).toHaveBeenCalledTimes(1);
@@ -335,7 +341,7 @@ describe("idle sign-out in the app", () => {
     localStorage.setItem("oneswasth.lastActivity", String(Date.now() - 20 * 60 * 60 * 1000));
     const { router } = renderApp("/");
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
-    expect(GET).not.toHaveBeenCalled();
+    expect(requests).toEqual([]);
     expect(supa.fake.auth.signOut).toHaveBeenCalled();
     expect(
       await screen.findByText("Your session expired. Please sign in again."),

@@ -46,7 +46,7 @@
           }
         },
         "noExcessiveLinesPerFunction": {
-          "level": "warn",
+          "level": "error",
           "options": {
             "maxLines": 60
           }

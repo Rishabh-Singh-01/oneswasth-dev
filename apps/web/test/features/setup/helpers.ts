@@ -6,19 +6,6 @@ import type {
   ReceptionistSummary,
   SetupResponse,
 } from "@oneswasth/shared";
-import { vi } from "vitest";
-import { getSupabase } from "../../../src/lib/supabase";
-import { makeSupabase, type me, renderApp, SESSION } from "../auth/helpers";
-
-/** Sign in as this profile and open `path` in the real app (router, gate, shell). */
-export function openAs(
-  path: string,
-  profile: Parameters<typeof me>[0] = { roles: ["owner"], access: "inactive" },
-) {
-  const supa = makeSupabase(SESSION);
-  vi.mocked(getSupabase).mockReturnValue(supa.fake as never);
-  return { profile, ...renderApp(path) };
-}
 
 export const CLINIC: ClinicResponse = {
   id: "00000000-0000-7000-8000-000000000002",

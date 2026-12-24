@@ -1,12 +1,11 @@
 import type { UpdateMeRequest } from "@oneswasth/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initI18n, setLanguage } from "../../../src/i18n";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { me, openAs, startInEnglish } from "../../app";
 import { mockApi, problem } from "../../msw/http";
 import { server } from "../../msw/server";
-import { me } from "../auth/helpers";
-import { CLINIC, DOCTOR_SUMMARY, HOURS, openAs, RECEPTIONIST } from "./helpers";
+import { CLINIC, DOCTOR_SUMMARY, HOURS, RECEPTIONIST } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -15,11 +14,8 @@ vi.mock("../../../src/lib/supabase", () => ({
 
 const DOCTOR_USER = { roles: ["doctor" as const], access: "active" as const };
 
-beforeAll(async () => {
-  await initI18n("en");
-});
-beforeEach(async () => {
-  await setLanguage("en");
+startInEnglish();
+beforeEach(() => {
   server.use(
     mockApi.get("/v1/me", () => me(DOCTOR_USER)),
     mockApi.get("/v1/clinic", () => CLINIC),
