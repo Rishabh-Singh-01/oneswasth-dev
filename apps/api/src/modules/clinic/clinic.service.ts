@@ -1,4 +1,5 @@
 import {
+  ClinicDate,
   type ClinicHoursBlock,
   type ClinicHoursResponse,
   type ClinicResponse,
@@ -244,7 +245,7 @@ export function listDateExceptions(
   return withClinicTx(ctx, async (tx) => {
     const { clinic } = await readClinic(tx, ctx.clinicId);
     const today = await clinicToday(tx, clinic.timezone);
-    const after = query.cursor ? decodeCursor(query.cursor) : undefined;
+    const after = query.cursor ? decodeCursor(query.cursor, ClinicDate) : undefined;
     const rows = await repo.selectUpcomingDateExceptions(
       tx,
       ctx.clinicId,

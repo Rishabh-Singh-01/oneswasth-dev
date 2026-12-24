@@ -4,8 +4,22 @@ import { z } from "zod";
 import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
 import { AppError } from "../../src/lib/errors";
+import { AuthApiError } from "../../src/lib/supabase-auth";
 
 let app: App;
+const pg = (code: string) =>
+  new Error("Failed query: secret internal detail", {
+    cause: Object.assign(new Error("db"), { code }),
+  });
+const dependencyErrors: Record<string, Error> = {
+  statementTimeout: pg("57014"),
+  lockTimeout: pg("55P03"),
+  authUnreachable: new AuthApiError("network_error", 0, "secret internal detail"),
+  authDown: new AuthApiError("unknown_error", 502, "secret internal detail"),
+  authRefused: new AuthApiError("bad_jwt", 403, "secret internal detail"),
+  authMisconfigured: new AuthApiError("missing_key", 0, "secret internal detail"),
+  otherDbError: pg("23514"),
+};
 
 beforeAll(async () => {
   const env = loadApiEnv({
@@ -30,6 +44,9 @@ beforeAll(async () => {
   });
   app.get("/_t/boom", async () => {
     throw new Error("secret internal detail");
+  });
+  app.get("/_t/dependency/:kind", async (req) => {
+    throw dependencyErrors[(req.params as { kind: string }).kind];
   });
   await app.ready();
 });
@@ -83,6 +100,20 @@ describe("problem+json", () => {
     const res = await app.inject("/_t/boom");
     expect(res.statusCode).toBe(500);
     expect(Problem.parse(res.json()).code).toBe("internal_error");
+    expect(res.body).not.toContain("secret internal detail");
+  });
+  it.each([
+    ["statementTimeout", 503, "service_unavailable"],
+    ["lockTimeout", 503, "service_unavailable"],
+    ["authUnreachable", 503, "service_unavailable"],
+    ["authDown", 503, "service_unavailable"],
+    ["authRefused", 500, "internal_error"],
+    ["authMisconfigured", 500, "internal_error"],
+    ["otherDbError", 500, "internal_error"],
+  ])("%s -> %i without leaking details", async (kind, status, code) => {
+    const res = await app.inject(`/_t/dependency/${kind}`);
+    expect(res.statusCode).toBe(status);
+    expect(Problem.parse(res.json()).code).toBe(code);
     expect(res.body).not.toContain("secret internal detail");
   });
 });

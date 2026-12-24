@@ -17,6 +17,12 @@ export class AuthApiError extends Error {
   }
 }
 
+/** Supabase Auth could not be reached, did not answer in time, or failed itself. */
+export const isAuthUnavailable = (err: unknown): boolean =>
+  err instanceof AuthApiError && (err.code === "network_error" || err.status >= 500);
+
+const TIMEOUT_MS = 10_000;
+
 const ErrorBody = z
   .object({
     error_code: z.string().optional(),
@@ -41,6 +47,8 @@ export type AuthClientConfig = {
   publishableKey?: string;
   /** Secret (service-role) key: admin calls only. CLI and integration tests; never the API. */
   secretKey?: string;
+  /** How long one call may take, body included. */
+  timeoutMs?: number;
 };
 
 export function createAuthClient(cfg: AuthClientConfig) {
@@ -56,6 +64,7 @@ export function createAuthClient(cfg: AuthClientConfig) {
       throw new AuthApiError("missing_key", 0, "Supabase key not configured");
     }
     let res: Response;
+    let text: string;
     try {
       res = await fetch(`${base}${path}`, {
         method: init.method,
@@ -65,11 +74,12 @@ export function createAuthClient(cfg: AuthClientConfig) {
           authorization: `Bearer ${init.bearer ?? init.key}`,
         },
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+        signal: AbortSignal.timeout(cfg.timeoutMs ?? TIMEOUT_MS),
       });
+      text = await res.text();
     } catch {
       throw new AuthApiError("network_error", 0, "Could not reach Supabase Auth");
     }
-    const text = await res.text();
     const json: unknown = text ? safeJson(text) : null;
     if (!res.ok) {
       const e = ErrorBody.safeParse(json);

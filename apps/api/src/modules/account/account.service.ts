@@ -147,7 +147,7 @@ export async function markPasswordChanged(ctx: ClinicCtx, auth: AuthSummary): Pr
   });
 }
 
-/** Known GoTrue error codes become API problems; anything else is rethrown (-> 500, logged). */
+/** Known GoTrue error codes become API problems; the error plugin handles the rest. */
 function mapAuthError(err: unknown, known: Record<string, () => AppError>): unknown {
   if (err instanceof AuthApiError) {
     const mapped = known[err.code];

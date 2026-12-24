@@ -6,6 +6,7 @@ import type {
   SearchPatientsRequest,
   UpdatePatientRequest,
 } from "@oneswasth/shared";
+import { z } from "zod";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { AppError } from "../../lib/errors";
@@ -29,13 +30,12 @@ const MAX_OPEN_CORRECTIONS = 20;
  */
 const SUGGESTIONS = { minSimilarity: 0.33, limit: 5 };
 
-const numberFromCursor = (cursor: string): number => {
-  const n = Number(decodeCursor(cursor).sortKey);
-  if (!Number.isSafeInteger(n)) {
-    throw new AppError("validation_failed", { detail: "Invalid cursor" });
-  }
-  return n;
-};
+/** A patient number as a cursor carries it: the column is a Postgres `integer`. */
+const NumberKey = z
+  .string()
+  .regex(/^\d{1,10}$/)
+  .transform(Number)
+  .refine((n) => n <= 2_147_483_647);
 
 const assertNotFuture = (dob: string | null | undefined, today: string): void => {
   if (dob && dob > today) {
@@ -75,7 +75,7 @@ export function searchPatients(
   body: SearchPatientsRequest,
 ): Promise<PatientListResponse> {
   const terms = parseSearch(body.query ?? "");
-  const before = body.cursor ? numberFromCursor(body.cursor) : undefined;
+  const before = body.cursor ? decodeCursor(body.cursor, NumberKey).sortKey : undefined;
   return withClinicTx(ctx, async (tx) => {
     const today = await clinicDateOf(tx, ctx.clinicId);
     const rows = await repo.selectPatients(tx, ctx.clinicId, terms, before, body.limit + 1);

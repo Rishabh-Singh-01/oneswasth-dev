@@ -9,14 +9,17 @@ const HealthResponse = z.object({
   version: z.string(),
 });
 
-/** Unprefixed: GET /health (no auth, excluded from rate limiting). */
+/** Per address: far above what Railway and an uptime monitor send. */
+const PROBES_PER_MINUTE = 60;
+
+/** Unprefixed: GET /health (no auth). */
 export const healthRoutes =
   (env: ApiEnv): FastifyPluginAsyncZod =>
   async (app) => {
     app.get(
       "/health",
       {
-        config: { rateLimit: false },
+        config: { rateLimit: { max: PROBES_PER_MINUTE } },
         schema: { response: { 200: HealthResponse, 503: HealthResponse } },
       },
       async (_req, reply) => {

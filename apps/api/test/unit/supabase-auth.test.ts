@@ -106,3 +106,33 @@ describe("admin paths", () => {
     expect(spy.mock.calls[0]?.[0]).toBe(`http://auth.test/auth/v1/admin/users/${id}`);
   });
 });
+
+describe("time limit", () => {
+  /** A fetch that never answers, but honours its abort signal as the real one does. */
+  const hang = (signal: AbortSignal | null | undefined) =>
+    new Promise<never>((_, reject) => {
+      signal?.addEventListener("abort", () => reject(signal.reason));
+    });
+  const impatient = createAuthClient({
+    url: "http://auth.test",
+    publishableKey: "pk",
+    timeoutMs: 20,
+  });
+
+  it("gives up on a server that never answers", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((_url, init) => hang(init?.signal));
+    await expect(impatient.logout("tok", "others")).rejects.toMatchObject({
+      code: "network_error",
+    });
+  });
+  it("gives up on a body that never ends", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      const res = new Response("{}");
+      vi.spyOn(res, "text").mockImplementation(() => hang(init?.signal));
+      return res;
+    });
+    await expect(impatient.logout("tok", "others")).rejects.toMatchObject({
+      code: "network_error",
+    });
+  });
+});

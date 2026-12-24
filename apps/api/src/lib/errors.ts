@@ -1,4 +1,4 @@
-import type { ProblemCode } from "@oneswasth/shared";
+import type { FieldIssue, ProblemCode } from "@oneswasth/shared";
 
 /**
  * One row per `ProblemCode`: its HTTP status and English title (the web app shows its own i18n
@@ -33,14 +33,17 @@ export const PROBLEMS: Record<ProblemCode, { status: number; title: string }> = 
 export class AppError extends Error {
   readonly status: number;
   readonly detail: string | undefined;
+  /** The fields at fault, for `validation_failed`. */
+  readonly errors: FieldIssue[] | undefined;
 
   constructor(
     readonly code: ProblemCode,
-    opts: { detail?: string; status?: number } = {},
+    opts: { detail?: string; status?: number; errors?: FieldIssue[] } = {},
   ) {
     super(opts.detail ?? code);
     this.name = "AppError";
     this.status = opts.status ?? PROBLEMS[code].status;
     this.detail = opts.detail;
+    this.errors = opts.errors;
   }
 }

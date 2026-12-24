@@ -1,6 +1,5 @@
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
-import rateLimit from "@fastify/rate-limit";
 import fp from "fastify-plugin";
 import type { ApiEnv } from "../config/env";
 
@@ -24,7 +23,4 @@ export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
     credentials: false, // bearer tokens only: the API never reads cookies
     exposedHeaders: ["x-request-id"],
   });
-
-  // Global default; tighten per route later via `config: { rateLimit: {...} }`.
-  await app.register(rateLimit, { global: true, max: 300, timeWindow: "1 minute" });
 });

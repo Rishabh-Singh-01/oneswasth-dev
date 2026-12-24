@@ -25,17 +25,24 @@ const SETTINGS: ReadonlyArray<readonly [keyof TxContext, string]> = [
   ["lookupMobile", "app.lookup_mobile"],
 ];
 
-/** Sets every given value in ONE statement (`is_local = true`: gone at commit or rollback). */
+/**
+ * Time limits of every transaction (BE-TX-1), so a stuck query or a lock held elsewhere cannot use
+ * up the small pool. Set here, not on the role: they then need no change to the database and work
+ * through the transaction pooler. The error plugin turns either into a 503.
+ */
+const LIMITS: ReadonlyArray<readonly [string, string]> = [
+  ["statement_timeout", "10s"],
+  ["lock_timeout", "5s"],
+];
+
+/** Sets the limits and every given value in ONE statement (`is_local = true`: gone at commit or rollback). */
 export async function setTxContext(tx: Tx, ctx: TxContext): Promise<void> {
-  const calls: SQL[] = [];
+  const calls: SQL[] = LIMITS.map(([name, value]) => sql`set_config(${name}, ${value}, true)`);
   for (const [key, name] of SETTINGS) {
     const value = ctx[key];
     if (value) {
       calls.push(sql`set_config(${name}, ${value}, true)`);
     }
-  }
-  if (calls.length === 0) {
-    return;
   }
   await tx.execute(sql`select ${sql.join(calls, sql`, `)}`);
 }

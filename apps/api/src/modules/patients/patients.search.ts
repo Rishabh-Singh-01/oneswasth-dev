@@ -1,3 +1,6 @@
+/** Requests a minute per user for the routes called while someone types (SEC-RATE-1). */
+export const AS_YOU_TYPE = 120;
+
 /** Latin accents only. Stripping every combining mark would destroy Devanagari vowel signs. */
 const LATIN_ACCENTS = /[\u0300-\u036f]/g;
 
