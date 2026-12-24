@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is built on `feat/p3-patients`, waiting for its PR** (plan: `docs/plans/P3_PATIENTS.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is built on `refactor/pre-p4-hardening`, waiting for its PR (plan: `docs/plans/PRE_P4_REFACTOR.md`)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -136,7 +136,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ P3 — Patients · 1.5 wk
 
-**Detailed plan:** `docs/plans/P3_PATIENTS.md` (branch `feat/p3-patients`, waiting for its PR)
+**Detailed plan:** `docs/plans/P3_PATIENTS.md` (branch `feat/p3-patients`, merged as #12)
 
 **Goal:** reliable registration and lookup without duplicates.
 
@@ -151,6 +151,15 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ⬜ User steps: re-run `bootstrap.sql` on staging before deploying P3; visual check and a Hindi read-through
 
 **Exit:** a receptionist registers and finds patients quickly. A likely duplicate is always surfaced.
+
+### ✅ Refactor and hardening (between P3 and P4)
+
+**Detailed plan:** `docs/plans/PRE_P4_REFACTOR.md`. Branch `refactor/pre-p4-hardening`, waiting for its PR. No change to normal use, the API contract or the schema.
+
+- ✅ Bad input (NUL, broken Unicode, forged cursors) is a 400; slow DB or GoTrue calls end in a 503; floods with bad tokens and on `/health` are limited
+- ✅ Shared helpers replace the copies; clinic, staff, patients and platform are split by topic
+- ✅ Web: one edit-form, confirm-dialog and load-more composite; one exported component per file
+- ✅ Shell tests on MSW; function length is now a lint error
 
 ### ⬜ P4 — Queue & visits (core) · 3 wk
 
@@ -262,6 +271,8 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 _P2 run (20 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: `@hookform/resolvers` 7.0.22→7.0.24, `react-i18next` 18.0.3→18.0.4, `knip` 6.56.2→6.57.0 (patch bumps, deferred to Dependabot), `@types/node` 24→26 and `typescript` 6→7 (major, consciously deferred). Doc drift: ADR §2/§4/§8, DATA_MODEL, DESIGN_SYSTEM, the runbook and CLAUDE.md were updated in the P2 PR._
 
 _P3 run (24 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§3/§8/§12, DATA_MODEL §3, PROJECT_SUMMARY §6, DESIGN_SYSTEM §7–9, FE-STATE-1, the runbook and CLAUDE.md were updated in the P3 branch._
+
+_Pre-P4 refactor run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§12, the runbook, six standards files, DESIGN_SYSTEM §3 and CLAUDE.md were updated in the branch._
 
 ## Launch track (non-code, runs in parallel)
 

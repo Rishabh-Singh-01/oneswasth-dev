@@ -51,7 +51,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 ## Transactions
 
 ### BE-TX-1 · One short transaction per use case  `[review]`
-**Rule.** One `withClinicTx` per use case. Keep it short: no waiting on slow work inside it.
+**Rule.** One `withClinicTx` per use case. Keep it short: no waiting on slow work inside it. `db/tx-context.ts` ends a statement after 10 s and a wait for a lock after 5 s; both answer 503 `service_unavailable`.
 **Why.** Long transactions hold locks and connections (the pooler is small).
 **Do / Don't.** Load, decide, write, audit in one transaction; do mapping after it returns.
 **Exceptions.** none.
@@ -60,7 +60,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 **Rule.** No calls to GoTrue, WhatsApp, storage or any other service inside `withClinicTx`. Do them before or after, or through the worker/outbox (ADR §6).
 **Why.** A slow or failing upstream would hold a DB transaction open, and a rollback cannot undo the call.
 **Do / Don't.** Call GoTrue, then open the transaction to record the result (see `changePasswordInAuth` then `markPasswordChanged`).
-**Exceptions.** none.
+**Exceptions.** `resetPassword` (CLI) calls GoTrue inside its transaction on purpose, so that a failed call rolls the forced password change and its audit row back.
 
 ### BE-TX-3 · Lock in a documented order  `[review]`
 **Rule.** Queue mutations take `FOR UPDATE` on `doctor_queue_days` first, then on rows below it. Each aggregate documents its order next to its service.
@@ -143,7 +143,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 **Exceptions.** none.
 
 ### BE-ERR-2 · One place maps database errors  `[review]`
-**Rule.** Postgres unique and foreign-key violations are mapped to problem codes in one helper, `apps/api/src/lib/db-errors.ts`, created with its first use (P2/P3). Never map them ad hoc.
+**Rule.** Postgres unique and foreign-key violations are mapped to problem codes in one helper, `apps/api/src/lib/db-errors.ts`, (`mapDbError`). Timeouts (Postgres `57014` and `55P03`, or an unreachable GoTrue) are mapped to 503 `service_unavailable` in `plugins/errors.ts` and logged. Never map them ad hoc.
 **Why.** Constraint names are an implementation detail; one mapper keeps messages consistent.
 **Do / Don't.** `mapDbError(e)` in the service / `if (e.code === "23505")` in a route.
 **Exceptions.** none.

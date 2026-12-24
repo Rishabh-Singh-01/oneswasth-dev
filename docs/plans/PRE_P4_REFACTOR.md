@@ -1,5 +1,7 @@
 # OneSwasth: refactor and hardening before P4
 
+> **Status:** ✅ built 25 Dec 2026 on `refactor/pre-p4-hardening`, waiting for its PR
+
 ## Context
 
 P3 is merged and `patients` is the module P4 (queue and visits) will copy. The codebase is in good shape: lint has no errors (5 length warnings) and tenancy, roles and audit are well enforced. But small helpers are copied between modules, a few files mix several topics, the web edit forms repeat the same shell, and some malformed input or slow dependencies end badly. This fixes that before P4 multiplies it.
@@ -99,3 +101,29 @@ Follow the `patients.<topic>.ts` naming already in use. Routes and exported beha
 - `resetPassword` calls GoTrue inside a transaction on purpose, so a failure rolls back. WP6 records it as the BE-TX-2 exception.
 - Rate-limit counters stay in memory, which is fine for one API instance.
 - Out of scope: P4 features, major dependency upgrades, Playwright, the cloud deploy.
+
+## Implementation notes (25 Dec 2026)
+
+**Findings confirmed by the new tests on the old code:** NUL, broken Unicode and forged cursors gave 500; there was no time limit on the DB or on GoTrue; bad-token floods and `/health` were not limited.
+
+**Differences from the plan**
+- An unreachable GoTrue is turned into 503 in `plugins/errors.ts`, not in `account.service.ts`. One place covers every route, and the existing service assertions stay as they were. Only the *title* of one test in `account-service.test.ts` changed.
+- The ceiling per address is added by the plugin to every route with `perUserLimit`, so it cannot be forgotten. The unit test checks which routes set their own limit and that none switches it off.
+- `ClinicDate` refuses the year `0000` in the shared schema, which covers forged cursors as well.
+- `CorrectionAlerts.tsx` also had two exported components and was split. `RegisterPatientForm` keeps its own shell: it creates, and has a "done" state.
+- Cancel in the holiday and doctor dialogs now also clears an old error, as the close button already did.
+
+**One existing assertion was moved.** In `shell.test.tsx`, "an active clinic … does not ask for the setup status" could never fail: the mock was called with one argument and the assertion expected two. With real requests it failed, because `/setup` reads the status for its own checklist. The rule it meant (the *shell* does not ask) is now checked on `/profile`.
+
+**Still open, on purpose:** a refused DB connection is still a 500, and waiting for a free pool connection has no limit of its own.
+
+**Checked by hand (scripted browser, local stack, a separate test clinic):** forced password change; owner profile, contact, hours, holiday, doctor profile with schedule, doctor and receptionist off and on, stale version in two tabs; reception register, duplicate, search, load more, corrections, profile, password; the doctor's suggestion; Hindi; 390px width; the component catalog. No 5xx and no page errors.
+
+| Metric | Before | After |
+|---|---|---|
+| Unit and web tests | 531 | 559 |
+| Integration tests | 811 | 829 |
+| Lint warnings | 5 | 0 (function length is now an error) |
+| depcruise | 415 modules, 0 violations | 447 modules, 0 violations |
+| Initial JS (budget 278 kB) | 275.94 kB | 275.96 kB |
+| `openapi.json`, `schema.d.ts`, migrations | | unchanged |

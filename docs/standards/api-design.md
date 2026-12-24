@@ -57,7 +57,7 @@ The HTTP contract. It extends ADR §8; where they differ, the ADR wins and this 
 ## Lists
 
 ### API-LIST-1 · Cursor pagination  `[test: packages/shared/test/shared.test.ts]`
-**Rule.** `?cursor=&limit=` (default 50, max 100) → `{ items, nextCursor? }`; `nextCursor` is omitted on the last page. The cursor is an opaque base64url encoding of the sort key plus `id` (UUIDv7 sorts by time). Contracts: `CursorQuery` and `cursorPage` in `packages/shared/src/pagination.ts`. Encode/decode live in `apps/api/src/lib/cursor.ts`, built with the first list endpoint (P3 patients).
+**Rule.** `?cursor=&limit=` (default 50, max 100) → `{ items, nextCursor? }`; `nextCursor` is omitted on the last page. The cursor is an opaque base64url encoding of the sort key plus `id` (UUIDv7 sorts by time). Contracts: `CursorQuery` and `cursorPage` in `packages/shared/src/pagination.ts`. Encode/decode live in `apps/api/src/lib/cursor.ts`. `decodeCursor(cursor, sortKeySchema)` checks the sort key, because a cursor comes from the client like any other input; a bad one is a 400.
 **Why.** Stable under concurrent inserts on busy queues, and no `OFFSET` cost.
 **Do / Don't.** `{ items: [...], nextCursor: "…" }` / `{ items, page, pageSize, total }`.
 **Exceptions.** none.

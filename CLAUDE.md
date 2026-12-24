@@ -40,6 +40,8 @@ src/modules/<name>/
   <name>.routes.ts  # routes, Zod schemas from @oneswasth/shared, requireRole(...)
   <name>.service.ts # business rules; every DB call via withClinicTx(ctx, tx => …)
   <name>.repo.ts    # Drizzle queries; ALWAYS filter clinic_id explicitly
+  <name>.mapper.ts  # row → response (pure)
+  <name>.<topic>.ts # split by topic when a file grows (patients.registration.ts, clinic.hours.ts)
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
@@ -51,6 +53,9 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - Write every state change through `recordAudit(tx, ctx, ...)` from `modules/audit`, in the same transaction.
 - `withAdminTx` and `withAdminLookupTx` are for platform services and the CLI only (depcruise `admin-tx-cli-only`). The Supabase secret key is CLI-only and never set on Railway.
 - Every route with a path parameter needs a fixture in `cross-tenant.int.test.ts` (or a reasoned `NO_TENANT_RESOURCE` entry), and every route needs a row in the role matrix (`roles.int.test.ts`); both fail otherwise.
+- Reuse the helpers in `apps/api/src/lib`: `firstRow` and `foundOr404` (`rows.ts`), `assertVersion` and `hasChanges` (`service-utils.ts`), `mapDbError` (`db-errors.ts`), `decodeCursor(cursor, sortKeySchema)` (`cursor.ts`); `clinicDateOf` comes from `modules/clinic`. In shared contracts use `Version`, `text(max)` and `FullName` from `src/contract.ts`.
+- A route's own rate limit is `perUserLimit(max)` from `plugins/rate-limit.ts`; the per-address ceiling is added by the plugin. NUL characters and broken Unicode are refused for every route by `plugins/input-guard.ts`.
+- Web forms that edit one record use `useRequestForm` (`lib/form.ts`) with `EditFormLayout`; confirmations use `ConfirmDialog`; paged tables use `LoadMore`.
 - `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
 - One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
 - New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
