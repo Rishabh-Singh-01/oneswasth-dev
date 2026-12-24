@@ -6,18 +6,25 @@ import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Icon } from "../../../components/ui/icon";
+import { IdChip } from "../../../components/ui/id-chip";
 import { cn } from "../../../lib/utils";
 import { usePatientText } from "../use-patient-text";
+import { Mark, Marked } from "./Marked";
 
-function Match({ match }: { match: PatientMatch }) {
+function Match({ match, typedName }: { match: PatientMatch; typedName: string }) {
   const { t } = useTranslation("patients");
   const text = usePatientText();
+  const about = text.ageGender(match);
+  const mobile = text.mobile(match);
   return (
     <li className="flex flex-wrap items-center gap-gutter-md px-gutter-xl py-gutter-md">
       <Avatar name={match.fullName} tone="soft" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-gutter-sm">
-          <span className="font-semibold">{match.fullName}</span>
+          <span className="font-semibold">
+            <Marked text={match.fullName} typed={typedName} />
+          </span>
+          <IdChip>{text.number(match)}</IdChip>
           {match.reasons.map((r) => (
             <Badge key={r} variant={match.likelySame ? "warning" : "neutral"}>
               {t(`duplicates.reasons.${r}`)}
@@ -25,7 +32,10 @@ function Match({ match }: { match: PatientMatch }) {
           ))}
         </p>
         <p className="text-body-sm text-on-surface-variant tabular">
-          {[text.number(match), text.facts(match)].filter(Boolean).join(" · ")}
+          {about}
+          {about && mobile ? " · " : null}
+          {/* Only a complete mobile is compared, so all of it matched or none. */}
+          {mobile && match.reasons.includes("mobile") ? <Mark>{mobile}</Mark> : mobile}
         </p>
       </div>
       {/* A new tab, so looking at a match does not throw away what is typed here. */}
@@ -50,12 +60,15 @@ function Match({ match }: { match: PatientMatch }) {
  */
 export function DuplicatePanel({
   matches,
+  typedName,
   mustAnswer,
   asked,
   onDifferent,
   ref,
 }: {
   matches: PatientMatch[];
+  /** The name in the form, to mark what matched. */
+  typedName: string;
   /** A match looks like the same person, and nobody has said it is someone else yet. */
   mustAnswer: boolean;
   /** Someone tried to register without answering. */
@@ -99,7 +112,7 @@ export function DuplicatePanel({
       </div>
       <ul className="divide-y divide-outline-variant">
         {matches.map((m) => (
-          <Match key={m.id} match={m} />
+          <Match key={m.id} match={m} typedName={typedName} />
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md text-body-sm text-on-surface-variant">
@@ -113,7 +126,10 @@ export function DuplicatePanel({
             </Button>
           </>
         ) : (
-          <p>{t("duplicates.carryOn")}</p>
+          <p className="flex items-center gap-gutter-md">
+            <Icon name="info" size="sm" />
+            {t("duplicates.carryOn")}
+          </p>
         )}
       </div>
     </section>

@@ -17,6 +17,7 @@ export function PatientFinder({
   text,
   onTextChange,
   title,
+  total,
   noMatchBody,
   register,
 }: {
@@ -24,6 +25,8 @@ export function PatientFinder({
   onTextChange: (text: string) => void;
   /** The heading while nothing is typed. */
   title: string;
+  /** How many patients there are, for "Showing 25 of 148" while nothing is typed. */
+  total?: number | undefined;
   noMatchBody: string;
   /** The "Register patient" action, for a role that may register. */
   register?: ReactNode;
@@ -34,7 +37,11 @@ export function PatientFinder({
   const patients = search.data?.pages.flatMap((p) => p.items) ?? [];
   // "Did you mean": only sent when nobody matches.
   const similar = search.data?.pages[0]?.suggestions ?? [];
-  const showing = search.data ? t("list.showing", { count: patients.length }) : null;
+  const shown =
+    query || total === undefined
+      ? t("list.showing", { count: patients.length })
+      : t("list.showingOf", { shown: patients.length, total });
+  const showing = search.data ? shown : null;
   const heading = query ? t("list.results") : title;
   return (
     <>
@@ -60,7 +67,7 @@ export function PatientFinder({
           isEmpty={() => patients.length === 0 && similar.length === 0}
           empty={{
             icon: "person_search",
-            title: query ? t("list.noMatchTitle") : t("list.emptyTitle"),
+            title: query ? t("list.noMatchTitle", { query }) : t("list.emptyTitle"),
             body: query ? noMatchBody : t("list.emptyBody"),
             action: register,
           }}

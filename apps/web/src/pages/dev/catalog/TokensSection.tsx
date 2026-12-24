@@ -39,6 +39,7 @@ const TYPE = [
   ["title-md", "font-title text-title-md"],
   ["title-sm", "font-title text-title-sm"],
   ["eyebrow", "text-eyebrow uppercase"],
+  ["body-lg", "text-body-lg"],
   ["body-md", "text-body-md"],
   ["body-sm", "text-body-sm"],
   ["label-lg", "font-label text-label-lg"],

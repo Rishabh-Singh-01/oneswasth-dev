@@ -39,17 +39,19 @@ export function valuesFromSearch(typed: string): PatientValues {
     ...EMPTY_PATIENT,
     // People search in lower case; a record starts each word with a capital.
     fullName: name.replace(/(?<=^|\s)\p{Ll}/gu, (c) => c.toUpperCase()),
-    mobileE164: mobile ? formatIndianMobile(mobile) : "",
+    mobileE164: mobile ? mobileText(mobile) : "",
   };
 }
 
+/** The ten digits as `98230 44120`: the field shows `+91` in front of them. */
+const mobileText = (e164: string) => formatIndianMobile(e164).replace("+91 ", "");
 const toMobile = (text: string) => normalizeIndianMobile(text) ?? text;
 const toAge = (text: string) => Number(text);
 
 /** A date of birth replaces an age, so only one of the two is shown for a patient. */
 export const valuesOf = (p: PatientDetail): PatientValues => ({
   fullName: p.fullName,
-  mobileE164: p.mobileE164 ? formatIndianMobile(p.mobileE164) : "",
+  mobileE164: p.mobileE164 ? mobileText(p.mobileE164) : "",
   gender: p.gender ?? "",
   ageYears: p.dob || p.ageYears === undefined ? "" : String(p.ageYears),
   dob: p.dob ?? "",

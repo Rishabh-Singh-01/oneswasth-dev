@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { BackLink } from "../../components/BackLink";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
 import { EditPatientForm, usePatient, usePatientText } from "../../features/patients";
-import { BackLink } from "./BackLink";
 
 export function EditPatientPage() {
   const { t } = useTranslation("patients");

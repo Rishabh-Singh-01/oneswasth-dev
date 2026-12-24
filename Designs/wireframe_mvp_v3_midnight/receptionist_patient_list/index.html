@@ -25,9 +25,49 @@
           <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Register patient</a>
         </div>
       </div>
+      <!-- Added in P3 (24 Dec 2026): reception works through what doctors suggest -->
+      <nav class="tabs" role="tablist" aria-label="Patient sections">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="all">All patients</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="corrections">Corrections <span class="count warn" id="corr-count">2</span></button>
+      </nav>
     </header>
 
-    <main class="work">
+    <main class="work" data-panel="corrections" hidden>
+      <section class="panel overflow-hidden" aria-labelledby="co-h">
+        <div class="panel-head">
+          <div class="grow">
+            <h2 id="co-h" class="headline-md">Suggested corrections</h2>
+            <p class="body-sm muted">From doctors, oldest first. Update the record, then mark it as done.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="corr-tbl">
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Correction</th><th>Suggested by</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody>
+              <tr data-corr>
+                <td><a href="../shared_patient_profile/index.html?correction=open" class="person-name">Ramesh Patil</a><p class="body-sm muted tnum">PAT-1042</p></td>
+                <td>Date of birth should be 12 Mar 1971</td>
+                <td>Dr. Rajesh Kulkarni<p class="body-sm muted tnum">17 Dec 2026</p></td>
+                <td><div class="flex justify-end gap-2"><a href="../receptionist_edit_registration/index.html?correction=open" class="btn btn-ghost xs"><span class="ms">edit</span>Edit registration</a><button type="button" class="btn btn-secondary xs" onclick="resolve(this)">Mark as done</button><button type="button" class="btn btn-ghost xs" onclick="resolve(this)">Dismiss</button></div></td>
+              </tr>
+              <tr data-corr>
+                <td><a href="../shared_patient_profile/index.html" class="person-name">Kavita Shinde</a><p class="body-sm muted tnum">PAT-1019</p></td>
+                <td>Mobile number belongs to her brother; ask for her own</td>
+                <td>Dr. Meera Deshmukh<p class="body-sm muted tnum">18 Dec 2026</p></td>
+                <td><div class="flex justify-end gap-2"><a href="../receptionist_edit_registration/index.html" class="btn btn-ghost xs"><span class="ms">edit</span>Edit registration</a><button type="button" class="btn btn-secondary xs" onclick="resolve(this)">Mark as done</button><button type="button" class="btn btn-ghost xs" onclick="resolve(this)">Dismiss</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="corr-empty" hidden>
+          <span class="empty-icon"><span class="ms">task_alt</span></span>
+          <p class="title-md mt-3">Nothing to correct</p>
+          <p class="body-sm muted mt-1">Corrections that doctors suggest appear here.</p>
+        </div>
+      </section>
+    </main>
+
+    <main class="work" data-panel="all">
       <div class="filter-bar">
         <label class="search">
           <span class="ms">search</span>
@@ -95,6 +135,11 @@
             </tbody>
           </table>
         </div>
+        <!-- Added in P3: a misspelled name must not lead to a second registration -->
+        <div class="panel-foot" id="dym" style="justify-content:space-between;flex-wrap:wrap" hidden>
+          <span class="body-sm muted">Try part of the name or the last digits of the mobile, or register them.</span>
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Register patient</a>
+        </div>
         <div class="empty-state" id="empty" hidden>
           <span class="empty-icon"><span class="ms">person_search</span></span>
           <p class="title-md mt-3">No patients match "<span id="empty-q"></span>"</p>
@@ -135,19 +180,32 @@
   <span class="lbl">State</span>
   <button type="button" onclick="q.value='';filter()">List</button>
   <button type="button" onclick="q.value='ramesh';filter()">Search</button>
+  <button type="button" onclick="q.value='ramehs';filter()">Did you mean</button>
   <button type="button" onclick="q.value='zzz';filter()">No results</button>
+  <button type="button" onclick="selectTab('corrections')">Corrections</button>
 </div>
 <script>
   let chip = "all";
+  function resolve(b) {
+    b.closest("tr").remove();
+    const left = document.querySelectorAll("[data-corr]").length;
+    document.getElementById("corr-count").textContent = left;
+    document.getElementById("corr-count").hidden = document.getElementById("corr-tbl").hidden = !left;
+    document.getElementById("corr-empty").hidden = left > 0;
+  }
   function filter() {
-    const v = q.value.trim().toLowerCase(); let n = 0;
-    document.querySelectorAll("tbody tr").forEach(r => {
+    selectTab("all");
+    const similar = q.value.trim().toLowerCase() === "ramehs"; // the wireframe's one misspelling
+    const v = similar ? "ramesh" : q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll("#tbl tbody tr").forEach(r => {
       const ok = (!v || r.dataset.q.includes(v.replace(/\s/g, "")) || r.dataset.q.includes(v)) && (chip === "all" || r.dataset.tag === chip);
       r.hidden = !ok; if (ok) n++;
     });
     tbl.hidden = n === 0; empty.hidden = n !== 0; pager.hidden = n === 0 || !!v || chip !== "all";
     document.getElementById("empty-q").textContent = v;
-    count.textContent = v || chip !== "all" ? `${n} match${n === 1 ? "" : "es"}` : "Showing 6 of 148";
+    dym.hidden = !similar;
+    document.getElementById("pl-h").textContent = similar ? "Did you mean…" : v ? "Results" : "Registered patients";
+    count.textContent = similar ? "No exact match, only similar names" : v || chip !== "all" ? `${n} match${n === 1 ? "" : "es"}` : "Showing 6 of 148";
   }
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-chip]"); if (!c) return;

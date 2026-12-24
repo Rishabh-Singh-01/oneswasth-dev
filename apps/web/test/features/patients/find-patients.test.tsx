@@ -45,6 +45,7 @@ describe("/patients (receptionist)", () => {
   it("lists patients with the total, and loads more", async () => {
     openAs("/patients", RECEPTION);
     expect(await screen.findByText("148 registered")).toBeInTheDocument();
+    expect(await screen.findAllByText("Showing 2 of 148")).toHaveLength(2); // above and below
     expect(await screen.findByRole("link", { name: "Patient 3" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Load more" }));
     expect(await screen.findByRole("link", { name: "Patient 1" })).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe("/patients (receptionist)", () => {
   it("a search with no match offers to register", async () => {
     openAs("/patients", RECEPTION);
     await userEvent.type(await box(), "zzz");
-    expect(await screen.findByText("No patients match your search")).toBeInTheDocument();
+    expect(await screen.findByText('No patients match "zzz"')).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Register patient/ })).toHaveLength(2);
   });
 
@@ -96,7 +97,7 @@ describe("/patients (receptionist)", () => {
     await userEvent.type(await box(), "tanvi kale 9823044120");
     await userEvent.click(screen.getAllByRole("link", { name: /Register patient/ })[0] as Element);
     expect(await screen.findByLabelText(/^Full name/)).toHaveValue("Tanvi Kale");
-    expect(screen.getByLabelText(/^Mobile number/)).toHaveValue("+91 98230 44120");
+    expect(screen.getByLabelText(/^Mobile number/)).toHaveValue("98230 44120");
     expect(router.state.location).toMatchObject({ search: "", hash: "", state: null });
 
     await router.navigate("/patients");

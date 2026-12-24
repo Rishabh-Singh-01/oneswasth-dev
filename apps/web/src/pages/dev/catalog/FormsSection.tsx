@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { PasswordField } from "../../../components/PasswordField";
 import { SearchField } from "../../../components/SearchField";
 import { Field, FieldShell } from "../../../components/ui/field";
-import { Icon } from "../../../components/ui/icon";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { Select } from "../../../components/ui/select";
 import { Textarea } from "../../../components/ui/textarea";
@@ -29,12 +28,7 @@ export function FormsSection() {
               label={t("forms.mobile")}
               tabular
               inputMode="numeric"
-              leading={
-                <>
-                  <Icon name="smartphone" size="md" />
-                  <span className="text-mono-sm tabular">{"+91"}</span>
-                </>
-              }
+              addon="+91"
               placeholder={t("forms.mobilePlaceholder")}
             />
             <PasswordField label={t("forms.password")} />

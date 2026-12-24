@@ -71,6 +71,7 @@ function DetailsFields({ form, dobRefused }: FormProps) {
         optionalLabel={t("patients:form.preferred")}
         tabular
         inputMode="tel"
+        addon="+91"
         autoComplete="off"
         error={err("mobileE164")}
         {...register("mobileE164")}
@@ -78,7 +79,8 @@ function DetailsFields({ form, dobRefused }: FormProps) {
       <GenderField form={form} />
       <Field
         label={t("patients:form.age")}
-        optionalLabel={t("common:optional")}
+        optionalLabel={t("patients:form.ageUnit")}
+        placeholder={t("patients:form.agePlaceholder")}
         tabular
         inputMode="numeric"
         maxLength={3}
@@ -89,7 +91,7 @@ function DetailsFields({ form, dobRefused }: FormProps) {
       />
       <Field
         label={t("patients:form.dob")}
-        optionalLabel={t("common:optional")}
+        optionalLabel={t("patients:form.orAge")}
         type="date"
         tabular
         helper={t("patients:form.dobHelp")}

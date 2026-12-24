@@ -41,6 +41,7 @@ export function SearchField({
   return (
     <Input
       ref={input}
+      size="lg"
       type="text"
       role="searchbox"
       inputMode="search"
@@ -63,7 +64,7 @@ export function SearchField({
         ) : (
           <span
             aria-hidden="true"
-            className="rounded-md border border-outline-variant px-1.5 text-label-sm"
+            className="rounded-md border border-outline-variant bg-surface-container-low px-1.5 text-label-sm"
           >
             {"/"}
           </span>

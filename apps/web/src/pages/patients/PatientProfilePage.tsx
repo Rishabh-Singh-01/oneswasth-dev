@@ -2,13 +2,14 @@ import type { PatientDetail } from "@oneswasth/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
+import { BackLink } from "../../components/BackLink";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
-import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/empty-state";
+import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import { useMe } from "../../features/auth";
 import {
@@ -18,7 +19,6 @@ import {
   usePatient,
   usePatientText,
 } from "../../features/patients";
-import { BackLink } from "./BackLink";
 
 const TABS = ["overview", "visits", "documents", "followUps"] as const;
 type Tab = (typeof TABS)[number];
@@ -53,7 +53,10 @@ function EditLink({ patientId, size }: { patientId: string; size: "xs" | "sm" })
   const { t } = useTranslation("patients");
   return (
     <Button asChild variant="secondary" size={size}>
-      <Link to={`/patients/${patientId}/edit`}>{t("profile.edit")}</Link>
+      <Link to={`/patients/${patientId}/edit`}>
+        <Icon name="edit" size={size === "xs" ? "sm" : "md"} />
+        {t("profile.edit")}
+      </Link>
     </Button>
   );
 }
@@ -63,7 +66,7 @@ function SuggestButton({ patientId }: { patientId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" size="sm" leadingIcon="edit_note" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" leadingIcon="flag" onClick={() => setOpen(true)}>
         {t("profile.suggest")}
       </Button>
       <SuggestCorrectionDialog patientId={patientId} open={open} onOpenChange={setOpen} />
@@ -106,8 +109,7 @@ export function PatientProfilePage() {
         leading={<BackLink to={canEdit ? "/patients" : "/patient-search"} label={t("back")} />}
         title={patient?.fullName ?? t("title")}
         monogram={patient?.fullName}
-        status={patient ? <Badge variant="outline">{text.number(patient)}</Badge> : null}
-        meta={patient ? text.facts(patient) : undefined}
+        meta={patient ? `${text.number(patient)} · ${text.facts(patient)}` : undefined}
         actions={patient ? action : undefined}
         tabs={patient ? <ProfileTabs tab={tab} /> : undefined}
       />

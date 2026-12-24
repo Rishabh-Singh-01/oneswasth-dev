@@ -11,6 +11,7 @@ const FONT_SIZES = [
   "headline-md",
   "title-md",
   "title-sm",
+  "body-lg",
   "body-md",
   "body-sm",
   "label-lg",

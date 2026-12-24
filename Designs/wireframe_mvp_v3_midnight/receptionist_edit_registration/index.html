@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit registration — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); height: 40px; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); }
+  .seg input:checked + span { background: #fff; color: var(--on-surface); box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 0 0 1px var(--outline-variant); }
+  .seg input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .prefix { display: flex; }
+  .prefix > span { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--outline-variant); border-right: 0; border-radius: 8px 0 0 8px; background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 14px; }
+  .prefix > .input { border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body data-role="reception" data-active="patients" data-state="clean" data-correction="none">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <a href="../shared_patient_profile/index.html" class="icon-btn sm bordered" aria-label="Back to the profile"><span class="ms">arrow_back</span></a>
+          <h1 class="cmd-name">Edit registration</h1>
+          <span class="body-sm muted tnum">Ramesh Patil · PAT-1042</span>
+        </div>
+        <div class="cmdbar-actions" data-when="state:clean">
+          <span class="save-state">Up to date</span>
+          <button type="button" class="btn btn-secondary sm" disabled>Save</button>
+        </div>
+        <div class="cmdbar-actions" data-when="state:dirty,stale">
+          <span class="save-state"><span class="dot amber"></span>Unsaved changes</span>
+          <button type="button" class="btn btn-ghost sm" onclick="edit.reset();setState('state','clean')">Discard</button>
+          <button type="submit" form="edit" class="btn btn-primary sm">Save</button>
+        </div>
+        <div class="cmdbar-actions" data-when="state:saved">
+          <span class="save-state" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>All changes saved</span>
+          <button type="button" class="btn btn-secondary sm" disabled>Save</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <div class="alert error" role="alert" data-when="state:stale">
+        <span class="ms">error</span>
+        <div class="grow">
+          <p class="alert-title">Someone else updated this</p>
+          <p>This record was changed by someone else. Refresh and try again.</p>
+        </div>
+        <button type="button" class="btn btn-secondary sm" onclick="edit.reset();setState('state','clean')">Reload</button>
+      </div>
+
+      <!-- Added in P3 (24 Dec 2026): a doctor's open suggestion -->
+      <div class="alert info" role="status" data-when="correction:open">
+        <span class="ms">edit_note</span>
+        <div class="grow">
+          <p class="alert-title">Correction suggested</p>
+          <p>Date of birth should be 12 Mar 1971</p>
+          <p class="body-sm">Dr. Rajesh Kulkarni · 17 Dec 2026</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" style="align-self:center">
+          <button type="button" class="btn btn-secondary xs" style="margin:0" data-set="correction:none">Mark as done</button>
+          <button type="button" class="btn btn-ghost xs" style="margin:0" data-set="correction:none">Dismiss</button>
+        </div>
+      </div>
+
+      <form id="edit" class="flex flex-col gap-4" novalidate oninput="setState('state','dirty')" onsubmit="event.preventDefault();setState('state','saved')">
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div>
+              <h2 class="headline-md">Patient details</h2>
+              <p class="body-sm muted mt-1">Mobile and age help the front desk find this patient again.</p>
+            </div>
+            <div class="fields">
+              <label class="field span-2">
+                <span class="field-label">Full name<span class="req">*</span></span>
+                <input class="input" type="text" value="Ramesh Patil" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label">Mobile number <span class="opt">(preferred)</span></span>
+                <span class="prefix"><span class="tnum">+91</span><input class="input tnum" type="tel" value="98230 44120"></span>
+              </label>
+              <div class="field">
+                <span class="field-label">Gender <span class="opt">(optional)</span></span>
+                <div class="seg" role="radiogroup" aria-label="Gender" style="align-self:flex-start">
+                  <label><input type="radio" name="g" checked><span>Male</span></label>
+                  <label><input type="radio" name="g"><span>Female</span></label>
+                  <label><input type="radio" name="g"><span>Other</span></label>
+                </div>
+              </div>
+              <label class="field">
+                <span class="field-label">Age <span class="opt">(years)</span></span>
+                <input class="input tnum" inputmode="numeric" placeholder="For example, 54" disabled style="opacity:.5">
+              </label>
+              <label class="field">
+                <span class="field-label">Date of birth <span class="opt">(or age)</span></span>
+                <input class="input tnum" type="date" value="1972-03-12">
+                <span class="field-help">If both are given, date of birth wins.</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-pad">
+          <div class="srow">
+            <div>
+              <h2 class="headline-md">Other contact details</h2>
+              <p class="body-sm muted mt-1">Locality, an alternate phone or a family contact.</p>
+            </div>
+            <div class="fields">
+              <label class="field span-2">
+                <span class="field-label">Additional contact <span class="opt">(optional)</span></span>
+                <textarea class="textarea" rows="2">Flat 4B, Shanti Niketan, Kothrud, Pune · spouse Sunita Patil (+91 98230 44121)</textarea>
+              </label>
+            </div>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">Correction</span>
+  <button type="button" data-set="correction:none">None</button>
+  <button type="button" data-set="correction:open">Open</button>
+  <span class="sep"></span>
+  <span class="lbl">State</span>
+  <button type="button" data-set="state:clean">Up to date</button>
+  <button type="button" data-set="state:dirty">Unsaved</button>
+  <button type="button" data-set="state:saved">Saved</button>
+  <button type="button" data-set="state:stale">Changed by someone else</button>
+</div>
+</body></html>

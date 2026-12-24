@@ -25,13 +25,14 @@
     "results": "Results",
     "showing_one": "Showing {{count}} patient",
     "showing_other": "Showing {{count}} patients",
+    "showingOf": "Showing {{shown}} of {{total}}",
     "loadMore": "Load more",
     "open": "Open profile",
     "emptyTitle": "No patients yet",
     "emptyBody": "Patients appear here once reception registers them.",
     "didYouMean": "Did you mean…",
     "similarOnly": "No exact match, only similar names",
-    "noMatchTitle": "No patients match your search",
+    "noMatchTitle": "No patients match \"{{query}}\"",
     "noMatchReception": "Try part of the name or the last digits of the mobile, or register them.",
     "noMatchDoctor": "Try part of the name or the last digits of the mobile. Reception registers new patients."
   },
@@ -53,7 +54,7 @@
   },
   "form": {
     "title": "Register patient",
-    "meta": "Only the name is required. We check for existing patients as you type.",
+    "meta": "Only the name is required · we check for existing patients as you type",
     "editTitle": "Edit registration",
     "details": "Patient details",
     "detailsHelp": "Mobile and age help the front desk find this patient again.",
@@ -62,7 +63,10 @@
     "mobile": "Mobile number",
     "preferred": "preferred",
     "gender": "Gender",
-    "age": "Age in years",
+    "age": "Age",
+    "ageUnit": "years",
+    "agePlaceholder": "For example, 54",
+    "orAge": "or age",
     "dob": "Date of birth",
     "dobHelp": "If both are given, date of birth wins.",
     "ageNudge": "No age or date of birth yet. Either one helps find this patient later.",
@@ -72,7 +76,8 @@
     "additionalContactPlaceholder": "For example, Kothrud, Pune · spouse Sunita 98230 44121",
     "submit": "Register patient",
     "submitNew": "Register as new patient",
-    "submitting": "Registering…"
+    "submitting": "Registering…",
+    "notSaved": "Not saved yet"
   },
   "fieldErrors": {
     "fullName": "Enter the patient's full name (up to 120 characters).",
@@ -99,6 +104,7 @@
     }
   },
   "done": {
+    "state": "Registered",
     "title": "{{name}} is registered as {{number}}",
     "another": "Register another",
     "open": "Open profile"

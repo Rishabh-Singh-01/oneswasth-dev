@@ -65,6 +65,11 @@ describe("/patients/new", () => {
     ).toBeVisible();
     await submit("Register patient");
     expect(await screen.findByText("Tanvi Kale is registered as PAT-1058")).toBeInTheDocument();
+    // The form stays, to be read only, and the new patient is not reported as their own duplicate.
+    expect(await field(/^Full name/)).toHaveValue("Tanvi Kale");
+    expect(await field(/^Full name/)).toBeDisabled();
+    expect(screen.queryByText(/No existing patients match/)).toBeNull();
+    expect(screen.getByRole("link", { name: /Open profile/ })).toBeInTheDocument();
 
     await submit("Register another");
     expect(await field(/^Full name/)).toHaveValue("");
@@ -74,11 +79,19 @@ describe("/patients/new", () => {
     expect(created[1]?.id).not.toBe(created[0]?.id);
   });
 
+  it("says it is not saved yet, and Cancel goes back to the list", async () => {
+    server.use(mockApi.post("/v1/patients/search", () => ({ items: [] })));
+    const { router } = openAs("/patients/new", RECEPTION);
+    expect(await screen.findByText("Not saved yet")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "Cancel" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/patients"));
+  });
+
   it("sends what was filled in, in the API's form", async () => {
     openAs("/patients/new", RECEPTION);
     await userEvent.type(await field(/^Full name/), "Sunita Patil");
     await userEvent.type(await field(/^Mobile number/), "98230 44120");
-    await userEvent.type(await field(/^Age in years/), "49");
+    await userEvent.type(await field(/^Age/), "49");
     await userEvent.click(screen.getByRole("button", { name: "Female" }));
     expect(screen.queryByText(/No age or date of birth yet/)).toBeNull();
     await submit("Register patient");
@@ -97,13 +110,13 @@ describe("/patients/new", () => {
     openAs("/patients/new", RECEPTION);
     await userEvent.type(await field(/^Full name/), "Sunita Patil");
     await userEvent.type(await field(/^Mobile number/), "12345");
-    await userEvent.type(await field(/^Age in years/), "200");
+    await userEvent.type(await field(/^Age/), "200");
     await submit("Register patient");
     expect(await screen.findByText("Enter a 10-digit Indian mobile number.")).toBeInTheDocument();
     expect(screen.getByText("Enter an age from 0 to 120.")).toBeInTheDocument();
     fireEvent.change(await field(/^Date of birth/), { target: { value: "1972-03-12" } });
-    expect(await field(/^Age in years/)).toHaveValue("");
-    expect(await field(/^Age in years/)).toBeDisabled();
+    expect(await field(/^Age/)).toHaveValue("");
+    expect(await field(/^Age/)).toBeDisabled();
   });
 
   it("shows matches as they are found; one click registers a new patient anyway", async () => {
@@ -113,7 +126,8 @@ describe("/patients/new", () => {
     await userEvent.type(await field(/^Full name/), "mesh");
     const panel = await screen.findByRole("region", { name: "1 possible existing patient" });
     expect(within(panel).getByText("Similar name")).toBeInTheDocument();
-    expect(within(panel).getByText(/PAT-1042 · 54 yrs · Male/)).toBeInTheDocument();
+    expect(within(panel).getByText("PAT-1042")).toBeInTheDocument();
+    expect(within(panel).getByText("Ramesh").tagName).toBe("MARK");
     // Opened in a new tab, so the form is not lost.
     expect(within(panel).getByRole("link")).toHaveAttribute("target", "_blank");
     expect(probes).toEqual([{ fullName: "Ramesh" }]); // debounced, and not for two letters
@@ -192,8 +206,8 @@ describe("/patients/:patientId/edit", () => {
       }),
     );
     openAs(EDIT, RECEPTION);
-    expect(await field(/^Age in years/)).toHaveValue("54");
-    expect(await field(/^Mobile number/)).toHaveValue("+91 98230 44120");
+    expect(await field(/^Age/)).toHaveValue("54");
+    expect(await field(/^Mobile number/)).toHaveValue("98230 44120");
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     await userEvent.clear(await field(/^Mobile number/));
     fireEvent.change(await field(/^Date of birth/), { target: { value: "1972-03-12" } });
@@ -246,7 +260,7 @@ describe("/patients/:patientId", () => {
     );
     openAs(PROFILE, RECEPTION);
     expect(await screen.findByRole("heading", { level: 1, name: "Ramesh Patil" })).toBeVisible();
-    expect(screen.getByText("54 yrs · Male · +91 98230 44120")).toBeInTheDocument();
+    expect(screen.getByText("PAT-1042 · 54 yrs · Male · +91 98230 44120")).toBeInTheDocument();
     expect(screen.getByText("20 Dec 2026 by Priya Nair")).toBeInTheDocument();
     expect(screen.getByText("Kothrud, Pune")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Suggest correction" })).toBeNull();

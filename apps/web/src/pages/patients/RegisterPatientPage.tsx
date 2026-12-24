@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { BackLink } from "../../components/BackLink";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { RegisterPatientForm } from "../../features/patients";
-import { BackLink } from "./BackLink";
 
 export function RegisterPatientPage() {
   const { t } = useTranslation("patients");

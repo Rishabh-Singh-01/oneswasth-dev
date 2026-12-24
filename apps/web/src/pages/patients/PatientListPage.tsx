@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
+import { Badge } from "../../components/ui/badge";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import {
   CorrectionsList,
@@ -26,7 +27,8 @@ export function PatientListPage() {
     <>
       <CommandBar
         title={t("title")}
-        meta={count === undefined ? undefined : t("registered", { count })}
+        status={count === undefined ? null : <Badge>{t("registered", { count })}</Badge>}
+        meta={t("listMeta")}
         actions={<RegisterPatientLink typed={text} />}
         tabs={
           <Tabs aria-label={t("tabs.label")}>
@@ -54,6 +56,7 @@ export function PatientListPage() {
             text={text}
             onTextChange={setText}
             title={t("list.title")}
+            total={count}
             noMatchBody={t("list.noMatchReception")}
             register={<RegisterPatientLink typed={text} />}
           />

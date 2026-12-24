@@ -1,9 +1,4 @@
-import {
-  CreatePatientRequest,
-  formatPatientNumber,
-  newId,
-  type PatientDetail,
-} from "@oneswasth/shared";
+import { CreatePatientRequest, formatPatientNumber, newId } from "@oneswasth/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +8,7 @@ import { FormProblem } from "../../../components/FormProblem";
 import { PageBody } from "../../../components/layout/PageBody";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
+import { Icon } from "../../../components/ui/icon";
 import { ApiError } from "../../../lib/api/client";
 import { requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useRegisterPatient } from "../api";
@@ -29,14 +25,16 @@ import { DuplicatePanel } from "./DuplicatePanel";
 import { PatientFields } from "./PatientFields";
 
 const FORM_ID = "register-patient";
-type Bar = (actions?: ReactNode) => ReactNode;
+type Bar = (actions: ReactNode) => ReactNode;
 
 /** The live check's result: the matches, "none found", or that it could not run. */
 function DuplicateCheck({
   review,
+  typedName,
   focus,
 }: {
   review: DuplicateReview;
+  typedName: string;
   /** The API refused the save because of a match: move to the matches once they are here. */
   focus: boolean;
 }) {
@@ -59,6 +57,7 @@ function DuplicateCheck({
       <DuplicatePanel
         ref={panel}
         matches={check.data.items}
+        typedName={typedName}
         mustAnswer={review.mustAnswer}
         asked={review.asked}
         onDifferent={review.answerDifferent}
@@ -66,20 +65,79 @@ function DuplicateCheck({
     );
   }
   return (
-    <p role="status" className="text-body-sm text-on-surface-variant">
-      {check.data ? t("duplicates.none") : null}
+    <p
+      role="status"
+      className="flex items-center gap-gutter-sm px-gutter-xs text-body-sm text-on-surface-variant"
+    >
+      {check.data ? (
+        <>
+          <Icon name="check_circle" size="sm" className="text-success" />
+          {t("duplicates.none")}
+        </>
+      ) : null}
     </p>
   );
 }
 
+/** The command bar's right side while the form is being filled in. */
+function FormActions({ saving, hasMatches }: { saving: boolean; hasMatches: boolean }) {
+  const { t } = useTranslation(["patients", "common"]);
+  if (saving) {
+    return (
+      <Button size="sm" loading>
+        {t("patients:form.submitting")}
+      </Button>
+    );
+  }
+  return (
+    <>
+      <span className="mr-gutter-xs inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
+        {t("patients:form.notSaved")}
+      </span>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/patients">{t("common:cancel")}</Link>
+      </Button>
+      <Button type="submit" form={FORM_ID} size="sm" leadingIcon="how_to_reg">
+        {t(hasMatches ? "patients:form.submitNew" : "patients:form.submit")}
+      </Button>
+    </>
+  );
+}
+
+/** …and once the patient is registered. */
+function DoneActions({ patientId, onAnother }: { patientId: string; onAnother: () => void }) {
+  const { t } = useTranslation("patients");
+  return (
+    <>
+      <span className="mr-gutter-xs inline-flex items-center gap-1.5 text-body-sm text-on-success-container">
+        <Icon name="check_circle" size="sm" className="text-success" />
+        {t("done.state")}
+      </span>
+      <Button variant="secondary" size="sm" leadingIcon="person_add" autoFocus onClick={onAnother}>
+        {t("done.another")}
+      </Button>
+      <Button asChild size="sm">
+        <Link to={`/patients/${patientId}`}>
+          {t("done.open")}
+          <Icon name="arrow_forward" size="md" />
+        </Link>
+      </Button>
+    </>
+  );
+}
+
+/** The new patient's number is at the top, and the form may be scrolled down. */
+const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "center" });
+
 function RegisterForm({
   bar,
   start,
-  onDone,
+  onAnother,
 }: {
   bar: Bar;
   start: PatientValues;
-  onDone: (patient: PatientDetail) => void;
+  onAnother: () => void;
 }) {
   const { t } = useTranslation("patients");
   // One id per form, so a retry after a lost response does not register the patient twice.
@@ -95,7 +153,9 @@ function RegisterForm({
   // Once refused, even a name too short to check while typing is checked: the API found a match.
   const [wasRefused, setWasRefused] = useState(false);
   const values = form.watch();
-  const review = useDuplicateReview(values, wasRefused);
+  const done = save.data;
+  // Nothing to check once registered: the only match would be the new patient.
+  const review = useDuplicateReview(done ? EMPTY_PATIENT : values, wasRefused);
 
   const submit = form.handleSubmit((v) => {
     if (review.mustAnswer) {
@@ -104,24 +164,32 @@ function RegisterForm({
     }
     const body = CreatePatientRequest.parse(toCreate(id, review.seenIds)(v));
     save.mutate(body, {
-      onSuccess: onDone,
       onError: (e) => setWasRefused(e instanceof ApiError && e.code === "possible_duplicate"),
     });
   });
   return (
     <>
       {bar(
-        <Button type="submit" form={FORM_ID} size="sm" loading={save.isPending}>
-          {save.isPending ? t("form.submitting") : null}
-          {!save.isPending && review.hasMatches ? t("form.submitNew") : null}
-          {!save.isPending && !review.hasMatches ? t("form.submit") : null}
-        </Button>,
+        done ? (
+          <DoneActions patientId={done.id} onAnother={onAnother} />
+        ) : (
+          <FormActions saving={save.isPending} hasMatches={review.hasMatches} />
+        ),
       )}
       <PageBody>
+        {done ? (
+          <Alert
+            ref={showIt}
+            variant="success"
+            title={t("done.title", {
+              name: done.fullName,
+              number: formatPatientNumber(done.patientNumber),
+            })}
+          />
+        ) : null}
         <form
           id={FORM_ID}
           noValidate
-          className="flex flex-col gap-gutter-lg"
           onSubmit={(e) => {
             // Enter in a field submits too, and must not send the same form twice.
             if (save.isPending) {
@@ -131,31 +199,16 @@ function RegisterForm({
             void submit(e);
           }}
         >
-          <FormProblem error={save.error} onReload={save.reset} />
-          <PatientFields form={form} dobRefused={isDobRefused(save.error, values)}>
-            <DuplicateCheck review={review} focus={refused} />
-          </PatientFields>
+          {/* What was registered stays readable, but can no longer be changed here. */}
+          <fieldset disabled={Boolean(done)} className="flex min-w-0 flex-col gap-gutter-lg">
+            <FormProblem error={save.error} onReload={save.reset} />
+            <PatientFields form={form} dobRefused={isDobRefused(save.error, values)}>
+              <DuplicateCheck review={review} typedName={values.fullName} focus={refused} />
+            </PatientFields>
+          </fieldset>
         </form>
       </PageBody>
     </>
-  );
-}
-
-function Registered({ patient, onAnother }: { patient: PatientDetail; onAnother: () => void }) {
-  const { t } = useTranslation("patients");
-  const number = formatPatientNumber(patient.patientNumber);
-  return (
-    <PageBody>
-      <Alert variant="success" title={t("done.title", { name: patient.fullName, number })} />
-      <div className="flex flex-wrap gap-gutter-sm">
-        <Button asChild>
-          <Link to={`/patients/${patient.id}`}>{t("done.open")}</Link>
-        </Button>
-        <Button variant="secondary" leadingIcon="person_add" autoFocus onClick={onAnother}>
-          {t("done.another")}
-        </Button>
-      </div>
-    </PageBody>
   );
 }
 
@@ -170,20 +223,16 @@ export function RegisterPatientForm({ bar }: { bar: Bar }) {
   );
   // Used once: opening the form again later must not bring an old name back.
   useEffect(() => qc.removeQueries({ queryKey: patientKeys.typed() }), [qc]);
-  const [done, setDone] = useState<PatientDetail>();
-  if (done) {
-    return (
-      <>
-        {bar()}
-        <Registered
-          patient={done}
-          onAnother={() => {
-            setStart(EMPTY_PATIENT);
-            setDone(undefined);
-          }}
-        />
-      </>
-    );
-  }
-  return <RegisterForm bar={bar} start={start} onDone={setDone} />;
+  const [round, setRound] = useState(0);
+  return (
+    <RegisterForm
+      key={round}
+      bar={bar}
+      start={start}
+      onAnother={() => {
+        setStart(EMPTY_PATIENT);
+        setRound(round + 1);
+      }}
+    />
+  );
 }

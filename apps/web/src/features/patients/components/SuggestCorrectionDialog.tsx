@@ -80,6 +80,7 @@ export function SuggestCorrectionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader
+          icon="flag"
           title={t("patients:corrections.dialogTitle")}
           description={t("patients:corrections.dialogHelp")}
           closeLabel={t("common:close")}

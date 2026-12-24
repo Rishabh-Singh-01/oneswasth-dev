@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../../components/ui/badge";
 import { CountBadge } from "../../../components/ui/count-badge";
+import { IdChip } from "../../../components/ui/id-chip";
 import { Sample, Section } from "./Section";
 
 const TONES = ["neutral", "info", "success", "warning", "error", "secondary"] as const;
@@ -37,6 +38,7 @@ export function BadgesSection() {
             <CountBadge key={variant} variant={variant} count={(i + 1) * 4} decorative />
           ))}
           <CountBadge count={128} label={t("badges.countLabel")} />
+          <IdChip>{"PAT-1042"}</IdChip>
         </div>
       </Sample>
     </Section>

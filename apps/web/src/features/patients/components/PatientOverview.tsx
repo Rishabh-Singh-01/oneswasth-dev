@@ -2,7 +2,7 @@ import type { PatientDetail } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
-import { Badge } from "../../../components/ui/badge";
+import { Icon } from "../../../components/ui/icon";
 import { usePatientText } from "../use-patient-text";
 
 function Fact({
@@ -40,9 +40,10 @@ export function PatientOverview({
     <>
       {t("profile.registrationHelp")}
       {viewOnly ? (
-        <Badge variant="neutral" icon="visibility" className="mt-gutter-md flex w-fit">
+        <span className="mt-gutter-lg flex items-center gap-1.5">
+          <Icon name="visibility" size="sm" />
           {t("profile.viewOnly")}
-        </Badge>
+        </span>
       ) : null}
     </>
   );

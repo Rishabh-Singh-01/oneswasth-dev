@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { QueryState } from "../../../components/QueryState";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
+import { Icon } from "../../../components/ui/icon";
 import {
   Table,
   TableBody,
@@ -55,7 +56,10 @@ function CorrectionsTable({ corrections }: { corrections: NonNullable<Correction
               <TableCell>
                 <CorrectionActions correctionId={c.id}>
                   <Button asChild size="xs" variant="ghost">
-                    <Link to={`/patients/${c.patientId}/edit`}>{t("profile.edit")}</Link>
+                    <Link to={`/patients/${c.patientId}/edit`}>
+                      <Icon name="edit" size="sm" />
+                      {t("profile.edit")}
+                    </Link>
                   </Button>
                 </CorrectionActions>
               </TableCell>

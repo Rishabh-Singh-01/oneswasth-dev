@@ -21,7 +21,7 @@
   <div class="max-w-[1200px] mx-auto">
     <div class="flex items-center gap-2.5"><span id="logo"></span><span class="wordmark">OneSwasth</span></div>
     <h1 class="mt-6" style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.6px">Wireframes v3 · Midnight</h1>
-    <p class="body-md muted mt-2 max-w-[640px]">All 19 v2 screens, plus the owner doctor detail, redrawn in the Midnight system (<code>docs/design/DESIGN_SYSTEM.md</code>). Most screens have a state switcher at the bottom right.</p>
+    <p class="body-md muted mt-2 max-w-[640px]">All 19 v2 screens, plus the owner doctor detail and (from P3) edit registration, drawn in the Midnight system (<code>docs/design/DESIGN_SYSTEM.md</code>). Most screens have a state switcher at the bottom right.</p>
     <div class="flex items-center gap-2 mt-6">
       <span class="swatch" style="background:#0B1020;border-color:#232B45"></span>
       <span class="swatch" style="background:#F1F4FB"></span>
@@ -48,8 +48,9 @@
     ["Reception", [
       ["receptionist_dashboard", "Dashboard", "Reception", "Stat strip, alerts, doctors on duty, quick actions, two tables, close-day dialog."],
       ["receptionist_queue", "Live queue", "Reception · dense", "Consulting band per doctor, reorder, mark consulting, reassign, cancel. Stale, offline."],
-      ["receptionist_patient_list", "Patients", "Reception", "Big search, filter chips, add to queue, pager. Search and empty states."],
-      ["receptionist_patient_registration", "Register patient", "Reception · form", "Settings-row panels, live duplicate check, add to queue. Validation, saving, saved."],
+      ["receptionist_patient_list", "Patients", "Reception", "Big search, filter chips, add to queue, pager. Did you mean, empty, and the Corrections tab."],
+      ["receptionist_patient_registration", "Register patient", "Reception · form", "Settings-row panels, two-level duplicate check, add to queue. Validation, saving, saved."],
+      ["receptionist_edit_registration", "Edit registration", "Reception · form", "The registration form with quiet save. A doctor's correction, unsaved, saved, stale version."],
       ["receptionist_appointments", "Appointments", "Reception", "Day navigator, status tabs, confirm arrival then add to queue, flagged slots, new appointment."],
       ["receptionist_follow_ups", "Follow-ups", "Reception", "Status tabs, honest reminder states, start a visit from a follow-up."],
     ]],
@@ -57,13 +58,13 @@
       ["doctor_dashboard", "Dashboard", "Doctor", "Consulting-now card with quick actions, waiting list, appointments and follow-ups."],
       ["doctor_my_queue", "My queue", "Doctor", "Consulting-now hero with context, view-only waiting list. Room free, empty."],
       ["doctor_my_appointments", "My appointments", "Doctor · view only", "Today, upcoming and past tabs; flagged after a schedule change."],
-      ["doctor_patient_search", "Patient search", "Doctor", "Search any clinic patient. Recent, results, no results."],
+      ["doctor_patient_search", "Patient search", "Doctor", "Search any clinic patient. Recent, results, did you mean, no results."],
       ["doctor_my_follow_ups", "My follow-ups", "Doctor", "Due, upcoming and completed follow-ups, create one."],
       ["doctor_my_availability", "My availability", "Doctor", "Live status as radio cards; weekly schedule as a read-only timeline."],
       ["doctor_profile_account", "Profile and account", "Doctor", "Quiet save in the bar, tabs for profile, password, clinic access."],
     ]],
     ["Shared", [
-      ["shared_patient_profile", "Patient profile", "Shared · detail", "Tabs: overview, visits, documents, follow-ups. Receptionist and doctor views."],
+      ["shared_patient_profile", "Patient profile", "Shared · detail", "Tabs: overview, visits, documents, follow-ups. Receptionist and doctor views, open correction."],
       ["shared_visit_detail", "Visit detail", "Shared · detail", "Notes with amendments, prescriptions, reports, follow-up. Doctor and receptionist views."],
     ]],
     ["Owner", [

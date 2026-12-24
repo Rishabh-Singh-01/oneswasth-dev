@@ -25,7 +25,7 @@
   .rx-paper { background: #FFFDF6; border: 1px solid #EFE6CC; border-radius: 8px; padding: 28px; font-family: "Segoe Script", "Bradley Hand", cursive; color: #1E3A8A; }
 </style>
 </head>
-<body data-role="reception" data-active="patients" data-state="normal">
+<body data-role="reception" data-active="patients" data-state="normal" data-correction="none">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -41,7 +41,7 @@
         </div>
         <div class="cmdbar-actions">
           <!-- receptionist -->
-          <button type="button" class="btn btn-secondary sm" data-when="role:reception"><span class="ms">edit</span>Edit registration</button>
+          <a href="../receptionist_edit_registration/index.html" class="btn btn-secondary sm" data-when="role:reception"><span class="ms">edit</span>Edit registration</a>
           <!-- doctor -->
           <button type="button" class="btn btn-ghost sm" data-when="role:doctor" data-open="dlg-correct"><span class="ms">flag</span>Suggest correction</button>
           <button type="button" class="btn btn-secondary sm" data-open="dlg-upload"><span class="ms">upload_file</span>Upload document</button>
@@ -59,10 +59,20 @@
 
     <main class="work">
 
-      <div class="alert info" role="status" data-when="state:corrected">
-        <span class="ms">info</span>
-        <p class="grow">Your correction note was sent to reception (Priya Nair) to check.</p>
-        <button type="button" class="btn btn-ghost sm" data-set="state:normal">Dismiss</button>
+      <!-- Added in P3 (24 Dec 2026): a doctor's open suggestion -->
+      <div class="alert info" role="status" data-when="correction:open">
+        <span class="ms">edit_note</span>
+        <div class="grow">
+          <p class="alert-title">Correction suggested</p>
+          <p>Date of birth should be 12 Mar 1971</p>
+          <p class="body-sm">Dr. Rajesh Kulkarni · 17 Dec 2026</p>
+          <p class="body-sm" data-when="role:doctor">Reception will check this and update the record.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" style="align-self:center" data-when="role:reception">
+          <a href="../receptionist_edit_registration/index.html?correction=open" class="btn btn-secondary xs" style="margin:0"><span class="ms">edit</span>Edit registration</a>
+          <button type="button" class="btn btn-secondary xs" style="margin:0" data-set="correction:none">Mark as done</button>
+          <button type="button" class="btn btn-ghost xs" style="margin:0" data-set="correction:none">Dismiss</button>
+        </div>
       </div>
 
       <!-- OVERVIEW -->
@@ -301,7 +311,7 @@
     <label class="field mt-5"><span class="field-label">What's wrong?</span><textarea class="textarea" rows="3" placeholder="For example, date of birth should be 12 Mar 1971"></textarea></label>
     <div class="dialog-foot">
       <button type="button" class="btn btn-secondary" data-close>Cancel</button>
-      <button type="button" class="btn btn-primary" data-close data-set="state:corrected">Send to reception</button>
+      <button type="button" class="btn btn-primary" data-close data-set="correction:open">Send to reception</button>
     </div>
   </div>
 </div>
@@ -326,5 +336,9 @@
   <span class="lbl">View as</span>
   <button type="button" data-set="role:reception">Receptionist</button>
   <button type="button" data-set="role:doctor">Doctor</button>
+  <span class="sep"></span>
+  <span class="lbl">Correction</span>
+  <button type="button" data-set="correction:none">None</button>
+  <button type="button" data-set="correction:open">Open</button>
 </div>
 </body></html>
