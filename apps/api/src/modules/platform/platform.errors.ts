@@ -19,3 +19,6 @@ export class PlatformError extends Error {
     this.name = "PlatformError";
   }
 }
+
+export const receptionistTaken = (code: string, article: "an" | "another" = "an") =>
+  new PlatformError("conflict", `Clinic "${code}" already has ${article} active receptionist`);
