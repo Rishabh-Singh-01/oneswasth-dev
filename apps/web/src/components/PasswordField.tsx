@@ -4,7 +4,7 @@ import { FieldShell } from "./ui/field";
 import { Icon } from "./ui/icon";
 import { Input } from "./ui/input";
 
-type Props = Omit<ComponentProps<"input">, "id" | "type"> & {
+type Props = Omit<ComponentProps<"input">, "id" | "size" | "type"> & {
   /** Icon shown inside the field before the value. */
   leading?: ReactNode;
   label: string;

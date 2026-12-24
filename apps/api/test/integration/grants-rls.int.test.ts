@@ -67,6 +67,13 @@ describe("lockdown", () => {
   });
 });
 
+describe("pg_trgm", () => {
+  it("app_api can call similarity() in the extensions schema (the duplicate check needs it)", async () => {
+    const [row] = await api`select extensions.similarity('ramesh patil', 'ramesh patil') as s`;
+    expect(row?.s).toBe(1);
+  });
+});
+
 describe("no hard deletes by default", () => {
   it("default privileges for app_owner in schema app grant no DELETE to the runtime roles", async () => {
     const rows = await admin<{ grantee: string; privilege: string }[]>`
@@ -111,6 +118,9 @@ describe("RLS is enabled and forced on every tenant table", () => {
       "clinic_date_exceptions",
       "doctor_profiles",
       "doctor_schedule_blocks",
+      "patients",
+      "patient_counters",
+      "patient_correction_suggestions",
     ]) {
       expect(tables).toContain(t);
     }

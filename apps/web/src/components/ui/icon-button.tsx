@@ -3,7 +3,8 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 
-const iconButtonVariants = cva(
+/** Also for a link that looks like an icon button (`BackLink`). */
+export const iconButtonVariants = cva(
   "inline-flex shrink-0 items-center justify-center rounded-lg transition-colors duration-state-change disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {

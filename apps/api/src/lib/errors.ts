@@ -18,6 +18,7 @@ export const PROBLEMS: Record<ProblemCode, { status: number; title: string }> = 
   invalid_transition: { status: 409, title: "Invalid transition" },
   doctor_unavailable: { status: 409, title: "Doctor unavailable" },
   duplicate_active_visit: { status: 409, title: "Duplicate active visit" },
+  possible_duplicate: { status: 409, title: "Possible duplicate" },
   receptionist_already_active: { status: 409, title: "Receptionist already active" },
   date_exception_exists: { status: 409, title: "Date exception exists" },
   rate_limited: { status: 429, title: "Too many requests" },

@@ -1,6 +1,6 @@
 # Backend (`BE-`)
 
-`apps/api`: Fastify + Drizzle + Postgres (Supabase). The module template and the request pipeline are in `CLAUDE.md` and ADR §2; this file makes the layer responsibilities precise. The `account` module is the closest example until patients (P3) becomes the canonical one.
+`apps/api`: Fastify + Drizzle + Postgres (Supabase). The module template and the request pipeline are in `CLAUDE.md` and ADR §2; this file makes the layer responsibilities precise. The `patients` module is the canonical example to copy.
 
 ## Layers
 

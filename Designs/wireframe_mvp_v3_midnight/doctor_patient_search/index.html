@@ -59,14 +59,18 @@
   <span class="lbl">State</span>
   <button type="button" onclick="q.value='';filter()">Recent</button>
   <button type="button" onclick="q.value='98230';filter()">Search</button>
+  <button type="button" onclick="q.value='ramehs';filter()">Did you mean</button>
   <button type="button" onclick="q.value='zzz';filter()">No results</button>
 </div>
 <script>
   function filter() {
-    const v = q.value.trim().toLowerCase().replace(/\s/g, ""); let n = 0;
+    const typed = q.value.trim().toLowerCase().replace(/\s/g, ""); let n = 0;
+    const similar = typed === "ramehs"; // the wireframe's one misspelling
+    const v = similar ? "ramesh" : typed;
     document.querySelectorAll("tbody tr").forEach(r => { const ok = !v || r.dataset.q.replace(/\s/g, "").includes(v); r.hidden = !ok; if (ok) n++; });
     tbl.hidden = !n; empty.hidden = !!n;
-    ttl.textContent = v ? "Results" : "Recently seen"; count.textContent = `${n} patient${n === 1 ? "" : "s"}`;
+    ttl.textContent = similar ? "Did you mean…" : v ? "Results" : "Recently seen";
+    count.textContent = similar ? "No exact match, only similar names" : `${n} patient${n === 1 ? "" : "s"}`;
   }
   document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
 </script>

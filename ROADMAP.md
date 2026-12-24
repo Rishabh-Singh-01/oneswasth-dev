@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is built on `feat/p2-clinic-setup`, waiting for its PR** (plan: `docs/plans/P2_CLINIC_SETUP.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is built on `feat/p3-patients`, waiting for its PR** (plan: `docs/plans/P3_PATIENTS.md`)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -134,16 +134,21 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ✅ Navy rail with owner and doctor workspaces; auth, owner setup, doctor detail, profile and view-only clinic settings rebuilt
 - ⬜ The user's final visual check (tablet pass stays in P9)
 
-### ⬜ P3 — Patients · 1.5 wk
+### ✅ P3 — Patients · 1.5 wk
+
+**Detailed plan:** `docs/plans/P3_PATIENTS.md` (branch `feat/p3-patients`, waiting for its PR)
 
 **Goal:** reliable registration and lookup without duplicates.
 
-- ⬜ Full-screen registration (name required; age or DOB; mobile preferred; gender optional)
-- ⬜ Search by name or mobile: partial match, debounced, paginated
-- ⬜ Possible-duplicate prompt during registration (never auto-merge or overwrite)
-- ⬜ Patient list (receptionist) and Patient Search (doctor)
-- ⬜ Shared Patient Profile: Overview tab, with the other tabs filled in by later phases
-- ⬜ Receptionist edits registration details. A doctor can **suggest a correction**.
+- ✅ Full-screen registration (only the name is required; mobile preferred; age or DOB optional with a hint; gender optional)
+- ✅ Search by name, mobile or patient ID: partial match, debounced, paginated
+- ✅ Possible-duplicate prompt during registration, enforced by the API (never auto-merge or overwrite). A likely same person (same mobile, similar name) asks for one deliberate "different person"; weaker matches are only a hint
+- ✅ "Did you mean" with similar names when a search finds nobody, and registration starts with what was typed in the search
+- ✅ Patient list (receptionist) and Patient Search (doctor)
+- ✅ Shared Patient Profile: Overview tab, with the other tabs filled in by later phases
+- ✅ Receptionist edits registration details. A doctor can **suggest a correction**, which reception resolves.
+- ⏭️ WhatsApp consent and the patient's reminder channel moved to P7/P8, once the consent wording is settled
+- ⬜ User steps: re-run `bootstrap.sql` on staging before deploying P3; visual check and a Hindi read-through
 
 **Exit:** a receptionist registers and finds patients quickly. A likely duplicate is always surfaced.
 
@@ -153,6 +158,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 - ⬜ Visit state machine: Registered → Waiting → Consulting → Completed / Cancelled, with no automatic transitions
 - ⬜ Walk-in flow: register or find a patient → create a visit (Registered) → add it to a doctor's queue (Waiting)
+- ⬜ One "Find or add patient" step starts the walk-in flow, and a search result or a duplicate match offers **Use this patient**, which goes straight to the visit (extends P3's search and duplicate panel)
 - ⬜ A queue per doctor: FCFS, manual up/down reorder, reassign Waiting patients (receptionist only, audited)
 - ⬜ Mark Consulting (receptionist primary, doctor secondary), which auto-completes that doctor's previous Consulting visit
 - ⬜ Complete, cancel, and correct a wrong status while keeping the original transition
@@ -210,7 +216,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 - ⬜ Worker process and a pg-boss job queue
 - ⬜ Provider interface, with a stub or log provider for dev and staging
-- ⬜ Consent and opt-out checks before sending
+- ⬜ Patient WhatsApp consent and preferred reminder channel (moved from P3), and consent and opt-out checks before sending
 - ⬜ Appointment reminder and follow-up reminder jobs
 - ⬜ Communication events and server-side failure logging (no retry engine, no dashboard)
 - ⬜ The UI shows "reminder scheduled" and never implies the message was delivered
@@ -255,20 +261,22 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 _P2 run (20 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: `@hookform/resolvers` 7.0.22→7.0.24, `react-i18next` 18.0.3→18.0.4, `knip` 6.56.2→6.57.0 (patch bumps, deferred to Dependabot), `@types/node` 24→26 and `typescript` 6→7 (major, consciously deferred). Doc drift: ADR §2/§4/§8, DATA_MODEL, DESIGN_SYSTEM, the runbook and CLAUDE.md were updated in the P2 PR._
 
+_P3 run (24 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§3/§8/§12, DATA_MODEL §3, PROJECT_SUMMARY §6, DESIGN_SYSTEM §7–9, FE-STATE-1, the runbook and CLAUDE.md were updated in the P3 branch._
+
 ## Launch track (non-code, runs in parallel)
 
-|     | Item                                                                                                                                                                                                                                            | Must finish before             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                                                                             | P3                             |
-| ⬜  | Hands-on review of competitor products                                                                                                                                                                                                          | P3                             |
-| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                                                                                         | P4                             |
-| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist (built in P2 without a wireframe: confirm with the designer), duplicate-match prompt, Close Clinic Day | P1 / P2 / P3 / P4 respectively |
-| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                                                                                    | start in P0                    |
-| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                                                                                   | P8                             |
-| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                                                                                | P10                            |
-| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                                                                              | P10                            |
-| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                                                                                  | P10                            |
-| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                                                                                         | P10                            |
+|     | Item                                                                                                                                                                                                                    | Must finish before        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| ⬜  | Clinic discovery and observation (15–20 GP clinics)                                                                                                                                                                     | P3                        |
+| ⬜  | Hands-on review of competitor products                                                                                                                                                                                  | P3                        |
+| ⬜  | Prototype testing of the wireframes with real receptionists and doctors                                                                                                                                                 | P4                        |
+| 🟡  | Missing wireframes: first-login password (P1: designed in code following `auth_login`; confirm with the designer), owner setup checklist (built in P2 without a wireframe: confirm with the designer), Close Clinic Day | P1 / P2 / P4 respectively |
+| ⬜  | WhatsApp: choose a provider (Meta Cloud API or a BSP), business verification                                                                                                                                            | start in P0               |
+| ⬜  | WhatsApp: define reminder timing and templates, then submit them for approval                                                                                                                                           | P8                        |
+| ⬜  | Legal: privacy policy, terms, the patient-consent approach (DPDP Act), the data-residency stance                                                                                                                        | P10                       |
+| ⬜  | Pricing hypothesis and pilot offer                                                                                                                                                                                      | P10                       |
+| ⬜  | Recruit 3–5 paid pilot clinics                                                                                                                                                                                          | P10                       |
+| ⬜  | Training material and a quick guide (English and Hindi)                                                                                                                                                                 | P10                       |
 
 ## Open decisions register
 
@@ -304,5 +312,6 @@ Not in this roadmap. Only reconsider these if pilot feedback demands them.
 - Multiple receptionists, multi-branch, an owner-facing activity log, MFA
 - Analytics and reporting, export tools, offline-first
 - Payments and billing, EMR and digital prescriptions, OCR and AI
+- Manual merge of duplicate patients (reception picks the record to keep; the other stays as a pointer to it) and a list of likely duplicates to review
 - Auto-merge of duplicates, cross-clinic records, ABDM/ABHA
 - Specialty verticals (dental, derm, physio)

@@ -34,6 +34,25 @@ const ownerOnly = (status: number): Record<Who, Expect> => ({
   ownerDoctor: status,
 });
 
+/** Reception only (the owner has no patient access without another role, PROJECT_SUMMARY §7). */
+const receptionOnly = (status: number): Record<Who, Expect> => ({
+  receptionist: status,
+  doctor: "forbidden",
+  owner: "forbidden",
+  ownerDoctor: "forbidden",
+});
+const doctorOnly = (status: number): Record<Who, Expect> => ({
+  receptionist: "forbidden",
+  doctor: status,
+  owner: "forbidden",
+  ownerDoctor: status,
+});
+const receptionAndDoctor = (status: number): Record<Who, Expect> => ({
+  ...doctorOnly(status),
+  receptionist: status,
+});
+const MISSING = "019f0000-0000-7000-8000-000000000000";
+
 /**
  * Route x role table. Every `/v1` route must have a row (checked below), so a new route forces
  * its authorization to be stated. It grows into the PROJECT_SUMMARY §7 matrix in later phases.
@@ -56,7 +75,7 @@ const MATRIX: Row[] = [
   {
     method: "POST",
     url: "/v1/clinic/date-exceptions/:exceptionId/cancel",
-    path: { exceptionId: "019f0000-0000-7000-8000-000000000000" },
+    path: { exceptionId: MISSING },
     expect: ownerOnly(404),
   },
   { method: "GET", url: "/v1/clinic/setup", expect: ownerOnly(200) },
@@ -66,53 +85,91 @@ const MATRIX: Row[] = [
   {
     method: "GET",
     url: "/v1/doctors/:doctorId",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     expect: everyone(404),
   },
   {
     method: "PATCH",
     url: "/v1/doctors/:doctorId",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     payload: { expectedVersion: 1, room: "R1" },
     expect: ownerOnly(404),
   },
   {
     method: "PATCH",
     url: "/v1/doctors/:doctorId/schedule",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     payload: { expectedVersion: 1, blocks: [] },
     expect: ownerOnly(404),
   },
   {
     method: "GET",
     url: "/v1/doctors/:doctorId/deactivation-impact",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     expect: ownerOnly(404),
   },
   {
     method: "POST",
     url: "/v1/doctors/:doctorId/deactivate",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     expect: ownerOnly(404),
   },
   {
     method: "POST",
     url: "/v1/doctors/:doctorId/reactivate",
-    path: { doctorId: "019f0000-0000-7000-8000-000000000000" },
+    path: { doctorId: MISSING },
     expect: ownerOnly(404),
   },
   { method: "GET", url: "/v1/receptionists", expect: everyone(200) },
   {
     method: "POST",
     url: "/v1/receptionists/:receptionistId/deactivate",
-    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    path: { receptionistId: MISSING },
     expect: ownerOnly(404),
   },
   {
     method: "POST",
     url: "/v1/receptionists/:receptionistId/reactivate",
-    path: { receptionistId: "019f0000-0000-7000-8000-000000000000" },
+    path: { receptionistId: MISSING },
     expect: ownerOnly(404),
+  },
+  // P3 patients.
+  { method: "POST", url: "/v1/patients/search", payload: {}, expect: receptionAndDoctor(200) },
+  { method: "GET", url: "/v1/patients/count", expect: receptionAndDoctor(200) },
+  { method: "POST", url: "/v1/patients/find-duplicates", payload: {}, expect: receptionOnly(200) },
+  { method: "POST", url: "/v1/patients", payload: {}, expect: receptionOnly(400) },
+  {
+    method: "GET",
+    url: "/v1/patients/:patientId",
+    path: { patientId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/patients/:patientId",
+    path: { patientId: MISSING },
+    payload: { expectedVersion: 1, fullName: "X" },
+    expect: receptionOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/patients/:patientId/corrections",
+    path: { patientId: MISSING },
+    payload: { id: MISSING, note: "X" },
+    expect: doctorOnly(404),
+  },
+  { method: "GET", url: "/v1/patient-corrections", expect: receptionOnly(200) },
+  {
+    method: "POST",
+    url: "/v1/patient-corrections/:correctionId/apply",
+    path: { correctionId: MISSING },
+    expect: receptionOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/patient-corrections/:correctionId/dismiss",
+    path: { correctionId: MISSING },
+    expect: receptionOnly(404),
   },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {

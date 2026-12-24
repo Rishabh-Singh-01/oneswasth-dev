@@ -139,9 +139,9 @@ describe("role navigation", () => {
     expect(router.state.location.pathname).toBe("/setup");
   });
 
-  it("every nav page shows the coming-soon message", async () => {
+  it("a nav page that is not built yet shows the coming-soon message", async () => {
     signIn({ roles: ["receptionist"] });
-    renderApp("/patients");
+    renderApp("/appointments");
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 

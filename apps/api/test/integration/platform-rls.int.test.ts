@@ -6,7 +6,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bootstrapLocal } from "../../scripts/lib/local-db";
 import { URLS } from "./env";
-import { SETUP_TABLES } from "./helpers/raw-seed";
+import { TENANT_TABLES } from "./helpers/raw-seed";
 
 const api = postgres(URLS.api, { max: 1, prepare: false, onnotice: () => undefined });
 const admin = postgres(URLS.admin, { max: 1, onnotice: () => undefined }); // superuser: seeds + cleans
@@ -23,8 +23,8 @@ const as = <T>(ctx: Ctx, fn: (tx: postgres.TransactionSql) => Promise<T>): Promi
 const run = Math.floor(Math.random() * 1e8)
   .toString()
   .padStart(8, "0");
-const A = { clinic: newId(), u1: newId(), u2: newId(), m1: newId(), m2: newId() };
-const B = { clinic: newId(), u1: newId(), m1: newId() };
+const A = { patient: newId(), clinic: newId(), u1: newId(), u2: newId(), m1: newId(), m2: newId() };
+const B = { patient: newId(), clinic: newId(), u1: newId(), m1: newId() };
 const mobile = (n: number) => `+919${run}${n}`;
 const auditA = newId();
 const auditB = newId();
@@ -44,6 +44,11 @@ beforeAll(async () => {
       values (${newId()}, ${c.clinic}, 1, '09:00', '17:00', ${c.u1})`;
     await admin`insert into app.clinic_date_exceptions (id, clinic_id, date, kind, created_by)
       values (${newId()}, ${c.clinic}, '2030-01-01', 'closed', ${c.u1})`;
+    await admin`insert into app.patient_counters (clinic_id, last_number) values (${c.clinic}, 1001)`;
+    await admin`insert into app.patients (id, clinic_id, patient_number, full_name, name_search, created_by)
+      values (${c.patient}, ${c.clinic}, 1001, 'P One', 'p one', ${c.u1})`;
+    await admin`insert into app.patient_correction_suggestions (id, clinic_id, patient_id, note, suggested_by)
+      values (${newId()}, ${c.clinic}, ${c.patient}, 'Name is misspelt', ${c.u1})`;
   }
   await admin`insert into app.doctor_profiles (id, clinic_id) values (${A.m2}, ${A.clinic})`;
   await admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
@@ -57,7 +62,7 @@ beforeAll(async () => {
 afterAll(async () => {
   const ids = [A.clinic, B.clinic];
   await admin`delete from app.audit_events where id in (${auditA}, ${auditB}, ${auditPlatform}) or clinic_id in ${admin(ids)}`;
-  for (const t of SETUP_TABLES) {
+  for (const t of TENANT_TABLES) {
     await admin`delete from ${admin(`app.${t}`)} where clinic_id in ${admin(ids)}`;
   }
   await admin`delete from app.clinic_memberships where clinic_id in ${admin(ids)}`;
@@ -322,12 +327,12 @@ describe("idempotency", () => {
   });
 });
 
-describe("clinic setup tables (P2)", () => {
-  it.each(SETUP_TABLES)("%s: no context returns 0 rows", async (t) => {
+describe("tenant tables (P2 onwards)", () => {
+  it.each(TENANT_TABLES)("%s: no context returns 0 rows", async (t) => {
     expect(await api.unsafe(`select * from app.${t}`)).toHaveLength(0);
   });
 
-  it.each(SETUP_TABLES.filter((t) => t !== "doctor_schedule_blocks" && t !== "doctor_profiles"))(
+  it.each(TENANT_TABLES.filter((t) => t !== "doctor_schedule_blocks" && t !== "doctor_profiles"))(
     "%s: clinic A sees only its own rows",
     async (t) => {
       await as({ clinic: A.clinic }, async (tx) => {
@@ -432,8 +437,56 @@ describe("clinic setup tables (P2)", () => {
     );
   });
 
+  it("patients: no cross-clinic writes, and a correction needs a patient of the same clinic", async () => {
+    await as({ clinic: A.clinic }, async (tx) => {
+      expect(
+        await tx`update app.patients set full_name = 'x' where id = ${B.patient} returning id`,
+      ).toHaveLength(0);
+    });
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.patients (id, clinic_id, patient_number, full_name, name_search, created_by)
+          values (${newId()}, ${B.clinic}, 5, 'x', 'x', ${A.u1})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.patient_correction_suggestions (id, clinic_id, patient_id, note, suggested_by)
+          values (${newId()}, ${A.clinic}, ${B.patient}, 'x', ${A.u1})`,
+      ),
+    ).rejects.toThrow(/foreign key/);
+  });
+
+  it("patients: one number per clinic, one age fact, and a consistent resolution", async () => {
+    const bad = (q: (tx: postgres.TransactionSql) => unknown, name: RegExp) =>
+      expect(as({ clinic: A.clinic }, async (tx) => q(tx))).rejects.toThrow(name);
+    await bad(
+      (
+        tx,
+      ) => tx`insert into app.patients (id, clinic_id, patient_number, full_name, name_search, created_by)
+        values (${newId()}, ${A.clinic}, 1001, 'x', 'x', ${A.u1})`,
+      /patients_clinic_id_patient_number_key/,
+    );
+    await bad(
+      (tx) =>
+        tx`update app.patients set dob = '1990-01-01', age_years = 30, age_recorded_on = '2026-01-01'`,
+      /patients_dob_or_age_check/,
+    );
+    await bad((tx) => tx`update app.patients set age_years = 30`, /patients_age_recorded_on_check/);
+    await bad(
+      (tx) => tx`update app.patient_correction_suggestions set status = 'applied'`,
+      /patient_correction_suggestions_resolved_check/,
+    );
+  });
+
   it("DELETE and TRUNCATE are permission denied", async () => {
-    for (const t of SETUP_TABLES) {
+    for (const t of TENANT_TABLES) {
       await expect(
         as({ clinic: A.clinic }, (tx) => tx.unsafe(`delete from app.${t}`)),
       ).rejects.toThrow(/permission denied/);

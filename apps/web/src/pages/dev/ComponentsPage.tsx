@@ -1,4 +1,6 @@
+import { devResources } from "@oneswasth/shared/i18n/dev";
 import { useTranslation } from "react-i18next";
+import { i18n } from "../../i18n";
 import { AlertsSection } from "./catalog/AlertsSection";
 import { BadgesSection } from "./catalog/BadgesSection";
 import { ButtonsSection } from "./catalog/ButtonsSection";
@@ -12,8 +14,18 @@ import { TabsSection } from "./catalog/TabsSection";
 import { TokensSection } from "./catalog/TokensSection";
 import { WorkspaceSection } from "./catalog/WorkspaceSection";
 
+/** The catalog brings its own texts, so they are not in the initial bundle (PERF-WEB-1). */
+function loadCatalogTexts() {
+  for (const lng of ["en", "hi"] as const) {
+    if (!i18n.hasResourceBundle(lng, "dev")) {
+      i18n.addResourceBundle(lng, "dev", devResources[lng]);
+    }
+  }
+}
+
 /** The design-system catalog: every primitive, layout part, variant and state. Dev-only route. */
 export function ComponentsPage() {
+  loadCatalogTexts();
   const { t } = useTranslation("dev");
   return (
     <main className="flex flex-col gap-section p-section pb-24">

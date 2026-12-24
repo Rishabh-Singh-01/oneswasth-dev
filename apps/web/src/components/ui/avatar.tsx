@@ -13,7 +13,7 @@ const avatarVariants = cva(
       },
       tone: {
         solid: "bg-monogram text-on-monogram",
-        /** For a deactivated person. */
+        /** For a deactivated person, and for the many people of a list. */
         soft: "bg-surface-container text-on-surface-variant",
       },
     },

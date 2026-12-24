@@ -85,19 +85,19 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### patients
 
-`id`, `clinic_id`, `patient_number int` (per clinic, unique `(clinic_id, patient_number)`, shown as e.g. `P-000123`), `full_name`, `dob?`, `age_years?` with `age_recorded_on?` (so age can be derived later), `gender?` enum `male | female | other`, `mobile_e164?` (**not unique**), `alt_contact?`, `whatsapp_consent` enum `unknown | opted_in | opted_out` with `whatsapp_consent_at?`, `preferred_reminder_channel?` (overrides the clinic default), `version`.
+`id`, `clinic_id`, `patient_number int` (per clinic, unique `(clinic_id, patient_number)`, shown as `PAT-1042`, the first is 1001), `full_name`, `name_search` (the normalised name: lower case, no Latin accents, single spaces), `dob?` **or** `age_years?` with `age_recorded_on?` (the API derives the age today), `gender?` enum `male | female | other`, `mobile_e164?` (**not unique**), `additional_contact?`, `version`, `created_by`, `updated_by?`. **Built in P3.** `whatsapp_consent` and `preferred_reminder_channel` arrive with P7/P8, once the consent wording is settled.
 
-- Check: `dob is not null or age_years is not null`.
-- Indexes: `pg_trgm` GIN on `full_name` and on `mobile_e164`, and btree on `(clinic_id, mobile_e164)`.
-- Duplicate candidates come from the same mobile, or name similarity above 0.4 with a compatible age or DOB. They are shown before save and never merged.
+- Checks: `dob` and `age_years` are never both set (both may be missing); `age_years` and `age_recorded_on` go together.
+- Indexes: unique `(clinic_id, id)` and `(clinic_id, patient_number)`, btree `(clinic_id, mobile_e164)`. **No trigram index:** `LIKE` is not leakproof, so Postgres would not use one under forced RLS (ADR §2).
+- Duplicate candidates: the same mobile, or name similarity of at least 0.5 with a compatible age (within 3 years, or unknown) and no conflicting gender. At most 5, shown before save and never merged. A match on both, with a compatible age and gender, is returned as `likelySame`.
 
 ### patient_counters
 
-`clinic_id` (primary key), `next_number int`. The API increments it under `SELECT … FOR UPDATE` when a patient is registered.
+`clinic_id` (primary key), `last_number int`. The API locks the row with `SELECT … FOR UPDATE` for the whole registration, which also serialises the duplicate check.
 
 ### patient_correction_suggestions
 
-`id`, `clinic_id`, `patient_id`, `suggested_by` (a doctor), `field`, `suggested_value`, `note?`, `status` enum `open | applied | dismissed`, `resolved_by?`, `resolved_at?`. Only the receptionist applies a suggestion to the patient.
+`id`, `clinic_id`, `patient_id`, `suggested_by` (a doctor), `note` (free text), `status` enum `open | applied | dismissed`, `resolved_by?`, `resolved_at?`. The receptionist edits the patient by hand and then marks the suggestion done; resolving it never changes the patient.
 
 ---
 

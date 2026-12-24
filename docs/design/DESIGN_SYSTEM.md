@@ -35,7 +35,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | Icon size | `text-icon-sm` 16 · `-md` 18 · `-lg` 20 (default) · `-xl` 22 · `-2xl` 32 |
 | Motion | `duration-state-change` 100ms · `duration-surface-enter` 200ms · `duration-surface-exit` 150ms |
 
-**Type roles.** `display` 34 (brand headline) · `headline-lg` 22 (auth `h1`) · `cmd-name` 17 (command-bar `h1`) · `stat` 17 · `headline-md` 15/700 (panel titles) · `title-md` 15 · `title-sm` 14/600 (names, row titles) · `body-md` 14 · `body-sm` 13 · `label-lg` 13/500 (labels, tabs, buttons) · `label-sm` 12/500 (badges, table heads) · `mono-sm` 13 · `eyebrow` 11 caps (rail sections) · `wordmark`. `cn()` knows these names.
+**Type roles.** `display` 34 (brand headline) · `headline-lg` 22 (auth `h1`) · `cmd-name` 17 (command-bar `h1`) · `stat` 17 · `headline-md` 15/700 (panel titles) · `title-md` 15 · `body-lg` 15/400 (search box) · `title-sm` 14/600 (names, row titles) · `body-md` 14 · `body-sm` 13 · `label-lg` 13/500 (labels, tabs, buttons) · `label-sm` 12/500 (badges, table heads) · `mono-sm` 13 · `eyebrow` 11 caps (rail sections) · `wordmark`. `cn()` knows these names.
 
 **The dark plane.** `plane-dark` re-points the same colour tokens, so components inside it need no dark variant. Utilities in `globals.css`: `brand-plane` (auth glow and grid), `tl-grid`, `hatch-closed`, `hatch-warning`.
 
@@ -47,11 +47,12 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 |---|---|
 | `Button` | `primary`, `secondary`, `tonal`, `ghost` (muted), `link`, `danger` (outline red), `danger-ghost`, `destructive`; sizes `xs` 28 · `sm` 34 · `md` 40 · `lg` 44; `leadingIcon`, `trailingIcon`, `loading`, `asChild` |
 | `IconButton` | `ghost` or `secondary`; `label` required |
-| `Input`, `Select`, `Textarea` | One 40px control look: faint fill at rest, white with indigo border and ring on focus, red when `aria-invalid` |
+| `Input`, `Select`, `Textarea` | One 40px control look: faint fill at rest, white with indigo border and ring on focus, red when `aria-invalid`. `Input`: `leading`, `trailing`, `addon` (joined text, `+91`), `size="lg"` (44px, white, for the search box) |
 | `Field`, `FieldShell` | Label, control, helper or error, `required` or `optionalLabel`, `labelAction` |
 | `Switch` | Native checkbox with the switch role |
 | `Badge` | `neutral`, `info`, `success`, `warning`, `error`, `secondary`, `outline`; `dot` or `icon` |
 | `CountBadge` | Number only; `label` or `decorative` |
+| `IdChip` | A record's number (`PAT-1042`) beside a name |
 | `Alert` | `info`, `success`, `warning`, `error`; `title`, `icon`, `action` |
 | `Card` family | Hairline plus soft shadow; `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` |
 | `Table` family | Sentence-case muted heads on a subtle fill, hairline rows |
@@ -60,7 +61,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`.
+**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar).
 
 ## 4. Layout
 
@@ -102,8 +103,7 @@ Add new statuses here first.
 |---|---|---|
 | Toast / undo snackbar | `inverse-surface` bar, bottom centre, one text action; 6s; `role=status` | P4 |
 | `SpotlightCard` | The patient being consulted, primary action Complete | P4 |
-| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`) | P3 |
-| `DuplicatePanel` | `warning` alert listing matches with an Open action | P3 |
+| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField` | P4 |
 | `QuickActionTile` | Card-like link: icon square, title, body, chevron | P9 |
 
 ## 8. Screen to component map
@@ -118,12 +118,13 @@ Add new statuses here first.
 | `doctor_profile_account` | `CommandBar` with tabs, `SettingsPanel`, `SegmentedControl` | ✅ |
 | `receptionist_dashboard`, `doctor_dashboard` | `CommandBar`, `StatStrip`, `QuickActionTile`, `Table`, `Alert` | P9 |
 | `receptionist_queue`, `doctor_my_queue` | `CommandBar`, SpotlightCard, `Table`, `Badge`, Toast | P4 |
-| `receptionist_patient_list`, `doctor_patient_search` | `CommandBar`, FilterBar, `Table`, `EmptyState` | P3 |
-| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, DuplicatePanel | P3 |
+| `receptionist_patient_list`, `doctor_patient_search` | `CommandBar` (tabs for reception: All patients, Corrections), `SearchField`, `Table`, `EmptyState` | ✅ |
+| `receptionist_edit_registration` | `CommandBar`, `SaveActions`, `SettingsPanel`, `Alert`. Drawn after it was built in P3 | ✅ |
+| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: one row per match with the reason and Open profile in a new tab. The header is `warning` with a "different person" button for a likely same person, neutral for a weaker match) | ✅ |
 | `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
 | `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
 | `doctor_my_availability` | `CommandBar`, `ScheduleTimeline` (read-only), `Alert`, `Dialog` | P4 |
-| `shared_patient_profile` | `CommandBar` with monogram and tabs, `Card`, `Table`, `Dialog` | P3 |
+| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; the other tabs fill in P5 and P7 | ✅ |
 | `shared_visit_detail` | `CommandBar`, `SettingsPanel`, `Badge`, `Dialog` | P5 |
 
 ## 9. Deviations from the wireframes (deliberate)
@@ -153,7 +154,18 @@ Add new statuses here first.
 | Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |
 | Language applies at once, not on Save | It is an instant, account-wide action. |
 | No logo upload, doctor photo or dark mode | Out of scope. |
+| Patients: no "Add to queue", "Use this patient" or today's visit, no last-visit and today columns, no filter chips | They need visits (P4/P5) and follow-ups (P7). Until then Open profile is the outlined button of a match. |
+| Patients: "Load more" instead of page numbers | Lists are cursor-paged (API-LIST-1). |
+| Doctor search starts with "Recently registered", not "Recently seen" | There are no visits yet. |
+| The profile has no stat strip | Its numbers come from visits, documents and follow-ups. |
+| Every dialog has a close button, also where the wireframe has none | One `DialogHeader` for all of them. |
+| Visit history, Documents and Follow-ups on the profile say "Coming soon" | They fill in with P5 and P7. |
+| After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
+| Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
+| Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
 | Hindi copy is a draft | Native review is part of P9. |
+
+**Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
 
 ## 10. How to build a new screen
 

@@ -49,6 +49,13 @@ END $$;
 -- 4. Runtime roles: schema access (no CREATE: they can never alter the schema) --------------
 GRANT USAGE ON SCHEMA app TO app_api, app_worker;
 
+-- pg_trgm (name similarity for the duplicate check, P3). It lives in Supabase's `extensions`
+-- schema, which the runtime roles cannot use by default. Migrations cannot do this: app_owner has
+-- no rights there. No table in it is ours; the roles only get to call its functions.
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+GRANT USAGE ON SCHEMA extensions TO app_api, app_worker;
+
 -- 5. Default privileges for everything app_owner creates later ------------------------------
 -- No implicit PUBLIC execute on functions app_owner creates (applies to all its schemas).
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;

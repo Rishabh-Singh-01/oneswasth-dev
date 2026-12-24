@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { config } from "../config";
 import { AuthProvider, Gate } from "../features/auth";
 import { LoginPage } from "../pages/auth/LoginPage";
-import { OwnerOnly } from "./shell/OwnerOnly";
+import { RoleOnly } from "./shell/RoleOnly";
 import { ShellRoute } from "./shell/ShellRoute";
 
 /** Every screen but sign-in is split out of the initial bundle (PERF-WEB-2). */
@@ -52,7 +52,7 @@ export const routes = [
                 ),
               },
               {
-                element: <OwnerOnly />,
+                element: <RoleOnly allow={["owner"]} />,
                 children: [
                   {
                     path: "/setup",
@@ -92,6 +92,56 @@ export const routes = [
                     lazy: lazyPage(
                       () => import("../pages/setup/ReceptionistsPage"),
                       "ReceptionistsPage",
+                    ),
+                  },
+                ],
+              },
+              {
+                element: <RoleOnly allow={["receptionist"]} />,
+                children: [
+                  {
+                    path: "/patients",
+                    lazy: lazyPage(
+                      () => import("../pages/patients/PatientListPage"),
+                      "PatientListPage",
+                    ),
+                  },
+                  {
+                    path: "/patients/new",
+                    lazy: lazyPage(
+                      () => import("../pages/patients/RegisterPatientPage"),
+                      "RegisterPatientPage",
+                    ),
+                  },
+                  {
+                    path: "/patients/:patientId/edit",
+                    lazy: lazyPage(
+                      () => import("../pages/patients/EditPatientPage"),
+                      "EditPatientPage",
+                    ),
+                  },
+                ],
+              },
+              {
+                element: <RoleOnly allow={["doctor"]} />,
+                children: [
+                  {
+                    path: "/patient-search",
+                    lazy: lazyPage(
+                      () => import("../pages/patients/PatientSearchPage"),
+                      "PatientSearchPage",
+                    ),
+                  },
+                ],
+              },
+              {
+                element: <RoleOnly allow={["receptionist", "doctor"]} />,
+                children: [
+                  {
+                    path: "/patients/:patientId",
+                    lazy: lazyPage(
+                      () => import("../pages/patients/PatientProfilePage"),
+                      "PatientProfilePage",
                     ),
                   },
                 ],

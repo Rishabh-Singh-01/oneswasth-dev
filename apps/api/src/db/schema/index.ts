@@ -2,5 +2,6 @@
 export * from "./app";
 export * from "./audit";
 export * from "./clinic";
+export * from "./patients";
 export * from "./platform";
 export * from "./staff";

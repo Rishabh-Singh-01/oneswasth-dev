@@ -21,11 +21,16 @@
   .match { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 14px 24px; }
   .match + .match { border-top: 1px solid var(--outline-variant); }
   mark { background: #FFF1C2; color: inherit; border-radius: 3px; padding: 0 1px; }
-  .dup-panel { border-color: #FBE3B8; }
-  .dup-panel .panel-head { background: var(--warning-container); border-radius: 12px 12px 0 0; border-bottom-color: #FBE3B8; }
+  /* Two levels (P3, 24 Dec 2026): grey for a weaker match, amber for a likely same person. */
+  .dup-panel { border-color: var(--outline-variant); }
+  .dup-panel .panel-head { background: var(--surface-container-low); border-radius: 12px 12px 0 0; }
+  .dup-panel .panel-head .ms { color: var(--on-surface-variant); }
+  body[data-match="likely"] .dup-panel { border-color: #FBE3B8; }
+  body[data-match="likely"] .dup-panel .panel-head { background: var(--warning-container); color: var(--on-warning-container); border-bottom-color: #FBE3B8; }
+  body[data-match="likely"] .dup-panel .panel-head .ms { color: var(--warning); }
 </style>
 </head>
-<body data-role="reception" data-active="patients" data-state="form">
+<body data-role="reception" data-active="patients" data-state="form" data-match="weak">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -87,7 +92,7 @@
               </label>
               <label class="field">
                 <span class="field-label">Mobile number <span class="opt">(preferred)</span></span>
-                <span class="prefix"><span class="tnum">+91</span><input class="input tnum" id="in-mobile" type="tel" value="98230" placeholder="98XXX XXXXX" oninput="checkDup()"></span>
+                <span class="prefix"><span class="tnum">+91</span><input class="input tnum" id="in-mobile" type="tel" value="" placeholder="98XXX XXXXX" oninput="checkDup()"></span>
               </label>
               <div class="field">
                 <span class="field-label">Gender <span class="opt">(optional)</span></span>
@@ -113,37 +118,56 @@
         <!-- Live duplicate check -->
         <section class="panel dup-panel" id="dup" aria-live="polite" aria-labelledby="dup-h">
           <div class="panel-head">
-            <span class="ms" style="color:var(--warning)">person_search</span>
-            <div class="grow">
-              <h2 id="dup-h" class="title-sm" style="color:var(--on-warning-container)"><span id="dup-count">2</span> possible existing patients</h2>
-              <p class="body-sm" style="color:var(--on-warning-container)">Mobile numbers aren't unique, so check the name and age too. Nothing is merged automatically.</p>
+            <span class="ms">person_search</span>
+            <div class="grow" data-when="match:weak">
+              <h2 id="dup-h" class="title-sm"><span id="dup-count">2</span> possible existing patients</h2>
+              <p class="body-sm">Family members can share a mobile, so check the name and age too. Nothing is merged automatically.</p>
+            </div>
+            <div class="grow" data-when="match:likely">
+              <h2 class="title-sm">This looks like an existing patient</h2>
+              <p class="body-sm">Same mobile and a similar name. Open the profile and check with the patient before registering.</p>
             </div>
           </div>
           <div>
             <div class="match">
               <span class="monogram soft">RP</span>
               <div class="min-w-0">
-                <p class="flex items-center gap-2 flex-wrap"><span class="person-name"><mark>Ramesh</mark> Patil</span><span class="id-chip">PAT-1042</span></p>
-                <p class="body-sm muted tnum mt-0.5">54 yrs · Male · +91 <mark>98230</mark> 44120 · last visit 18 Dec 2026</p>
+                <p class="flex items-center gap-2 flex-wrap"><span class="person-name"><mark>Ramesh</mark> <span data-when="match:weak">Patil</span><mark data-when="match:likely">Patil</mark></span><span class="id-chip">PAT-1042</span><span class="badge" data-when="match:weak">Similar name</span><span class="badge warning" data-when="match:likely">Same mobile</span><span class="badge warning" data-when="match:likely">Similar name</span></p>
+                <p class="body-sm muted tnum mt-0.5">54 yrs · Male · <span data-when="match:weak">+91 98230 44120</span><mark data-when="match:likely">+91 98230 44120</mark> · last visit 18 Dec 2026</p>
               </div>
               <div class="flex gap-2">
-                <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm">Open profile</a>
+                <a href="../shared_patient_profile/index.html" target="_blank" class="btn btn-ghost sm">Open profile<span class="ms">open_in_new</span></a>
                 <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm">Use this patient</a>
               </div>
             </div>
-            <div class="match">
-              <span class="monogram soft">SB</span>
+            <div class="match" data-when="match:weak">
+              <span class="monogram soft">RB</span>
               <div class="min-w-0">
-                <p class="flex items-center gap-2 flex-wrap"><span class="person-name">Suresh Bhosale</span><span class="id-chip">PAT-1028</span></p>
-                <p class="body-sm muted tnum mt-0.5">47 yrs · Male · +91 <mark>98230</mark> 44199 · last visit 28 Nov 2026</p>
+                <p class="flex items-center gap-2 flex-wrap"><span class="person-name"><mark>Ramesh</mark> Bhosale</span><span class="id-chip">PAT-1028</span><span class="badge">Similar name</span></p>
+                <p class="body-sm muted tnum mt-0.5">47 yrs · Male · +91 98220 44199 · last visit 28 Nov 2026</p>
               </div>
               <div class="flex gap-2">
-                <a href="../shared_patient_profile/index.html" class="btn btn-ghost sm">Open profile</a>
+                <a href="../shared_patient_profile/index.html" target="_blank" class="btn btn-ghost sm">Open profile<span class="ms">open_in_new</span></a>
+                <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm">Use this patient</a>
+              </div>
+            </div>
+            <div class="match" data-when="match:likely">
+              <span class="monogram soft">SP</span>
+              <div class="min-w-0">
+                <p class="flex items-center gap-2 flex-wrap"><span class="person-name">Sunita <mark>Patil</mark></span><span class="id-chip">PAT-1043</span><span class="badge">Same mobile</span></p>
+                <p class="body-sm muted tnum mt-0.5">49 yrs · Female · <mark>+91 98230 44120</mark> · last visit 02 Oct 2026</p>
+              </div>
+              <div class="flex gap-2">
+                <a href="../shared_patient_profile/index.html" target="_blank" class="btn btn-ghost sm">Open profile<span class="ms">open_in_new</span></a>
                 <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm">Use this patient</a>
               </div>
             </div>
           </div>
-          <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>Not the same person? Carry on below; a new patient will be created.</div>
+          <div class="panel-foot body-sm muted" data-when="match:weak"><span class="ms ico-16">info</span>Not the same person? Carry on; a new patient will be created.</div>
+          <div class="panel-foot" data-when="match:likely" style="justify-content:space-between;flex-wrap:wrap">
+            <p class="body-sm" id="ask-first" style="color:var(--error);font-weight:600"></p>
+            <button type="button" class="btn btn-secondary sm" onclick="setMatch('weak')">No, this is a different person</button>
+          </div>
         </section>
         <p class="body-sm muted flex items-center gap-2 px-1" id="no-dup" hidden><span class="ms ico-16" style="color:var(--success)">check_circle</span>No existing patients match this name or mobile.</p>
 
@@ -197,6 +221,10 @@
 
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 <div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">Match</span>
+  <button type="button" onclick="setMatch('weak')">Similar</button>
+  <button type="button" onclick="setMatch('likely')">Likely same person</button>
+  <span class="sep"></span>
   <span class="lbl">State</span>
   <button type="button" data-set="state:form">Form</button>
   <button type="button" data-set="state:error" onclick="showErr(true)">Validation error</button>
@@ -205,12 +233,19 @@
 </div>
 
 <script>
+  /** likely: the same mobile and a similar name. "Different person" turns it into the grey hint. */
+  function setMatch(m) {
+    if (m === "likely") { document.getElementById("in-name").value = "Ramesh Patil"; document.getElementById("in-mobile").value = "98230 44120"; }
+    document.getElementById("ask-first").textContent = "";
+    setState("match", m);
+    checkDup();
+  }
   function checkDup() {
     const n = document.getElementById("in-name").value.trim().toLowerCase();
     const m = document.getElementById("in-mobile").value.replace(/\D/g, "");
-    const hit = (n.length >= 3 && "ramesh patil".includes(n)) || (m.length >= 4 && "9823044120".startsWith(m));
+    const hit = (n.length >= 3 && "ramesh patil".includes(n)) || m === "9823044120";
     document.getElementById("dup").hidden = !hit;
-    document.getElementById("no-dup").hidden = hit || (n.length < 3 && m.length < 4);
+    document.getElementById("no-dup").hidden = hit || (n.length < 3 && m.length < 10);
     if (n) showErr(false);
   }
   function toggleQ() {
@@ -228,6 +263,11 @@
   function submitForm(e) {
     e.preventDefault();
     if (!document.getElementById("in-name").value.trim()) { setState("state", "error"); showErr(true); return; }
+    if (document.body.dataset.match === "likely" && !document.getElementById("dup").hidden) {
+      document.getElementById("ask-first").textContent = "Check the profile first. If it is someone else, say so here, then register.";
+      document.getElementById("dup").scrollIntoView({ block: "center" });
+      return;
+    }
     setState("state", "saving");
     setTimeout(() => { setState("state", "saved"); window.scrollTo({ top: 0, behavior: "smooth" }); }, 1200);
   }
