@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { EditFormLayout } from "../../../components/EditFormLayout";
 import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
 import { StatStrip } from "../../../components/StatStrip";
 import { ScheduleTimeline } from "../../../components/schedule/ScheduleTimeline";
@@ -41,6 +42,24 @@ export function WorkspaceSection() {
             </div>
           </SettingsRow>
         </SettingsPanel>
+      </Sample>
+      <Sample label={t("workspace.editForm")}>
+        <EditFormLayout
+          id="catalog-edit-form"
+          edit={{
+            submit: (e) => e.preventDefault(),
+            saveState: { dirty: true, saving: false, saved: false, onDiscard: () => undefined },
+            error: null,
+          }}
+          onReload={() => undefined}
+          bar={(actions) => <div className="flex items-center gap-gutter-sm">{actions}</div>}
+        >
+          <SettingsPanel>
+            <SettingsRow title={t("workspace.detailsTitle")}>
+              <Field label={t("workspace.doctors")} />
+            </SettingsRow>
+          </SettingsPanel>
+        </EditFormLayout>
       </Sample>
       <Sample label={t("workspace.timeline")}>
         <div className="overflow-hidden rounded-xl border border-panel-border bg-surface-container-lowest">

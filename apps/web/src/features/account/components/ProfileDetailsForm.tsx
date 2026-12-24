@@ -1,6 +1,6 @@
 import { formatIndianMobile, type MeResponse, UpdateMeRequest } from "@oneswasth/shared";
 import type { ReactNode } from "react";
-import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form";
+import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { fieldErrorKey } from "../../../components/field-error";
 import { PageBody } from "../../../components/layout/PageBody";
@@ -9,7 +9,7 @@ import { SaveActions } from "../../../components/SaveActions";
 import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
 import { errorKey } from "../../../lib/api/client";
-import { requestResolver, useClearOnEdit } from "../../../lib/form";
+import { useRequestForm } from "../../../lib/form";
 import { useUpdateProfile } from "../api";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -100,46 +100,25 @@ export function ProfileDetailsForm({
   children?: ReactNode;
 }) {
   const { t } = useTranslation(["errors"]);
-  const save = useUpdateProfile();
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<Values>({
-    resolver: requestResolver<Values>(UpdateMeRequest, toRequest(me)),
+  const edit = useRequestForm({
+    schema: UpdateMeRequest,
     values: valuesOf(me),
+    toRequest: toRequest(me),
+    save: useUpdateProfile(),
+    onInvalid,
   });
-  useClearOnEdit(watch, save.reset);
-
   return (
     <>
-      {bar(
-        <SaveActions
-          form={FORM_ID}
-          dirty={isDirty}
-          saving={save.isPending}
-          saved={save.isSuccess && !isDirty}
-          onDiscard={() => {
-            save.reset();
-            reset();
-          }}
-        />,
-        isDirty,
-      )}
+      {bar(<SaveActions form={FORM_ID} {...edit.saveState} />, edit.saveState.dirty)}
       <PageBody>
         <form
           id={FORM_ID}
           noValidate
           className={hidden ? "hidden" : "flex flex-col gap-gutter-lg"}
-          onSubmit={handleSubmit(
-            (v) => save.mutate(toRequest(me)(v) as UpdateMeRequest),
-            onInvalid,
-          )}
+          onSubmit={edit.submit}
         >
-          {save.error ? <Alert variant="error">{t(errorKey(save.error))}</Alert> : null}
-          <DetailsRows me={me} register={register} errors={errors} />
+          {edit.error ? <Alert variant="error">{t(errorKey(edit.error))}</Alert> : null}
+          <DetailsRows me={me} register={edit.form.register} errors={edit.errors} />
         </form>
         {children}
       </PageBody>

@@ -1,18 +1,12 @@
 import { formatIndianMobile, type ReceptionistSummary } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Alert } from "../../../components/ui/alert";
 import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Card, CardHeader, CardTitle } from "../../../components/ui/card";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-} from "../../../components/ui/dialog";
 import { EmptyState } from "../../../components/ui/empty-state";
 import {
   Table,
@@ -22,42 +16,26 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
-import { errorKey } from "../../../lib/api/client";
 import { useSetReceptionistStatus } from "../api";
 
-function ConfirmDialog({ person, onClose }: { person: ReceptionistSummary; onClose: () => void }) {
-  const { t } = useTranslation(["staff", "common", "errors"]);
+function StatusDialog({ person, onClose }: { person: ReceptionistSummary; onClose: () => void }) {
+  const { t } = useTranslation("staff");
   const action = person.status === "active" ? "deactivate" : "reactivate";
   const change = useSetReceptionistStatus(person.id);
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader
-          icon={action === "deactivate" ? "person_off" : "person_add"}
-          tone={action === "deactivate" ? "error" : "info"}
-          title={t(`staff:receptionists.${action}Title`, { name: person.fullName })}
-          closeLabel={t("common:close")}
-        />
-        <DialogBody className="flex flex-col gap-gutter-md">
-          <p className="text-body-md">
-            {t(`staff:receptionists.${action}Body`, { name: person.fullName })}
-          </p>
-          {change.error ? <Alert variant="error">{t(errorKey(change.error))}</Alert> : null}
-        </DialogBody>
-        <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
-            {t("common:cancel")}
-          </Button>
-          <Button
-            variant={action === "deactivate" ? "destructive" : "primary"}
-            loading={change.isPending}
-            onClick={() => change.mutate(action, { onSuccess: onClose })}
-          >
-            {t(`staff:${action}.button`)}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open
+      onClose={onClose}
+      icon={action === "deactivate" ? "person_off" : "person_add"}
+      tone={action === "deactivate" ? "error" : "info"}
+      title={t(`receptionists.${action}Title`, { name: person.fullName })}
+      confirmLabel={t(`${action}.button`)}
+      destructive={action === "deactivate"}
+      action={change}
+      onConfirm={() => change.mutate(action, { onSuccess: onClose })}
+    >
+      <p className="text-body-md">{t(`receptionists.${action}Body`, { name: person.fullName })}</p>
+    </ConfirmDialog>
   );
 }
 
@@ -174,7 +152,7 @@ export function ReceptionistsPanel({
           <People people={earlier} onAction={setTarget} />
         </Card>
       ) : null}
-      {target ? <ConfirmDialog person={target} onClose={() => setTarget(null)} /> : null}
+      {target ? <StatusDialog person={target} onClose={() => setTarget(null)} /> : null}
     </>
   );
 }

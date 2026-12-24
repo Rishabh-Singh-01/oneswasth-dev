@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { LoadMore } from "../../../components/LoadMore";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Card } from "../../../components/ui/card";
@@ -59,6 +60,14 @@ export function TableSection() {
               {t("table.next")}
             </Button>
           </TablePagination>
+        </Card>
+      </Sample>
+      <Sample label={t("table.loadMore")}>
+        <Card>
+          <LoadMore
+            query={{ hasNextPage: true, isFetchingNextPage: false, fetchNextPage: () => undefined }}
+            summary={t("table.showing")}
+          />
         </Card>
       </Sample>
       <Sample label={t("table.empty")}>

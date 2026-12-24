@@ -1,21 +1,18 @@
 import {
   type ClinicResponse,
   formatIndianPhone,
-  type IndianPhoneE164,
   normalizeIndianPhone,
   UpdateClinicRequest,
 } from "@oneswasth/shared";
 import type { ReactNode } from "react";
-import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form";
+import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { FormProblem } from "../../../components/FormProblem";
+import { EditFormLayout } from "../../../components/EditFormLayout";
 import { fieldErrorKey } from "../../../components/field-error";
-import { PageBody } from "../../../components/layout/PageBody";
 import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
-import { SaveActions } from "../../../components/SaveActions";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { Textarea } from "../../../components/ui/textarea";
-import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
+import { changedFields, useRequestForm } from "../../../lib/form";
 import { useUpdateClinic } from "../api";
 
 type Values = Record<"name" | "address" | "city" | "primaryPhoneE164" | "email", string>;
@@ -24,9 +21,7 @@ const valuesOf = (c: ClinicResponse): Values => ({
   name: c.name,
   address: c.address ?? "",
   city: c.city ?? "",
-  primaryPhoneE164: c.primaryPhoneE164
-    ? formatIndianPhone(c.primaryPhoneE164 as IndianPhoneE164)
-    : "",
+  primaryPhoneE164: c.primaryPhoneE164 ? formatIndianPhone(c.primaryPhoneE164) : "",
   email: c.email ?? "",
 });
 
@@ -105,45 +100,15 @@ export function ClinicProfileForm({
   /** The page's command bar, given this form's save state and buttons. */
   bar: (actions: ReactNode) => ReactNode;
 }) {
-  const save = useUpdateClinic();
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<Values>({
-    resolver: requestResolver<Values>(UpdateClinicRequest, toRequest(clinic)),
-    // The server's copy is the source: after a save the refetched clinic resets the form.
+  const edit = useRequestForm({
+    schema: UpdateClinicRequest,
     values: valuesOf(clinic),
+    toRequest: toRequest(clinic),
+    save: useUpdateClinic(),
   });
-  useClearOnEdit(watch, save.reset);
-
   return (
-    <>
-      {bar(
-        <SaveActions
-          form={FORM_ID}
-          dirty={isDirty}
-          saving={save.isPending}
-          saved={save.isSuccess && !isDirty}
-          onDiscard={() => {
-            save.reset();
-            reset();
-          }}
-        />,
-      )}
-      <PageBody>
-        <form
-          id={FORM_ID}
-          noValidate
-          className="flex flex-col gap-gutter-lg"
-          onSubmit={handleSubmit((v) => save.mutate(toRequest(clinic)(v) as UpdateClinicRequest))}
-        >
-          <FormProblem error={save.error} onReload={onReload} />
-          <ProfileFields register={register} errors={errors} />
-        </form>
-      </PageBody>
-    </>
+    <EditFormLayout id={FORM_ID} edit={edit} onReload={onReload} bar={bar}>
+      <ProfileFields register={edit.form.register} errors={edit.errors} />
+    </EditFormLayout>
   );
 }
