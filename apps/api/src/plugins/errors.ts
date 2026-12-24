@@ -2,7 +2,9 @@ import type { Problem, ProblemCode } from "@oneswasth/shared";
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
+import { isDbTimeout } from "../lib/db-errors";
 import { AppError, PROBLEMS } from "../lib/errors";
+import { isAuthUnavailable } from "../lib/supabase-auth";
 
 function problem(
   req: FastifyRequest,
@@ -48,7 +50,10 @@ export const errorsPlugin = fp(async (app: FastifyInstance) => {
 
   app.setErrorHandler((err: FastifyError | AppError, req, reply) => {
     if (err instanceof AppError) {
-      return send(reply, problem(req, err.code, err.status, { detail: err.detail }));
+      return send(
+        reply,
+        problem(req, err.code, err.status, { detail: err.detail, errors: err.errors }),
+      );
     }
 
     if (hasZodFastifySchemaValidationErrors(err)) {
@@ -64,6 +69,12 @@ export const errorsPlugin = fp(async (app: FastifyInstance) => {
     const status = (err as { statusCode?: number }).statusCode;
     if (typeof status === "number" && status >= 400 && status < 500) {
       return send(reply, problem(req, fromStatus(status), status));
+    }
+
+    // The database or Supabase Auth did not answer in time: the client may try again.
+    if (isDbTimeout(err) || isAuthUnavailable(err)) {
+      req.log.error({ err }, "dependency unavailable");
+      return send(reply, problem(req, "service_unavailable", 503));
     }
 
     // Unknown: log full detail server-side, send nothing revealing to the client.

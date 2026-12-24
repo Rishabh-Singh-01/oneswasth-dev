@@ -14,7 +14,7 @@ import { type DoctorDraft, type DoctorTab, useDoctorDraft } from "../use-doctor-
 import { DoctorProfilePanel } from "./DoctorProfilePanel";
 import { DoctorSchedulePanel } from "./DoctorSchedulePanel";
 import { DoctorStats } from "./DoctorStats";
-import { DoctorStatusDialog } from "./DoctorStatusDialogs";
+import { DoctorStatusDialog } from "./DoctorStatusDialog";
 
 const FORM_ID = "doctor";
 

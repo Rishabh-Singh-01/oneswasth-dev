@@ -15,7 +15,7 @@ const collectRole = (value: string, previous: Role[]): Role[] => [...previous, r
 const REMINDER =
   "Hand this password to the user directly. It is shown only once and they must change it at first login.";
 
-export function registerUserCommands(program: Command): void {
+function createCommand(program: Command): void {
   program
     .command("user:create")
     .description("Create a staff user (prints a temporary password once)")
@@ -39,7 +39,9 @@ export function registerUserCommands(program: Command): void {
         );
       }),
     );
+}
 
+function addRoleCommand(program: Command): void {
   program
     .command("user:add-role")
     .description("Add a role in the user's clinic (only combinations on the MVP allowlist)")
@@ -54,7 +56,9 @@ export function registerUserCommands(program: Command): void {
         );
       }),
     );
+}
 
+function resetPasswordCommand(program: Command): void {
   program
     .command("user:reset-password")
     .description("Set a new temporary password (prints it once)")
@@ -66,7 +70,9 @@ export function registerUserCommands(program: Command): void {
         console.log(`temporary password: ${r.tempPassword}\n${REMINDER}`);
       }),
     );
+}
 
+function deactivateCommand(program: Command): void {
   program
     .command("user:deactivate")
     .description("Block a user (immediately, on their next request) and ban sign-in")
@@ -78,7 +84,9 @@ export function registerUserCommands(program: Command): void {
         console.log(r.changed ? "Deactivated" : "Already deactivated; sign-in ban re-applied");
       }),
     );
+}
 
+function reactivateCommand(program: Command): void {
   program
     .command("user:reactivate")
     .description("Restore a deactivated user and lift the sign-in ban")
@@ -90,4 +98,12 @@ export function registerUserCommands(program: Command): void {
         console.log(r.changed ? "Reactivated" : "Already active; sign-in ban lifted");
       }),
     );
+}
+
+export function registerUserCommands(program: Command): void {
+  createCommand(program);
+  addRoleCommand(program);
+  resetPasswordCommand(program);
+  deactivateCommand(program);
+  reactivateCommand(program);
 }

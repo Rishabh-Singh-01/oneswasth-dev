@@ -61,7 +61,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar).
+**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar).
 
 ## 4. Layout
 

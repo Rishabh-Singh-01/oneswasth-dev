@@ -18,7 +18,7 @@ export function AppShell() {
   const me = useMe();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: close the drawer whenever the route changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: FE-EFFECT-1 — close the drawer whenever the route changes
   useEffect(() => setOpen(false), [pathname]);
 
   if (!me.data) {

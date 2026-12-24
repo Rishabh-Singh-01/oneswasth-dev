@@ -2,24 +2,20 @@ import {
   type ClinicResponse,
   formatIndianMobile,
   formatIndianPhone,
-  type IndianPhoneE164,
-  type MobileE164,
   normalizeIndianMobile,
   normalizeIndianPhone,
   ReminderChannel,
   UpdateClinicSettingsRequest,
 } from "@oneswasth/shared";
 import type { ReactNode } from "react";
-import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form";
+import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { FormProblem } from "../../../components/FormProblem";
+import { EditFormLayout } from "../../../components/EditFormLayout";
 import { fieldErrorKey } from "../../../components/field-error";
-import { PageBody } from "../../../components/layout/PageBody";
 import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
-import { SaveActions } from "../../../components/SaveActions";
 import { Field } from "../../../components/ui/field";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
-import { changedFields, requestResolver, useClearOnEdit } from "../../../lib/form";
+import { changedFields, useRequestForm } from "../../../lib/form";
 import { useUpdateSettings } from "../api";
 
 type Values = Record<
@@ -28,12 +24,8 @@ type Values = Record<
 >;
 
 const valuesOf = ({ settings: s }: ClinicResponse): Values => ({
-  receptionPhoneE164: s.receptionPhoneE164
-    ? formatIndianPhone(s.receptionPhoneE164 as IndianPhoneE164)
-    : "",
-  whatsappNumberE164: s.whatsappNumberE164
-    ? formatIndianMobile(s.whatsappNumberE164 as MobileE164)
-    : "",
+  receptionPhoneE164: s.receptionPhoneE164 ? formatIndianPhone(s.receptionPhoneE164) : "",
+  whatsappNumberE164: s.whatsappNumberE164 ? formatIndianMobile(s.whatsappNumberE164) : "",
   locationUrl: s.locationUrl ?? "",
   defaultReminderChannel: s.defaultReminderChannel,
 });
@@ -133,46 +125,15 @@ export function ContactForm({
   /** The page's command bar, given this form's save state and buttons. */
   bar: (actions: ReactNode) => ReactNode;
 }) {
-  const save = useUpdateSettings();
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<Values>({
-    resolver: requestResolver<Values>(UpdateClinicSettingsRequest, toRequest(clinic)),
+  const edit = useRequestForm({
+    schema: UpdateClinicSettingsRequest,
     values: valuesOf(clinic),
+    toRequest: toRequest(clinic),
+    save: useUpdateSettings(),
   });
-  useClearOnEdit(watch, save.reset);
-
   return (
-    <>
-      {bar(
-        <SaveActions
-          form={FORM_ID}
-          dirty={isDirty}
-          saving={save.isPending}
-          saved={save.isSuccess && !isDirty}
-          onDiscard={() => {
-            save.reset();
-            reset();
-          }}
-        />,
-      )}
-      <PageBody>
-        <form
-          id={FORM_ID}
-          noValidate
-          className="flex flex-col gap-gutter-lg"
-          onSubmit={handleSubmit((v) =>
-            save.mutate(toRequest(clinic)(v) as UpdateClinicSettingsRequest),
-          )}
-        >
-          <FormProblem error={save.error} onReload={onReload} />
-          <ContactFields register={register} errors={errors} />
-        </form>
-      </PageBody>
-    </>
+    <EditFormLayout id={FORM_ID} edit={edit} onReload={onReload} bar={bar}>
+      <ContactFields register={edit.form.register} errors={edit.errors} />
+    </EditFormLayout>
   );
 }

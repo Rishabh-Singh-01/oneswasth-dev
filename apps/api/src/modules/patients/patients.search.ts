@@ -1,3 +1,6 @@
+/** Requests a minute per user for the routes called while someone types (SEC-RATE-1). */
+export const AS_YOU_TYPE = 120;
+
 /** Latin accents only. Stripping every combining mark would destroy Devanagari vowel signs. */
 const LATIN_ACCENTS = /[\u0300-\u036f]/g;
 
@@ -10,9 +13,6 @@ export const normalizeName = (name: string): string =>
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
-
-/** Trims and collapses whitespace, keeping the case (DOM-NAME-1). */
-export const cleanName = (name: string): string => name.replace(/\s+/g, " ").trim();
 
 /** A `LIKE` pattern matching `text` anywhere, with its own `%`, `_` and `\` taken literally. */
 export const containsPattern = (text: string): string =>

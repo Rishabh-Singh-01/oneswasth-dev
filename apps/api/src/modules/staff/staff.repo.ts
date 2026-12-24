@@ -2,8 +2,7 @@ import type { MembershipStatus, Role } from "@oneswasth/shared";
 import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import { clinicMemberships, doctorProfiles, doctorScheduleBlocks, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
-
-const first = <T>(rows: T[]): T | undefined => rows[0];
+import { firstRow } from "../../lib/rows";
 
 // ---- doctors ---------------------------------------------------------------------------------------
 
@@ -58,7 +57,7 @@ export const selectDoctors = (
 export const selectDoctor = (tx: Tx, clinicId: string, doctorId: string) =>
   doctorQuery(tx)
     .where(and(eq(doctorProfiles.clinicId, clinicId), eq(doctorProfiles.id, doctorId)))
-    .then(first);
+    .then(firstRow);
 
 /** Row-locks the profile (after the clinic lock, BE-TX-3). */
 export const lockDoctor = (tx: Tx, clinicId: string, doctorId: string) =>
@@ -74,7 +73,7 @@ export const lockDoctor = (tx: Tx, clinicId: string, doctorId: string) =>
     .from(doctorProfiles)
     .where(and(eq(doctorProfiles.clinicId, clinicId), eq(doctorProfiles.id, doctorId)))
     .for("update")
-    .then(first);
+    .then(firstRow);
 
 export const updateDoctorProfile = (
   tx: Tx,
@@ -187,7 +186,7 @@ export async function lockMembership(tx: Tx, clinicId: string, id: string, role:
       ),
     )
     .for("update")
-    .then(first);
+    .then(firstRow);
   if (!membership) {
     return undefined;
   }
@@ -195,7 +194,7 @@ export async function lockMembership(tx: Tx, clinicId: string, id: string, role:
     .select({ userStatus: users.status })
     .from(users)
     .where(eq(users.id, membership.userId))
-    .then(first);
+    .then(firstRow);
   return user && { ...membership, userStatus: user.userStatus };
 }
 
@@ -211,7 +210,7 @@ export const selectMembership = (tx: Tx, clinicId: string, id: string, role: Rol
         eq(clinicMemberships.role, role),
       ),
     )
-    .then(first);
+    .then(firstRow);
 
 export const setMembershipStatus = (
   tx: Tx,
@@ -266,4 +265,4 @@ export const selectReceptionist = (tx: Tx, clinicId: string, id: string) =>
         eq(clinicMemberships.id, id),
       ),
     )
-    .then(first);
+    .then(firstRow);

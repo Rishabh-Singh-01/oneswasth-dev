@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Button } from "../../../components/ui/button";
 import {
   Dialog,
@@ -13,6 +15,7 @@ import { Section } from "./Section";
 
 export function DialogSection() {
   const { t } = useTranslation("dev");
+  const [asking, setAsking] = useState(false);
   return (
     <Section id="dialog" title={t("dialog.title")} note={t("dialog.note")}>
       <div>
@@ -37,26 +40,22 @@ export function DialogSection() {
         </Dialog>
       </div>
       <div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="secondary">{t("dialog.openConfirm")}</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader
-              icon="warning"
-              tone="warning"
-              title={t("dialog.confirmHeading")}
-              description={t("dialog.confirmDescription")}
-              closeLabel={t("dialog.close")}
-            />
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="secondary">{t("dialog.cancel")}</Button>
-              </DialogClose>
-              <Button variant="destructive">{t("dialog.confirmAction")}</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <Button variant="secondary" onClick={() => setAsking(true)}>
+          {t("dialog.openConfirm")}
+        </Button>
+        <ConfirmDialog
+          open={asking}
+          onClose={() => setAsking(false)}
+          icon="warning"
+          tone="warning"
+          title={t("dialog.confirmHeading")}
+          confirmLabel={t("dialog.confirmAction")}
+          destructive
+          action={{ isPending: false, error: null }}
+          onConfirm={() => setAsking(false)}
+        >
+          <p className="text-body-md">{t("dialog.confirmDescription")}</p>
+        </ConfirmDialog>
       </div>
     </Section>
   );

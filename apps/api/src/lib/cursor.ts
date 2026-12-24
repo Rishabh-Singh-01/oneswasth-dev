@@ -5,18 +5,26 @@ import { AppError } from "./errors";
 /** Keyset position: the sort column's value (as text) and the row id as the tie-break. */
 export type CursorPosition = { sortKey: string; id: string };
 
-const Position = z.strictObject({ k: z.string().max(200), i: Uuid });
+const AnyKey = z.string().max(200);
+const Position = z.strictObject({ k: AnyKey, i: Uuid });
 
 /** Opaque base64url token for `?cursor=` (API-LIST-1). */
 export function encodeCursor(pos: CursorPosition): string {
   return Buffer.from(JSON.stringify({ k: pos.sortKey, i: pos.id })).toString("base64url");
 }
 
-/** Throws `validation_failed` for anything that is not a token we issued. */
-export function decodeCursor(cursor: string): CursorPosition {
+/**
+ * Throws `validation_failed` for anything that is not a token we issued. A client can forge the
+ * sort key, so a query that uses it passes `sortKey`, the schema of that column's values. Lists
+ * that page by `id` alone leave it out.
+ */
+export function decodeCursor<K = string>(
+  cursor: string,
+  sortKey?: z.ZodType<K, string>,
+): { sortKey: K; id: string } {
   try {
     const parsed = Position.parse(JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")));
-    return { sortKey: parsed.k, id: parsed.i };
+    return { sortKey: (sortKey ?? AnyKey).parse(parsed.k) as K, id: parsed.i };
   } catch {
     throw new AppError("validation_failed", { detail: "Invalid cursor" });
   }

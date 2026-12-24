@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LoadMore } from "../../../components/LoadMore";
 import { QueryState } from "../../../components/QueryState";
 import { SearchField } from "../../../components/SearchField";
-import { Button } from "../../../components/ui/button";
 import { Card, CardHeader, CardTitle } from "../../../components/ui/card";
-import { TablePagination } from "../../../components/ui/table";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { usePatientSearch } from "../api";
 import { PatientsTable } from "./PatientsTable";
@@ -80,18 +79,7 @@ export function PatientFinder({
             {register}
           </div>
         ) : null}
-        {search.hasNextPage ? (
-          <TablePagination summary={showing}>
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={search.isFetchingNextPage}
-              onClick={() => void search.fetchNextPage()}
-            >
-              {t("list.loadMore")}
-            </Button>
-          </TablePagination>
-        ) : null}
+        <LoadMore query={search} summary={showing} />
       </Card>
     </>
   );

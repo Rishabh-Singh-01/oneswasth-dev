@@ -16,6 +16,8 @@ import { staffModule } from "./modules/staff";
 import { systemModule } from "./modules/system";
 import { type AuthDeps, authPlugin } from "./plugins/auth";
 import { errorsPlugin } from "./plugins/errors";
+import { inputGuardPlugin } from "./plugins/input-guard";
+import { rateLimitPlugin } from "./plugins/rate-limit";
 import { genReqId, requestIdPlugin } from "./plugins/request-id";
 import { securityPlugin } from "./plugins/security";
 import { swaggerPlugin } from "./plugins/swagger";
@@ -50,7 +52,9 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
 
   await app.register(requestIdPlugin);
   await app.register(securityPlugin, { env });
+  await app.register(rateLimitPlugin);
   await app.register(errorsPlugin);
+  await app.register(inputGuardPlugin);
   await app.register(swaggerPlugin, { env });
   // After `errors`, before any module: its onRoute hook must see every module's routes.
   const { authClient, onRoute: _onRoute, ...authOverrides } = overrides;

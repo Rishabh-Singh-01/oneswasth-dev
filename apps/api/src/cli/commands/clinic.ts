@@ -1,15 +1,16 @@
-import { clinicAccessOf } from "@oneswasth/shared";
+import { clinicAccessOf, DEFAULT_TIMEZONE } from "@oneswasth/shared";
 import { type Command, Option } from "commander";
+import type { Platform } from "../../modules/platform";
 import { yesOption } from "../options";
 import { runCommand } from "../runtime";
 
-export function registerClinicCommands(program: Command): void {
+function createCommand(program: Command): void {
   program
     .command("clinic:create")
     .description("Create a clinic (inactive, setup incomplete)")
     .requiredOption("--code <code>", "short unique slug, e.g. sharma-clinic")
     .requiredOption("--name <name>", "clinic name")
-    .option("--timezone <tz>", "IANA timezone", "Asia/Kolkata")
+    .option("--timezone <tz>", "IANA timezone", DEFAULT_TIMEZONE)
     .option("--address <text>")
     .option("--phone <text>")
     .option("--email <email>")
@@ -27,46 +28,54 @@ export function registerClinicCommands(program: Command): void {
         console.log(`${r.created ? "Created" : "Already exists:"} clinic ${o.code}\nid: ${r.id}`);
       }),
     );
+}
 
+type Shown = Awaited<ReturnType<Platform["showClinic"]>>;
+
+function memberLine(m: Shown["members"][number], authMissing: boolean): string {
+  const roles = m.roles.map((r) => (r.status === "active" ? r.role : `${r.role}(${r.status})`));
+  const flags = [
+    m.userStatus !== "active" && m.userStatus,
+    m.mustChangePassword && "must-change-password",
+    authMissing && "AUTH USER MISSING",
+  ].filter(Boolean);
+  const suffix = flags.length ? `  <${flags.join(", ")}>` : "";
+  return `  ${m.mobileE164}  ${m.fullName}  [${roles.join(", ")}]${suffix}`;
+}
+
+function printClinic({ clinic, members, missingAuth }: Shown): void {
+  const state = clinicAccessOf(clinic);
+  const access = state === "suspended" ? `suspended (${clinic.suspensionReason})` : state;
+  console.log(
+    [
+      `clinic ${clinic.code}  id ${clinic.id}`,
+      `name:         ${clinic.name}`,
+      `subscription: ${clinic.subscriptionStatus}`,
+      `access:       ${access}`,
+      `setup:        ${clinic.setupStatus}`,
+      `members (${members.length}):`,
+      ...members.map((m) => memberLine(m, missingAuth.includes(m.userId))),
+    ].join("\n"),
+  );
+}
+
+function showCommand(program: Command): void {
   program
     .command("clinic:show")
     .description("Show a clinic's status and members (read-only)")
     .requiredOption("--clinic <code>")
     .action((o) =>
-      // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: GEN-FN-1 — one linear print of the clinic summary; splitting would only move the branches
       runCommand({ mutating: false }, async (p) => {
-        const { clinic, members, missingAuth } = await p.showClinic({ clinicCode: o.clinic });
-        const state = clinicAccessOf(clinic);
-        const access = state === "suspended" ? `suspended (${clinic.suspensionReason})` : state;
-        console.log(
-          [
-            `clinic ${clinic.code}  id ${clinic.id}`,
-            `name:         ${clinic.name}`,
-            `subscription: ${clinic.subscriptionStatus}`,
-            `access:       ${access}`,
-            `setup:        ${clinic.setupStatus}`,
-            `members (${members.length}):`,
-          ].join("\n"),
-        );
-        for (const m of members) {
-          const roles = m.roles.map((r) =>
-            r.status === "active" ? r.role : `${r.role}(${r.status})`,
-          );
-          const flags = [
-            m.userStatus !== "active" && m.userStatus,
-            m.mustChangePassword && "must-change-password",
-            missingAuth.includes(m.userId) && "AUTH USER MISSING",
-          ].filter(Boolean);
-          console.log(
-            `  ${m.mobileE164}  ${m.fullName}  [${roles.join(", ")}]${flags.length ? `  <${flags.join(", ")}>` : ""}`,
-          );
-        }
-        if (missingAuth.length) {
+        const shown = await p.showClinic({ clinicCode: o.clinic });
+        printClinic(shown);
+        if (shown.missingAuth.length) {
           process.exitCode = 1;
         }
       }),
     );
+}
 
+function subscriptionCommand(program: Command): void {
   program
     .command("clinic:subscription")
     .description(
@@ -97,7 +106,9 @@ export function registerClinicCommands(program: Command): void {
         }
       }),
     );
+}
 
+function suspendCommand(program: Command): void {
   program
     .command("clinic:suspend")
     .description("Suspend a clinic (blocks access; data is kept)")
@@ -110,7 +121,9 @@ export function registerClinicCommands(program: Command): void {
         console.log(`Suspended ${o.clinic}`);
       }),
     );
+}
 
+function reinstateCommand(program: Command): void {
   program
     .command("clinic:reinstate")
     .description("Lift a clinic's suspension")
@@ -124,4 +137,12 @@ export function registerClinicCommands(program: Command): void {
         );
       }),
     );
+}
+
+export function registerClinicCommands(program: Command): void {
+  createCommand(program);
+  showCommand(program);
+  subscriptionCommand(program);
+  suspendCommand(program);
+  reinstateCommand(program);
 }

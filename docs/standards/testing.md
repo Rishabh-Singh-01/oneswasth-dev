@@ -61,7 +61,7 @@
 **Exceptions.** none.
 
 ### TEST-WEB-2 · Mock the network, not your modules  `[test: apps/web/test/setup.ts]`
-**Rule.** Mock the API with MSW using the typed handlers in `apps/web/test/msw/http.ts` (`server.use(mockApi.get("/v1/me", () => …))`, built on the generated `paths`). `setup.ts` starts the server with `onUnhandledFrame: "error"` (the msw 3 name), so a request with no handler fails the test. Do not mock modules you own, except `lib/supabase` (the auth SDK boundary). Existing tests that mock `lib/api/client` move to MSW when they are next touched.
+**Rule.** Mock the API with MSW using the typed handlers in `apps/web/test/msw/http.ts` (`server.use(mockApi.get("/v1/me", () => …))`, built on the generated `paths`). `setup.ts` starts the server with `onUnhandledFrame: "error"` (the msw 3 name), so a request with no handler fails the test. Do not mock modules you own, except `lib/supabase` (the auth SDK boundary). `test/app.tsx` opens the real app on a page (`openAs`, `renderApp`) and holds the signed-in user (`me`, `fakeSession`).
 **Why.** A contract change then breaks the mock at typecheck, and tests exercise the real client.
-**Do / Don't.** `server.use(mockApi.get("/v1/me", () => me({})))`, `problem("rate_limited", 429)` for errors / `vi.mock("../lib/api/client")`. `shell.test.tsx` still mocks the client and moves when next touched.
+**Do / Don't.** `server.use(mockApi.get("/v1/me", () => me({})))`, `problem("rate_limited", 429)` for errors / `vi.mock("../lib/api/client")`.
 **Exceptions.** none.

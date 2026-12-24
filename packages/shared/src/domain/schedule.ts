@@ -22,14 +22,17 @@ export function minutesOf(time: string): number {
   return Number(h) * 60 + Number(m);
 }
 
-/** A calendar day, `YYYY-MM-DD`, that really exists. */
+/** The timezone of a clinic that did not choose one. */
+export const DEFAULT_TIMEZONE = "Asia/Kolkata";
+
+/** A calendar day, `YYYY-MM-DD`, that really exists. Not in year 0, which Postgres does not have. */
 export const ClinicDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine(
     (d) => {
       const t = new Date(`${d}T00:00:00Z`);
-      return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(d);
+      return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(d) && d >= "0001";
     },
     { message: "invalid_date" },
   );

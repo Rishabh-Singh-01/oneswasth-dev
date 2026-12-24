@@ -1,14 +1,15 @@
 import { type SetupFacts, type SetupStatus, setupChecklist } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
+import { foundOr404 } from "../../lib/rows";
 import { recordAudit } from "../audit";
 import * as repo from "./clinic.repo";
 
 /**
  * First lock of every setup mutation, in any module (BE-TX-3): the clinic row, then settings, then
- * doctor rows. Returns false if the clinic does not exist.
+ * doctor rows.
  */
-export async function lockClinicForSetup(tx: Tx, clinicId: string): Promise<boolean> {
-  return (await repo.lockClinic(tx, clinicId)) !== undefined;
+export async function lockClinicForSetup(tx: Tx, clinicId: string) {
+  return foundOr404(await repo.lockClinic(tx, clinicId));
 }
 
 /** The facts the setup checklist is computed from (see `setupChecklist` in shared). */

@@ -1,9 +1,9 @@
+import { hasChanges } from "../../lib/service-utils";
+
 export type Fields = Record<string, unknown>;
 
 const SENSITIVE = /(password|passwd|secret|token|otp|note)/i;
 const REDACTED = "[redacted]";
-
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 const redact = (o: Fields | undefined): Fields | undefined => {
   if (!o) {
@@ -34,8 +34,8 @@ export function diffChanged(
       after: redact(after ?? undefined) ?? null,
     };
   }
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
-    (k) => !same(before[k], after[k]),
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) =>
+    hasChanges(before[k], after[k]),
   );
   const pick = (o: Fields) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
   return { before: redact(pick(before)) ?? null, after: redact(pick(after)) ?? null };

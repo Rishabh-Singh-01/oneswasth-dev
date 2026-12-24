@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { FieldValues, Resolver, UseFormWatch } from "react-hook-form";
+import { type FieldValues, type Resolver, type UseFormWatch, useForm } from "react-hook-form";
 import type { z } from "zod";
 
 /**
@@ -58,4 +58,53 @@ export function useClearOnEdit<V extends FieldValues>(watch: UseFormWatch<V>, cl
     });
     return () => subscription.unsubscribe();
   }, [watch, clear]);
+}
+
+type RequestForm<V extends FieldValues, S extends z.ZodType> = {
+  /** The shared request schema. */
+  schema: S;
+  /** The server's copy, as form values. A save or a reload that changes it resets the form. */
+  values: V;
+  toRequest: (values: V) => unknown;
+  /** The mutation that saves. */
+  save: {
+    mutate: (body: z.output<S>) => void;
+    reset: () => void;
+    isPending: boolean;
+    isSuccess: boolean;
+    error: unknown;
+  };
+  /** Save found a problem in the form itself. */
+  onInvalid?: () => void;
+};
+
+/**
+ * A form that edits one record behind one Save (FE-FORM-1): it validates with the request schema,
+ * sends the parsed request, and gives `SaveActions` its state. Lay it out with `EditFormLayout`.
+ */
+export function useRequestForm<V extends FieldValues, S extends z.ZodType>({
+  schema,
+  values,
+  toRequest,
+  save,
+  onInvalid,
+}: RequestForm<V, S>) {
+  const form = useForm<V>({ resolver: requestResolver<V>(schema, toRequest), values });
+  useClearOnEdit(form.watch, save.reset);
+  const { isDirty, errors } = form.formState;
+  return {
+    form,
+    errors,
+    error: save.error,
+    submit: form.handleSubmit((v) => save.mutate(schema.parse(toRequest(v))), onInvalid),
+    saveState: {
+      dirty: isDirty,
+      saving: save.isPending,
+      saved: save.isSuccess && !isDirty,
+      onDiscard: () => {
+        save.reset();
+        form.reset();
+      },
+    },
+  };
 }

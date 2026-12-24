@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NOT_EMPTY, text, Version } from "../contract";
 import { IndianPhoneE164, MobileE164 } from "../domain/phone";
 import { ReminderChannel } from "../domain/reminder";
 import {
@@ -11,9 +12,6 @@ import {
 import { SetupItem } from "../domain/setup";
 import { SetupStatus } from "../domain/status";
 import { CursorQuery, cursorPage } from "../pagination";
-
-const Version = z.number().int().min(1);
-const text = (max: number) => z.string().trim().min(1).max(max);
 
 /** A link to the clinic on a map (Google Maps, Apple Maps, …): a full `http(s)` address. */
 export const LocationUrl = z
@@ -48,9 +46,6 @@ export const ClinicResponse = z.object({
 });
 export type ClinicResponse = z.infer<typeof ClinicResponse>;
 
-const atLeastOne = (v: Record<string, unknown>) =>
-  Object.keys(v).some((k) => k !== "expectedVersion" && v[k] !== undefined);
-
 /** Omitted = unchanged; `null` clears (API-FIELD-1). `name` can't be cleared. */
 export const UpdateClinicRequest = z
   .strictObject({
@@ -61,7 +56,7 @@ export const UpdateClinicRequest = z
     primaryPhoneE164: IndianPhoneE164.nullable().optional(),
     email: z.string().trim().max(254).pipe(z.email()).nullable().optional(),
   })
-  .refine(atLeastOne, { message: "empty_update" });
+  .refine(...NOT_EMPTY);
 export type UpdateClinicRequest = z.infer<typeof UpdateClinicRequest>;
 
 export const UpdateClinicSettingsRequest = z
@@ -72,7 +67,7 @@ export const UpdateClinicSettingsRequest = z
     locationUrl: LocationUrl.nullable().optional(),
     defaultReminderChannel: ReminderChannel.optional(),
   })
-  .refine(atLeastOne, { message: "empty_update" });
+  .refine(...NOT_EMPTY);
 export type UpdateClinicSettingsRequest = z.infer<typeof UpdateClinicSettingsRequest>;
 
 export const ClinicHoursResponse = z.object({

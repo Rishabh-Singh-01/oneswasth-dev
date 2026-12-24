@@ -55,7 +55,7 @@ describe("changePasswordInAuth", () => {
     const { auth } = fakeAuth({ updatePassword: vi.fn().mockRejectedValue(err(code, status)) });
     await expect(run(auth)).rejects.toMatchObject({ code: problem, status: http });
   });
-  it("an unexpected failure is rethrown unmapped (becomes a 500)", async () => {
+  it("an unexpected failure is rethrown unmapped (the error plugin answers)", async () => {
     const boom = new AuthApiError("network_error", 0, "down");
     const { auth } = fakeAuth({ updatePassword: vi.fn().mockRejectedValue(boom) });
     const e = await run(auth).catch((x) => x);

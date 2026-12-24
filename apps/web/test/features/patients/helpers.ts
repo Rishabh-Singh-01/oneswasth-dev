@@ -1,7 +1,6 @@
 import type { PatientDetail, PatientMatch, PatientSummary } from "@oneswasth/shared";
-import type { me } from "../auth/helpers";
+import type { Profile } from "../../app";
 
-type Profile = Parameters<typeof me>[0];
 export const RECEPTION: Profile = { roles: ["receptionist"], access: "active" };
 export const DOCTOR: Profile = { roles: ["doctor"], access: "active" };
 

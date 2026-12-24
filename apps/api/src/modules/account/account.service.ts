@@ -1,5 +1,6 @@
 import {
   type ChangePasswordRequest,
+  cleanName,
   type Language,
   type MeResponse,
   type Role,
@@ -67,10 +68,10 @@ export async function updateMe(
       throw new AppError("clinic_inactive");
     }
   }
-  // DOM-NAME-1: one fullName, whitespace collapsed (the schema has already trimmed it).
+  // DOM-NAME-1: one fullName, whitespace collapsed.
   const next = definedFields({
     ...body,
-    ...(body.fullName ? { fullName: body.fullName.replace(/\s+/g, " ") } : {}),
+    ...(body.fullName ? { fullName: cleanName(body.fullName) } : {}),
   });
   const changes = Object.fromEntries(
     Object.entries(next).filter(([k, v]) => auth.user[k as keyof typeof auth.user] !== v),
@@ -147,7 +148,7 @@ export async function markPasswordChanged(ctx: ClinicCtx, auth: AuthSummary): Pr
   });
 }
 
-/** Known GoTrue error codes become API problems; anything else is rethrown (-> 500, logged). */
+/** Known GoTrue error codes become API problems; the error plugin handles the rest. */
 function mapAuthError(err: unknown, known: Record<string, () => AppError>): unknown {
   if (err instanceof AuthApiError) {
     const mapped = known[err.code];

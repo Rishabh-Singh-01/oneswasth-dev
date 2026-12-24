@@ -3,12 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { FormProblem } from "../../../components/FormProblem";
 import { PageBody } from "../../../components/layout/PageBody";
 import { Alert } from "../../../components/ui/alert";
-import { Button } from "../../../components/ui/button";
-import { Icon } from "../../../components/ui/icon";
 import { ApiError } from "../../../lib/api/client";
 import { requestResolver, useClearOnEdit } from "../../../lib/form";
 import { useRegisterPatient } from "../api";
@@ -20,112 +17,14 @@ import {
   valuesFromSearch,
 } from "../patient-form";
 import { patientKeys } from "../query-keys";
-import { type DuplicateReview, useDuplicateReview } from "../use-duplicate-review";
-import { DuplicatePanel } from "./DuplicatePanel";
+import { useDuplicateReview } from "../use-duplicate-review";
+import { DuplicateCheck } from "./DuplicateCheck";
 import { PatientFields } from "./PatientFields";
+import { RegisterDoneActions } from "./RegisterDoneActions";
+import { RegisterFormActions } from "./RegisterFormActions";
 
 const FORM_ID = "register-patient";
 type Bar = (actions: ReactNode) => ReactNode;
-
-/** The live check's result: the matches, "none found", or that it could not run. */
-function DuplicateCheck({
-  review,
-  typedName,
-  focus,
-}: {
-  review: DuplicateReview;
-  typedName: string;
-  /** The API refused the save because of a match: move to the matches once they are here. */
-  focus: boolean;
-}) {
-  const { t } = useTranslation("patients");
-  const { check, probe, panel } = review;
-  const ready = focus && !check.isFetching && Boolean(check.data?.items.length);
-  useEffect(() => {
-    if (ready) {
-      panel.current?.focus();
-    }
-  }, [ready, panel]);
-  if (!probe) {
-    return null;
-  }
-  if (check.isError) {
-    return <Alert variant="warning">{t("duplicates.failed")}</Alert>;
-  }
-  if (check.data?.items.length) {
-    return (
-      <DuplicatePanel
-        ref={panel}
-        matches={check.data.items}
-        typedName={typedName}
-        mustAnswer={review.mustAnswer}
-        asked={review.asked}
-        onDifferent={review.answerDifferent}
-      />
-    );
-  }
-  return (
-    <p
-      role="status"
-      className="flex items-center gap-gutter-sm px-gutter-xs text-body-sm text-on-surface-variant"
-    >
-      {check.data ? (
-        <>
-          <Icon name="check_circle" size="sm" className="text-success" />
-          {t("duplicates.none")}
-        </>
-      ) : null}
-    </p>
-  );
-}
-
-/** The command bar's right side while the form is being filled in. */
-function FormActions({ saving, hasMatches }: { saving: boolean; hasMatches: boolean }) {
-  const { t } = useTranslation(["patients", "common"]);
-  if (saving) {
-    return (
-      <Button size="sm" loading>
-        {t("patients:form.submitting")}
-      </Button>
-    );
-  }
-  return (
-    <>
-      <span className="mr-gutter-xs inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant">
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
-        {t("patients:form.notSaved")}
-      </span>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/patients">{t("common:cancel")}</Link>
-      </Button>
-      <Button type="submit" form={FORM_ID} size="sm" leadingIcon="how_to_reg">
-        {t(hasMatches ? "patients:form.submitNew" : "patients:form.submit")}
-      </Button>
-    </>
-  );
-}
-
-/** …and once the patient is registered. */
-function DoneActions({ patientId, onAnother }: { patientId: string; onAnother: () => void }) {
-  const { t } = useTranslation("patients");
-  return (
-    <>
-      <span className="mr-gutter-xs inline-flex items-center gap-1.5 text-body-sm text-on-success-container">
-        <Icon name="check_circle" size="sm" className="text-success" />
-        {t("done.state")}
-      </span>
-      <Button variant="secondary" size="sm" leadingIcon="person_add" autoFocus onClick={onAnother}>
-        {t("done.another")}
-      </Button>
-      <Button asChild size="sm">
-        <Link to={`/patients/${patientId}`}>
-          {t("done.open")}
-          <Icon name="arrow_forward" size="md" />
-        </Link>
-      </Button>
-    </>
-  );
-}
 
 /** The new patient's number is at the top, and the form may be scrolled down. */
 const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "center" });
@@ -171,9 +70,13 @@ function RegisterForm({
     <>
       {bar(
         done ? (
-          <DoneActions patientId={done.id} onAnother={onAnother} />
+          <RegisterDoneActions patientId={done.id} onAnother={onAnother} />
         ) : (
-          <FormActions saving={save.isPending} hasMatches={review.hasMatches} />
+          <RegisterFormActions
+            form={FORM_ID}
+            saving={save.isPending}
+            hasMatches={review.hasMatches}
+          />
         ),
       )}
       <PageBody>

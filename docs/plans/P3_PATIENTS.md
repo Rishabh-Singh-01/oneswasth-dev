@@ -1,6 +1,6 @@
 # OneSwasth: P3 patients plan
 
-> **Phase:** P3 Patients · **Status:** ✅ built 24 Dec 2026, waiting for its PR
+> **Phase:** P3 Patients · **Status:** ✅ built 24 Dec 2026, merged (#12)
 > **Branch:** `feat/p3-patients`, cut from an up-to-date `main`. **All P3 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P3_PATIENTS.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (12, 17), §6, §7 · `ARCHITECTURE_DECISIONS.md` §2, §3, §8, §9, §12 · `DATA_MODEL.md` §3 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · wireframes `receptionist_patient_list`, `receptionist_patient_registration`, `doctor_patient_search`, `shared_patient_profile` in `Designs/wireframe_mvp_v3_midnight/`.
@@ -195,7 +195,7 @@ After P2 a clinic can be set up, but the Patients and Patient search pages are s
 
 **Design review against v3 (24 Dec 2026, with the user).** The built screens were compared with the wireframes and brought in line: the form stays after registering with the next steps in the command bar, "Not saved yet" and Cancel, the `+91` prefix, the white search box, ID chips and marked matches, the bordered back arrow (also on the doctor page of P2), the profile header and buttons. What P3 had built without a wireframe is now drawn in `Designs/wireframe_mvp_v3_midnight/`; the list is in `DESIGN_SYSTEM.md` §9.
 
-**Found, not fixed (older than P3, every module):** a NUL character inside any text field gives a 500 instead of a 400, because Postgres refuses it.
+**Found here, fixed in `PRE_P4_REFACTOR.md` (older than P3, every module):** a NUL character inside any text field gave a 500 instead of a 400, because Postgres refuses it.
 
 | Metric | Before | After |
 |---|---|---|

@@ -1,9 +1,4 @@
-import {
-  formatIndianMobile,
-  normalizeIndianMobile,
-  type PatientDetail,
-  type UpdatePatientRequest,
-} from "@oneswasth/shared";
+import { formatIndianMobile, normalizeIndianMobile, type PatientDetail } from "@oneswasth/shared";
 import { ApiError } from "../../lib/api/client";
 import { changedFields } from "../../lib/form";
 
@@ -73,11 +68,10 @@ export const toCreate = (id: string, acknowledgedDuplicateIds: string[]) => (v: 
   acknowledgedDuplicateIds,
 });
 
-export const toUpdate = (p: PatientDetail) => (v: PatientValues) =>
-  ({
-    expectedVersion: p.version,
-    ...changedFields(v, valuesOf(p), { mobileE164: toMobile, ageYears: toAge }),
-  }) as UpdatePatientRequest;
+export const toUpdate = (p: PatientDetail) => (v: PatientValues) => ({
+  expectedVersion: p.version,
+  ...changedFields(v, valuesOf(p), { mobileE164: toMobile, ageYears: toAge }),
+});
 
 /** While typing, a name of fewer letters matches too many people to be worth a check. */
 const MIN_NAME_LETTERS = 3;

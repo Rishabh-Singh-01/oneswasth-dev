@@ -2,6 +2,7 @@ import { ChangePasswordRequest, MeResponse, Problem, UpdateMeRequest } from "@on
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { guardedSchema, ownAccount } from "../../plugins/auth";
+import { perUserLimit } from "../../plugins/rate-limit";
 import {
   type AccountAuth,
   changePasswordInAuth,
@@ -49,15 +50,8 @@ export const accountRoutes =
       {
         config: {
           access: ownAccount,
-          // Per user, after the auth pipeline has run (`preHandler`), so the key is the verified
-          // user and not the IP. Requests that fail body validation never reach it. The window
-          // is in-memory per process: moving to several API instances needs a shared store.
-          rateLimit: {
-            max: 5,
-            timeWindow: "1 minute",
-            hook: "preHandler",
-            keyGenerator: (req) => req.auth?.user.id ?? req.ip,
-          },
+          // Requests that fail body validation do not count.
+          rateLimit: perUserLimit(5),
         },
         schema: guardedSchema({
           tags,

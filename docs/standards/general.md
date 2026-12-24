@@ -41,7 +41,7 @@ const todaysList = await getList(tx, docId, day);                         // Don
 ## Functions
 
 ### GEN-FN-1 · One thing at one level of abstraction  `[biome: complexity/noExcessiveCognitiveComplexity]`
-**Rule.** A function does one thing. Guidance: ≤ 40 lines (Biome warns at 60), cognitive complexity ≤ 15. Split by responsibility, not to hit a number.
+**Rule.** A function does one thing. Guidance: ≤ 40 lines (Biome fails at 60; a declarative table may carry a reasoned `biome-ignore`), cognitive complexity ≤ 15. Split by responsibility, not to hit a number.
 **Why.** Long functions hide the second thing they do and are hard to test.
 **Do / Don't.** A service function reads like a recipe: validate, load, decide, write, audit, map. Don't mix HTTP, SQL and formatting in one body.
 **Exceptions.** Declarative tables (a route list, a schema) may be long. Say so in a `biome-ignore` reason.

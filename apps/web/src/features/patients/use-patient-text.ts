@@ -1,4 +1,9 @@
-import { formatIndianMobile, formatPatientNumber, type PatientSummary } from "@oneswasth/shared";
+import {
+  DEFAULT_TIMEZONE,
+  formatIndianMobile,
+  formatPatientNumber,
+  type PatientSummary,
+} from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { formatClinicDate } from "../../lib/format";
 import { useMe } from "../auth";
@@ -6,7 +11,7 @@ import { useMe } from "../auth";
 /** How a patient's facts read on screen, in the user's language and the clinic's timezone. */
 export function usePatientText() {
   const { t } = useTranslation("patients");
-  const timezone = useMe().data?.clinic.timezone ?? "Asia/Kolkata";
+  const timezone = useMe().data?.clinic.timezone ?? DEFAULT_TIMEZONE;
   const age = (p: PatientSummary) => {
     if (p.ageYears === undefined) {
       return undefined;

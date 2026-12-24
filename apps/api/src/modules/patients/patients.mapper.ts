@@ -1,4 +1,10 @@
-import { type AgeFacts, ageOn, type Gender, type PatientSummary } from "@oneswasth/shared";
+import {
+  type AgeFacts,
+  ageOn,
+  type Gender,
+  type PatientCorrection,
+  type PatientSummary,
+} from "@oneswasth/shared";
 
 type SummaryRow = AgeFacts & {
   id: string;
@@ -22,3 +28,14 @@ export function toPatientSummary(p: SummaryRow, today: string): PatientSummary {
     registeredAt: p.createdAt.toISOString(),
   };
 }
+
+type CorrectionRow = Omit<PatientCorrection, "suggestedAt"> & { createdAt: Date };
+
+export const toCorrection = (c: CorrectionRow): PatientCorrection => ({
+  id: c.id,
+  patientId: c.patientId,
+  note: c.note,
+  status: c.status,
+  suggestedBy: c.suggestedBy,
+  suggestedAt: c.createdAt.toISOString(),
+});

@@ -3,7 +3,7 @@
 These add to the tenancy and pipeline rules in `CLAUDE.md` and ADR §2, §12.
 
 ### SEC-INPUT-1 · Parse every external input at the edge  `[review]`
-**Rule.** Parse with Zod at the boundary: route schemas, worker payloads, webhook bodies and `localStorage` reads. Inside, trust the types.
+**Rule.** Parse with Zod at the boundary: route schemas, worker payloads, webhook bodies and `localStorage` reads. Inside, trust the types. NUL characters and unpaired surrogates, which Postgres cannot store, are refused for every body and query string by `apps/api/src/plugins/input-guard.ts` (400, naming the field and never the value).
 **Why.** Unvalidated input is the root of most injection and crash bugs.
 **Do / Don't.** `Language.safeParse(localStorage.getItem(…))` / `localStorage.getItem(…) as Language`.
 **Exceptions.** none.
@@ -50,8 +50,8 @@ These add to the tenancy and pipeline rules in `CLAUDE.md` and ADR §2, §12.
 **Do / Don't.** Signed storage URLs on a separate origin.
 **Exceptions.** none.
 
-### SEC-RATE-1 · Rate-limit unauthenticated and expensive routes  `[review]`
-**Rule.** Every unauthenticated or expensive route has a rate limit, following the `@fastify/rate-limit` pattern on `/me/password`.
+### SEC-RATE-1 · Rate-limit unauthenticated and expensive routes  `[test: rate-limit.test.ts]`
+**Rule.** Every route has the global limit per address (300 a minute). An expensive route sets `rateLimit: perUserLimit(max)` from `plugins/rate-limit.ts` instead; the plugin then adds a ceiling per address (600 a minute) that runs **before** authentication, so a flood of bad tokens is limited too. No route sets `rateLimit: false`.
 **Why.** Credential guessing and cost abuse.
-**Do / Don't.** Per-user key after the auth pipeline / none.
+**Do / Don't.** `config: { access: anyRole, rateLimit: perUserLimit(AS_YOU_TYPE) }` / a hand-written `keyGenerator`.
 **Exceptions.** none.

@@ -1,6 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { getSupabase } from "../../../lib/supabase";
 import { AuthContext, type AuthState } from "../auth-context";
@@ -55,9 +55,8 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
     return startIdleMonitor({ onExpired: () => void logout("expired") });
   }, [signedIn]);
 
-  const value = useMemo(() => state, [state]);
   return (
-    <AuthContext value={value}>
+    <AuthContext value={state}>
       <LanguageSync />
       {children ?? <Outlet />}
     </AuthContext>

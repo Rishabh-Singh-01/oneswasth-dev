@@ -15,3 +15,6 @@ export async function clinicToday(tx: Tx, timezone: string): Promise<string> {
   }
   return today;
 }
+
+/** Postgres `time` comes back as `09:00:00`; the API speaks `HH:MM`. */
+export const toTimeOfDay = (time: string): string => time.slice(0, 5);

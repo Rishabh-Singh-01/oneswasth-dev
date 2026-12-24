@@ -7,9 +7,10 @@ import {
 } from "@oneswasth/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { guardedSchema, requireRole } from "../../plugins/auth";
+import { perUserLimit } from "../../plugins/rate-limit";
 import { findDuplicates } from "./patients.duplicates";
-import { asYouTypeLimit } from "./patients.rate-limit";
-import { registerPatient } from "./patients.service";
+import { registerPatient } from "./patients.registration";
+import { AS_YOU_TYPE } from "./patients.search";
 
 const tags = ["patients"];
 
@@ -18,7 +19,7 @@ export const registrationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/patients/find-duplicates",
     {
-      config: { access: requireRole("receptionist"), rateLimit: asYouTypeLimit },
+      config: { access: requireRole("receptionist"), rateLimit: perUserLimit(AS_YOU_TYPE) },
       schema: guardedSchema({
         tags,
         summary: "Existing patients who may be the person being registered (at most 5)",

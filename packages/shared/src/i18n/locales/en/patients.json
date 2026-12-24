@@ -26,7 +26,6 @@
     "showing_one": "Showing {{count}} patient",
     "showing_other": "Showing {{count}} patients",
     "showingOf": "Showing {{shown}} of {{total}}",
-    "loadMore": "Load more",
     "open": "Open profile",
     "emptyTitle": "No patients yet",
     "emptyBody": "Patients appear here once reception registers them.",

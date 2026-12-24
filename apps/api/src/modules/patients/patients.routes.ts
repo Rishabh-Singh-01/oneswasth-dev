@@ -10,7 +10,8 @@ import {
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { guardedSchema, requireRole } from "../../plugins/auth";
-import { asYouTypeLimit } from "./patients.rate-limit";
+import { perUserLimit } from "../../plugins/rate-limit";
+import { AS_YOU_TYPE } from "./patients.search";
 import * as service from "./patients.service";
 
 const tags = ["patients"];
@@ -21,7 +22,10 @@ export const patientRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/patients/search",
     {
-      config: { access: requireRole("receptionist", "doctor"), rateLimit: asYouTypeLimit },
+      config: {
+        access: requireRole("receptionist", "doctor"),
+        rateLimit: perUserLimit(AS_YOU_TYPE),
+      },
       schema: guardedSchema({
         tags,
         summary:

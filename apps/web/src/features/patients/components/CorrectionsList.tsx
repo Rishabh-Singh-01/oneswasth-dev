@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { LoadMore } from "../../../components/LoadMore";
 import { QueryState } from "../../../components/QueryState";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
@@ -10,12 +11,11 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TablePagination,
   TableRow,
 } from "../../../components/ui/table";
 import { useOpenCorrections } from "../api";
 import { usePatientText } from "../use-patient-text";
-import { CorrectionActions } from "./CorrectionAlerts";
+import { CorrectionActions } from "./CorrectionActions";
 
 type Corrections = ReturnType<typeof useOpenCorrections>;
 
@@ -91,18 +91,7 @@ export function CorrectionsList() {
       >
         {(d) => <CorrectionsTable corrections={d} />}
       </QueryState>
-      {corrections.hasNextPage ? (
-        <TablePagination summary={null}>
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={corrections.isFetchingNextPage}
-            onClick={() => void corrections.fetchNextPage()}
-          >
-            {t("list.loadMore")}
-          </Button>
-        </TablePagination>
-      ) : null}
+      <LoadMore query={corrections} />
     </Card>
   );
 }

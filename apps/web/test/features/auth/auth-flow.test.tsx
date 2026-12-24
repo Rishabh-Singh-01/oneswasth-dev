@@ -1,11 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initI18n, setLanguage } from "../../../src/i18n";
-import { getSupabase } from "../../../src/lib/supabase";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeSession, me, renderApp, SESSION, startInEnglish } from "../../app";
 import { mockApi, noContent, problem } from "../../msw/http";
 import { server } from "../../msw/server";
-import { makeSupabase, me, renderApp, SESSION } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -16,18 +14,12 @@ vi.mock("../../../src/lib/supabase", () => ({
 const serveMe = (reply: Parameters<typeof mockApi.get<"/v1/me">>[1]) =>
   server.use(mockApi.get("/v1/me", reply));
 
-let supa: ReturnType<typeof makeSupabase>;
+let supa: ReturnType<typeof fakeSession>;
 const useSupabase = (session: unknown) => {
-  supa = makeSupabase(session);
-  vi.mocked(getSupabase).mockReturnValue(supa.fake as never);
+  supa = fakeSession(session);
 };
 
-beforeAll(async () => {
-  await initI18n("en");
-});
-beforeEach(async () => {
-  await setLanguage("en");
-});
+startInEnglish();
 
 describe("session gates", () => {
   it("sends a signed-out visitor from / to the login page", async () => {
