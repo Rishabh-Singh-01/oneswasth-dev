@@ -9,8 +9,8 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { guardedSchema, requireRole } from "../../plugins/auth";
 import { perUserLimit } from "../../plugins/rate-limit";
 import { findDuplicates } from "./patients.duplicates";
+import { registerPatient } from "./patients.registration";
 import { AS_YOU_TYPE } from "./patients.search";
-import { registerPatient } from "./patients.service";
 
 const tags = ["patients"];
 

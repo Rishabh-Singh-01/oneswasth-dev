@@ -1,7 +1,7 @@
 import { ClinicHoursResponse, Problem, UpdateClinicHoursRequest } from "@oneswasth/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { guardedSchema, setupAccess } from "../../plugins/auth";
-import * as service from "./clinic.service";
+import * as service from "./clinic.hours";
 
 const tags = ["clinic"];
 

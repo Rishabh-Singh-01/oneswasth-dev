@@ -12,18 +12,9 @@ import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import * as repo from "./patients.repo";
-
-type CorrectionRow = Omit<PatientCorrection, "suggestedAt"> & { createdAt: Date };
-
-export const toCorrection = (c: CorrectionRow): PatientCorrection => ({
-  id: c.id,
-  patientId: c.patientId,
-  note: c.note,
-  status: c.status,
-  suggestedBy: c.suggestedBy,
-  suggestedAt: c.createdAt.toISOString(),
-});
+import * as repo from "./patients.corrections.repo";
+import { toCorrection } from "./patients.mapper";
+import { selectPatient } from "./patients.repo";
 
 /** A doctor tells reception what is wrong with a record. The note stays out of the audit row. */
 export function suggestCorrection(
@@ -32,7 +23,7 @@ export function suggestCorrection(
   body: SuggestCorrectionRequest,
 ): Promise<{ correction: PatientCorrection; created: boolean }> {
   return withClinicTx(ctx, async (tx) => {
-    foundOr404(await repo.selectPatient(tx, ctx.clinicId, patientId));
+    foundOr404(await selectPatient(tx, ctx.clinicId, patientId));
     const inserted = await repo.insertCorrection(tx, {
       id: body.id,
       clinicId: ctx.clinicId,

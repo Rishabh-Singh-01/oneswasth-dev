@@ -5,7 +5,8 @@ import { patientRoutes } from "./patients.routes";
 
 // Used by `db:seed`, so demo patients go through the same rules as real ones.
 export { findDuplicates } from "./patients.duplicates";
-export { getPatientCount, registerPatient } from "./patients.service";
+export { registerPatient } from "./patients.registration";
+export { getPatientCount } from "./patients.service";
 
 /** The patients module's public surface: `/v1/patients*` and `/v1/patient-corrections*`. */
 export const patientsModule: FastifyPluginAsyncZod = async (app) => {

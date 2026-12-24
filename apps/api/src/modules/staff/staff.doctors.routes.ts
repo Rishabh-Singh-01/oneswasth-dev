@@ -10,7 +10,7 @@ import {
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { guardedSchema, setupAccess } from "../../plugins/auth";
-import * as service from "./staff.service";
+import * as service from "./staff.doctors";
 
 const tags = ["staff"];
 const anyStaff = setupAccess("owner", "receptionist", "doctor");
