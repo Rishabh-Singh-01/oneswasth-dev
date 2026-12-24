@@ -27,6 +27,15 @@ const MIN_MOBILE_DIGITS = 3;
 /** Patient numbers are Postgres integers; longer digit runs can only be a mobile. */
 const MAX_NUMBER_DIGITS = 9;
 
+/** Shorter words have too few letters to tell a misspelling from another name. */
+const MIN_SIMILAR_LETTERS = 3;
+
+/** The typed name words worth comparing by similarity when no patient contains them. */
+export const similarWords = (terms: SearchTerm[]): string[] =>
+  terms.flatMap((t) =>
+    t.kind === "name" && [...t.text].length >= MIN_SIMILAR_LETTERS ? [t.text] : [],
+  );
+
 /** The digits of a typed mobile without `+91`, `91` or the leading `0`. */
 function subscriberDigits(typed: string): string {
   const digits = typed.replace(/\D/g, "");

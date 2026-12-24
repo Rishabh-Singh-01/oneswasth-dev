@@ -89,7 +89,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 - Checks: `dob` and `age_years` are never both set (both may be missing); `age_years` and `age_recorded_on` go together.
 - Indexes: unique `(clinic_id, id)` and `(clinic_id, patient_number)`, btree `(clinic_id, mobile_e164)`. **No trigram index:** `LIKE` is not leakproof, so Postgres would not use one under forced RLS (ADR §2).
-- Duplicate candidates: the same mobile, or name similarity of at least 0.5 with a compatible age (within 3 years, or unknown) and no conflicting gender. At most 5, shown before save and never merged.
+- Duplicate candidates: the same mobile, or name similarity of at least 0.5 with a compatible age (within 3 years, or unknown) and no conflicting gender. At most 5, shown before save and never merged. A match on both, with a compatible age and gender, is returned as `likelySame`.
 
 ### patient_counters
 

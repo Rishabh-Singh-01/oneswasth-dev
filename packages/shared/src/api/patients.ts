@@ -31,7 +31,10 @@ export const SearchPatientsRequest = z.strictObject({
 });
 export type SearchPatientsRequest = z.infer<typeof SearchPatientsRequest>;
 
-export const PatientListResponse = cursorPage(PatientSummary);
+/** `suggestions` ("did you mean"): similar names, only when a search by name found nobody. */
+export const PatientListResponse = cursorPage(PatientSummary).extend({
+  suggestions: z.array(PatientSummary).optional(),
+});
 export type PatientListResponse = z.infer<typeof PatientListResponse>;
 
 export const PatientCountResponse = z.object({ count: z.number().int().min(0) });
@@ -61,7 +64,14 @@ export type PatientDetail = z.infer<typeof PatientDetail>;
 export const DuplicateReason = z.enum(["mobile", "name"]);
 export type DuplicateReason = z.infer<typeof DuplicateReason>;
 
-export const PatientMatch = PatientSummary.extend({ reasons: z.array(DuplicateReason) });
+/**
+ * `likelySame`: the same mobile and a similar name, with no conflicting age or gender. The form asks
+ * for a deliberate "different person" first; any other match is only a hint.
+ */
+export const PatientMatch = PatientSummary.extend({
+  reasons: z.array(DuplicateReason),
+  likelySame: z.boolean(),
+});
 export type PatientMatch = z.infer<typeof PatientMatch>;
 
 export const FindDuplicatesRequest = z.strictObject({

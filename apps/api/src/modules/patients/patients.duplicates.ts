@@ -41,6 +41,7 @@ export async function matchDuplicates(
       ...(r.sameMobile ? (["mobile"] as const) : []),
       ...(r.score >= RULES.minSimilarity ? (["name"] as const) : []),
     ],
+    likelySame: r.likelySame,
   }));
 }
 

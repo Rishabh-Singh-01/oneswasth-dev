@@ -7,7 +7,7 @@ import { mockApi, problem } from "../../msw/http";
 import { server } from "../../msw/server";
 import { me } from "../auth/helpers";
 import { openAs } from "../setup/helpers";
-import { CORRECTION, DETAIL, DOCTOR, MATCH, RAMESH, RECEPTION } from "./helpers";
+import { CORRECTION, DETAIL, DOCTOR, LIKELY, MATCH, RAMESH, RECEPTION } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -112,7 +112,6 @@ describe("/patients/new", () => {
     await userEvent.type(await field(/^Full name/), "Ra");
     await userEvent.type(await field(/^Full name/), "mesh");
     const panel = await screen.findByRole("region", { name: "1 possible existing patient" });
-    expect(within(panel).getByText("Same mobile")).toBeInTheDocument();
     expect(within(panel).getByText("Similar name")).toBeInTheDocument();
     expect(within(panel).getByText(/PAT-1042 · 54 yrs · Male/)).toBeInTheDocument();
     // Opened in a new tab, so the form is not lost.
@@ -123,6 +122,38 @@ describe("/patients/new", () => {
     await screen.findByText("Ramesh is registered as PAT-1058");
     expect(created).toHaveLength(1);
     expect(created[0]?.acknowledgedDuplicateIds).toEqual([RAMESH.id]);
+  });
+
+  it("a likely same person: registers only after someone says it is a different one", async () => {
+    matches = [LIKELY];
+    openAs("/patients/new", RECEPTION);
+    await userEvent.type(await field(/^Full name/), "Ramesh Patil");
+    await userEvent.type(await field(/^Mobile number/), "98230 44120");
+    const panel = await screen.findByRole("region", { name: /looks like an existing patient/ });
+    expect(within(panel).getByText("Same mobile")).toBeInTheDocument();
+    await submit("Register as new patient");
+    expect(await within(panel).findByText(/Check the profile first/)).toBeInTheDocument();
+    expect(panel).toHaveFocus();
+    expect(created).toEqual([]);
+
+    await submit("No, this is a different person");
+    expect(await screen.findByRole("region", { name: "1 possible existing patient" })).toBe(panel);
+    await submit("Register as new patient");
+    await screen.findByText("Ramesh Patil is registered as PAT-1058");
+    expect(created[0]?.acknowledgedDuplicateIds).toEqual([RAMESH.id]);
+  });
+
+  it("a hint seen before the mobile was typed does not count for the likely match after it", async () => {
+    matches = [MATCH];
+    openAs("/patients/new", RECEPTION);
+    await userEvent.type(await field(/^Full name/), "Ramesh Patil");
+    await screen.findByRole("region", { name: "1 possible existing patient" });
+    matches = [LIKELY];
+    // Enter straight after the mobile, before the check has caught up.
+    fireEvent.change(await field(/^Mobile number/), { target: { value: "98230 44120" } });
+    await submit("Register as new patient");
+    await screen.findByRole("region", { name: /looks like an existing patient/ });
+    expect(created.map((c) => c.acknowledgedDuplicateIds)).toEqual([[]]);
   });
 
   it("a match only the API saw (409): it is shown, focused, and the next click goes through", async () => {

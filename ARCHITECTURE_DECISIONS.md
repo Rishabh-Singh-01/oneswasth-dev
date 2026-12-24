@@ -61,7 +61,7 @@ Every protected request runs these steps in Fastify hooks, in the frozen order:
 
 Because step 2 checks the user's status on every request, **a deactivated user is blocked immediately**, even with a valid JWT. On deactivation the CLI or owner action also **bans the user in Supabase Auth**, so refresh tokens stop working.
 
-**Search under RLS (P3).** The tenant tables force RLS, and Postgres only uses an index for a condition if its operator is leakproof. `LIKE` and trigram operators are not, so a `pg_trgm` GIN index would never be used for `app_api`. Patient search therefore filters one clinic's rows through the `(clinic_id, patient_number)` index. Measured with 20,000 patients in one clinic (local, 24 Dec 2026): search p95 under 10 ms, duplicate check 36 ms, registration 47 ms. If a clinic outgrows this, `starts_with` is leakproof and allows a word-prefix index.
+**Search under RLS (P3).** The tenant tables force RLS, and Postgres only uses an index for a condition if its operator is leakproof. `LIKE` and trigram operators are not, so a `pg_trgm` GIN index would never be used for `app_api`. Patient search therefore filters one clinic's rows through the `(clinic_id, patient_number)` index. Measured with 20,000 patients in one clinic (local, 24 Dec 2026): search p95 under 10 ms, duplicate check 36 ms, registration 47 ms. If a clinic outgrows this, `starts_with` is leakproof and allows a word-prefix index. When a name search finds nobody, the same call suggests similar names (`strict_word_similarity` per typed word, at least 0.33; about 20 ms on 20,000 patients).
 
 **Supabase lockdown**
 
@@ -102,7 +102,7 @@ The direct Supabase connection is IPv6-only, and Railway egress is IPv4, so we a
   - one Consulting visit per doctor (Mark Consulting auto-completes the previous one in the same transaction)
 - **Queue order** is an integer `position` per `doctor_queue_days`. An up/down move swaps neighbours under the lock. New entries go to `max + 1` (FCFS).
 - **Idempotent creates:** the client generates a **UUIDv7** for every create. A retried request hits `ON CONFLICT (id) DO NOTHING` and returns the existing row, so a double-click never registers a patient twice.
-- **Possible duplicates (P3):** `POST /v1/patients` carries `acknowledgedDuplicateIds`. The API recomputes the matches inside the transaction, under the clinic's `patient_counters` lock, and answers `409 possible_duplicate` if one was not acknowledged. The client then shows the current matches; one more click registers. So two people registering the same patient at once cannot both pass unseen.
+- **Possible duplicates (P3):** `POST /v1/patients` carries `acknowledgedDuplicateIds`. The API recomputes the matches inside the transaction, under the clinic's `patient_counters` lock, and answers `409 possible_duplicate` if one was not acknowledged. The client then shows the current matches; one more click registers. So two people registering the same patient at once cannot both pass unseen. Each match says whether it is `likelySame`; the extra "different person" step for those is the web form's, not an API rule.
 - **Nothing automatic.** State machines live in `packages/shared` (allowed transitions per role). The API rejects any other transition with `409 invalid_transition`.
 
 ---

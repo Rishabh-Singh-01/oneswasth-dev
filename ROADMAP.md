@@ -142,7 +142,8 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 - ✅ Full-screen registration (only the name is required; mobile preferred; age or DOB optional with a hint; gender optional)
 - ✅ Search by name, mobile or patient ID: partial match, debounced, paginated
-- ✅ Possible-duplicate prompt during registration, enforced by the API (never auto-merge or overwrite)
+- ✅ Possible-duplicate prompt during registration, enforced by the API (never auto-merge or overwrite). A likely same person (same mobile, similar name) asks for one deliberate "different person"; weaker matches are only a hint
+- ✅ "Did you mean" with similar names when a search finds nobody, and registration starts with what was typed in the search
 - ✅ Patient list (receptionist) and Patient Search (doctor)
 - ✅ Shared Patient Profile: Overview tab, with the other tabs filled in by later phases
 - ✅ Receptionist edits registration details. A doctor can **suggest a correction**, which reception resolves.
@@ -157,6 +158,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 - ⬜ Visit state machine: Registered → Waiting → Consulting → Completed / Cancelled, with no automatic transitions
 - ⬜ Walk-in flow: register or find a patient → create a visit (Registered) → add it to a doctor's queue (Waiting)
+- ⬜ One "Find or add patient" step starts the walk-in flow, and a search result or a duplicate match offers **Use this patient**, which goes straight to the visit (extends P3's search and duplicate panel)
 - ⬜ A queue per doctor: FCFS, manual up/down reorder, reassign Waiting patients (receptionist only, audited)
 - ⬜ Mark Consulting (receptionist primary, doctor secondary), which auto-completes that doctor's previous Consulting visit
 - ⬜ Complete, cancel, and correct a wrong status while keeping the original transition
@@ -310,5 +312,6 @@ Not in this roadmap. Only reconsider these if pilot feedback demands them.
 - Multiple receptionists, multi-branch, an owner-facing activity log, MFA
 - Analytics and reporting, export tools, offline-first
 - Payments and billing, EMR and digital prescriptions, OCR and AI
+- Manual merge of duplicate patients (reception picks the record to keep; the other stays as a pointer to it) and a list of likely duplicates to review
 - Auto-merge of duplicates, cross-clinic records, ABDM/ABHA
 - Specialty verticals (dental, derm, physio)

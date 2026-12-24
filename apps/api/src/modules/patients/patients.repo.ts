@@ -73,6 +73,34 @@ export const selectPatients = (
     .orderBy(desc(patients.patientNumber))
     .limit(limit);
 
+/**
+ * Patients whose name has a word similar to each of `words`, best first. The other terms (digits)
+ * still have to match. Compared word by word, so a surname typed right does not hide a wrong name.
+ */
+export function selectSimilarNames(
+  tx: Tx,
+  clinicId: string,
+  words: string[],
+  others: SearchTerm[],
+  rules: { minSimilarity: number; limit: number },
+) {
+  const scores = words.map(
+    (w) => sql`extensions.strict_word_similarity(${w}::text, ${patients.nameSearch})`,
+  );
+  return tx
+    .select(summaryColumns)
+    .from(patients)
+    .where(
+      and(
+        eq(patients.clinicId, clinicId),
+        ...others.map(matches),
+        ...scores.map((s) => sql`${s} >= ${rules.minSimilarity}::float8`),
+      ),
+    )
+    .orderBy(desc(sql`(${sql.join(scores, sql` + `)})`), desc(patients.patientNumber))
+    .limit(rules.limit);
+}
+
 export const countPatients = (tx: Tx, clinicId: string) =>
   tx
     .select({ n: sql<number>`count(*)::int` })
@@ -154,7 +182,7 @@ export type DuplicateRules = { minSimilarity: number; maxAgeGap: number; limit: 
 
 /**
  * Patients that may be the same person: the same mobile, or a similar name with no conflicting age
- * or gender. Best match first. `similarity` is pg_trgm's, installed by the bootstrap.
+ * or gender. The likely same person first, then the best match. `similarity` is pg_trgm's, installed by the bootstrap.
  */
 export function selectPossibleDuplicates(
   tx: Tx,
@@ -170,19 +198,18 @@ export function selectPossibleDuplicates(
     ${patients.ageYears} + date_part('year', age(${today}::date, ${patients.ageRecordedOn})))`;
   const ageFits = sql`coalesce(abs(${age} - ${probe.age}::int) <= ${rules.maxAgeGap}::int, true)`;
   const genderFits = sql`coalesce(${patients.gender}::text = ${probe.gender}::text, true)`;
+  const similar = and(sql`${score} >= ${rules.minSimilarity}::float8`, ageFits, genderFits);
+  const likelySame = sql<boolean>`(${sameMobile} and ${similar})`;
   return tx
-    .select({ ...summaryColumns, sameMobile, score })
+    .select({ ...summaryColumns, sameMobile, score, likelySame })
     .from(patients)
     .where(
       and(
         eq(patients.clinicId, clinicId),
-        or(
-          eq(patients.mobileE164, sql`${probe.mobileE164}::text`),
-          and(sql`${score} >= ${rules.minSimilarity}::float8`, ageFits, genderFits),
-        ),
+        or(eq(patients.mobileE164, sql`${probe.mobileE164}::text`), similar),
       ),
     )
-    .orderBy(desc(sameMobile), desc(score), desc(patients.patientNumber))
+    .orderBy(desc(likelySame), desc(sameMobile), desc(score), desc(patients.patientNumber))
     .limit(rules.limit);
 }
 

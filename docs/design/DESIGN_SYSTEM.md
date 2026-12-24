@@ -118,7 +118,7 @@ Add new statuses here first.
 | `receptionist_dashboard`, `doctor_dashboard` | `CommandBar`, `StatStrip`, `QuickActionTile`, `Table`, `Alert` | P9 |
 | `receptionist_queue`, `doctor_my_queue` | `CommandBar`, SpotlightCard, `Table`, `Badge`, Toast | P4 |
 | `receptionist_patient_list`, `doctor_patient_search` | `CommandBar` (tabs for reception: All patients, Corrections), `SearchField`, `Table`, `EmptyState` | ✅ |
-| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: a panel with a `warning` header, one row per match with the reason and Open profile in a new tab) | ✅ |
+| `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: one row per match with the reason and Open profile in a new tab. The header is `warning` with a "different person" button for a likely same person, neutral for a weaker match) | ✅ |
 | `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
 | `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
 | `doctor_my_availability` | `CommandBar`, `ScheduleTimeline` (read-only), `Alert`, `Dialog` | P4 |
@@ -153,6 +153,7 @@ Add new statuses here first.
 | Language applies at once, not on Save | It is an instant, account-wide action. |
 | No logo upload, doctor photo or dark mode | Out of scope. |
 | Patients: no "Add to queue", "Use this patient" or today's visit, no last-visit and today columns, no filter chips | They need visits (P4/P5) and follow-ups (P7). |
+| Patient search: "Did you mean…" with similar names when nobody matches | A misspelled name would otherwise lead to a second registration; no wireframe. |
 | Patients: "Load more" instead of page numbers | Lists are cursor-paged (API-LIST-1). |
 | Doctor search starts with "Recently registered", not "Recently seen" | There are no visits yet. |
 | The profile has no stat strip | Its numbers come from visits, documents and follow-ups. |

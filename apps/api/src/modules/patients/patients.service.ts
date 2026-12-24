@@ -15,13 +15,19 @@ import { toCorrection } from "./patients.corrections";
 import { matchDuplicates } from "./patients.duplicates";
 import { toPatientSummary } from "./patients.mapper";
 import * as repo from "./patients.repo";
-import { cleanName, normalizeName, parseSearch } from "./patients.search";
+import { cleanName, normalizeName, parseSearch, similarWords } from "./patients.search";
 import { clinicDateOf } from "./patients.today";
 
 /** The first patient of a clinic is PAT-1001. */
 const NUMBER_BEFORE_FIRST = 1000;
 /** More open suggestions than this on one patient would not fit a screen anyway (BE-QRY-2). */
 const MAX_OPEN_CORRECTIONS = 20;
+
+/**
+ * "Did you mean": how alike a typed word and a word of the name must be. Tune here. At 0.33,
+ * "suneeta" finds "Sunita" and "mohamed" finds "Mohammad", but "ramesh" does not find "Suresh".
+ */
+const SUGGESTIONS = { minSimilarity: 0.33, limit: 5 };
 
 const numberFromCursor = (cursor: string): number => {
   const n = Number(decodeCursor(cursor).sortKey);
@@ -74,7 +80,24 @@ export function searchPatients(
     const today = await clinicDateOf(tx, ctx.clinicId);
     const rows = await repo.selectPatients(tx, ctx.clinicId, terms, before, body.limit + 1);
     const page = pageOf(rows, body.limit, (p) => String(p.patientNumber));
-    return { ...page, items: page.items.map((p) => toPatientSummary(p, today)) };
+    const words = similarWords(terms);
+    const similar =
+      rows.length === 0 && before === undefined && words.length > 0
+        ? await repo.selectSimilarNames(
+            tx,
+            ctx.clinicId,
+            words,
+            terms.filter((t) => t.kind === "digits"),
+            SUGGESTIONS,
+          )
+        : [];
+    return {
+      ...page,
+      items: page.items.map((p) => toPatientSummary(p, today)),
+      ...(similar.length > 0
+        ? { suggestions: similar.map((p) => toPatientSummary(p, today)) }
+        : {}),
+    };
   });
 }
 

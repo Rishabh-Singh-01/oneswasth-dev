@@ -6,5 +6,7 @@ export const patientKeys = {
   detail: (patientId: string) => [...patientKeys.all, "detail", patientId] as const,
   duplicates: (probe = "") =>
     [...patientKeys.all, "duplicates", ...(probe ? [probe] : [])] as const,
+  /** Not a request: what was typed in the search, kept for the registration form. */
+  typed: () => [...patientKeys.all, "typed"] as const,
   corrections: () => [...patientKeys.all, "corrections"] as const,
 };

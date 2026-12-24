@@ -75,6 +75,36 @@ describe("/patients (receptionist)", () => {
     expect(screen.getAllByRole("link", { name: /Register patient/ })).toHaveLength(2);
   });
 
+  it("no exact match: suggests similar names, and still offers to register", async () => {
+    server.use(
+      mockApi.post("/v1/patients/search", ({ body }) =>
+        (body as SearchPatientsRequest).query
+          ? { items: [], suggestions: [RAMESH] }
+          : { items: [patient(3)] },
+      ),
+    );
+    openAs("/patients", RECEPTION);
+    await userEvent.type(await box(), "ramish");
+    expect(await screen.findByText("Did you mean…")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ramesh Patil" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Register patient/ })).toHaveLength(2);
+  });
+
+  it("registering starts with what was typed, once, and never through the URL or history", async () => {
+    server.use(mockApi.post("/v1/patients/find-duplicates", () => ({ items: [] })));
+    const { router } = openAs("/patients", RECEPTION);
+    await userEvent.type(await box(), "tanvi kale 9823044120");
+    await userEvent.click(screen.getAllByRole("link", { name: /Register patient/ })[0] as Element);
+    expect(await screen.findByLabelText(/^Full name/)).toHaveValue("Tanvi Kale");
+    expect(screen.getByLabelText(/^Mobile number/)).toHaveValue("+91 98230 44120");
+    expect(router.state.location).toMatchObject({ search: "", hash: "", state: null });
+
+    await router.navigate("/patients");
+    await box();
+    await router.navigate("/patients/new");
+    expect(await screen.findByLabelText(/^Full name/)).toHaveValue("");
+  });
+
   it("/ focuses the search from the page, and stays a character inside it", async () => {
     openAs("/patients", RECEPTION);
     const input = await box();

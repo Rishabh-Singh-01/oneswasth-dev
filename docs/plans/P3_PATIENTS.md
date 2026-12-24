@@ -186,12 +186,19 @@ After P2 a clinic can be set up, but the Patients and Patient search pages are s
 
 **Verified in a browser** (headless Chromium, local stack): search by name, last digits and a Hindi name with nothing in the URL; registering over a match; two windows registering the same person at the same moment (one registered, the other shown the match); doctor suggests, reception edits and marks done; Hindi and a 390 px phone width without sideways scrolling; no console errors.
 
+**After the build: search and duplicate UX (24 Dec 2026, with the user).** The rules stay: duplicates never block and are never merged in the MVP, and a manual merge is post-MVP. Three changes make the right choice the easy one:
+- **Two levels of match.** `PatientMatch.likelySame` is true for the same mobile and a similar name with no conflicting age or gender. The form then asks for "No, this is a different person" once before it registers. Other matches are a neutral hint. This replaces "one click to continue" for likely matches only; the API rule is unchanged.
+- **Did you mean.** A name search that finds nobody returns up to 5 `suggestions`, compared word by word at 0.33. Known limit: spellings that differ a lot (Laxmi/Lakshmi, Pooja/Puja) or are in another script are not suggested; a lower threshold brought in other names.
+- **Register keeps the typed text.** A name and a complete mobile go into the form through the query cache, in memory only (SEC-PHI-1), and are used once.
+- Also fixed: matches of an older version of the form were acknowledged when someone saved before the check caught up. Now only current matches are.
+- "Find or add patient" and **Use this patient** are in P4's roadmap, because they need visits.
+
 **Found, not fixed (older than P3, every module):** a NUL character inside any text field gives a 500 instead of a 400, because Postgres refuses it.
 
 | Metric | Before | After |
 |---|---|---|
-| Unit and web tests | 447 | 515 |
-| Integration tests | 611 | 795 |
-| depcruise | 360 modules, 0 violations | 410 modules, 0 violations |
+| Unit and web tests | 447 | 530 |
+| Integration tests | 611 | 811 |
+| depcruise | 360 modules, 0 violations | 413 modules, 0 violations |
 | Lint warnings | 5 | 5 (the same) |
-| Initial JS (budget 278 kB) | 274.56 kB | 275.35 kB |
+| Initial JS (budget 278 kB) | 274.56 kB | 275.66 kB |

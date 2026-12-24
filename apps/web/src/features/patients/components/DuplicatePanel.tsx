@@ -6,6 +6,7 @@ import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Icon } from "../../../components/ui/icon";
+import { cn } from "../../../lib/utils";
 import { usePatientText } from "../use-patient-text";
 
 function Match({ match }: { match: PatientMatch }) {
@@ -18,7 +19,7 @@ function Match({ match }: { match: PatientMatch }) {
         <p className="flex flex-wrap items-center gap-gutter-sm">
           <span className="font-semibold">{match.fullName}</span>
           {match.reasons.map((r) => (
-            <Badge key={r} variant="warning">
+            <Badge key={r} variant={match.likelySame ? "warning" : "neutral"}>
               {t(`duplicates.reasons.${r}`)}
             </Badge>
           ))}
@@ -43,12 +44,23 @@ function Match({ match }: { match: PatientMatch }) {
   );
 }
 
-/** Existing patients who may be the person being registered. It informs; it never blocks. */
+/**
+ * Existing patients who may be the person being registered. It never blocks: a likely same person
+ * asks for one deliberate "different person", anything weaker is only a hint.
+ */
 export function DuplicatePanel({
   matches,
+  mustAnswer,
+  asked,
+  onDifferent,
   ref,
 }: {
   matches: PatientMatch[];
+  /** A match looks like the same person, and nobody has said it is someone else yet. */
+  mustAnswer: boolean;
+  /** Someone tried to register without answering. */
+  asked: boolean;
+  onDifferent: () => void;
   ref?: Ref<HTMLElement>;
 }) {
   const { t } = useTranslation("patients");
@@ -57,15 +69,32 @@ export function DuplicatePanel({
       ref={ref}
       tabIndex={-1}
       aria-labelledby="possible-duplicates"
-      className="overflow-hidden rounded-xl border border-warning/30 bg-surface-container-lowest shadow-panel"
+      className={cn(
+        "overflow-hidden rounded-xl border bg-surface-container-lowest shadow-panel",
+        mustAnswer ? "border-warning/30" : "border-outline-variant",
+      )}
     >
-      <div className="flex items-start gap-gutter-md bg-warning-container px-gutter-xl py-gutter-md text-on-warning-container">
-        <Icon name="person_search" className="text-warning" />
+      <div
+        className={cn(
+          "flex items-start gap-gutter-md px-gutter-xl py-gutter-md",
+          mustAnswer
+            ? "bg-warning-container text-on-warning-container"
+            : "bg-surface-container-low text-on-surface",
+        )}
+      >
+        <Icon
+          name="person_search"
+          className={mustAnswer ? "text-warning" : "text-on-surface-variant"}
+        />
         <div>
           <h2 id="possible-duplicates" className="font-semibold">
-            {t("duplicates.title", { count: matches.length })}
+            {mustAnswer
+              ? t("duplicates.likelyTitle")
+              : t("duplicates.title", { count: matches.length })}
           </h2>
-          <p className="text-body-sm">{t("duplicates.help")}</p>
+          <p className="text-body-sm">
+            {t(mustAnswer ? "duplicates.likelyHelp" : "duplicates.help")}
+          </p>
         </div>
       </div>
       <ul className="divide-y divide-outline-variant">
@@ -73,9 +102,20 @@ export function DuplicatePanel({
           <Match key={m.id} match={m} />
         ))}
       </ul>
-      <p className="border-t border-outline-variant px-gutter-xl py-gutter-md text-body-sm text-on-surface-variant">
-        {t("duplicates.carryOn")}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md text-body-sm text-on-surface-variant">
+        {mustAnswer ? (
+          <>
+            <p role="alert" className="font-semibold text-error">
+              {asked ? t("duplicates.askFirst") : null}
+            </p>
+            <Button type="button" variant="secondary" size="sm" onClick={onDifferent}>
+              {t("duplicates.different")}
+            </Button>
+          </>
+        ) : (
+          <p>{t("duplicates.carryOn")}</p>
+        )}
+      </div>
     </section>
   );
 }

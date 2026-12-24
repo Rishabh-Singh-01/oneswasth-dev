@@ -22,6 +22,27 @@ export const EMPTY_PATIENT: PatientValues = {
   additionalContact: "",
 };
 
+/**
+ * The form's first values from what was typed in the search: the words are the name, a complete
+ * mobile is the mobile. Part of a mobile or a patient id is of no use to a new registration.
+ */
+export function valuesFromSearch(typed: string): PatientValues {
+  const text = typed.trim();
+  if (/^pat[\s-]*\d+$/i.test(text)) {
+    return EMPTY_PATIENT;
+  }
+  const words = text.split(/\s+/);
+  const isName = (w: string) => /\p{L}/u.test(w);
+  const mobile = normalizeIndianMobile(words.filter((w) => !isName(w)).join(" "));
+  const name = words.filter(isName).join(" ");
+  return {
+    ...EMPTY_PATIENT,
+    // People search in lower case; a record starts each word with a capital.
+    fullName: name.replace(/(?<=^|\s)\p{Ll}/gu, (c) => c.toUpperCase()),
+    mobileE164: mobile ? formatIndianMobile(mobile) : "",
+  };
+}
+
 const toMobile = (text: string) => normalizeIndianMobile(text) ?? text;
 const toAge = (text: string) => Number(text);
 

@@ -1,34 +1,23 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { Button } from "../../components/ui/button";
-import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import {
   CorrectionsList,
   PatientFinder,
+  RegisterPatientLink,
   useOpenCorrections,
   usePatientCount,
 } from "../../features/patients";
 
 const TABS = ["all", "corrections"] as const;
 
-function RegisterButton() {
-  const { t } = useTranslation("patients");
-  return (
-    <Button asChild size="sm">
-      <Link to="/patients/new">
-        <Icon name="person_add" size="md" />
-        {t("register")}
-      </Link>
-    </Button>
-  );
-}
-
 /** Reception's patients: find or register someone, and work through suggested corrections. */
 export function PatientListPage() {
   const { t } = useTranslation("patients");
+  const [text, setText] = useState("");
   const [params] = useSearchParams();
   const tab = params.get("tab") === "corrections" ? "corrections" : "all";
   const count = usePatientCount().data?.count;
@@ -38,7 +27,7 @@ export function PatientListPage() {
       <CommandBar
         title={t("title")}
         meta={count === undefined ? undefined : t("registered", { count })}
-        actions={<RegisterButton />}
+        actions={<RegisterPatientLink typed={text} />}
         tabs={
           <Tabs aria-label={t("tabs.label")}>
             {TABS.map((id) => (
@@ -62,9 +51,11 @@ export function PatientListPage() {
           <CorrectionsList />
         ) : (
           <PatientFinder
+            text={text}
+            onTextChange={setText}
             title={t("list.title")}
             noMatchBody={t("list.noMatchReception")}
-            register={<RegisterButton />}
+            register={<RegisterPatientLink typed={text} />}
           />
         )}
       </PageBody>

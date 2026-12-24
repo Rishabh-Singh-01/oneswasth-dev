@@ -24,7 +24,8 @@ export const patientRoutes: FastifyPluginAsyncZod = async (app) => {
       config: { access: requireRole("receptionist", "doctor"), rateLimit: asYouTypeLimit },
       schema: guardedSchema({
         tags,
-        summary: "Search patients by name, mobile or number; newest first, all of them if empty",
+        summary:
+          "Search patients by name, mobile or number; newest first, all of them if empty. Similar names are suggested when nobody matches",
         body: SearchPatientsRequest,
         response: { 200: PatientListResponse, 429: Problem },
       }),

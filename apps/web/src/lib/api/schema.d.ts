@@ -4462,6 +4462,7 @@ export interface paths {
                                 gender?: "male" | "female" | "other";
                                 /** Format: uuid */
                                 id: string;
+                                likelySame: boolean;
                                 mobileE164?: string;
                                 patientNumber: number;
                                 reasons: ("mobile" | "name")[];
@@ -4598,7 +4599,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Search patients by name, mobile or number; newest first, all of them if empty */
+        /** Search patients by name, mobile or number; newest first, all of them if empty. Similar names are suggested when nobody matches */
         post: {
             parameters: {
                 query?: never;
@@ -4637,6 +4638,18 @@ export interface paths {
                                 registeredAt: string;
                             }[];
                             nextCursor?: string;
+                            suggestions?: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                                /** Format: date-time */
+                                registeredAt: string;
+                            }[];
                         };
                     };
                 };

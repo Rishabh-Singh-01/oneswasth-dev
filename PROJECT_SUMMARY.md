@@ -69,8 +69,8 @@ Basic security, backups and data integrity are required from day one.
 - **Owner/Admin:** Setup & Configuration Summary · Clinic Profile · Operating Hours & Holidays · Contact & Communication · Manage Doctors · Manage Receptionists.
 - **Shared Patient Profile:** Overview, Visit History, Documents, Follow-ups. A doctor can _suggest_ corrections to registration details, but only the receptionist edits them.
 - **Shared Visit Detail:** Visit Info, Consultation Notes, Prescriptions, Medical Reports, Follow-up.
-- **Registration:** a full-screen flow. Only the name is required. Mobile is preferred; age or date of birth is optional with a hint (decided 24 Dec 2026); gender is optional. Possible duplicates are shown while typing, and the API refuses a registration whose matches were not shown.
-- **Search:** name or mobile, partial match, search-as-you-type with debounce, paginated.
+- **Registration:** a full-screen flow. Only the name is required. Mobile is preferred; age or date of birth is optional with a hint (decided 24 Dec 2026); gender is optional. Possible duplicates are shown while typing, and the API refuses a registration whose matches were not shown. It never blocks: a likely same person (same mobile, similar name) asks for one extra confirmation.
+- **Search:** name or mobile, partial match, search-as-you-type with debounce, paginated. When nobody matches, similar names are suggested.
 - **Follow-up reminder channels:** WhatsApp, SMS (preference only), Phone (manual), None.
 - **Other entities:** Clinic, User, Doctor/Receptionist Profile, Consultation Note, Clinic Schedule, Doctor Schedule, Live Availability, Audit Event, Communication event.
 - **Doctor deactivation:** show impact first. After it, preserve appointments and waiting patients and block new assignments.

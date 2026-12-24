@@ -21,7 +21,10 @@ export const RAMESH = patient(42, {
   gender: "male",
   mobileE164: "+919823044120",
 });
-export const MATCH: PatientMatch = { ...RAMESH, reasons: ["mobile", "name"] };
+/** Only a similar name: a hint. */
+export const MATCH: PatientMatch = { ...RAMESH, reasons: ["name"], likelySame: false };
+/** The same mobile too: probably the same person. */
+export const LIKELY: PatientMatch = { ...MATCH, reasons: ["mobile", "name"], likelySame: true };
 
 export const CORRECTION = {
   id: "00000000-0000-7000-8000-0000000002c1",

@@ -112,7 +112,12 @@ describe("possible duplicates", () => {
   const find = async (body: object) => {
     const res = await call(matching, "POST", "/patients/find-duplicates", body);
     expect(res.statusCode).toBe(200);
-    return res.json().items as { id: string; fullName: string; reasons: string[] }[];
+    return res.json().items as {
+      id: string;
+      fullName: string;
+      reasons: string[];
+      likelySame: boolean;
+    }[];
   };
   const names = async (body: object) => (await find(body)).map((m) => m.fullName);
 
@@ -155,6 +160,22 @@ describe("possible duplicates", () => {
     expect(same?.reasons).toEqual(["mobile", "name"]);
     expect(await find({})).toEqual([]);
     expect(await find({ gender: "male", ageYears: 54 })).toEqual([]);
+  });
+
+  it.each([
+    ["the same mobile and name", { fullName: "Ramesh Patil" }, true],
+    ["a close spelling of the name", { fullName: "Rames Patil", ageYears: 55 }, true],
+    ["another name (family)", { fullName: "Sunita Kale" }, false],
+    ["the same name, 20 years younger (a son)", { fullName: "Ramesh Patil", ageYears: 34 }, false],
+    ["the same name, another gender", { fullName: "Ramesh Patil", gender: "female" }, false],
+  ])("on one mobile, %s: likely the same person or not", async (_label, person, likely) => {
+    const [match] = await find({ ...person, mobileE164: "+919811100001" });
+    expect(match?.likelySame).toBe(likely);
+  });
+
+  it("the same name without the mobile is a match, but not a likely one", async () => {
+    const [match] = await find({ fullName: "Ramesh Patil", mobileE164: "+919811199999" });
+    expect(match).toMatchObject({ reasons: ["name"], likelySame: false });
   });
 
   it("a family member: 409 until the match is acknowledged, then registered and audited", async () => {
@@ -209,7 +230,11 @@ describe("POST /v1/patients/search", () => {
   const search = async (body: object, who: Who = "reception") => {
     const res = await call(searching, "POST", "/patients/search", body, who);
     expect(res.statusCode).toBe(200);
-    return res.json() as { items: { fullName: string }[]; nextCursor?: string };
+    return res.json() as {
+      items: { fullName: string }[];
+      nextCursor?: string;
+      suggestions?: { fullName: string }[];
+    };
   };
   const found = async (query: string) => (await search({ query })).items.map((p) => p.fullName);
 
@@ -242,6 +267,22 @@ describe("POST /v1/patients/search", () => {
     ["_", []],
   ])("%s", async (query, want) => {
     expect(await found(query)).toEqual(want);
+  });
+
+  it.each([
+    ["rameshh", ["Ramesh Patil"]],
+    ["ramish patel", ["Ramesh Patil"]],
+    ["laksmi", ["Lakshmi Iyer"]],
+    ["सुनिता", ["सुनीता देवी"]],
+    ["ramish 9823", ["Ramesh Patil"]],
+    ["ramish 7700", undefined], // the digits must still match
+    ["suresh patil", undefined], // one word right is not enough
+    ["ramesh", undefined], // found, so there is nothing to suggest
+    ["zz", undefined],
+    ["9999", undefined],
+  ])("did you mean, for %s", async (query, want) => {
+    const { suggestions } = await search({ query });
+    expect(suggestions?.map((p) => p.fullName)).toEqual(want);
   });
 
   it("an empty search is the whole list, newest first, for a doctor too", async () => {
