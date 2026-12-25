@@ -36,10 +36,17 @@ export async function loadLanguage(lng: Language): Promise<void> {
   }
 }
 
+/** The router starts loading the first page before `initI18n` runs, so its texts wait for that. */
+const initialized = new Promise<void>((resolve) => {
+  i18n.on("initialized", () => resolve());
+});
+
 /** The English texts of the signed-in screens: what they show, or fall back to (PERF-WEB-1). */
 export async function loadAppTexts(): Promise<void> {
+  // Downloaded meanwhile; a second call gets the same module.
+  const [texts] = await Promise.all([loadAppEnglish(), initialized]);
   if (!i18n.hasResourceBundle("en", "queue")) {
-    addTexts("en", await loadAppEnglish());
+    addTexts("en", texts);
   }
 }
 
