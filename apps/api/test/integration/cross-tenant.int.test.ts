@@ -23,6 +23,7 @@ const CROSS_TENANT_FIXTURES: Record<
   string,
   (b: Clinic) => {
     params: Record<string, string>;
+    query?: string;
     body?: object;
     /** Whose token of clinic A to use: a role the route admits. The owner unless stated. */
     as?: Users;
@@ -82,6 +83,41 @@ const CROSS_TENANT_FIXTURES: Record<
     params: { doctorId: doctorOf(b) },
     body: { status: "absent", expectedStatus: "available" },
   }),
+  "GET /v1/doctors/:doctorId/slots": (b) => ({
+    as: "reception",
+    params: { doctorId: doctorOf(b) },
+    query: `?date=${new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)}`,
+  }),
+  "GET /v1/doctors/:doctorId/date-exceptions": (b) => ({ params: { doctorId: doctorOf(b) } }),
+  "POST /v1/doctors/:doctorId/date-exceptions": (b) => ({
+    params: { doctorId: doctorOf(b) },
+    body: { id: newId(), date: "2099-01-01", kind: "unavailable" },
+  }),
+  // Clinic A's own doctor with B's leave: the id must not be found through another doctor either.
+  "POST /v1/doctors/:doctorId/date-exceptions/:exceptionId/cancel": () => ({
+    params: { doctorId: doctorOf(a), exceptionId: leaveOfB },
+  }),
+  "PATCH /v1/appointments/:appointmentId": () => ({
+    as: "reception",
+    params: { appointmentId: appointmentOfB },
+    body: { expectedVersion: 1, reason: "Hijacked" },
+  }),
+  ...Object.fromEntries(
+    Object.entries({
+      arrive: () => ({ visitId: newId() }),
+      cancel: () => ({}),
+      "no-show": () => ({}),
+      keep: () => ({}),
+      correct: () => ({ to: "scheduled" }),
+    }).map(([name, body]) => [
+      `POST /v1/appointments/:appointmentId/${name}`,
+      () => ({
+        as: "reception" as const,
+        params: { appointmentId: appointmentOfB },
+        body: { expectedVersion: 1, ...body() },
+      }),
+    ]),
+  ),
   ...Object.fromEntries(
     Object.entries({
       "add-to-queue": () => ({ doctorId: doctorOf(a) }),
@@ -112,6 +148,9 @@ let patientOfB = "";
 let correctionOfB = "";
 /** Clinic B's arrived patient's visit, seeded in `beforeAll`. */
 let visitOfB = "";
+/** Clinic B's booked appointment and its doctor's day of leave, seeded in `beforeAll`. */
+let appointmentOfB = "";
+let leaveOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -147,6 +186,15 @@ beforeAll(async () => {
     insert into app.visits (id, clinic_id, visit_number, patient_id, visit_type, status, clinic_date, registered_at, created_by)
     values (${visitOfB}, ${b.id}, 1001, ${patientOfB}, 'walk_in', 'registered',
       (now() at time zone 'Asia/Kolkata')::date, now(), ${b.users.reception.id})`;
+  appointmentOfB = newId();
+  leaveOfB = newId();
+  await suite.fx.admin`
+    insert into app.appointments (id, clinic_id, patient_id, doctor_id, starts_at, slot_minutes, clinic_date, created_by)
+    select ${appointmentOfB}, ${b.id}, ${patientOfB}, ${doctorOf(b)}, now(), 10,
+      (now() at time zone 'Asia/Kolkata')::date, ${b.users.reception.id}`;
+  await suite.fx.admin`
+    insert into app.doctor_date_exceptions (id, clinic_id, doctor_id, date, kind, created_by)
+    values (${leaveOfB}, ${b.id}, ${doctorOf(b)}, '2099-01-01', 'unavailable', ${b.users.owner.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -192,8 +240,8 @@ describe("another clinic's IDs", () => {
   it.each(entries)("%s -> 404 not_found with clinic A's token and B's IDs", async (key, make) => {
     const [method, template] = key.split(" ") as [string, string];
     expect(hasParams(template)).toBe(true);
-    const { params, body, as = "owner" } = make(b);
-    const url = template.replace(/:(\w+)/g, (_m, name: string) => params[name] ?? "");
+    const { params, query = "", body, as = "owner" } = make(b);
+    const url = template.replace(/:(\w+)/g, (_m, name: string) => params[name] ?? "") + query;
     const res = await suite.app.inject({
       method: method as "GET",
       url,
@@ -297,6 +345,45 @@ describe("another clinic's IDs", () => {
       .admin`select status, version from app.visits where id = ${visitOfB}`;
     expect(row).toEqual({ status: "registered", version: 1 });
     expect((await get("/v1/queues/today", token)).body).not.toContain(visitOfB);
+  });
+
+  it("clinic B's appointment and leave are untouched, and its ids are refused in bodies", async () => {
+    const token = a.users.reception.token;
+    const post = (url: string, payload: object) =>
+      suite.app.inject({
+        method: "POST",
+        url,
+        headers: { authorization: `Bearer ${token}` },
+        payload,
+      });
+    const patientOfA = newId();
+    await post("/v1/patients", { id: patientOfA, fullName: "Meera Joshi" });
+    const booking = {
+      patientId: patientOfA,
+      doctorId: doctorOf(a),
+      startsAt: "2099-01-01T05:00:00.000Z",
+    };
+    for (const foreign of [{ patientId: patientOfB }, { doctorId: doctorOf(b) }]) {
+      const res = await post("/v1/appointments", { id: newId(), ...booking, ...foreign });
+      expect([res.statusCode, problemOf(res).code]).toEqual([404, "not_found"]);
+    }
+    const visit = await post("/v1/visits", {
+      id: newId(),
+      patientId: patientOfA,
+      addToQueue: false,
+      appointment: { id: appointmentOfB, expectedVersion: 1 },
+    });
+    expect([visit.statusCode, problemOf(visit).code]).toEqual([404, "not_found"]);
+
+    const [appointment] = await suite.fx
+      .admin`select status, reason, version from app.appointments where id = ${appointmentOfB}`;
+    expect(appointment).toEqual({ status: "scheduled", reason: null, version: 1 });
+    const [leave] = await suite.fx
+      .admin`select cancelled_at from app.doctor_date_exceptions where id = ${leaveOfB}`;
+    expect(leave?.cancelled_at).toBeNull();
+    for (const url of ["/v1/appointments", "/v1/appointments/attention", "/v1/queues/today"]) {
+      expect((await get(url, token)).body).not.toContain(appointmentOfB);
+    }
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {
