@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkBudget, gzipKb, initialScripts } from "../scripts/bundle-size";
+import { assetSizes, checkBudget, gzipKb, initialScripts } from "../scripts/bundle-size";
 
 const html = `<!doctype html><html><head>
 <script type="module" crossorigin src="/assets/index-abc.js"></script>
@@ -32,5 +32,20 @@ describe("checkBudget", () => {
   });
   it("sums the chunks", () => {
     expect(checkBudget([1.5, 2.5], 10).totalKb).toBe(4);
+  });
+});
+
+describe("assetSizes", () => {
+  it("adds up what is shipped and finds the largest font", () => {
+    const files = [
+      { name: "index-a.js", bytes: 5000 },
+      { name: "index-a.js.map", bytes: 90_000 },
+      { name: "icons-b.woff2", bytes: 2000 },
+      { name: "text-c.woff", bytes: 3000 },
+    ];
+    expect(assetSizes(files)).toEqual({ totalKb: 10, largestFontKb: 3 });
+  });
+  it("works without fonts", () => {
+    expect(assetSizes([{ name: "a.js", bytes: 1000 }]).largestFontKb).toBe(0);
   });
 });

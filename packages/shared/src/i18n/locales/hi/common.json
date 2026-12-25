@@ -56,6 +56,8 @@
   },
   "optional": "वैकल्पिक",
   "loadFailedHint": "अपना कनेक्शन जाँचें और फिर प्रयास करें।",
+  "pageFailedTitle": "यह पेज नहीं खुल सका",
+  "pageCrashedHint": "कुछ गड़बड़ हो गई। आगे बढ़ने के लिए फिर से लोड करें।",
   "staleTitle": "किसी और ने इसे बदल दिया है",
   "saveFailedTitle": "सहेजा नहीं जा सका",
   "support": {

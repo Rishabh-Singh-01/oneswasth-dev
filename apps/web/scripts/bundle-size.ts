@@ -23,6 +23,18 @@ export function initialScripts(html: string): string[] {
 export const gzipKb = (content: Uint8Array | string): number =>
   gzipSync(content).length / BYTES_PER_KB;
 
+const FONT = /\.woff2?$/;
+
+/** The built files by raw size (fonts are already compressed). Source maps are not downloaded. */
+export function assetSizes(files: ReadonlyArray<{ name: string; bytes: number }>) {
+  const shipped = files.filter((f) => !f.name.endsWith(".map"));
+  const kb = (list: typeof shipped) => list.map((f) => f.bytes / BYTES_PER_KB);
+  return {
+    totalKb: kb(shipped).reduce((sum, size) => sum + size, 0),
+    largestFontKb: Math.max(0, ...kb(shipped.filter((f) => FONT.test(f.name)))),
+  };
+}
+
 export type BudgetResult = { totalKb: number; budgetKb: number; ok: boolean };
 
 export function checkBudget(chunkKb: readonly number[], budgetKb: number): BudgetResult {

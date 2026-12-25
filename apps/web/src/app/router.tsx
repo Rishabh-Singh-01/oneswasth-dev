@@ -2,17 +2,15 @@ import { createBrowserRouter } from "react-router";
 import { config } from "../config";
 import { AuthProvider, Gate } from "../features/auth";
 import { LoginPage } from "../pages/auth/LoginPage";
+import { lazyPage } from "./lazy-page";
+import { PageError } from "./PageError";
 import { RoleOnly } from "./shell/RoleOnly";
 import { ShellRoute } from "./shell/ShellRoute";
-
-/** Every screen but sign-in is split out of the initial bundle (PERF-WEB-2). */
-const lazyPage =
-  <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
-  async () => ({ Component: (await load())[name] });
 
 export const routes = [
   {
     element: <AuthProvider />,
+    errorElement: <PageError />,
     children: [
       { path: "/login", element: <LoginPage /> },
       {
@@ -184,9 +182,8 @@ export const routes = [
     ? [
         {
           path: "/dev/components",
-          lazy: async () => ({
-            Component: (await import("../pages/dev/ComponentsPage")).ComponentsPage,
-          }),
+          lazy: lazyPage(() => import("../pages/dev/ComponentsPage"), "ComponentsPage"),
+          errorElement: <PageError />,
         },
       ]
     : []),
