@@ -15,9 +15,8 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
-import { useMe } from "../../auth";
+import { useClinicTime, useHasRole } from "../../auth";
 import { useVisitHistory } from "../api";
-import { useClinicTime } from "../use-clinic-time";
 import { NoteSummary } from "./NoteSummary";
 
 const NONE = "—";
@@ -63,7 +62,7 @@ function VisitRow({ visit, isDoctor }: { visit: PatientVisit; isDoctor: boolean 
 export function VisitHistory({ patientId }: { patientId: string }) {
   const { t } = useTranslation(["visits", "patients"]);
   const history = useVisitHistory(patientId);
-  const isDoctor = useMe().data?.roles.includes("doctor") ?? false;
+  const isDoctor = useHasRole("doctor");
   const visits = history.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <Card>

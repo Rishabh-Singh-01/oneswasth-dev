@@ -1,7 +1,7 @@
 import type { QueueVisit, VisitStatus } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { showToast } from "../../lib/toast";
-import { useMe } from "../auth";
+import { useHasRole } from "../auth";
 import { useCorrectVisit, useMoveVisit, useReassign } from "./api";
 import { useRun } from "./use-run";
 
@@ -13,7 +13,7 @@ type Origin = { doctorId: string; fullName: string };
  */
 export function useUndo() {
   const { t } = useTranslation("queue");
-  const canUndo = useMe().data?.roles.includes("receptionist") ?? false;
+  const canUndo = useHasRole("receptionist");
   const run = useRun();
   const correct = useCorrectVisit();
   const move = useMoveVisit();

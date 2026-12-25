@@ -7,4 +7,5 @@ export { clearLogoutReason } from "./logout";
 export { ME_KEY } from "./query-keys";
 export { isSetupMode, roleLabel } from "./roles";
 export { logout, queryClient } from "./session";
-export { useMe } from "./use-me";
+export { useClinicTime } from "./use-clinic-time";
+export { useHasRole, useMe } from "./use-me";

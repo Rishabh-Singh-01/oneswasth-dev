@@ -11,15 +11,9 @@ import { SavedState, useSavedMessage } from "../../components/SavedState";
 import { Button } from "../../components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
-import { useMe } from "../../features/auth";
+import { useClinicTime, useHasRole } from "../../features/auth";
 import { CompleteVisitButton, useVisitText } from "../../features/queue";
-import {
-  NotesPanel,
-  refreshVisits,
-  useClinicTime,
-  useVisit,
-  VisitFacts,
-} from "../../features/visits";
+import { NotesPanel, refreshVisits, useVisit, VisitFacts } from "../../features/visits";
 
 /** Prescriptions, reports and the follow-up (P7) keep their place until they exist. */
 function Later() {
@@ -45,7 +39,7 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
   const { date, time } = useClinicTime();
   const text = useVisitText();
   const qc = useQueryClient();
-  const isReception = useMe().data?.roles.includes("receptionist") ?? false;
+  const isReception = useHasRole("receptionist");
   const [amending, setAmending] = useState(false);
   const [saved, showSaved] = useSavedMessage();
   const { patient, canAddNote } = visit;
@@ -125,7 +119,7 @@ export function VisitDetailPage() {
     <>
       <CommandBar title={t("loadingTitle")} />
       <PageBody>
-        <QueryState query={query}>{() => null}</QueryState>
+        <QueryState query={query} />
       </PageBody>
     </>
   );

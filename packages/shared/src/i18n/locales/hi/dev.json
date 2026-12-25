@@ -138,6 +138,7 @@
     "close": "Close",
     "cancel": "Cancel",
     "confirm": "Reassign doctor",
+    "openForm": "फ़ॉर्म संवाद खोलें",
     "openConfirm": "पुष्टि संवाद खोलें",
     "confirmHeading": "यह अवकाश रद्द करें?",
     "confirmDescription": "वह दिन सामान्य समय पर लौट जाएगा।",

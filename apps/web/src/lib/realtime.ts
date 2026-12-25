@@ -53,6 +53,9 @@ const subscribe = (listener: () => void) => {
 
 export const useLiveStatus = (): LiveStatus => useSyncExternalStore(subscribe, () => status);
 
+/** No network: nothing can be saved, so nothing that saves is offered. */
+export const useOffline = (): boolean => useLiveStatus() === "offline";
+
 /**
  * Runs `subscribe` once the client has the user's token (from the session), which a private channel
  * is joined with. If that fails the screen turns stale, and calling the function tries again.

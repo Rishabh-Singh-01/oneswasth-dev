@@ -1,8 +1,8 @@
 import { DEFAULT_TIMEZONE } from "@oneswasth/shared";
-import { formatClinicDate, formatClinicTime } from "../../lib/format";
-import { useMe } from "../auth";
+import { formatClinicDate, formatClinicLongDate, formatClinicTime } from "../../lib/format";
+import { useMe } from "./use-me";
 
-/** Dates and times of a visit, in the user's language and the clinic's timezone. */
+/** Dates and times in the user's language and the clinic's timezone (DOM-DATE-1). */
 export function useClinicTime() {
   const timezone = useMe().data?.clinic.timezone ?? DEFAULT_TIMEZONE;
   const date = (value: string) => formatClinicDate(value, timezone);
@@ -12,7 +12,8 @@ export function useClinicTime() {
     date,
     time,
     dateTime,
-    /** Only the time on the visit's own day; with the date when it was another day. */
+    longDate: (value: string) => formatClinicLongDate(value, timezone),
+    /** Only the time on the clinic day itself; with the date when it was another day. */
     timeOn: (clinicDate: string, instant: string) =>
       date(instant) === date(clinicDate) ? time(instant) : dateTime(instant),
   };

@@ -8,7 +8,7 @@ import { Card, CardBody, CardHeader } from "../../../components/ui/card";
 import { Icon } from "../../../components/ui/icon";
 import { IdChip } from "../../../components/ui/id-chip";
 import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
-import { useClinicTime } from "../use-clinic-time";
+import { useClinicTime } from "../../auth";
 
 /** The patient is at the clinic today: with whom, since when and why. */
 export function TodayVisitCard({ visit }: { visit: PatientVisit }) {

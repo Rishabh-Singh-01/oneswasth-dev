@@ -107,3 +107,7 @@ export function formatWeekday(
     new Date(Date.UTC(2024, 0, isoWeekday)),
   );
 }
+
+/** Whole minutes from `since` to `now` (ms), never negative. */
+export const minutesSince = (since: string, now: number): number =>
+  Math.max(0, Math.floor((now - Date.parse(since)) / 60_000));

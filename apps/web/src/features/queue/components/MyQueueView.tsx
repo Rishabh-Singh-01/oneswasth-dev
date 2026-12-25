@@ -2,92 +2,20 @@ import type { MyQueueResponse, QueueVisit } from "@oneswasth/shared";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { SpotlightCard } from "../../../components/SpotlightCard";
 import { StatStrip } from "../../../components/StatStrip";
 import { Alert } from "../../../components/ui/alert";
-import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader } from "../../../components/ui/card";
 import { EmptyState } from "../../../components/ui/empty-state";
-import { Icon } from "../../../components/ui/icon";
-import { IdChip } from "../../../components/ui/id-chip";
 import { formatDuration } from "../../../lib/format";
 import { useServerNow } from "../../../lib/use-now";
 import { takesPatients } from "../board";
-import { type QueueActions, useQueueActions } from "../use-queue-actions";
-import { useVisitText } from "../use-visit-text";
-import { ClosedDayAlert } from "./ClinicDay";
+import { useQueueActions } from "../use-queue-actions";
+import { ClosedDayAlert } from "./ClosedDayAlert";
+import { CurrentPatient } from "./CurrentPatient";
 import { WaitingTable } from "./WaitingTable";
 
 const NONE = "—";
-
-function Current({
-  visit,
-  now,
-  actions,
-  aside,
-}: {
-  visit: QueueVisit;
-  now: number;
-  actions: QueueActions;
-  aside: ReactNode;
-}) {
-  const { t } = useTranslation(["queue", "visits"]);
-  const text = useVisitText();
-  const since = visit.consultingAt ?? visit.registeredAt;
-  return (
-    <SpotlightCard
-      name={visit.patient.fullName}
-      eyebrow={
-        <>
-          <Badge variant="info" dot>
-            {t("queue:consulting.now")}
-          </Badge>
-          <IdChip>{text.number(visit)}</IdChip>
-          <span>
-            {[
-              t(`queue:type.${visit.type}`),
-              t("queue:consulting.started", { time: text.time(since) }),
-              text.minutes(since, now),
-            ].join(" · ")}
-          </span>
-        </>
-      }
-      facts={text.patientFacts(visit)}
-      aside={aside}
-      actions={
-        <>
-          <Button
-            leadingIcon="check_circle"
-            disabled={actions.offline || actions.busy}
-            onClick={() => actions.complete(visit)}
-          >
-            {t("queue:actions.complete")}
-          </Button>
-          <Button asChild variant="secondary">
-            <Link to={`/visits/${visit.id}`}>
-              <Icon name="clinical_notes" size="md" />
-              {t("visits:today.open")}
-            </Link>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link to={`/patients/${visit.patient.id}`}>
-              <Icon name="folder_shared" size="md" />
-              {t("queue:actions.profile")}
-            </Link>
-          </Button>
-        </>
-      }
-    >
-      {visit.reason ? (
-        <dl className="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-lg py-gutter-md">
-          <dt className="text-body-sm text-on-surface-variant">{t("queue:add.reason")}</dt>
-          <dd className="font-medium wrap-break-word">{visit.reason}</dd>
-        </dl>
-      ) : null}
-    </SpotlightCard>
-  );
-}
 
 /** The doctor's own queue: who is inside, and who is next. */
 export function MyQueueView({
@@ -132,7 +60,12 @@ export function MyQueueView({
         }}
       />
       {consulting ? (
-        <Current visit={consulting} now={now} actions={actions} aside={aside?.(consulting)} />
+        <CurrentPatient
+          visit={consulting}
+          now={now}
+          actions={actions}
+          aside={aside?.(consulting)}
+        />
       ) : (
         <Card>
           <EmptyState

@@ -1,8 +1,8 @@
-import type {
-  CreatePatientRequest,
+import {
+  type CreatePatientRequest,
   FindDuplicatesRequest,
-  SuggestCorrectionRequest,
-  UpdatePatientRequest,
+  type SuggestCorrectionRequest,
+  type UpdatePatientRequest,
 } from "@oneswasth/shared";
 import {
   keepPreviousData,
@@ -67,7 +67,7 @@ export function useDuplicates(probe: string) {
     queryFn: ({ signal }) =>
       unwrap(
         api.POST("/v1/patients/find-duplicates", {
-          body: JSON.parse(probe) as FindDuplicatesRequest,
+          body: FindDuplicatesRequest.parse(JSON.parse(probe)),
           signal,
         }),
       ),

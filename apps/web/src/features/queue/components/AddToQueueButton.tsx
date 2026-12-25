@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui/button";
 import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
-import { useLiveStatus } from "../../../lib/realtime";
+import { useOffline } from "../../../lib/realtime";
 import { useBoard } from "../api";
 import { visitsOfPatient } from "../board";
 import { AddToQueueDialog, type VisitFor } from "./AddToQueueDialog";
@@ -29,7 +29,7 @@ export function AddToQueueButton({
 }) {
   const { t } = useTranslation("queue");
   const [open, setOpen] = useState(false);
-  const offline = useLiveStatus() === "offline";
+  const offline = useOffline();
   const board = useBoard().data;
   const inQueue = board ? visitsOfPatient(board, patient.id).inQueue : undefined;
   if (inQueue && !open) {

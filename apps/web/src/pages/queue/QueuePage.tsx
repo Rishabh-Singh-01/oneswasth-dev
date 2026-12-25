@@ -48,14 +48,14 @@ export function QueuePage() {
       />
       <PageBody>
         {/* Rendered from data alone: a failed refresh must not take the queue off the screen. */}
-        {data ? (
-          <>
-            <StaleBanner query={board} />
-            <QueueBoardView board={data} receivedAt={board.dataUpdatedAt} doctorId={doctorId} />
-          </>
-        ) : (
-          <QueryState query={board}>{() => null}</QueryState>
-        )}
+        <QueryState query={board} keepData>
+          {(data) => (
+            <>
+              <StaleBanner query={board} />
+              <QueueBoardView board={data} receivedAt={board.dataUpdatedAt} doctorId={doctorId} />
+            </>
+          )}
+        </QueryState>
       </PageBody>
     </>
   );

@@ -1,5 +1,6 @@
 import { newId, type QueueVisit } from "@oneswasth/shared";
 import { useState } from "react";
+import { whenSaved } from "../../lib/when-saved";
 import { useBoard, useCreateVisit } from "./api";
 import { takesPatients } from "./board";
 import { onlyDoctorId, toCreateVisit, type VisitDraft } from "./visit-draft";
@@ -11,7 +12,7 @@ const EMPTY: Partial<VisitDraft> = {};
  * Today's visit of someone who is being registered. It is a second request, after the patient is
  * saved: if it fails, only the visit is tried again, with the same id.
  */
-export function useTodayVisit() {
+export function useRegistrationVisit() {
   const board = useBoard().data;
   const [changes, setChanges] = useState(EMPTY);
   const [id, setId] = useState(newId);
@@ -29,9 +30,7 @@ export function useTodayVisit() {
   };
   const send = (forPatient: string) =>
     // The error is shown from `create.error`.
-    void create
-      .mutateAsync(toCreateVisit(draft, { id, patientId: forPatient }))
-      .catch(() => undefined);
+    whenSaved(create.mutateAsync(toCreateVisit(draft, { id, patientId: forPatient })));
   return {
     board,
     draft,
@@ -70,4 +69,4 @@ export function useTodayVisit() {
     },
   };
 }
-export type TodayVisit = ReturnType<typeof useTodayVisit>;
+export type RegistrationVisit = ReturnType<typeof useRegistrationVisit>;

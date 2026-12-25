@@ -1,3 +1,4 @@
+import type { Role } from "@oneswasth/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api, unwrap } from "../../lib/api/client";
 import { useAuth } from "./auth-context";
@@ -12,3 +13,6 @@ export function useMe() {
     enabled: auth.status === "signedIn",
   });
 }
+
+/** Whether the signed-in user has this role; false until they are known. */
+export const useHasRole = (role: Role): boolean => useMe().data?.roles.includes(role) ?? false;

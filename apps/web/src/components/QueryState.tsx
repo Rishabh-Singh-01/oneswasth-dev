@@ -20,14 +20,17 @@ export type QueryStateProps<T> = {
   /** When true for the loaded data, the empty state shows instead of `children`. */
   isEmpty?: (data: T) => boolean;
   empty?: { icon: string; title: ReactNode; body?: ReactNode; action?: ReactNode };
-  children: (data: T) => ReactNode;
+  /** What is loaded stays when reading it again fails; the page says that it may be old. */
+  keepData?: boolean;
+  /** Left out where the page itself shows what is loaded. */
+  children?: (data: T) => ReactNode;
 };
 
 /**
  * FE-ASYNC-1: every query view has a loading, an error (with Retry) and an empty state.
  * Pipeline problems (401, 403, 503) are routed globally; this shows the rest.
  */
-export function QueryState<T>({ query, isEmpty, empty, children }: QueryStateProps<T>) {
+export function QueryState<T>({ query, isEmpty, empty, keepData, children }: QueryStateProps<T>) {
   const { t } = useTranslation(["common", "errors"]);
   if (query.isPending) {
     return (
@@ -38,7 +41,7 @@ export function QueryState<T>({ query, isEmpty, empty, children }: QueryStatePro
       </div>
     );
   }
-  if (query.isError || query.data === undefined) {
+  if (query.data === undefined || (query.isError && !keepData)) {
     return (
       <div
         role="alert"
@@ -62,5 +65,5 @@ export function QueryState<T>({ query, isEmpty, empty, children }: QueryStatePro
   if (empty && isEmpty?.(query.data)) {
     return <EmptyState {...empty} />;
   }
-  return <>{children(query.data)}</>;
+  return <>{children?.(query.data)}</>;
 }

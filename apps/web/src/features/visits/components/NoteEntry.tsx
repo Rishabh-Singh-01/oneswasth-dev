@@ -1,7 +1,7 @@
 import type { ConsultationNote } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../../components/ui/badge";
-import { useClinicTime } from "../use-clinic-time";
+import { useClinicTime } from "../../auth";
 
 /** One signed and dated entry of a visit's notes, as it was written. */
 export function NoteEntry({ note }: { note: ConsultationNote }) {

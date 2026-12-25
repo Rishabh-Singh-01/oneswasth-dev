@@ -1,9 +1,9 @@
 import type { VisitDetail } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { StatStrip } from "../../../components/StatStrip";
-import { formatDuration } from "../../../lib/format";
+import { formatDuration, minutesSince } from "../../../lib/format";
 import { useServerNow } from "../../../lib/use-now";
-import { useClinicTime } from "../use-clinic-time";
+import { useClinicTime } from "../../auth";
 
 /** Since when the visit has the status it has. Checked in is always shown, so not repeated here. */
 const SINCE = {
@@ -21,7 +21,7 @@ export function VisitFacts({ visit, receivedAt }: { visit: VisitDetail; received
   const now = useServerNow(visit.serverTime, receivedAt);
   const since = SINCE[visit.status];
   const at = since && visit[since.at];
-  const minutes = at ? Math.max(0, Math.floor((now - Date.parse(at)) / 60_000)) : 0;
+  const minutes = at ? minutesSince(at, now) : 0;
   const isOpen = visit.status === "waiting" || visit.status === "consulting";
   return (
     <StatStrip

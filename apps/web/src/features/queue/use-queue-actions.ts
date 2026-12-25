@@ -1,6 +1,6 @@
 import type { DoctorQueue, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
-import { useLiveStatus } from "../../lib/realtime";
+import { useOffline } from "../../lib/realtime";
 import { showToast } from "../../lib/toast";
 import { useEndVisit, useStartConsulting } from "./api";
 import { useOrderActions } from "./use-order-actions";
@@ -13,7 +13,7 @@ import { useUndo } from "./use-undo";
  */
 export function useQueueActions() {
   const { t } = useTranslation("queue");
-  const offline = useLiveStatus() === "offline";
+  const offline = useOffline();
   const run = useRun();
   const start = useStartConsulting();
   const end = useEndVisit();

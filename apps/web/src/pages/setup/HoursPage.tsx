@@ -37,7 +37,7 @@ export function HoursPage() {
     <>
       {bar()}
       <PageBody>
-        <QueryState query={hours}>{() => null}</QueryState>
+        <QueryState query={hours} />
         {holidays}
       </PageBody>
     </>

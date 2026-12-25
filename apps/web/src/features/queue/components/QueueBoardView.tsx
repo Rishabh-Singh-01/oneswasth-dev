@@ -8,7 +8,7 @@ import { useServerNow } from "../../../lib/use-now";
 import { useQueueActions } from "../use-queue-actions";
 import { ArrivedVisits } from "./ArrivedVisits";
 import { BoardNotice } from "./BoardNotice";
-import { ClosedDayAlert } from "./ClinicDay";
+import { ClosedDayAlert } from "./ClosedDayAlert";
 import { DoctorQueuePanel } from "./DoctorQueuePanel";
 import { EarlierVisits } from "./EarlierVisits";
 import { FinishedVisits } from "./FinishedVisits";

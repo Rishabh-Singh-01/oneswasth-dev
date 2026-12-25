@@ -5,6 +5,7 @@ import {
   formatClinicTime,
   formatTimeOfDay,
   formatWeekday,
+  minutesSince,
 } from "../../src/lib/format";
 
 const IST = "Asia/Kolkata";
@@ -69,5 +70,13 @@ describe("formatWeekday", () => {
 
   it("is localised", () => {
     expect(formatWeekday(1, "long", "hi")).toBe("सोमवार");
+  });
+});
+
+describe("minutesSince", () => {
+  it("is whole minutes, and never negative when a clock is behind", () => {
+    const since = "2026-12-25T04:00:00Z";
+    expect(minutesSince(since, Date.parse("2026-12-25T04:29:59Z"))).toBe(29);
+    expect(minutesSince(since, Date.parse("2026-12-25T03:59:00Z"))).toBe(0);
   });
 });

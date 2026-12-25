@@ -5,10 +5,10 @@ import { CommandBar } from "../../components/layout/CommandBar";
 import { RegisterPatientForm } from "../../features/patients";
 import {
   AddToQueueButton,
-  TodayVisitAdded,
-  TodayVisitResult,
-  TodayVisitSection,
-  useTodayVisit,
+  RegistrationVisitAdded,
+  RegistrationVisitResult,
+  RegistrationVisitSection,
+  useRegistrationVisit,
   ViewQueueLink,
 } from "../../features/queue";
 
@@ -16,19 +16,19 @@ import {
 export function RegisterPatientPage() {
   const { t } = useTranslation(["patients", "queue"]);
   const navigate = useNavigate();
-  const today = useTodayVisit();
-  const { mode } = today.draft;
+  const visit = useRegistrationVisit();
+  const { mode } = visit.draft;
   return (
     <RegisterPatientForm
       extras={{
-        section: <TodayVisitSection today={today} />,
+        section: <RegistrationVisitSection visit={visit} />,
         submitLabel: mode === "none" ? undefined : t(`queue:today.submit.${mode}`),
-        added: <TodayVisitAdded today={today} />,
-        addedAction: <ViewQueueLink today={today} />,
-        result: <TodayVisitResult today={today} />,
-        validate: today.validate,
-        onRegistered: today.onRegistered,
-        reset: today.reset,
+        added: <RegistrationVisitAdded visit={visit} />,
+        addedAction: <ViewQueueLink visit={visit} />,
+        result: <RegistrationVisitResult visit={visit} />,
+        validate: visit.validate,
+        onRegistered: visit.onRegistered,
+        reset: visit.reset,
         matchAction: (match) => (
           <AddToQueueButton patient={match} usePatient onAdded={() => void navigate("/queue")} />
         ),

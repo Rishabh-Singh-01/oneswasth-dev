@@ -27,14 +27,24 @@ export function withMove(board: QueueBoard, visitId: string, neighbourId: string
 export const takesPatients = (d: DoctorQueue): boolean =>
   d.isActive && !blocksAssignment(d.availability.status);
 
+/** Everyone in a queue: in consultation or waiting. */
+const inQueues = (board: QueueBoard): QueueVisit[] =>
+  board.doctors.flatMap((d) => [...(d.consulting ? [d.consulting] : []), ...d.waiting]);
+
+/** Every visit the board shows. */
+export const visitsOn = (board: QueueBoard): QueueVisit[] => [
+  ...board.arrived,
+  ...board.earlier,
+  ...board.finished,
+  ...inQueues(board),
+];
+
 /** Where one patient stands. Someone who only arrived on an earlier day has no open visit. */
 export function visitsOfPatient(board: QueueBoard, patientId: string) {
   const own = (v: QueueVisit) => v.patient.id === patientId;
   return {
     arrived: board.arrived.find(own),
-    inQueue: board.doctors
-      .flatMap((d) => [...(d.consulting ? [d.consulting] : []), ...d.waiting])
-      .find(own),
+    inQueue: inQueues(board).find(own),
     /** From an earlier day, and in the way of a new visit until someone says how it ended. */
     earlier: board.earlier.find((v) => own(v) && v.status !== "registered"),
   };
@@ -42,7 +52,3 @@ export function visitsOfPatient(board: QueueBoard, patientId: string) {
 
 export const waitingCount = (board: QueueBoard): number =>
   board.doctors.reduce((n, d) => n + d.waiting.length, 0);
-
-/** Whole minutes from `since` to `now` (ms), never negative. */
-export const minutesSince = (since: string, now: number): number =>
-  Math.max(0, Math.floor((now - Date.parse(since)) / 60_000));
