@@ -21,7 +21,7 @@
   .empty-icon { width: 48px; height: 48px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface-container-low); color: var(--on-surface-variant); border: 1px solid var(--outline-variant); }
 </style>
 </head>
-<body data-role="doctor" data-active="queue" data-state="normal">
+<body data-role="doctor" data-active="queue" data-state="normal" data-last="some">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -92,15 +92,18 @@
           </div>
           <aside class="now-side" aria-label="Context for this patient">
             <p class="eyebrow muted">At a glance</p>
-            <div class="ctx mt-3">
-              <p class="body-sm muted">Last visit · 12 Nov 2026 · you</p>
+            <!-- Added in P5: "+1 amendment", and a patient without an earlier visit -->
+            <div class="ctx mt-3" data-when="last:none"><p class="body-sm">No earlier visits at this clinic.</p></div>
+            <div class="ctx mt-3" data-when="last:some">
+              <p class="body-sm muted">Last visit · <a href="../shared_visit_detail/index.html" class="link">12 Nov 2026</a> · you</p>
               <p class="body-sm mt-0.5">Routine hypertension check. BP 134/86 mmHg.</p>
+              <p class="body-sm mt-0.5 font-medium" style="color:var(--primary)">+1 amendment</p>
             </div>
-            <div class="ctx">
+            <div class="ctx" data-when="last:some">
               <p class="body-sm muted flex items-center gap-2">Follow-up <span class="badge warning"><span class="dot"></span>Due today</span></p>
               <p class="body-sm mt-0.5">BP and fasting sugar review</p>
             </div>
-            <div class="ctx">
+            <div class="ctx" data-when="last:some">
               <p class="body-sm muted">Documents</p>
               <p class="body-sm mt-0.5">3 on file · latest: lipid panel, 10 Nov 2026</p>
             </div>
@@ -174,6 +177,10 @@
   <button type="button" data-set="state:normal">Consulting</button>
   <button type="button" data-set="state:free">Room free</button>
   <button type="button" data-set="state:empty">Queue empty</button>
+  <span class="sep"></span>
+  <span class="lbl">Last visit</span>
+  <button type="button" data-set="last:some">Seen before</button>
+  <button type="button" data-set="last:none">First visit</button>
 </div>
 <script>
   const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["neutral", "Absent"] };

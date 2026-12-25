@@ -25,7 +25,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 |---|---|
 | Canvas and panels | `surface` `#F1F4FB` · `surface-container-lowest` `#FFF` · `-low` `#F0F2F7` · `surface-container` `#E8EBF2` · `-high` `#DFE3EC` · `-highest` `#CFD5E1` · `input-fill` `#F9FAFC` |
 | Ink and lines | `on-surface` `#0F172A` · `on-surface-variant` `#4B5565` · `outline` `#646D82` · `outline-variant` `#E3E7EF` · `panel-border` `#EBEEF4` |
-| Accent | `primary` `#4F46E5` (`-hover` `#4338CA`), wash `#EEF0FF` with ink `#3730A3`; `secondary` and `info` are the same indigo |
+| Accent | `primary` `#4F46E5` (`-hover` `#4338CA`), wash `#EEF0FF` with ink `#3730A3`; `primary-bright` `#818CF8` (end of the spotlight strip), `primary-line` `#C7CCFF` (line beside amendments), `primary-border` `#DCE0FF` (edge of a highlighted panel); `secondary` and `info` are the same indigo |
 | Status | `success` `#047857`, `warning` `#B45309` (`-container-strong` for hatching), `error` `#DC2626` (`-hover`), each with `-container` and `on-` |
 | Brand marks | `monogram`, `on-monogram`, `logo-back`, `logo-front` |
 | Radius | `rounded-sm` 4 · `rounded-md` 6 · `rounded-lg` 8 (controls) · `rounded-xl` 12 (panels) · `rounded-2xl` 16 (dialog) · `rounded-full` |
@@ -57,12 +57,12 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Card` family | Hairline plus soft shadow; `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` |
 | `Table` family | Sentence-case muted heads on a subtle fill, hairline rows |
 | `Tabs`, `TabItem` | Underline tabs; `count`, `countTone="warning"`, `dirtyLabel` (amber dot, read out) |
-| `Dialog` family | `shadow-float`, 16px corners, round tone icon |
+| `Dialog` family | `shadow-float`, 16px corners, round tone icon (`info`, `success`, `warning`, `error`) |
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `ToastBar` | `inverse-surface` bar, bottom centre, one optional text action such as Undo; 6 s; `role=status` (`alert` for errors) |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
+**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
 
 ## 4. Layout
 
@@ -163,10 +163,10 @@ Add new statuses here first.
 | Every dialog has a close button, also where the wireframe has none | One `DialogHeader` for all of them. |
 | Documents and Follow-ups on the profile, and Prescriptions, Medical reports and Follow-up on the visit, say "Coming soon" without buttons | They fill in with P7. |
 | The visit history has no Records column | Documents and follow-ups arrive in P7. |
-| Reception's visit history has a Notes column ("Has notes") instead of Summary, and Today's visit shows no reason | Reception reads what was written only in an opened visit. |
-| The visit history says "+1 amendment" under the summary | An amendment may correct the text shown. |
-| The first note has an open text box, and leaving with unsaved text asks first | The wireframe draws only the amendment box. |
-| A cancelled visit shows when and why | Not drawn. |
+| The Visit history tab has no count | Tab counts arrive together in P7. |
+| Today's visit on the profile is full width | Next follow-up takes the other half in P7. |
+| The profile's status badge uses the queue's words ("Consulting", not "In consultation"), and is there only while the visit is open | One `VisitStatusBadge` everywhere. |
+| With a visit today, Add to queue is a secondary button | Open today's visit is the page's main action. |
 | After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
 | Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
 | Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
@@ -179,6 +179,8 @@ Add new statuses here first.
 **Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
 
 **Added to the wireframes after P4 (25 Dec 2026).** Built first, then drawn in v3 and approved, so they are the reference and not deviations: the `receptionist_add_walk_in` screen with the earlier-visit question and the closed day; in `receptionist_queue` Correct status, Close clinic day and Reopen day, the two one-line notices (unfinished visits, arrived patients), Arrived below the doctors, and Finished today closed at first; Mark consulting and Mark completed in `doctor_my_queue`, without a Status column; the three choices under Today's visit in `receptionist_patient_registration`; Not yet in the Add to queue dialog; today's availability in the owner's doctors list; a grey Absent badge. Two rules come with them: a wait is marked from **30 minutes**, and the visit reason is shown on the doctor's screen only.
+
+**Added to the wireframes after P5 (25 Dec 2026).** Built first, then drawn in v3, so they are the reference and not deviations: in `shared_visit_detail` the open box for the first note (6 rows, as for an amendment), the visit that stopped taking notes, the waiting and the cancelled visit, "Leave without saving?", Mark completed for the visit's doctor with its own text, and Patients or Patient search marked in the rail; in `shared_patient_profile` reception's Notes column ("Has notes"), no reason for reception, "+1 amendment" and the empty history; in `doctor_my_queue` "+1 amendment" and a patient without an earlier visit; in `doctor_patient_search` the doctor under the date, "Not seen yet" and "Nobody seen yet"; in `receptionist_add_walk_in` Last visit instead of Registered.
 
 ## 10. How to build a new screen
 

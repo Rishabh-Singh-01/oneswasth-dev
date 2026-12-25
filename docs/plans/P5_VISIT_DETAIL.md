@@ -169,14 +169,16 @@ Documents, prescriptions, reports, follow-ups, the Records column, and the profi
 - Mark completed on the visit asks first and has no Undo, unlike the queue screens.
 - The panel beside the current patient in My queue is hidden when the previous visit cannot be loaded.
 
+**Design review (25 Dec 2026).** The screens were compared with v3 side by side. What had drifted was fixed: the main buttons (Add amendment, Open today's visit), the facts in the visit's command bar, "Note saved" there instead of in a toast, Today's visit, At a glance, the status beside the patient's name, the count in Recently seen. History rows gained `doctorId`, so that My queue can say "you". What had been built without a drawing was drawn: `DESIGN_SYSTEM.md` §9, "Added to the wireframes after P5".
+
 **Metrics**
 
 | | Before (`main`) | After |
 |---|---|---|
-| Unit and web tests | 639 | 668 |
+| Unit and web tests | 639 | 671 |
 | Integration tests | 1,064 | 1,132 |
 | Browser tests | 3 | 4 |
-| Initial JS, gzip | 269.81 kB of 273 | 271.69 kB of 273 |
+| Initial JS, gzip | 269.81 kB of 273 | 271.75 kB of 273 |
 | depcruise | 0 violations, 549 modules | 0 violations, 584 modules |
 
 With 20,000 past visits and notes in one clinic (local, `EXPLAIN ANALYZE` as `app_api` with RLS, in a transaction that was rolled back): history page 0.25 ms, last visit of 20 patients 0.56 ms, Recently seen 0.05 ms, note summaries of 20 visits 0.07 ms. All use an index. These are query times, not request times; the target is 300 ms per read.
