@@ -27,6 +27,12 @@ export function DialogContent({
         onOpenAutoFocus={() => {
           opener.current = document.activeElement;
         }}
+        onEscapeKeyDown={(event) => {
+          // An open list inside the dialog takes Escape first.
+          if (event.target instanceof Element && event.target.closest("[data-escape-closes]")) {
+            event.preventDefault();
+          }
+        }}
         onCloseAutoFocus={(event) => {
           if (opener.current instanceof HTMLElement && opener.current.isConnected) {
             event.preventDefault();

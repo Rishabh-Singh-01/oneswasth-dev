@@ -1,5 +1,5 @@
 import { type Appointment, newId, REASON_MAX } from "@oneswasth/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DialogForm } from "../../../components/DialogForm";
 import { Avatar } from "../../../components/ui/avatar";
@@ -11,28 +11,49 @@ import { type BookableDoctor, useSlotChoice } from "../use-slot-choice";
 import { SlotFields } from "./SlotFields";
 
 export type BookingPatient = { id: string; fullName: string };
+/** The patient search, which belongs to the patients feature. `error`: nobody was chosen. */
+export type FindPatient = (props: {
+  onPick: (patient: BookingPatient) => void;
+  error: string | undefined;
+}) => ReactNode;
 
-/** Books a free slot for a known patient. */
+/** Who the appointment is for, once chosen. */
+function ChosenPatient({ patient, onChange }: { patient: BookingPatient; onChange: () => void }) {
+  const { t } = useTranslation("appointments");
+  return (
+    <div className="flex items-center gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm">
+      <Avatar name={patient.fullName} size="sm" tone="soft" />
+      <p className="min-w-0 flex-1">
+        <span className="block text-body-sm text-on-surface-variant">{t("book.patient")}</span>
+        <span className="block font-semibold wrap-break-word">{patient.fullName}</span>
+      </p>
+      <Button variant="ghost" size="xs" onClick={onChange}>
+        {t("book.change")}
+      </Button>
+    </div>
+  );
+}
+
+/** Books a free slot for a patient. */
 export function BookingForm({
-  patient,
   start,
   doctors,
   today,
-  onChangePatient,
+  findPatient,
   onBooked,
   onCancel,
 }: {
-  patient: BookingPatient;
-  start: { doctorId: string; date: string; reason: string };
+  start: { patient?: BookingPatient | undefined; doctorId: string; date: string; reason: string };
   doctors: readonly BookableDoctor[];
   today: string;
-  onChangePatient: () => void;
+  findPatient: FindPatient;
   onBooked: (appointment: Appointment) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation(["appointments", "common"]);
   // One id per form, so a retry after a lost response does not book twice.
   const [id] = useState(newId);
+  const [patient, setPatient] = useState(start.patient);
   const choice = useSlotChoice(start, doctors, today);
   const [reason, setReason] = useState(start.reason);
   const [tried, setTried] = useState(false);
@@ -40,7 +61,7 @@ export function BookingForm({
   const submit = () => {
     setTried(true);
     const { doctorId, startsAt } = choice;
-    if (!(doctorId && startsAt)) {
+    if (!(patient && doctorId && startsAt)) {
       return;
     }
     const why = reason.trim();
@@ -54,18 +75,14 @@ export function BookingForm({
       onCancel={onCancel}
       submitLabel={t("appointments:book.submit")}
     >
-      <div className="flex items-center gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm">
-        <Avatar name={patient.fullName} size="sm" tone="soft" />
-        <p className="min-w-0 flex-1">
-          <span className="block text-body-sm text-on-surface-variant">
-            {t("appointments:book.patient")}
-          </span>
-          <span className="block font-semibold wrap-break-word">{patient.fullName}</span>
-        </p>
-        <Button variant="ghost" size="xs" onClick={onChangePatient}>
-          {t("appointments:book.change")}
-        </Button>
-      </div>
+      {patient ? (
+        <ChosenPatient patient={patient} onChange={() => setPatient(undefined)} />
+      ) : (
+        findPatient({
+          onPick: setPatient,
+          error: tried ? t("appointments:book.patientRequired") : undefined,
+        })
+      )}
       <SlotFields
         choice={choice}
         doctors={doctors}

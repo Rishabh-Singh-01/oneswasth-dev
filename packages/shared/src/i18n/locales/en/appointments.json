@@ -10,6 +10,7 @@
   },
   "arrivedAt": "Arrived · {{time}}",
   "visitCancelled": "Visit cancelled",
+  "inQueue": "In queue · #{{place}}",
   "attention": {
     "doctor_inactive": "Doctor deactivated",
     "clinic_closed": "Clinic closed",
@@ -19,7 +20,8 @@
     "overdue": "Not closed on its day",
     "notice_one": "{{count}} appointment needs attention",
     "notice_other": "{{count}} appointments need attention",
-    "noticeHelp": "The doctor or the clinic is not available at that time, or its day has passed.",
+    "noticeHelp": "The doctor or the clinic is not available at that time, or its day has passed. Nothing was cancelled.",
+    "noticeOne": "{{name}}, {{when}} with {{doctor}}: {{reason}}. Nothing was cancelled.",
     "review": "Review",
     "help": "Reschedule, keep or cancel each one. Nothing is changed for you."
   },
@@ -32,7 +34,7 @@
     "attention": "Needs attention"
   },
   "day": {
-    "label": "Day",
+    "choose": "Choose a day",
     "previous": "Previous day",
     "next": "Next day",
     "today": "Today",
@@ -81,6 +83,7 @@
     "title": "New appointment",
     "help": "An expected arrival. It doesn't add anyone to the queue.",
     "patient": "Patient",
+    "patientRequired": "Choose a patient.",
     "change": "Change",
     "doctor": "Doctor",
     "chooseDoctor": "Choose a doctor",
@@ -141,7 +144,7 @@
     },
     "flagged_one": "{{count}} appointment is affected by a change of schedule, a holiday or leave",
     "flagged_other": "{{count}} appointments are affected by a change of schedule, a holiday or leave",
-    "flaggedHelp": "Reception reschedules, keeps or cancels them.",
+    "flaggedHelp": "Reception decides what happens next. Nothing was cancelled.",
     "empty": {
       "today": "No appointments today",
       "upcoming": "No upcoming appointments",

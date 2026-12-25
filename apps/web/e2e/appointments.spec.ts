@@ -14,6 +14,7 @@ const nextDay = (date: string): string =>
 async function book(page: Page, name: string) {
   await page.getByRole("button", { name: "New appointment" }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox", { name: /^Patient/ }).click();
   await dialog.getByRole("button", { name }).click();
   await chooseTimeAndBook(page);
 }
@@ -39,10 +40,9 @@ test("an appointment from booking to completed, and one that a doctor's leave af
   await test.step("reception registers someone new and books them for today; the doctor sees it", async () => {
     await page.goto("/appointments");
     await page.getByRole("button", { name: "New appointment" }).click();
-    await page
-      .getByRole("dialog")
-      .getByRole("link", { name: /Register/ })
-      .click();
+    const booking = page.getByRole("dialog");
+    await booking.getByRole("searchbox", { name: /^Patient/ }).click();
+    await booking.getByRole("link", { name: /Register/ }).click();
     await page.getByLabel(/^Full name/).fill(BOOKED);
     await page.getByRole("button", { name: "Register patient" }).click();
     await page.getByRole("link", { name: "Book appointment" }).click();
@@ -87,9 +87,9 @@ test("an appointment from booking to completed, and one that a doctor's leave af
 
   await test.step("the owner adds leave for tomorrow; reception sees who is affected and keeps them", async () => {
     await page.goto("/appointments");
-    const tomorrow = nextDay(await page.getByLabel("Day", { exact: true }).inputValue());
+    const tomorrow = nextDay(await page.locator('header input[type="date"]').inputValue());
     await page.getByRole("button", { name: "Next day" }).click();
-    await expect(page.getByLabel("Day", { exact: true })).toHaveValue(tomorrow);
+    await expect(page.locator('header input[type="date"]')).toHaveValue(tomorrow);
     await book(page, WALK_IN);
     await expect(row(page, WALK_IN)).toContainText("Scheduled");
 

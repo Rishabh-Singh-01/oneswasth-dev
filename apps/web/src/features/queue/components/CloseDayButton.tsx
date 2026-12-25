@@ -15,7 +15,7 @@ const OPEN_ICON = {
   waiting: "groups",
   consulting: "stethoscope",
   arrived: "how_to_reg",
-  expected: "event",
+  expected: "event_busy",
 } as const;
 
 /** Closes the clinic day. Open visits are named first, but never stop it. */

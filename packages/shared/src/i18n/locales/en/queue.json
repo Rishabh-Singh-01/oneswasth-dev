@@ -254,7 +254,7 @@
       "absent": "Not consulting today. No new patients."
     },
     "schedule": "Weekly schedule",
-    "scheduleHelp": "Set by the clinic owner.",
+    "scheduleHelp": "Set by the clinic owner. Changes flag affected appointments for reception; nothing is cancelled.",
     "viewOnly": "View only",
     "meta": "{{date}} · reception sees this when assigning patients",
     "updated": "Updated {{time}}"

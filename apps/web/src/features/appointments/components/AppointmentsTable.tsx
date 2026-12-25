@@ -52,7 +52,7 @@ export function AppointmentsTable({
         {appointments.map((a) => (
           <TableRow key={a.id}>
             <TableCell className="whitespace-nowrap font-label text-label-lg tabular">
-              {withDate ? text.when(a) : text.time(a.startsAt)}
+              {withDate ? text.dayAndTime(a, today) : text.time(a.startsAt)}
             </TableCell>
             <TableCell>
               <div className="flex items-center gap-gutter-md">

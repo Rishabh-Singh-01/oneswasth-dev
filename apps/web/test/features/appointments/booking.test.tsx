@@ -45,6 +45,7 @@ beforeEach(() => {
 const openBooking = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "New appointment" }));
   const dialog = within(await screen.findByRole("dialog"));
+  await userEvent.click(dialog.getByRole("searchbox", { name: /^Patient/ }));
   await userEvent.click(await dialog.findByRole("button", { name: /Ramesh Patil/ }));
   return dialog;
 };
@@ -81,6 +82,37 @@ describe("New appointment", () => {
     await userEvent.selectOptions(dialog.getByLabelText(/^Doctor/), KULKARNI);
     expect(await dialog.findByText("Choose a time.")).toBeInTheDocument();
     expect(booked).toEqual([]);
+  });
+
+  it("shows the whole form at once, and asks for the patient like for the rest", async () => {
+    openAs(`/appointments?doctor=${KULKARNI}`, RECEPTION);
+    await userEvent.click(await screen.findByRole("button", { name: "New appointment" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByRole("searchbox", { name: /^Patient/ })).toHaveFocus();
+    await userEvent.click(await dialog.findByRole("radio", { name: "11:45 am" }));
+    await submit(dialog);
+    expect(dialog.getByText("Choose a patient.")).toBeInTheDocument();
+    expect(booked).toEqual([]);
+    await userEvent.click(dialog.getByRole("searchbox", { name: /^Patient/ }));
+    await userEvent.click(await dialog.findByRole("button", { name: /Ramesh Patil/ }));
+    await submit(dialog);
+    await waitFor(() =>
+      expect(booked).toMatchObject([{ patientId: RAMESH.id, startsAt: at("11:45") }]),
+    );
+  });
+
+  it("Escape closes the matches first, then the dialog; Enter does not send the form", async () => {
+    openAs("/appointments", RECEPTION);
+    await userEvent.click(await screen.findByRole("button", { name: "New appointment" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.keyboard("Ram{Enter}");
+    expect(await dialog.findByRole("button", { name: /Ramesh Patil/ })).toBeInTheDocument();
+    expect(dialog.queryByText("Choose a patient.")).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    expect(dialog.queryByRole("button", { name: /Ramesh Patil/ })).toBeNull();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("keeps everything but the time when the slot has just been taken", async () => {
@@ -130,6 +162,7 @@ describe("New appointment", () => {
     const { router } = openAs(`/appointments?doctor=${MEERA}`, RECEPTION);
     await userEvent.click(await screen.findByRole("button", { name: "New appointment" }));
     const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(dialog.getByRole("searchbox", { name: /^Patient/ }), "Ram");
     const link = await dialog.findByRole("link", { name: "Register patient" });
     const { searchParams } = new URL(link.getAttribute("href") ?? "", "http://app");
     expect(Object.fromEntries(searchParams)).toEqual({

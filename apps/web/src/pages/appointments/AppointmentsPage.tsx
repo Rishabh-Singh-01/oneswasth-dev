@@ -18,10 +18,10 @@ import {
   useAppointmentDay,
   useAppointmentFilters,
 } from "../../features/appointments";
-import { useClinicTime } from "../../features/auth";
 import {
   AddToQueueButton,
   ClosedDayAlert,
+  queuePlaceOf,
   StaleBanner,
   useBoard,
   visitsOfPatient,
@@ -31,7 +31,9 @@ import { ArrivalDialog } from "./ArrivalDialog";
 import { Booking, BookingForNew } from "./Booking";
 
 type Doctor = { doctorId: string; fullName: string };
-const addToQueue = ({ patient }: Appointment) => <AddToQueueButton patient={patient} size="xs" />;
+const addToQueue = ({ patient }: Appointment) => (
+  <AddToQueueButton patient={patient} size="xs" main />
+);
 
 /** The doctors to filter by: those of today's queues, and whoever has appointments on the day. */
 function doctorsOf(doctors: readonly Doctor[], items: readonly Appointment[]): Doctor[] {
@@ -79,6 +81,7 @@ function Appointments({
     actions,
     onArrive,
     addToQueue,
+    queuePlace: (visitId: string) => queuePlaceOf(board.data, visitId),
     onRebook: (a: Appointment) =>
       onBook({ patient: a.patient, doctorId: a.doctorId, date: today, reason: a.reason }),
   };
@@ -97,7 +100,7 @@ function Appointments({
       {closure && data.date === today ? <ClosedDayAlert closure={closure} canReopen /> : null}
       <ArrivedNotice
         appointment={data.items.find((a) => a.id === arrivedId)}
-        addToQueue={addToQueue}
+        addToQueue={({ patient }) => <AddToQueueButton patient={patient} />}
       />
       {tab === "attention" ? (
         <AttentionAppointments
@@ -133,7 +136,6 @@ function Appointments({
 /** Reception's appointments: one day by status, and what needs a decision on any day. */
 export function AppointmentsPage() {
   const { t } = useTranslation("appointments");
-  const { longDate, date: shortDate } = useClinicTime();
   const filters = useAppointmentFilters();
   const day = useAppointmentDay(filters.date);
   const board = useBoard();
@@ -141,27 +143,21 @@ export function AppointmentsPage() {
   const [booking, setBooking] = useState<BookingStart | null>(null);
   const { data } = day;
   const isDay = filters.tab !== "attention";
-  const heading = (d: AppointmentDayResponse): string =>
-    d.date === d.clinicDate ? t("day.todayDate", { date: shortDate(d.date) }) : longDate(d.date);
   const controls = (d: AppointmentDayResponse): ReactNode => (
     <>
       {isDay ? (
         <>
-          <DayNav
-            date={d.date}
-            today={d.clinicDate}
-            onChange={(next) => filters.set({ date: next === d.clinicDate ? undefined : next })}
-          />
           <DoctorFilter
             doctors={doctorsOf(board.data?.doctors ?? [], d.items)}
             value={filters.doctorId}
             onChange={(doctorId) => filters.set({ doctor: doctorId })}
           />
+          <span aria-hidden="true" className="h-5 w-px bg-outline-variant max-sm:hidden" />
         </>
       ) : null}
       <Button
         size="sm"
-        leadingIcon="add"
+        leadingIcon="event_available"
         disabled={offline || board.isPending}
         onClick={() => setBooking({ doctorId: filters.doctorId, date: d.date })}
       >
@@ -174,9 +170,18 @@ export function AppointmentsPage() {
     <>
       <CommandBar
         title={t("title")}
-        meta={
-          data ? [isDay ? heading(data) : "", t("meta")].filter(Boolean).join(" · ") : undefined
+        status={
+          data && isDay ? (
+            <DayNav
+              date={data.date}
+              today={data.clinicDate}
+              onChange={(next) =>
+                filters.set({ date: next === data.clinicDate ? undefined : next })
+              }
+            />
+          ) : undefined
         }
+        meta={data ? t("meta") : undefined}
         actions={data ? controls(data) : undefined}
         tabs={
           data && ofDoctor ? (

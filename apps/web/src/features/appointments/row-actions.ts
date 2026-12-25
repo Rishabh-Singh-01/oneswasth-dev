@@ -19,4 +19,6 @@ export type RowActionsProps = {
   open: OpenAppointmentDialog;
   /** The queue's own button, for a patient who arrived today. */
   addToQueue: (appointment: Appointment) => ReactNode;
+  /** The place of a waiting visit in its queue, from 1; 0 when that is not known. */
+  queuePlace: (visitId: string) => number;
 };

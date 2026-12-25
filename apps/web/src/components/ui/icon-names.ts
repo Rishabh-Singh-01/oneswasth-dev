@@ -18,6 +18,7 @@ export const ICONS = [
   "check",
   "check_circle",
   "checklist",
+  "chevron_left",
   "chevron_right",
   "clinical_notes",
   "close",

@@ -19,6 +19,10 @@
     "clear": "Clear search",
     "failed": "Could not search"
   },
+  "picker": {
+    "label": "Patient",
+    "placeholder": "Search name or mobile, or register someone new"
+  },
   "list": {
     "title": "Registered patients",
     "recent": "Recently registered",

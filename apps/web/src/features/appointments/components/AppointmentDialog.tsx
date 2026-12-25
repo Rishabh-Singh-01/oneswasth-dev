@@ -47,7 +47,7 @@ export function AppointmentDialog({
   };
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className={kind === "reschedule" ? "max-w-xl" : undefined}>
+      <DialogContent className={kind === "reschedule" ? "max-w-160" : undefined}>
         <DialogHeader
           {...HEADER[kind]}
           title={t(`appointments:${kind}.title`, { name })}

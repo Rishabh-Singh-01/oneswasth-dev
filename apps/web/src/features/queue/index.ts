@@ -1,5 +1,5 @@
 export { refreshQueues, useAvailability, useBoard, useMyQueue } from "./api";
-export { visitsOfPatient } from "./board";
+export { queuePlaceOf, visitsOfPatient } from "./board";
 export { AddToQueueButton } from "./components/AddToQueueButton";
 export { AvailabilityBadge } from "./components/AvailabilityBadge";
 export { AvailabilityPanel } from "./components/AvailabilityPanel";

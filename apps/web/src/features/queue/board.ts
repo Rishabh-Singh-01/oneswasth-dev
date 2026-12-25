@@ -50,5 +50,16 @@ export function visitsOfPatient(board: QueueBoard, patientId: string) {
   };
 }
 
+/** The place of a waiting visit in its doctor's queue, from 1; 0 when it does not wait. */
+export function queuePlaceOf(board: QueueBoard | undefined, visitId: string): number {
+  for (const { waiting } of board?.doctors ?? []) {
+    const index = waiting.findIndex((v) => v.id === visitId);
+    if (index >= 0) {
+      return index + 1;
+    }
+  }
+  return 0;
+}
+
 export const waitingCount = (board: QueueBoard): number =>
   board.doctors.reduce((n, d) => n + d.waiting.length, 0);

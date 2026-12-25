@@ -101,6 +101,17 @@ describe("the day", () => {
     expect(await screen.findByText("Nothing here for this filter")).toBeInTheDocument();
   });
 
+  it("names the day, and a click on it opens the calendar", async () => {
+    const showPicker = vi.fn();
+    HTMLInputElement.prototype.showPicker = showPicker;
+    openAs("/appointments", RECEPTION);
+    await click("Today · Fri 25 Dec 2026. Choose a day");
+    expect(showPicker).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
+    await click("Next day");
+    await screen.findByRole("button", { name: "Sat 26 Dec 2026. Choose a day" });
+  });
+
   it("keeps the day, the doctor and the tab in the URL", async () => {
     const { router } = openAs("/appointments", RECEPTION);
     await userEvent.selectOptions(await screen.findByLabelText("Doctor"), PRAKASH.doctorId);
@@ -215,6 +226,21 @@ describe("no-show and cancel", () => {
     expect(sent[0]?.body).toEqual({ expectedVersion: 1, reason: "Called to cancel" });
   });
 
+  it("says at which place in the queue someone waits", async () => {
+    const mine = visit(1, "Anita Patwardhan", { status: "waiting" });
+    const waiting = { ...ANITA, visit: { id: mine.id, status: "waiting" as const, version: 2 } };
+    current = day([waiting]);
+    const [first, ...others] = quietBoard().doctors;
+    queues = quietBoard({
+      doctors: [
+        { ...(first as QueueBoard["doctors"][number]), waiting: [visit(2, "Asha More"), mine] },
+        ...others,
+      ],
+    });
+    openAs("/appointments?tab=arrived", RECEPTION);
+    expect((await row("Anita Patwardhan")).getByText("In queue · #2")).toBeInTheDocument();
+  });
+
   it("does not offer to cancel someone who is in a queue", async () => {
     const waiting = { ...ANITA, visit: { id: visit(1, "").id, status: "waiting", version: 2 } };
     current = day([waiting as Appointment]);
@@ -239,11 +265,22 @@ describe("needs attention", () => {
     expect(await screen.findByText("2 appointments need attention")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Review" }));
     expect((await row("Asha More")).getByText("Clinic closed")).toBeInTheDocument();
-    expect((await row("Asha More")).getByText("2 Jan 2027, 9:00 am")).toBeInTheDocument();
+    expect((await row("Asha More")).getByText("Sat 2 Jan 2027 · 9:00 am")).toBeInTheDocument();
     expect(screen.queryByLabelText("Doctor")).toBeNull();
     await click("Keep: Snehal Joshi");
     expect(await screen.findByText("Appointment of Snehal Joshi kept")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("link", { name: "Snehal Joshi" })).toBeNull());
+  });
+
+  it("names the only one in the notice", async () => {
+    attention = [flagged];
+    current = day([flagged], { attentionCount: 1 });
+    openAs("/appointments", RECEPTION);
+    expect(
+      await screen.findByText(
+        "Snehal Joshi, Today · 11:15 am with Dr. Rajesh Kulkarni: Doctor on leave. Nothing was cancelled.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("names an appointment nobody closed on its day; it cannot be kept", async () => {

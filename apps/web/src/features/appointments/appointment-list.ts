@@ -32,6 +32,10 @@ export const isRestorable = (a: Appointment, today: string): boolean =>
     today,
   });
 
+/** Why someone has to decide about it: its flag, or that nobody did on its day. */
+export const attentionOf = ({ status, clinicDate, attentionReason }: Appointment, today: string) =>
+  status === "scheduled" && clinicDate < today ? ("overdue" as const) : attentionReason;
+
 type MenuAction = "noShow" | "restore" | "cancel";
 
 /** The actions behind the row's menu. `now` is the server's time in ms. */

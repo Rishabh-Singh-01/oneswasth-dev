@@ -22,7 +22,7 @@ export function MyAppointmentsList({
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <>
-      {flagged > 0 && when !== "past" ? (
+      {flagged > 0 && when === "upcoming" ? (
         <Alert variant="warning" icon="flag" title={t("mine.flagged", { count: flagged })}>
           {t("mine.flaggedHelp")}
         </Alert>
@@ -39,12 +39,7 @@ export function MyAppointmentsList({
           }}
         >
           {({ pages }) => (
-            <AppointmentsTable
-              appointments={items}
-              today={pages[0]?.clinicDate ?? ""}
-              withDate={when !== "today"}
-              own
-            >
+            <AppointmentsTable appointments={items} today={pages[0]?.clinicDate ?? ""} withDate own>
               {({ patient }) => (
                 <Button asChild variant="ghost" size="xs">
                   <Link

@@ -36,6 +36,8 @@ describe("/my-appointments", () => {
     openAs("/my-appointments", DOCTOR);
     expect(await screen.findByRole("link", { name: "Snehal Joshi" })).toBeInTheDocument();
     expect(screen.getByText("View only")).toBeInTheDocument();
+    expect(screen.getByText("Today · 11:15 am")).toBeInTheDocument();
+    expect(screen.queryByText(/affected by a change/)).toBeNull(); // that is on Upcoming
     const main = within(screen.getByRole("main"));
     expect(main.queryByRole("button", { name: /Reschedule|Confirm arrival|More/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Open profile: Snehal Joshi" })).toBeInTheDocument();
@@ -44,7 +46,7 @@ describe("/my-appointments", () => {
   it("goes through upcoming, with the flagged ones named, and past", async () => {
     openAs("/my-appointments", DOCTOR);
     await userEvent.click(await screen.findByRole("link", { name: /^Upcoming/ }));
-    expect(await screen.findByText("2 Jan 2027, 9:00 am")).toBeInTheDocument();
+    expect(await screen.findByText("Sat 2 Jan 2027 · 9:00 am")).toBeInTheDocument();
     expect(screen.getByText("Doctor on leave")).toBeInTheDocument();
     expect(
       screen.getByText("1 appointment is affected by a change of schedule, a holiday or leave"),

@@ -7,7 +7,7 @@ type CommandBarProps = {
   leading?: ReactNode;
   /** A person's name: shows their initials before the title. */
   monogram?: string | undefined;
-  /** A status `Badge` beside the title. */
+  /** Beside the title: a status `Badge`, or the day the page shows (`DayNav`). */
   status?: ReactNode;
   /** A muted line of facts after the status. */
   meta?: ReactNode;

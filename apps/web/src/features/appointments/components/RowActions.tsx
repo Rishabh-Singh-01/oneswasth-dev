@@ -47,7 +47,7 @@ function Scheduled({ appointment: a, today, actions, onArrive, open }: RowAction
 }
 
 /** Where someone who arrived is now, or the button that adds them to a queue. */
-function Arrived({ appointment: a, today, addToQueue }: RowActionsProps) {
+function Arrived({ appointment: a, today, addToQueue, queuePlace }: RowActionsProps) {
   const { t } = useTranslation("appointments");
   if (!a.visit) {
     return null;
@@ -55,8 +55,11 @@ function Arrived({ appointment: a, today, addToQueue }: RowActionsProps) {
   if (a.visit.status === "registered" && a.clinicDate === today) {
     return addToQueue(a);
   }
-  return a.visit.status === "cancelled" ? (
-    <span className="text-body-sm text-on-surface-variant">{t("visitCancelled")}</span>
+  const place = queuePlace(a.visit.id);
+  const where = place > 0 ? t("inQueue", { place }) : undefined;
+  const note = a.visit.status === "cancelled" ? t("visitCancelled") : where;
+  return note ? (
+    <span className="text-body-sm text-on-surface-variant tabular">{note}</span>
   ) : (
     <VisitStatusBadge status={a.visit.status} />
   );

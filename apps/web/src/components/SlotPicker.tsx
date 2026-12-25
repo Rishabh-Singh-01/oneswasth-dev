@@ -21,11 +21,11 @@ export function SlotPicker({ legend, slots, value, onChange, helper, error }: Sl
           {"*"}
         </span>
       </legend>
-      <div className="flex max-h-44 flex-wrap gap-gutter-sm overflow-y-auto p-0.5">
+      <div className="flex flex-wrap gap-1.5">
         {slots.map((slot) => (
           <label
             key={slot.value}
-            className="cursor-pointer rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-1.5 font-label text-label-lg text-on-surface transition-colors duration-state-change tabular hover:bg-surface-container-low has-checked:border-primary has-checked:bg-primary-container has-checked:text-on-primary-container has-focus-visible:outline-2 has-focus-visible:outline-primary has-focus-visible:outline-offset-1"
+            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md font-label text-label-lg text-on-surface-variant transition-colors duration-state-change tabular hover:border-surface-container-highest hover:text-on-surface has-checked:border-primary-line has-checked:bg-primary-container has-checked:text-on-primary-container has-focus-visible:outline-2 has-focus-visible:outline-primary has-focus-visible:outline-offset-1"
           >
             <input
               type="radio"

@@ -18,9 +18,10 @@ export function Booking({ start, ...props }: BookingProps) {
     <BookingDialog
       {...props}
       start={start}
-      findPatient={(onPick) => (
+      findPatient={({ onPick, error }) => (
         <PatientPicker
           onPick={onPick}
+          error={error}
           register={(typed) => <RegisterPatientLink typed={typed} search={back.toString()} />}
         />
       )}

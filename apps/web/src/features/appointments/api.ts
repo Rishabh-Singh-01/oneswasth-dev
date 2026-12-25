@@ -32,7 +32,7 @@ export function useAppointmentDay(date: string | undefined, options: { enabled?:
 }
 
 /** Appointments of any day that need a decision, the oldest first. */
-export function useAttentionList() {
+export function useAttentionList(options: { enabled?: boolean } = {}) {
   return useInfiniteQuery({
     queryKey: appointmentKeys.attention(),
     queryFn: ({ pageParam, signal }) =>
@@ -44,6 +44,7 @@ export function useAttentionList() {
       ),
     initialPageParam: "",
     getNextPageParam: (page) => page.nextCursor,
+    ...options,
   });
 }
 

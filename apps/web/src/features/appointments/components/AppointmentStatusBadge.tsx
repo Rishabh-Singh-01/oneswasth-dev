@@ -1,6 +1,7 @@
 import type { Appointment, AppointmentStatus } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../../components/ui/badge";
+import { attentionOf } from "../appointment-list";
 import { useAppointmentText } from "../use-appointment-text";
 
 const TONE = {
@@ -21,9 +22,8 @@ export function AppointmentStatusBadge({
 }) {
   const { t } = useTranslation("appointments");
   const text = useAppointmentText();
-  const { status, arrivedAt, attentionReason, clinicDate } = appointment;
-  const isOverdue = status === "scheduled" && clinicDate < today;
-  const reason = isOverdue ? "overdue" : attentionReason;
+  const { status, arrivedAt, clinicDate } = appointment;
+  const reason = attentionOf(appointment, today);
   return (
     <div className="flex flex-wrap gap-1.5">
       <Badge variant={TONE[status]} dot className="tabular">
