@@ -1,6 +1,6 @@
 # OneSwasth: speed pass and guardrails before P6
 
-> **Status:** ✅ built 25 Dec 2026, waiting for its PR. Branch: `perf/pre-p6-speed`. Results and differences are in the implementation notes at the end
+> **Status:** ✅ built 25 Dec 2026, merged as #17. Branch: `perf/pre-p6-speed`. Results and differences are in the implementation notes at the end
 
 ## Context
 
