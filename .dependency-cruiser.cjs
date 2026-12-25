@@ -31,6 +31,21 @@ module.exports = {
       },
     },
     {
+      name: "module-queries-in-repos",
+      comment:
+        "BE-LAYER-4: in a module only *.repo.ts files use the tables. Type imports are fine anywhere.",
+      severity: "error",
+      from: { path: "^apps/api/src/modules/", pathNot: "\\.repo\\.ts$" },
+      to: { path: "^apps/api/src/db/schema/", dependencyTypesNot: ["type-only"] },
+    },
+    {
+      name: "module-index-hides-repos",
+      comment: "Other modules get service helpers, never a query: index.ts does not export a repo.",
+      severity: "error",
+      from: { path: "^apps/api/src/modules/[^/]+/index\\.ts$" },
+      to: { path: "^apps/api/src/modules/.+\\.repo\\.ts$" },
+    },
+    {
       name: "shared-is-leaf",
       severity: "error",
       from: { path: "^packages/shared/" },

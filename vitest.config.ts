@@ -24,7 +24,9 @@ export default defineConfig({
           environment: "node",
           include: ["apps/api/test/integration/**/*.int.test.ts"],
           globalSetup: ["apps/api/test/integration/global-setup.ts"],
-          fileParallelism: false,
+          // Every file seeds and removes its own clinics, so files can run side by side. Limited:
+          // each has its own database connections.
+          maxWorkers: 4,
           testTimeout: 20_000,
           hookTimeout: 20_000,
         },
