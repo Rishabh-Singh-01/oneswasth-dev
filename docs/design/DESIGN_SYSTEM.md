@@ -60,9 +60,10 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Dialog` family | `shadow-float`, 16px corners, round tone icon (`info`, `success`, `warning`, `error`) |
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `ToastBar` | `inverse-surface` bar, bottom centre, one optional text action such as Undo; 6 s; `role=status` (`alert` for errors) |
+| `Menu`, `MenuItem` | More actions of a row, behind a `more_horiz` button (Radix dropdown menu) |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
+**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `DayNav` (one day at a time, or jump to a date), `SlotPicker` (free times as chips; native radios), `special-days/` (table, list and form of days off or with other hours: the clinic's holidays and a doctor's leave), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
 
 ## 4. Layout
 
@@ -89,7 +90,7 @@ The weekly schedule is drawn as a time grid, so "outside the clinic's hours" is 
 
 | Tone | Statuses |
 |---|---|
-| `warning` | Waiting, Due today, Follow-up due, Delayed |
+| `warning` | Waiting, Due today, Follow-up due, Delayed, a flagged appointment (with its reason) |
 | `info` | Consulting, Scheduled, Upcoming |
 | `success` | Completed, Complete, Active, Available, Arrived (appointment checked in) |
 | `error` | Overdue, Cancelled, No-show |
@@ -102,7 +103,7 @@ Add new statuses here first.
 
 | Pattern | Spec | Built in |
 |---|---|---|
-| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField`, P4 nothing | P6 |
+| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField`, P4 nothing, P6 only `DayNav` and one select | P7, if follow-ups need it |
 | `QuickActionTile` | Card-like link: icon square, title, body, chevron | P9 |
 
 ## 8. Screen to component map
@@ -121,7 +122,7 @@ Add new statuses here first.
 | `receptionist_patient_list`, `doctor_patient_search` | `CommandBar` (tabs for reception: All patients, Corrections), `SearchField`, `Table`, `EmptyState` | ✅ |
 | `receptionist_edit_registration` | `CommandBar`, `SaveActions`, `SettingsPanel`, `Alert`. Drawn after it was built in P3 | ✅ |
 | `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: one row per match with the reason and Open profile in a new tab. The header is `warning` with a "different person" button for a likely same person, neutral for a weaker match) | ✅ |
-| `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
+| `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `DayNav`, `Table`, `Menu`, `SlotPicker`, `DialogForm`, `Alert`, `ToastBar` (`features/appointments`) | ✅ |
 | `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
 | `doctor_my_availability` | `CommandBar`, `SettingsPanel`, `RadioCard`, `ScheduleTimeline` (read-only) | ✅ |
 | `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; `Table` for the visit history (`features/visits`); Documents and Follow-ups fill in P7 | ✅ |
@@ -131,21 +132,20 @@ Add new statuses here first.
 
 | Deviation | Why |
 |---|---|
-| Upcoming appointments, last sign-in, sign-in email and the doctor's mobile are left out | The API does not return them (UI-only change). |
-| Doctor stats show appointment length and room instead of appointments and last sign-in | Same. |
+| Last sign-in, sign-in email and the doctor's mobile are left out | The API does not return them. |
+| Doctor stats show appointment length and room instead of the next 7 days' appointments and last sign-in | Same. The deactivate dialog shows the upcoming appointments. |
 | The doctors list says "Schedule set" / "No schedule yet", not weekly hours or an outside-hours count | The list endpoint returns only the block count. |
 | The doctor's name is read-only in the command bar | `UpdateDoctorRequest` has no name. |
 | The doctor profile keeps an appointment-length field | The API has it. |
 | `/profile` shows no specialty or consultation room | `/v1/me` does not return them. |
 | No "Summary" tab on the receptionist's clinic settings | The setup endpoint is owner-only. |
-| Only Queue and My queue have a count in the rail | Follow-ups and appointments get theirs with P6 and P7. |
+| Only Queue and My queue have a count in the rail | Follow-ups get theirs in P7. Appointments show their counts on the tabs. |
 | The doctor rail has a Switch link for owner-doctors, and a Clinic settings link for other doctors | The wireframe shows only one of these cases. |
 | Out-of-hours blocks only badge the Weekly schedule tab; it does not open by itself | The owner chooses where to look; saving is allowed. |
 | Toasts only confirm queue actions; elsewhere the updated page is the feedback | A queue row disappears when it is handled, and reception needs Undo. |
 | Doctors get no Undo | Corrections are the receptionist's. |
 | Visit numbers are `VIS-1001` everywhere | The wireframes mix `V-` and `VIS-`. |
 | Closing the clinic day is on the Queue screen | Dashboards are P9. |
-| The deactivate dialog has no appointments | They arrive in P6. |
 | Login takes a mobile number only, with no activation link or activation screen | Accounts are provisioned by OneSwasth and sign in by mobile. |
 | No state-preview controls; no reference code on the inactive screen; "Check again" added | Mockup scaffolding; the code is internal; it lets a reactivated user in. |
 | The forced change-password screen has no wireframe | Built in the sign-in frame. |
@@ -170,10 +170,14 @@ Add new statuses here first.
 | After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
 | Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
 | Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
-| My queue has no Next appointment, and beside the patient only the last visit | Appointments (P6), follow-ups and documents (P7). |
+| Beside the patient, My queue shows only the last visit | Follow-ups and documents arrive in P7. |
 | Undo after a reassignment puts the patient at the end of the first doctor's queue, and says so | Their old place is not kept. |
 | The live state reads "Live · 10:42 am" everywhere, not "Synced" | One `LiveIndicator` for reception and doctors. |
 | The notice about unfinished visits says "from an earlier day" and gives the date, not "yesterday" | The clinic may have been closed yesterday. |
+| Appointments: Scheduled is `info`, not grey | Section 6 is the reference for tones. |
+| Appointments: the day arrows are the back and forward arrows, beside a date field; the day is written in the meta line | The date field jumps to any day; no new icons. |
+| Appointments: who has arrived shows in a notice and in a toast with Undo | The notice carries Add to queue, because the row has moved to another tab. |
+| My queue keeps Average consultation beside Next appointment | Both fit the strip. |
 | Hindi copy is a draft | Native review is part of P9. |
 
 **Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
@@ -181,6 +185,8 @@ Add new statuses here first.
 **Added to the wireframes after P4 (25 Dec 2026).** Built first, then drawn in v3 and approved, so they are the reference and not deviations: the `receptionist_add_walk_in` screen with the earlier-visit question and the closed day; in `receptionist_queue` Correct status, Close clinic day and Reopen day, the two one-line notices (unfinished visits, arrived patients), Arrived below the doctors, and Finished today closed at first; Mark consulting and Mark completed in `doctor_my_queue`, without a Status column; the three choices under Today's visit in `receptionist_patient_registration`; Not yet in the Add to queue dialog; today's availability in the owner's doctors list; a grey Absent badge. Two rules come with them: a wait is marked from **30 minutes**, and the visit reason is shown on the doctor's screen only.
 
 **Added to the wireframes after P5 (25 Dec 2026).** Built first, then drawn in v3, so they are the reference and not deviations: in `shared_visit_detail` the open box for the first note (6 rows, as for an amendment), the visit that stopped taking notes, the waiting and the cancelled visit, "Leave without saving?", Mark completed for the visit's doctor with its own text, and Patients or Patient search marked in the rail; in `shared_patient_profile` reception's Notes column ("Has notes"), no reason for reception, "+1 amendment" and the empty history; in `doctor_my_queue` "+1 amendment" and a patient without an earlier visit; in `doctor_patient_search` the doctor under the date, "Not seen yet" and "Nobody seen yet"; in `receptionist_add_walk_in` Last visit instead of Registered.
+
+**Added to the wireframes after P6 (26 Dec 2026).** Built first, then drawn in v3, so they are the reference and not deviations: in `receptionist_appointments` the Needs attention tab with appointments of any day, Keep, Reschedule with a day that has no slots, and Cancel appointment; in `receptionist_add_walk_in` the question for someone who has an appointment; in `clinic_owner_doctor_detail` the Leave and special days card with its dialog, and the same list, view only, in `doctor_my_availability`.
 
 ## 10. How to build a new screen
 

@@ -45,13 +45,15 @@
         <button type="button" class="tab" role="tab" aria-selected="false" data-st="arrived">Arrived <span class="count" id="c-arrived">1</span></button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-st="completed">Completed <span class="count">1</span></button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-st="cancelled">Cancelled and no-show <span class="count">1</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-st="attention">Needs attention <span class="count" style="background:var(--warning-container);color:var(--on-warning-container)">2</span></button>
       </nav>
     </header>
 
     <main class="work">
       <div class="alert warning" role="status">
         <span class="ms">event_busy</span>
-        <p class="grow"><strong class="font-semibold">1 appointment is flagged.</strong> Dr. Meera Deshmukh's schedule changed and Snehal Joshi's 11:15 am slot is now outside it. Nothing was cancelled; reschedule or keep it.</p>
+        <p class="grow"><strong class="font-semibold">2 appointments need attention.</strong> The doctor or the clinic is not available at that time, or its day has passed. Nothing was cancelled.</p>
+        <button type="button" class="btn btn-secondary xs" onclick="selectSt('attention')">Review</button>
       </div>
 
       <div class="alert info" role="status" id="arrival" hidden>
@@ -83,6 +85,7 @@
                 <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Outside schedule</span></div></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
+                  <button type="button" class="btn btn-secondary xs" onclick="keep(this)">Keep</button>
                   <button type="button" class="btn btn-secondary xs">Reschedule</button>
                   <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
                 </div></td>
@@ -95,6 +98,28 @@
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
                   <button type="button" class="btn btn-ghost xs">Reschedule</button>
+                  <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
+                </div></td>
+              </tr>
+              <!-- Needs attention: every flagged appointment, on any day, with its date -->
+              <tr data-st="attention" data-doc="kulkarni">
+                <td class="label-lg tnum">17 Dec 2026, 5:15 pm</td>
+                <td><div class="person"><span class="monogram sm soft">KS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Kiran Shinde</a><p class="body-sm muted tnum">+91 98225 60417</p></div></div></td>
+                <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Knee pain</td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Not closed on its day</span></div></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
+                  <button type="button" class="btn btn-secondary xs" data-open="dlg-move">Reschedule</button>
+                  <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
+                </div></td>
+              </tr>
+              <tr data-st="attention" data-doc="deshmukh">
+                <td class="label-lg tnum">4 Jan 2027, 10:30 am</td>
+                <td><div class="person"><span class="monogram sm soft">LP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Leela Pathak</a><p class="body-sm muted tnum">+91 99220 41873</p></div></div></td>
+                <td>Dr. Meera Deshmukh</td><td class="body-sm">Follow-up review</td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Doctor on leave</span></div></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
+                  <button type="button" class="btn btn-secondary xs" onclick="keep(this)">Keep</button>
+                  <button type="button" class="btn btn-secondary xs" data-open="dlg-move">Reschedule</button>
                   <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
                 </div></td>
               </tr>
@@ -160,6 +185,30 @@
   </div>
 </div>
 
+<div class="overlay" id="dlg-move" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-move-t">
+  <div class="dialog wide">
+    <h2 id="dlg-move-t" class="headline-md">Reschedule Leela Pathak</h2>
+    <p class="body-md muted mt-1">Now: 4 Jan 2027, 10:30 am with Dr. Meera Deshmukh.</p>
+    <div class="fields mt-5">
+      <label class="field"><span class="field-label">Doctor<span class="req">*</span></span><select class="select"><option>Dr. Meera Deshmukh</option><option>Dr. Rajesh Kulkarni</option></select></label>
+      <label class="field"><span class="field-label">Date<span class="req">*</span></span><input class="input tnum" type="date" value="2027-01-04"></label>
+      <!-- A day without free slots says why: closed, day off, on leave, absent today, or full -->
+      <div class="alert info span-2" role="status"><span class="ms">event_busy</span><p class="grow body-sm">The doctor doesn't work on this day.</p></div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close>Save changes</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-cancel" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-c-t">
+  <div class="dialog">
+    <div class="flex gap-4"><span class="dialog-tile error"><span class="ms">event_busy</span></span>
+      <div class="flex-1"><h2 id="dlg-c-t" class="headline-md">Cancel the appointment of Deepak Kulkarni?</h2>
+        <p class="body-md muted mt-1">Today, 10:45 am with Dr. Rajesh Kulkarni. It stays in the history as cancelled.</p>
+        <label class="field mt-4"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, called to cancel"></label></div></div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Keep the appointment</button><button type="button" class="btn btn-danger" data-close onclick="toast('Appointment of Deepak Kulkarni cancelled')">Cancel appointment</button></div>
+  </div>
+</div>
+
 <script>
   let st = "upcoming", doc = "all";
   function apply() {
@@ -179,9 +228,10 @@
     count(); apply();
   }
   function queued(b) { const r = b.closest("tr"); r.cells[5].innerHTML = '<span class="body-sm muted tnum">In queue · #5</span>'; toast(r.querySelector(".person-name").textContent + " added to the queue at #5"); }
+  function keep(b) { const r = b.closest("tr"); r.querySelector(".badge.warning").remove(); b.remove(); toast("Appointment of " + r.querySelector(".person-name").textContent + " kept", { undo: false }); }
   function menu(b) {
     const open = b.parentElement.querySelector(".menu"); document.querySelectorAll(".menu").forEach(m => m.remove()); if (open) return;
-    b.insertAdjacentHTML("afterend", '<div class="menu"><button type="button"><span class="ms ico-18 muted">person_off</span>Mark no-show</button><button type="button" style="color:var(--error)"><span class="ms ico-18">event_busy</span>Cancel appointment</button></div>');
+    b.insertAdjacentHTML("afterend", '<div class="menu"><button type="button"><span class="ms ico-18 muted">person_off</span>Mark no-show</button><button type="button" data-open="dlg-cancel" style="color:var(--error)"><span class="ms ico-18">event_busy</span>Cancel appointment</button></div>');
   }
   document.addEventListener("click", e => {
     const t = e.target.closest(".tab[data-st]"); if (t) selectSt(t.dataset.st);

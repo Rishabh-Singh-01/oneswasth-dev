@@ -12,7 +12,7 @@
 - **Enums:** Postgres enums, mirrored as Zod enums in `packages/shared`.
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
 - **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes. The bootstrap's default privileges give `app_api` and `app_worker` `SELECT, INSERT, UPDATE` only on new `app` tables, so a table has no DELETE unless a migration grants it on purpose.
-- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_notes`, `document_visit_link_history`, `visit_queue_events`, `communication_events`.
+- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `visit_status_events`, `appointment_events`, `consultation_notes`, `document_visit_link_history`, `visit_queue_events`, `communication_events`.
 - **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
 - **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its SELECT policy allows the row whose ID equals `app.user_id`, the users who hold a membership in `app.clinic_id`, and (support tooling only) the one row named by `app.lookup_mobile`. The `app` schema has **no security-definer function** (realtime's two live in the schema `live`, ADR §5): the auth pipeline reads the user's own rows under a user-scoped transaction. Roles `app_owner`, `app_api` and `app_worker` are all NOBYPASSRLS and RLS is FORCE-enabled; the platform tables (`clinics`, `users`, `clinic_memberships`, `audit_events`) have their policies in `0002_platform_rls.sql`, and the directory lookup terms (`app.lookup_clinic_code()`, `app.lookup_mobile()`) are in `0003_platform_lookup.sql`.
 
@@ -68,9 +68,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### doctor_date_exceptions
 
-> **Moved to P6** (it only matters once appointments exist). P2 builds clinic-level date exceptions only.
-
-`id`, `clinic_id`, `doctor_id`, `date`, `kind` enum `unavailable | modified_hours | additional_day`, `starts_at?`, `ends_at?`, `note?`.
+`id`, `clinic_id`, `doctor_id`, `date`, `kind` enum `unavailable | modified_hours`, `starts_at?`, `ends_at?`, `note?` (up to 200), `cancelled_at?`, `cancelled_by?`. **Built in P6** (migration `0012`), like the clinic's: one row per day, at most one active row per doctor and date. `modified_hours` on a weekday without schedule blocks is what the screens call an "additional working day". The owner enters it; every role reads it.
 
 ### doctor_availability (current live state, 1 row per doctor)
 
@@ -79,7 +77,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 - **It counts only for its `clinic_date`.** On any other day the doctor is `available`, so each day starts fresh.
 
 - `temporarily_unavailable` and `absent` block new queue assignments (checked in the API). Nothing else changes automatically.
-- Each change writes an audit event. The API emits the realtime signal `availability`.
+- Each change writes an audit event. The API emits the realtime signal `availability`. A change to or from `absent` also refreshes the flags of that doctor's remaining appointments today (§4).
 
 ---
 
@@ -107,18 +105,22 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### appointments
 
-`id`, `clinic_id`, `patient_id`, `doctor_id`, `starts_at timestamptz`, `clinic_date`, `reason?`, `status` enum **`scheduled | arrived | completed | cancelled | no_show`**, `needs_attention bool` with `attention_reason?` (set when a schedule or availability change affects the appointment), `version`.
+`id`, `clinic_id`, `patient_id`, `doctor_id`, `starts_at timestamptz`, `slot_minutes` (its own length: a new slot length of the doctor changes no old booking), `clinic_date`, `reason?` (up to 200; health data), `status` enum **`scheduled | arrived | completed | cancelled | no_show`**, `arrived_at?`, `completed_at?`, `cancelled_at?`, `cancelled_from?`, `cancel_reason?`, `no_show_at?`, `attention_reason?`, `kept_reason?`, `version`, `created_by`, `updated_by?`. **Built in P6** (migration `0012_appointments.sql`).
 
-- **No double-booking:** a partial unique index `(doctor_id, starts_at) where status in ('scheduled','arrived')`.
-- **Transitions (all manual, receptionist only):**
+- **Slots are computed, never stored:** every `slot_minutes` from the start of each stretch in which the doctor works and the clinic is open. A booking must be a free slot, from now to 180 days ahead.
+- **No double-booking:** the API checks for overlap under the doctor's row lock. A partial unique index `(doctor_id, starts_at) where status in ('scheduled','arrived')` is the backstop.
+- **Flag:** `attention_reason` enum `doctor_inactive | clinic_closed | doctor_on_leave | doctor_absent | outside_schedule` (first match wins; only while `scheduled`), written in the transaction of the change that caused it. It clears by itself when the appointment fits again. `kept_reason` is the reason reception chose to keep it despite; that same reason does not flag it again. A Scheduled appointment of an earlier day also needs attention; that is derived, not stored.
+- Indexes: `(clinic_id, clinic_date, starts_at)`, `(clinic_id, doctor_id, starts_at, id)`, and a partial `(clinic_id, starts_at) where status = 'scheduled'` for the attention list and the flag refresh.
+- **Transitions (receptionist only; completion follows the visit):**
   - `scheduled → arrived | cancelled | no_show`
-  - `arrived → completed` (when the linked visit completes)
-  - Corrections are allowed and logged.
-- Confirm Arrival sets `arrived` and creates one **Registered** visit linked to the appointment. It never creates a queue entry.
+  - `arrived → completed`, in the transaction in which the linked visit completes, automatic completion included
+  - `arrived → cancelled`, only while the visit is Registered (cancelled with it) or already cancelled
+- **Corrections** (a fixed list in `packages/shared/src/domain/appointment.ts`, logged with `is_correction`): `arrived → scheduled` (today, visit still Registered), `no_show` or `cancelled → scheduled` (its day not past, the slot still free), `completed → arrived` (only by correcting the visit). A cancelled visit leaves its appointment Arrived.
+- Confirm Arrival sets `arrived` and creates one **Registered** visit linked to the appointment. It never creates a queue entry. The walk-in check (adding a patient who has an appointment today) links the two in the same way.
 
-### appointment_status_events (append-only)
+### appointment_events (append-only)
 
-`id`, `clinic_id`, `appointment_id`, `from_status?`, `to_status`, `is_correction bool`, `actor_id`, `at`, `note?`.
+`id`, `clinic_id`, `appointment_id`, `kind` enum `status | rescheduled | kept`, `from_status?`, `to_status?`, `from_doctor_id?`, `to_doctor_id?`, `from_starts_at?`, `to_starts_at?`, `is_correction bool`, `cause_visit_id?` (the visit whose arrival, end or correction caused it), `actor_id`, `at`.
 
 ---
 
@@ -137,7 +139,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### visits
 
-`id`, `clinic_id`, `visit_number` (unique per clinic), `patient_id`, `doctor_id?` (null only while `registered`, or cancelled from there), `queue_day_id?`, `appointment_id?` (**added in P6**; unique: an appointment gives 0 or 1 visits), `visit_type` enum `walk_in | appointment`, `status` enum **`registered | waiting | consulting | completed | cancelled`**, `position int?` (set while `waiting`), `clinic_date`, `reason?` (up to 200 characters; health data, never in audit rows or logs), `registered_at`, `waiting_at?`, `consulting_at?`, `completed_at?`, `cancelled_at?`, `cancelled_from?`, `cancel_reason?`, `replaced_visit_id?` (the visit this start auto-completed, so that a correction can reopen it), `version`.
+`id`, `clinic_id`, `visit_number` (unique per clinic), `patient_id`, `doctor_id?` (null only while `registered`, or cancelled from there), `queue_day_id?`, `appointment_id?` (unique among visits that are not cancelled, so an undone arrival can be confirmed again; set exactly when `visit_type` is `appointment`), `visit_type` enum `walk_in | appointment`, `status` enum **`registered | waiting | consulting | completed | cancelled`**, `position int?` (set while `waiting`), `clinic_date`, `reason?` (up to 200 characters; health data, never in audit rows or logs), `registered_at`, `waiting_at?`, `consulting_at?`, `completed_at?`, `cancelled_at?`, `cancelled_from?`, `cancel_reason?`, `replaced_visit_id?` (the visit this start auto-completed, so that a correction can reopen it), `version`.
 
 - **Indexes for reading:** `(clinic_id, patient_id, visit_number)` for a patient's history and last visit, `(clinic_id, doctor_id, visit_number)` for the patients a doctor saw last.
 - **One active visit per patient per clinic:** a partial unique index `(clinic_id, patient_id) where status in ('waiting','consulting')`.
@@ -174,7 +176,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### clinic_day_closures
 
-`id`, `clinic_id`, `clinic_date`, `closed_by`, `closed_at`, `unresolved_snapshot jsonb` (visit IDs by open status, nothing about the patients), `reopened_by?`, `reopened_at?`. A partial unique index allows one closure per clinic day that is not reopened; closing again adds a row. Closing changes no other rows. While the day is closed, only adding patients is refused (`clinic_day_closed`).
+`id`, `clinic_id`, `clinic_date`, `closed_by`, `closed_at`, `unresolved_snapshot jsonb` (IDs of the open visits by status and of the appointments still Scheduled, nothing about the patients), `reopened_by?`, `reopened_at?`. A partial unique index allows one closure per clinic day that is not reopened; closing again adds a row. Closing changes no other rows. While the day is closed, only adding patients is refused (`clinic_day_closed`).
 
 ---
 
@@ -237,19 +239,19 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ## 10. Invariant checklist (PROJECT_SUMMARY §4 → where it's enforced)
 
-| Invariant                                       | Enforced by                                                                                                         |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Patient / Appointment / Visit are separate      | Separate tables. An appointment gives 0 or 1 visits (unique `visits.appointment_id`)                                |
-| Statuses are manual-only                        | Shared state machine plus the API. The only automatic transition is the Consulting auto-complete, flagged `is_auto` |
-| Arrival ≠ queue entry                           | Confirm Arrival → `registered`. Add to queue → `waiting`                                                            |
-| One active visit per patient                    | Partial unique index                                                                                                |
-| One queue per doctor, FCFS, up/down             | `doctor_queue_days` + `position` under a row lock                                                                   |
-| Mark Consulting auto-completes the previous one | Same transaction, plus a partial unique index on Consulting per queue day                                           |
-| Unavailable/Absent block assignment             | API check against `doctor_availability` inside the locked transaction                                               |
-| Schedule changes flag, never cancel             | `appointments.needs_attention`                                                                                      |
-| Follow-up ≠ appointment                         | Separate table with no slot. Completion via `resulting_visit_id`                                                    |
-| Duplicates never auto-merged, mobile not unique | No unique index on mobile. A suggestion flow only                                                                   |
-| Documents keep both dates and the original file | `document_date`, `uploaded_at`, an immutable object, link history                                                   |
-| Notes are amended, never overwritten            | `consultation_notes` is append-only: an amendment is a new row (UPDATE and DELETE revoked)                          |
-| Close Clinic Day never blocks or mutates        | `clinic_day_closures` with a snapshot only                                                                          |
-| Nothing silently destroyed                      | No hard deletes. Status plus history tables, and audit                                                              |
+| Invariant                                       | Enforced by                                                                                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Patient / Appointment / Visit are separate      | Separate tables. An appointment has at most one visit that is not cancelled (partial unique `visits.appointment_id`)                     |
+| Statuses are manual-only                        | Shared state machine plus the API. Automatic: the Consulting auto-complete (`is_auto`), and an appointment that completes with its visit |
+| Arrival ≠ queue entry                           | Confirm Arrival → `registered`. Add to queue → `waiting`                                                                                 |
+| One active visit per patient                    | Partial unique index                                                                                                                     |
+| One queue per doctor, FCFS, up/down             | `doctor_queue_days` + `position` under a row lock                                                                                        |
+| Mark Consulting auto-completes the previous one | Same transaction, plus a partial unique index on Consulting per queue day                                                                |
+| Unavailable/Absent block assignment             | API check against `doctor_availability` inside the locked transaction                                                                    |
+| Schedule changes flag, never cancel             | `appointments.attention_reason`, refreshed in the transaction of the change                                                              |
+| Follow-up ≠ appointment                         | Separate table with no slot. Completion via `resulting_visit_id`                                                                         |
+| Duplicates never auto-merged, mobile not unique | No unique index on mobile. A suggestion flow only                                                                                        |
+| Documents keep both dates and the original file | `document_date`, `uploaded_at`, an immutable object, link history                                                                        |
+| Notes are amended, never overwritten            | `consultation_notes` is append-only: an amendment is a new row (UPDATE and DELETE revoked)                                               |
+| Close Clinic Day never blocks or mutates        | `clinic_day_closures` with a snapshot only                                                                                               |
+| Nothing silently destroyed                      | No hard deletes. Status plus history tables, and audit                                                                                   |

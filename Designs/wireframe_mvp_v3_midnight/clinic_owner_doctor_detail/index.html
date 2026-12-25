@@ -102,8 +102,40 @@
           <div class="alert warning" style="border-radius:0;border-width:0 0 1px" id="out-alert"><span class="ms">schedule</span><p class="grow body-sm" id="out-text">1 block is outside the clinic's opening hours. You can still save.</p></div>
           <div id="tl" class="pt-4"></div>
         </section>
+        <section data-panel="schedule" hidden class="panel overflow-hidden" aria-labelledby="lv-h">
+          <div class="panel-head">
+            <div class="grow"><h2 id="lv-h" class="headline-md">Leave and special days</h2><p class="body-sm muted">Saved as soon as you add or cancel one. Affected appointments are flagged for reception; nothing is cancelled.</p></div>
+            <button type="button" class="btn btn-secondary sm" data-open="dlg-leave"><span class="ms">add</span>Add a day</button>
+          </div>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Date</th><th>Type / hours</th><th>Reason</th><th class="text-right">Action</th></tr></thead>
+            <tbody>
+              <tr><td class="tnum">4 Jan 2027 (Mon)</td><td><span class="badge error">On leave</span></td><td class="body-sm muted">Conference</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 4 Jan 2027">Cancel day</button></td></tr>
+              <tr><td class="tnum">10 Jan 2027 (Sun)</td><td><div class="flex items-center gap-2"><span class="badge info">Additional working day</span><span class="tnum body-sm">9:00 am – 1:00 pm</span></div></td><td class="body-sm muted"></td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 10 Jan 2027">Cancel day</button></td></tr>
+              <tr><td class="tnum">13 Jan 2027 (Wed)</td><td><div class="flex items-center gap-2"><span class="badge info">Other hours</span><span class="tnum body-sm">5:00 pm – 7:00 pm</span></div></td><td class="body-sm muted">Evening clinic</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 13 Jan 2027">Cancel day</button></td></tr>
+            </tbody>
+          </table></div>
+        </section>
       </div>
     </main>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-leave" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-l-t">
+  <div class="dialog">
+    <h2 id="dlg-l-t" class="headline-md">Add leave or a special day for Dr. Meera Deshmukh</h2>
+    <p class="body-md muted mt-1">One day at a time. Saves immediately once added.</p>
+    <div class="flex flex-col gap-4 mt-5">
+      <label class="field"><span class="field-label">Date<span class="req">*</span></span><input class="input tnum" type="date" value="2027-01-13"></label>
+      <div class="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Day type">
+        <label class="radio-card"><input type="radio" name="lv"><span class="title-sm">On leave</span></label>
+        <label class="radio-card"><input type="radio" name="lv" checked><span class="title-sm">Other hours</span></label>
+      </div>
+      <!-- Only with Other hours -->
+      <div class="field"><span class="field-label">Working hours on this day</span><div class="flex items-center gap-2"><select class="select sm" aria-label="Works from"><option>5:00 pm</option></select><span class="body-sm muted">to</span><select class="select sm" aria-label="Works until"><option>7:00 pm</option></select></div></div>
+      <label class="field"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="e.g. conference, evening clinic"></label>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close>Add day</button></div>
   </div>
 </div>
 

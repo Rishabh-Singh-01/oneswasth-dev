@@ -1,6 +1,6 @@
 # OneSwasth: P6 appointments plan
 
-> **Phase:** P6 Appointments · **Status:** 🟡 planned 26 Dec 2026, not built
+> **Phase:** P6 Appointments · **Status:** ✅ built 26 Dec 2026, not merged yet. Results and differences are in the implementation notes at the end
 > **Branch:** `feat/p6-appointments`, cut from `main` after #17. **All P6 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P6_APPOINTMENTS.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (1–5, 9, 10, 16, 17), §7 · IA §4.4, §5.3, §6.4, §6.7, §11.2, §12 · Workflow §4.1, §5, §6.3, §8, §12, §13 · ADR §2, §3, §5, §8, §9 · `DATA_MODEL.md` §2, §4, §5 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `receptionist_appointments`, `doctor_my_appointments`, plus the appointment parts of `receptionist_dashboard` (close-day dialog), `receptionist_queue`, `doctor_my_queue` and `clinic_owner_doctor_detail`.
@@ -227,4 +227,36 @@ Reminders and consent → P8. Follow-ups that lead to an appointment → P7. Das
 
 ## Implementation notes
 
-_Filled in while building._
+**Differences from the plan**
+
+- **Order:** WP5 was committed before WP4, and the `appointments` texts came with WP7, their first user.
+- **`calendar` has more topics** than planned (arrival, expected, day, locks, status). `appointment_events` has a schema file of its own, because it points to visits, which point to appointments.
+- **A lock the plan missed:** every insert takes `FOR KEY SHARE` on the clinic through its foreign keys. Taken late, it could deadlock with an owner's change, so queue commands now take it first.
+- **The CLI refreshes flags too** when it deactivates or reactivates someone or adds a role.
+- **`/arrive` returns the appointment** with its visit, not only the visit. A doctor's Upcoming lists only Scheduled ones.
+- **One more audit action,** `appointment.updated`, for a changed reason. It says only that the reason changed.
+- **English texts are split.** The first load was at 240.03 of 241 kB, so the texts of the signed-in screens now load with the shell. Twelve error texts that were still English in Hindi are translated.
+- **New dependency:** `@radix-ui/react-dropdown-menu` for the row menu, from the same family as our dialog.
+- **`PatientPicker`** is the patient search for a dialog; `PatientFinder` stays the one for a page.
+- **Undo arrival and Put back to scheduled** are also in the row menu, because the toast is gone after 6 seconds.
+- **Holidays and leave share** their table, list and form (`components/special-days`).
+- **The registration of someone new** for an appointment suggests no visit today and ends with Book appointment.
+- **E2E at any hour:** the test clinic gets a timezone in which it is noon.
+
+**Found by the checks:** after the text split, reloading a signed-in page failed ("This page could not be opened"), because the router asked for the texts before i18n had started. The browser tests found it; it is fixed and has a unit test.
+
+**Before and after**
+
+| | Before | After |
+|---|---|---|
+| Unit tests | 733 | 852 |
+| Integration tests | 1,134 | 1,373 |
+| Browser tests | 4 | 5 |
+| First load, JS (budget 241 kB) | 239.24 kB | 232.77 kB |
+| All built files (budget 2,410 kB) | about 2,195 kB | 2,308 kB |
+
+Local, with 20,000 appointments of which 2,000 upcoming (p95): day list 8 ms, attention 5 ms, mine 7 to 8 ms, slots 6 ms, queue board 8 ms, booking 18 ms, a clinic-wide refresh that changes 2,000 flags 72 ms, one that changes none 25 ms. Every query uses the index made for it.
+
+**Checked in the browser** (reception on two computers, doctor and owner): all of §8.4. The API log, 154 realtime messages and 54 audit rows held no name and no reason.
+
+**Left for the user:** the side-by-side with the wireframes and the Hindi read-through (§8.6). CI runs with the PR.
