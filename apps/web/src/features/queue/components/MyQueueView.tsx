@@ -118,7 +118,7 @@ export function MyQueueView({ data, receivedAt }: { data: MyQueueResponse; recei
       )}
       <Card>
         <section aria-labelledby={headingId}>
-          <CardHeader className="mb-gutter-lg">
+          <CardHeader>
             <h2 id={headingId} className="font-headline text-headline-md">
               {t("waiting.title", { count: waiting.length })}
             </h2>

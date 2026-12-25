@@ -152,7 +152,7 @@
       }
     },
     {
-      "includes": ["**/test/**"],
+      "includes": ["**/test/**", "apps/web/e2e/**"],
       "linter": {
         "rules": {
           "style": {

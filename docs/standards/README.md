@@ -69,4 +69,3 @@ Open a PR that changes `docs/standards/` with the rationale **and** the tooling 
 
 - Accessibility baseline (keyboard, focus, contrast, labels)
 - Sentry / error reporting conventions
-- Playwright E2E conventions (starts P4, ADR §11)

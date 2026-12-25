@@ -19,6 +19,7 @@
     "format": "biome format --write .",
     "test": "vitest run --project shared --project api-unit --project web",
     "test:int": "vitest run --project api-int",
+    "e2e": "corepack pnpm --filter @oneswasth/web e2e",
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
     "gen": "corepack pnpm --filter @oneswasth/api gen",
     "check:drift": "corepack pnpm gen && git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.d.ts",
