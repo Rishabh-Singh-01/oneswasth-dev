@@ -3,7 +3,7 @@ import type { UnresolvedSnapshot } from "../../db/schema";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
+import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
 import * as repo from "./queue.day.repo";
@@ -53,7 +53,7 @@ export function closeDay(
       unresolvedSnapshot: unresolved,
     });
     if (!inserted) {
-      throw new AppError("validation_failed", { detail: "The id is already in use" });
+      throw idInUse();
     }
     await recordAudit(tx, ctx, {
       action: "clinic_day.closed",

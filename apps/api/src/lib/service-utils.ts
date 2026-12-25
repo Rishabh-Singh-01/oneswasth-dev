@@ -25,6 +25,10 @@ export function assertVersion(actual: number, expected: number): void {
   }
 }
 
+/** A create whose client-sent id belongs to another record. */
+export const idInUse = () =>
+  new AppError("validation_failed", { detail: "The id is already in use" });
+
 /** Whether two plain values differ. Objects must list their keys in the same order. */
 export const hasChanges = (before: unknown, after: unknown): boolean =>
   JSON.stringify(before) !== JSON.stringify(after);

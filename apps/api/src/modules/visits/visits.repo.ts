@@ -4,7 +4,6 @@ import {
   clinicMemberships,
   consultationNotes,
   doctorProfiles,
-  patients,
   users,
   visits,
 } from "../../db/schema";
@@ -104,13 +103,6 @@ export const selectNoteSummaries = (tx: Tx, clinicId: string, visitIds: string[]
     .groupBy(consultationNotes.visitId);
 
 export type NoteSummaryRow = Awaited<ReturnType<typeof selectNoteSummaries>>[number];
-
-export const selectPatientId = (tx: Tx, clinicId: string, patientId: string) =>
-  tx
-    .select({ id: patients.id })
-    .from(patients)
-    .where(and(eq(patients.clinicId, clinicId), eq(patients.id, patientId)))
-    .then(firstRow);
 
 type HistoryFilter = {
   patientId: string;

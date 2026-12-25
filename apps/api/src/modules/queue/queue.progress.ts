@@ -9,15 +9,14 @@ import {
 } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
-import { actorOf, assertVersion } from "../../lib/service-utils";
-import { recordAudit } from "../audit";
+import { assertVersion } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
 import { assertOwnVisit, assertToday } from "./queue.access";
 import { loadVisit } from "./queue.board";
 import { lockVisit, withQueueTx } from "./queue.locks";
 import * as repo from "./queue.repo";
 import { sendSignal } from "./queue.signal";
-import { fieldsFor, recordStatusEvents } from "./queue.status";
+import { applyStatus } from "./queue.status";
 
 /** Locks a visit for a normal step to `to`: the caller's own, unchanged, and in a fitting status. */
 async function lockForStep(
@@ -57,44 +56,26 @@ export function startConsulting(
       throw new AppError("stale_version", { detail: "Another visit is in consultation now" });
     }
 
-    const at = new Date();
     const startEventId = newId();
-    if (current) {
-      await repo.updateVisit(tx, current, actorOf(ctx), fieldsFor(current, "completed", at));
-    }
-    await repo.updateVisit(tx, visit, actorOf(ctx), {
-      ...fieldsFor(visit, "consulting", at),
-      replacedVisitId: current?.id ?? null,
-    });
-    await recordStatusEvents(tx, ctx, [
-      { visit, to: "consulting", id: startEventId },
-      ...(current
-        ? [
-            {
-              visit: current,
-              to: "completed" as const,
-              isAuto: true,
-              causeEventId: startEventId,
-            },
-          ]
-        : []),
-    ]);
-    if (current) {
-      await recordAudit(tx, ctx, {
-        action: "visit.completed",
-        entityType: "visit",
-        entityId: current.id,
-        before: { status: "consulting" },
-        after: { status: "completed", replacedByVisitId: visit.id },
-      });
-    }
-    await recordAudit(tx, ctx, {
+    const start = {
+      visit,
+      to: "consulting",
+      set: { replacedVisitId: current?.id ?? null },
+      event: { id: startEventId },
       action: "visit.consulting_started",
-      entityType: "visit",
-      entityId: visit.id,
-      before: { status: visit.status },
-      after: { status: "consulting" },
-    });
+    } as const;
+    if (current) {
+      const end = {
+        visit: current,
+        to: "completed",
+        event: { isAuto: true, causeEventId: startEventId },
+        action: "visit.completed",
+        after: { replacedByVisitId: visit.id },
+      } as const;
+      await applyStatus(tx, ctx, end, start);
+    } else {
+      await applyStatus(tx, ctx, start);
+    }
     await sendSignal(tx, "visit", visit.id, visit.doctorId);
     return loadVisit(tx, clinicId, visitId, today);
   });
@@ -110,17 +91,11 @@ function endVisit(
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
     const visit = await lockForStep(tx, ctx, visitId, step);
-    await repo.updateVisit(tx, visit, actorOf(ctx), {
-      ...fieldsFor(visit, step.to, new Date()),
-      ...(step.cancelReason ? { cancelReason: step.cancelReason } : {}),
-    });
-    await recordStatusEvents(tx, ctx, [{ visit, to: step.to }]);
-    await recordAudit(tx, ctx, {
+    await applyStatus(tx, ctx, {
+      visit,
+      to: step.to,
+      set: step.cancelReason ? { cancelReason: step.cancelReason } : {},
       action: `visit.${step.to}`,
-      entityType: "visit",
-      entityId: visitId,
-      before: { status: visit.status },
-      after: { status: step.to },
     });
     await sendSignal(tx, "visit", visitId, visit.doctorId);
     return loadVisit(tx, clinicId, visitId, today);

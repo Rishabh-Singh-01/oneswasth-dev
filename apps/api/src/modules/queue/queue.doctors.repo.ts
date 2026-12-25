@@ -44,6 +44,10 @@ export const selectDoctors = (tx: Tx, clinicId: string, today: string, doctorId?
 
 export type DoctorRow = Awaited<ReturnType<typeof selectDoctors>>[number];
 
+/** One doctor of the clinic, active or not. */
+export const selectDoctor = (tx: Tx, clinicId: string, today: string, doctorId: string) =>
+  selectDoctors(tx, clinicId, today, doctorId).then(firstRow);
+
 /** The caller's own doctor id (= the id of their active doctor membership). */
 export const selectOwnDoctorId = (tx: Tx, clinicId: string, userId: string) =>
   tx

@@ -8,8 +8,7 @@ import {
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf, assertVersion } from "../../lib/service-utils";
-import { recordAudit } from "../audit";
+import { assertVersion } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
 import { loadVisit } from "./queue.board";
 import { selectLatestStatusEvent } from "./queue.events.repo";
@@ -17,7 +16,7 @@ import { lockCounter, lockVisit, withQueueTx } from "./queue.locks";
 import { firstPosition, lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
 import { sendSignal } from "./queue.signal";
-import { fieldsFor, recordStatusEvents } from "./queue.status";
+import { applyStatus } from "./queue.status";
 
 /** Going back to an open status must not give the patient a second open visit. */
 async function assertNoOtherOpenVisit(tx: Tx, visit: repo.VisitRow, to: VisitStatus) {
@@ -49,17 +48,12 @@ async function applyCorrection(tx: Tx, ctx: ClinicCtx, visit: repo.VisitRow, to:
     }
   }
   const latest = foundOr404(await selectLatestStatusEvent(tx, visit.clinicId, visit.id));
-  await repo.updateVisit(tx, visit, actorOf(ctx), {
-    ...fieldsFor(visit, to, new Date()),
-    position: await positionAfter(tx, visit, to),
-  });
-  await recordStatusEvents(tx, ctx, [{ visit, to, corrects: latest.id }]);
-  await recordAudit(tx, ctx, {
+  await applyStatus(tx, ctx, {
+    visit,
+    to,
+    set: { position: await positionAfter(tx, visit, to) },
+    event: { corrects: latest.id },
     action: "visit.corrected",
-    entityType: "visit",
-    entityId: visit.id,
-    before: { status: visit.status },
-    after: { status: to },
   });
 }
 

@@ -7,9 +7,8 @@ import {
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, NumberKey, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
-import { loadVisit, selectOwnDoctorId } from "../queue";
+import { assertPatientExists, loadVisit, ownDoctorIdOf } from "../queue";
 import { toNote, toPatientVisit } from "./visits.mapper";
 import * as repo from "./visits.repo";
 
@@ -21,13 +20,13 @@ export function getVisit(ctx: ClinicCtx, visitId: string): Promise<VisitDetail> 
     const [visit, notes, own] = await Promise.all([
       clinicDateOf(tx, clinicId).then((today) => loadVisit(tx, clinicId, visitId, today)),
       repo.selectNotes(tx, clinicId, visitId),
-      selectOwnDoctorId(tx, clinicId, actorOf(ctx)),
+      ownDoctorIdOf(tx, ctx),
     ]);
     return {
       ...visit,
       ...(access.cancelReason ? { cancelReason: access.cancelReason } : {}),
       notes: notes.map(toNote),
-      canAddNote: own !== undefined && own.id === access.doctorId && acceptsNotes(access.status),
+      canAddNote: own !== undefined && own === access.doctorId && acceptsNotes(access.status),
       serverTime: new Date().toISOString(),
     };
   });
@@ -42,7 +41,7 @@ export function listPatientVisits(
   const showsClinical = ctx.roles.includes("doctor");
   return withClinicTx(ctx, async (tx) => {
     const { clinicId } = ctx;
-    foundOr404(await repo.selectPatientId(tx, clinicId, patientId));
+    await assertPatientExists(tx, clinicId, patientId);
     const rows = await repo.selectPatientVisits(tx, clinicId, {
       patientId,
       status: query.status,

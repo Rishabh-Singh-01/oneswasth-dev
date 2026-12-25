@@ -1,8 +1,9 @@
 import { newId, type VisitStatus } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { actorOf } from "../../lib/service-utils";
+import { recordAudit } from "../audit";
 import { insertStatusEvents } from "./queue.events.repo";
-import type * as repo from "./queue.repo";
+import * as repo from "./queue.repo";
 
 type Fields = Parameters<typeof repo.updateVisit>[3];
 
@@ -74,4 +75,45 @@ export async function recordStatusEvents(
       actorId: actorOf(ctx),
     })),
   );
+}
+
+type StatusChange = {
+  visit: repo.VisitRow;
+  to: VisitStatus;
+  /** Columns besides those of the status itself: the place in a queue, the reason. */
+  set?: Fields;
+  event?: Pick<EventInput, "id" | "isAuto" | "causeEventId" | "corrects">;
+  action: Parameters<typeof recordAudit>[2]["action"];
+  /** For the audit row, besides the status. Never a reason or other health data. */
+  after?: Record<string, string | null>;
+};
+
+/**
+ * The only way to change the status of an existing visit: the row, its history and the audit entry
+ * together. Changes that belong together go in one call, in the order the rows must change (the
+ * database allows one consultation per queue).
+ */
+export async function applyStatus(
+  tx: Tx,
+  ctx: ClinicCtx,
+  ...changes: readonly StatusChange[]
+): Promise<void> {
+  const at = new Date();
+  for (const { visit, to, set } of changes) {
+    await repo.updateVisit(tx, visit, actorOf(ctx), { ...fieldsFor(visit, to, at), ...set });
+  }
+  await recordStatusEvents(
+    tx,
+    ctx,
+    changes.map(({ visit, to, event }) => ({ visit, to, ...event })),
+  );
+  for (const { visit, to, action, after } of changes) {
+    await recordAudit(tx, ctx, {
+      action,
+      entityType: "visit",
+      entityId: visit.id,
+      before: { status: visit.status },
+      after: { status: to, ...after },
+    });
+  }
 }

@@ -2,13 +2,11 @@ import { type AddNoteRequest, acceptsNotes, type ConsultationNote } from "@onesw
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
+import { idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import { selectOwnDoctorId, sendSignal } from "../queue";
+import { ownDoctorIdOf, sendSignal } from "../queue";
 import { toNote } from "./visits.mapper";
 import * as repo from "./visits.repo";
-
-const idInUse = () => new AppError("validation_failed", { detail: "The id is already in use" });
 
 /**
  * Adds a note to the caller's own visit: the original, or an amendment below what is there. The
@@ -24,17 +22,17 @@ export function addNote(
   return withClinicTx(ctx, async (tx) => {
     const { clinicId } = ctx;
     const visit = foundOr404(await repo.lockVisitAccess(tx, clinicId, visitId));
-    const own = await selectOwnDoctorId(tx, clinicId, actorOf(ctx));
+    const own = await ownDoctorIdOf(tx, ctx);
 
     // A retry gets its answer, also when the visit has moved on since the first try.
     const existing = await repo.selectNote(tx, clinicId, body.id);
     if (existing) {
-      if (existing.visitId !== visitId || existing.doctorId !== own?.id) {
+      if (existing.visitId !== visitId || existing.doctorId !== own) {
         throw idInUse();
       }
       return { note: toNote(existing), created: false };
     }
-    if (!own || own.id !== visit.doctorId) {
+    if (!own || own !== visit.doctorId) {
       throw new AppError("forbidden", { detail: "Another doctor's visit" });
     }
     if (!acceptsNotes(visit.status)) {
@@ -42,7 +40,7 @@ export function addNote(
     }
 
     const entryNumber = (await repo.selectLastEntryNumber(tx, clinicId, visitId)) + 1;
-    const row = { id: body.id, clinicId, visitId, doctorId: own.id, entryNumber, body: body.body };
+    const row = { id: body.id, clinicId, visitId, doctorId: own, entryNumber, body: body.body };
     if (!(await repo.insertNote(tx, row))) {
       throw idInUse();
     }

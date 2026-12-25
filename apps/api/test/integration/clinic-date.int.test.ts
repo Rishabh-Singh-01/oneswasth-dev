@@ -1,12 +1,17 @@
+import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { withAdminTx } from "../../src/db/with-admin-tx";
-import { clinicToday } from "../../src/lib/clinic-date";
+import { todayIn } from "../../src/lib/clinic-date";
 import { useDb } from "./helpers/suite";
 
 useDb();
 
 const scope = { clinicId: "00000000-0000-7000-8000-000000000000" };
-const today = (tz: string) => withAdminTx(scope, (tx) => clinicToday(tx, tz));
+const today = (tz: string) =>
+  withAdminTx(scope, async (tx) => {
+    const [row] = await tx.execute<{ today: string }>(sql`select ${todayIn(tz)} as today`);
+    return row?.today;
+  });
 const dayIn = (tz: string) =>
   new Intl.DateTimeFormat("en-CA", {
     timeZone: tz,
@@ -15,7 +20,7 @@ const dayIn = (tz: string) =>
     day: "2-digit",
   }).format(new Date());
 
-describe("clinicToday", () => {
+describe("todayIn", () => {
   it("returns the calendar day in the clinic's timezone as YYYY-MM-DD", async () => {
     for (const tz of ["Asia/Kolkata", "UTC", "Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
       const got = await today(tz);

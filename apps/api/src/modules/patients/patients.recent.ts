@@ -1,9 +1,8 @@
 import type { PatientListItem, RecentlySeenResponse } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
-import { selectOwnDoctorId } from "../queue";
+import { ownDoctorIdOf } from "../queue";
 import { lastVisitsOf, recentlySeenBy } from "../visits";
 import { toPatientSummary } from "./patients.mapper";
 import { type SummaryRow, selectPatientsById } from "./patients.repo";
@@ -33,8 +32,8 @@ export async function toListItems(
 export function listRecentlySeen(ctx: ClinicCtx): Promise<RecentlySeenResponse> {
   return withClinicTx(ctx, async (tx) => {
     const { clinicId } = ctx;
-    const own = foundOr404(await selectOwnDoctorId(tx, clinicId, actorOf(ctx)));
-    const ids = await recentlySeenBy(tx, clinicId, own.id, RECENTLY_SEEN);
+    const own = foundOr404(await ownDoctorIdOf(tx, ctx));
+    const ids = await recentlySeenBy(tx, clinicId, own, RECENTLY_SEEN);
     const rows = ids.length > 0 ? await selectPatientsById(tx, clinicId, ids) : [];
     rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     return { items: await toListItems(tx, clinicId, rows, await clinicDateOf(tx, clinicId)) };

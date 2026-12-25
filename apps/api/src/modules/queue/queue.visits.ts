@@ -2,13 +2,13 @@ import type { AddToQueueRequest, CreateVisitRequest, QueueVisit } from "@oneswas
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf, assertVersion } from "../../lib/service-utils";
+import { actorOf, assertVersion, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
-import { assertToday } from "./queue.access";
+import { assertPatientExists, assertToday } from "./queue.access";
 import { assertAssignable } from "./queue.availability";
 import { loadVisit } from "./queue.board";
-import { selectDoctors } from "./queue.doctors.repo";
+import { selectDoctor } from "./queue.doctors.repo";
 import { earlierVisitToResolve, resolveEarlier } from "./queue.earlier";
 import {
   assertDayOpen,
@@ -23,7 +23,7 @@ import {
 import { lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
 import { sendSignal } from "./queue.signal";
-import { fieldsFor, recordStatusEvents } from "./queue.status";
+import { applyStatus, recordStatusEvents } from "./queue.status";
 
 /** Where a new visit goes: no doctor yet, a doctor's name only, or a place in their queue. */
 type Placement = { doctorId: string | null; queueDayId: string | null };
@@ -42,7 +42,7 @@ async function preparePlacement(
   const earlier = await earlierVisitToResolve(tx, clinicId, body, today);
   const doctorId = body.doctorId ?? null;
   if (doctorId) {
-    foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]);
+    foundOr404(await selectDoctor(tx, clinicId, today, doctorId));
   }
   const queueDayId =
     doctorId && body.addToQueue ? await ensureQueueDay(tx, clinicId, doctorId, today) : null;
@@ -90,7 +90,7 @@ async function insertNewVisit(
     createdBy: actorOf(ctx),
   });
   if (!visit) {
-    throw new AppError("validation_failed", { detail: "The id is already in use" });
+    throw idInUse();
   }
   await recordStatusEvents(tx, ctx, [{ visit, from: null, to: "registered" }]);
   await recordAudit(tx, ctx, {
@@ -101,7 +101,13 @@ async function insertNewVisit(
   });
   if (queueDayId) {
     await recordStatusEvents(tx, ctx, [{ visit, from: "registered", to: "waiting" }]);
-    await auditQueued(tx, ctx, visit.id, doctorId);
+    await recordAudit(tx, ctx, {
+      action: "visit.queued",
+      entityType: "visit",
+      entityId: visit.id,
+      before: { status: "registered" },
+      after: { status: "waiting", doctorId },
+    });
   }
 }
 
@@ -119,10 +125,10 @@ export function createVisit(
     const today = await clinicDateOf(tx, clinicId);
     const existing = await repo.selectVisit(tx, clinicId, body.id);
     if (existing && existing.patientId !== body.patientId) {
-      throw new AppError("validation_failed", { detail: "The id is already in use" });
+      throw idInUse();
     }
     if (!existing) {
-      foundOr404(await repo.selectPatientId(tx, clinicId, body.patientId));
+      await assertPatientExists(tx, clinicId, body.patientId);
       await assertDayOpen(tx, clinicId, today);
       const place = await preparePlacement(tx, ctx, body, today);
       await insertNewVisit(tx, ctx, body, { ...place, visitNumber, today });
@@ -132,15 +138,6 @@ export function createVisit(
     return { visit: await loadVisit(tx, clinicId, body.id, today), created: !existing };
   });
 }
-
-const auditQueued = (tx: Tx, ctx: ClinicCtx, visitId: string, doctorId: string | null) =>
-  recordAudit(tx, ctx, {
-    action: "visit.queued",
-    entityType: "visit",
-    entityId: visitId,
-    before: { status: "registered" },
-    after: { status: "waiting", doctorId },
-  });
 
 /** Puts a patient who arrived earlier today into a doctor's queue. */
 export function addToQueue(
@@ -154,7 +151,7 @@ export function addToQueue(
     await lockCounter(tx, clinicId);
     const today = await clinicDateOf(tx, clinicId);
     foundOr404(await repo.selectVisit(tx, clinicId, visitId));
-    foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]);
+    foundOr404(await selectDoctor(tx, clinicId, today, doctorId));
     await assertDayOpen(tx, clinicId, today);
     const queueDayId = await ensureQueueDay(tx, clinicId, doctorId, today);
     const visit = await lockVisit(tx, clinicId, visitId, queueDayId);
@@ -164,14 +161,14 @@ export function addToQueue(
     }
     assertToday(visit, today);
     await assertAssignable(tx, clinicId, doctorId, today);
-    await repo.updateVisit(tx, visit, actorOf(ctx), {
-      ...fieldsFor(visit, "waiting", new Date()),
-      doctorId,
-      queueDayId,
-      position: await lastPosition(tx, clinicId, queueDayId),
+    const position = await lastPosition(tx, clinicId, queueDayId);
+    await applyStatus(tx, ctx, {
+      visit,
+      to: "waiting",
+      set: { doctorId, queueDayId, position },
+      action: "visit.queued",
+      after: { doctorId },
     });
-    await recordStatusEvents(tx, ctx, [{ visit, to: "waiting" }]);
-    await auditQueued(tx, ctx, visitId, doctorId);
     await sendSignal(tx, "visit", visitId, doctorId);
     return loadVisit(tx, clinicId, visitId, today);
   });

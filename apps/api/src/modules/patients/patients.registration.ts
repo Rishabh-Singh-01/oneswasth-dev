@@ -1,7 +1,7 @@
 import { type CreatePatientRequest, cleanName, type PatientDetail } from "@oneswasth/shared";
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
-import { actorOf } from "../../lib/service-utils";
+import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
 import { ageFacts, assertNotFuture } from "./patients.age";
@@ -54,7 +54,7 @@ export function registerPatient(
       createdBy: actorOf(ctx),
     });
     if (!inserted) {
-      throw new AppError("validation_failed", { detail: "The id is already in use" });
+      throw idInUse();
     }
     await repo.setCounter(tx, clinicId, patientNumber);
     await recordAudit(tx, ctx, {

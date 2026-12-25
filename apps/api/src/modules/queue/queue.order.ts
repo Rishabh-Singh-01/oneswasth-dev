@@ -13,7 +13,7 @@ import { clinicDateOf } from "../clinic";
 import { assertToday } from "./queue.access";
 import { assertAssignable } from "./queue.availability";
 import { loadVisit } from "./queue.board";
-import { selectDoctors } from "./queue.doctors.repo";
+import { selectDoctor } from "./queue.doctors.repo";
 import { insertQueueEvent } from "./queue.events.repo";
 import { ensureQueueDay, lockVisit, withQueueTx } from "./queue.locks";
 import * as repo from "./queue.repo";
@@ -92,7 +92,7 @@ export function reassignVisit(
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
     foundOr404(await repo.selectVisit(tx, clinicId, visitId));
-    foundOr404((await selectDoctors(tx, clinicId, today, body.doctorId))[0]);
+    foundOr404(await selectDoctor(tx, clinicId, today, body.doctorId));
     const targetId = await ensureQueueDay(tx, clinicId, body.doctorId, today);
     const visit = await lockVisit(tx, clinicId, visitId, targetId);
     assertVersion(visit.version, body.expectedVersion);

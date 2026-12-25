@@ -1,11 +1,10 @@
-import type { CreateVisitRequest } from "@oneswasth/shared";
+import { type CreateVisitRequest, canTransitionVisit } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
-import { actorOf, assertVersion } from "../../lib/service-utils";
-import { recordAudit } from "../audit";
+import { assertVersion } from "../../lib/service-utils";
 import { selectLatestStatusEvent } from "./queue.events.repo";
-import { selectOpenVisitsOfPatient, updateVisit, type VisitRow } from "./queue.repo";
-import { fieldsFor, recordStatusEvents } from "./queue.status";
+import { selectOpenVisitsOfPatient, type VisitRow } from "./queue.repo";
+import { applyStatus } from "./queue.status";
 
 /**
  * The visit left open on an earlier day that has to end before a new one starts, if any. A patient
@@ -47,19 +46,12 @@ export async function resolveEarlier(
     throw new AppError("invalid_transition", { detail: "The patient was never in a queue" });
   }
   // Ending it is a correction unless it is a normal step that was only late.
-  const isNormal =
-    (visit.status === "consulting" && to === "completed") ||
-    (visit.status !== "consulting" && to === "cancelled");
+  const isNormal = canTransitionVisit(visit.status, to);
   const latest = await selectLatestStatusEvent(tx, ctx.clinicId, visit.id);
-  await updateVisit(tx, visit, actorOf(ctx), fieldsFor(visit, to, new Date()));
-  await recordStatusEvents(tx, ctx, [
-    { visit, to, ...(isNormal || !latest ? {} : { corrects: latest.id }) },
-  ]);
-  await recordAudit(tx, ctx, {
+  await applyStatus(tx, ctx, {
+    visit,
+    to,
+    event: isNormal || !latest ? {} : { corrects: latest.id },
     action: isNormal ? `visit.${to}` : "visit.corrected",
-    entityType: "visit",
-    entityId: visit.id,
-    before: { status: visit.status },
-    after: { status: to },
   });
 }

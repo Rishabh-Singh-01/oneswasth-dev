@@ -11,13 +11,13 @@ import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
 import { assertOwnVisit } from "./queue.access";
-import { selectDoctors, upsertAvailability } from "./queue.doctors.repo";
+import { selectDoctor, selectDoctors, upsertAvailability } from "./queue.doctors.repo";
 import { ensureQueueDay, lockActiveDoctor, lockQueueDays, withQueueTx } from "./queue.locks";
 import { toAvailability } from "./queue.mapper";
 import { sendSignal } from "./queue.signal";
 
 const loadAvailability = async (tx: Tx, clinicId: string, today: string, doctorId: string) =>
-  toAvailability(foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]));
+  toAvailability(foundOr404(await selectDoctor(tx, clinicId, today, doctorId)));
 
 export function listAvailability(ctx: ClinicCtx): Promise<DoctorAvailabilityListResponse> {
   return withClinicTx(ctx, async (tx) => {
