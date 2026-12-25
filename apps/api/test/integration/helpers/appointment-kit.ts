@@ -2,6 +2,7 @@ import { type Appointment, type DoctorSlotsResponse, newId } from "@oneswasth/sh
 import { expect } from "vitest";
 import { type QueueClinic, type QueueUser, queueKit } from "./queue-kit";
 import type { useApiSuite } from "./suite";
+import { seedWorkingWeek } from "./working-week";
 
 type Doctor = "drA" | "drB";
 type Times = { from: string; to: string };
@@ -15,15 +16,8 @@ export function appointmentKit(suite: ReturnType<typeof useApiSuite>) {
   /** Open and with both doctors working the same hours on every day of the week. */
   async function seedClinic(hours: Times = { from: "09:00", to: "12:00" }): Promise<QueueClinic> {
     const c = await queue.seedClinic();
-    for (const weekday of [1, 2, 3, 4, 5, 6, 7]) {
-      await admin`insert into app.clinic_hours (id, clinic_id, weekday, opens_at, closes_at, created_by)
-        values (${newId()}, ${c.id}, ${weekday}, ${hours.from}, ${hours.to}, ${c.users.owner.id})`;
-      for (const who of ["drA", "drB"] as const) {
-        await admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
-          values (${newId()}, ${c.id}, ${doctorId(c, who)}, ${weekday}, ${hours.from}, ${hours.to}, ${c.users.owner.id})`;
-      }
-    }
-    await admin`update app.doctor_profiles set slot_minutes = 15 where clinic_id = ${c.id}`;
+    const doctorIds = [doctorId(c, "drA"), doctorId(c, "drB")];
+    await seedWorkingWeek(admin, { id: c.id, ownerId: c.users.owner.id, doctorIds }, hours);
     return c;
   }
 
