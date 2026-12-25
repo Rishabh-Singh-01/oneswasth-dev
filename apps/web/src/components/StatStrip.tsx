@@ -7,15 +7,40 @@ type StatStripProps = {
   /** Names the group for assistive tech. */
   label: string;
   stats: readonly Stat[];
-  /** The last cell: how far something is. */
-  progress: { label: string; done: number; total: number };
+  /** The last cell: how far something is. Without it the strip holds facts in words, set smaller. */
+  progress?: { label: string; done: number; total: number };
 };
 
-const CELL = "min-w-0 bg-surface-container-lowest px-gutter-xl py-gutter-lg";
+const CELL =
+  "min-w-0 bg-surface-container-lowest px-gutter-xl py-gutter-lg max-lg:odd:last:col-span-2";
+
+function Progress({ label, done, total }: NonNullable<StatStripProps["progress"]>) {
+  const percent = total ? (done / total) * 100 : 0;
+  return (
+    <div className={CELL}>
+      <div className="flex justify-between gap-gutter-sm">
+        <span className="text-body-sm text-on-surface-variant">{label}</span>
+        <span className="font-label text-label-lg tabular">{`${done} / ${total}`}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-container"
+      >
+        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
+}
 
 /** Key facts in one panel, split by hairlines: a row from `lg`, two columns below it. */
 export function StatStrip({ label, stats, progress }: StatStripProps) {
-  const percent = progress.total ? (progress.done / progress.total) * 100 : 0;
+  const valueClass = progress
+    ? "text-stat tabular"
+    : "min-w-0 wrap-break-word font-title text-title-md tabular";
   return (
     <Card>
       <section
@@ -26,7 +51,7 @@ export function StatStrip({ label, stats, progress }: StatStripProps) {
           <dl key={stat.label} className={CELL}>
             <dt className="text-body-sm text-on-surface-variant">{stat.label}</dt>
             <dd className="mt-gutter-xs flex flex-wrap items-baseline gap-x-gutter-sm">
-              <span className="text-stat tabular">{stat.value}</span>
+              <span className={valueClass}>{stat.value}</span>
               {stat.sub ? (
                 <span className="min-w-0 wrap-break-word text-label-sm text-on-surface-variant">
                   {stat.sub}
@@ -35,22 +60,7 @@ export function StatStrip({ label, stats, progress }: StatStripProps) {
             </dd>
           </dl>
         ))}
-        <div className={`${CELL} max-lg:odd:last:col-span-2`}>
-          <div className="flex justify-between gap-gutter-sm">
-            <span className="text-body-sm text-on-surface-variant">{progress.label}</span>
-            <span className="font-label text-label-lg tabular">{`${progress.done} / ${progress.total}`}</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={progress.label}
-            aria-valuemin={0}
-            aria-valuemax={progress.total}
-            aria-valuenow={progress.done}
-            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-container"
-          >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-          </div>
-        </div>
+        {progress ? <Progress {...progress} /> : null}
       </section>
     </Card>
   );

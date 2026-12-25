@@ -11,6 +11,7 @@ import { Card } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/empty-state";
 import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
+import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useMe } from "../../features/auth";
 import {
   CorrectionAlerts,
@@ -20,6 +21,7 @@ import {
   usePatientText,
 } from "../../features/patients";
 import { AddToQueueButton } from "../../features/queue";
+import { TodayVisitCard, useTodayVisitOf, VisitHistory } from "../../features/visits";
 
 const TABS = ["overview", "visits", "documents", "followUps"] as const;
 type Tab = (typeof TABS)[number];
@@ -40,7 +42,7 @@ function ProfileTabs({ tab }: { tab: Tab }) {
   );
 }
 
-/** Visit history (P5), documents and follow-ups (P7) keep their place until they exist. */
+/** Documents and follow-ups (P7) keep their place until they exist. */
 function NotYet() {
   const { t } = useTranslation("nav");
   return (
@@ -75,7 +77,20 @@ function SuggestButton({ patientId }: { patientId: string }) {
   );
 }
 
+function OpenTodayLink({ visitId }: { visitId: string }) {
+  const { t } = useTranslation("visits");
+  return (
+    <Button asChild size="sm">
+      <Link to={`/visits/${visitId}`}>
+        <Icon name="clinical_notes" size="md" />
+        {t("today.openShort")}
+      </Link>
+    </Button>
+  );
+}
+
 function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boolean }) {
+  const today = useTodayVisitOf(patient.id);
   return (
     <>
       <CorrectionAlerts
@@ -83,9 +98,29 @@ function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boole
         canResolve={canEdit}
         action={<EditLink patientId={patient.id} size="xs" />}
       />
+      {today ? <TodayVisitCard visit={today} /> : null}
       <PatientOverview patient={patient} viewOnly={!canEdit} />
     </>
   );
+}
+
+function TabPanel({
+  tab,
+  patient,
+  canEdit,
+}: {
+  tab: Tab;
+  patient: PatientDetail;
+  canEdit: boolean;
+}) {
+  switch (tab) {
+    case "overview":
+      return <Overview patient={patient} canEdit={canEdit} />;
+    case "visits":
+      return <VisitHistory patientId={patient.id} />;
+    default:
+      return <NotYet />;
+  }
 }
 
 /** One patient, for reception (who edits) and doctors (who suggest corrections). */
@@ -99,13 +134,22 @@ export function PatientProfilePage() {
   const query = usePatient(patientId);
   const text = usePatientText();
   const patient = query.data;
+  const today = useTodayVisitOf(patientId);
+  const isHere = today !== undefined && today.status !== "completed";
+  const openToday = today ? <OpenTodayLink visitId={today.id} /> : null;
   const action: ReactNode = canEdit ? (
     <>
       <EditLink patientId={patientId} size="sm" />
-      {patient ? <AddToQueueButton patient={patient} /> : null}
+      {patient ? (
+        <AddToQueueButton patient={patient} secondary={Boolean(today)} showStatus={!isHere} />
+      ) : null}
+      {openToday}
     </>
   ) : (
-    <SuggestButton patientId={patientId} />
+    <>
+      <SuggestButton patientId={patientId} />
+      {openToday}
+    </>
   );
   return (
     <>
@@ -113,13 +157,18 @@ export function PatientProfilePage() {
         leading={<BackLink to={canEdit ? "/patients" : "/patient-search"} label={t("back")} />}
         title={patient?.fullName ?? t("title")}
         monogram={patient?.fullName}
-        meta={patient ? `${text.number(patient)} · ${text.facts(patient)}` : undefined}
+        status={isHere ? <VisitStatusBadge status={today.status} /> : undefined}
+        meta={
+          patient
+            ? [text.number(patient), text.facts(patient)].filter(Boolean).join(" · ")
+            : undefined
+        }
         actions={patient ? action : undefined}
         tabs={patient ? <ProfileTabs tab={tab} /> : undefined}
       />
       <PageBody>
         <QueryState query={query}>
-          {(p) => (tab === "overview" ? <Overview patient={p} canEdit={canEdit} /> : <NotYet />)}
+          {(p) => <TabPanel tab={tab} patient={p} canEdit={canEdit} />}
         </QueryState>
       </PageBody>
     </>

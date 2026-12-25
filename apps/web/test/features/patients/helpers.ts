@@ -1,4 +1,4 @@
-import type { PatientDetail, PatientMatch, PatientSummary } from "@oneswasth/shared";
+import type { PatientDetail, PatientListItem, PatientMatch } from "@oneswasth/shared";
 import type { Profile } from "../../app";
 
 export const RECEPTION: Profile = { roles: ["receptionist"], access: "active" };
@@ -6,7 +6,7 @@ export const DOCTOR: Profile = { roles: ["doctor"], access: "active" };
 
 const idOf = (n: number) => `00000000-0000-7000-8000-0000000001${String(n).padStart(2, "0")}`;
 
-export const patient = (n: number, over: Partial<PatientSummary> = {}): PatientSummary => ({
+export const patient = (n: number, over: Partial<PatientListItem> = {}): PatientListItem => ({
   id: idOf(n),
   patientNumber: 1000 + n,
   fullName: `Patient ${n}`,

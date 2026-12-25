@@ -8,23 +8,11 @@ import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { usePatientSearch } from "../api";
 import { type PatientAction, PatientsTable } from "./PatientsTable";
 
-/**
- * Search box and results, for reception's list and the doctor's search. The text stays in the
- * page's state: it is a name or a mobile, so it never goes into the URL (SEC-PHI-1).
- */
-export function PatientFinder({
-  text,
-  onTextChange,
-  title,
-  total,
-  noMatchBody,
-  register,
-  action,
-}: {
-  text: string;
-  onTextChange: (text: string) => void;
-  /** The heading while nothing is typed. */
-  title: string;
+type ResultsProps = {
+  /** What to look for; everybody when it is empty. */
+  query: string;
+  /** The heading while nothing is typed. Default: "Recently registered". */
+  title?: string;
   /** How many patients there are, for "Showing 25 of 148" while nothing is typed. */
   total?: number | undefined;
   noMatchBody: string;
@@ -32,9 +20,10 @@ export function PatientFinder({
   register?: ReactNode;
   /** An extra action on each patient, e.g. Add to queue. */
   action?: PatientAction;
-}) {
+};
+
+function Results({ query, title, total, noMatchBody, register, action }: ResultsProps) {
   const { t } = useTranslation("patients");
-  const query = useDebouncedValue(text.trim());
   const search = usePatientSearch(query);
   const patients = search.data?.pages.flatMap((p) => p.items) ?? [];
   // "Did you mean": only sent when nobody matches.
@@ -44,7 +33,58 @@ export function PatientFinder({
       ? t("list.showing", { count: patients.length })
       : t("list.showingOf", { shown: patients.length, total });
   const showing = search.data ? shown : null;
-  const heading = query ? t("list.results") : title;
+  const heading = query ? t("list.results") : (title ?? t("list.recent"));
+  return (
+    <Card aria-busy={search.isPlaceholderData}>
+      <CardHeader
+        actions={
+          <p role="status" className="text-body-sm text-on-surface-variant tabular">
+            {similar.length > 0 ? t("list.similarOnly") : showing}
+          </p>
+        }
+      >
+        <CardTitle>{similar.length > 0 ? t("list.didYouMean") : heading}</CardTitle>
+      </CardHeader>
+      <QueryState
+        query={search}
+        isEmpty={() => patients.length === 0 && similar.length === 0}
+        empty={{
+          icon: "person_search",
+          title: query ? t("list.noMatchTitle", { query }) : t("list.emptyTitle"),
+          body: query ? noMatchBody : t("list.emptyBody"),
+          action: register,
+        }}
+      >
+        {() => <PatientsTable patients={similar.length > 0 ? similar : patients} action={action} />}
+      </QueryState>
+      {similar.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md">
+          <p className="text-body-sm text-on-surface-variant">{noMatchBody}</p>
+          {register}
+        </div>
+      ) : null}
+      <LoadMore query={search} summary={showing} />
+    </Card>
+  );
+}
+
+/**
+ * Search box and results, for reception's list and the doctor's search. The text stays in the
+ * page's state: it is a name or a mobile, so it never goes into the URL (SEC-PHI-1).
+ */
+export function PatientFinder({
+  text,
+  onTextChange,
+  idle,
+  ...results
+}: Omit<ResultsProps, "query"> & {
+  text: string;
+  onTextChange: (text: string) => void;
+  /** Shown while nothing is typed, instead of all patients. */
+  idle?: ReactNode;
+}) {
+  const { t } = useTranslation("patients");
+  const query = useDebouncedValue(text.trim());
   return (
     <>
       <SearchField
@@ -54,38 +94,7 @@ export function PatientFinder({
         value={text}
         onValueChange={onTextChange}
       />
-      <Card aria-busy={search.isPlaceholderData}>
-        <CardHeader
-          actions={
-            <p role="status" className="text-body-sm text-on-surface-variant tabular">
-              {similar.length > 0 ? t("list.similarOnly") : showing}
-            </p>
-          }
-        >
-          <CardTitle>{similar.length > 0 ? t("list.didYouMean") : heading}</CardTitle>
-        </CardHeader>
-        <QueryState
-          query={search}
-          isEmpty={() => patients.length === 0 && similar.length === 0}
-          empty={{
-            icon: "person_search",
-            title: query ? t("list.noMatchTitle", { query }) : t("list.emptyTitle"),
-            body: query ? noMatchBody : t("list.emptyBody"),
-            action: register,
-          }}
-        >
-          {() => (
-            <PatientsTable patients={similar.length > 0 ? similar : patients} action={action} />
-          )}
-        </QueryState>
-        {similar.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md">
-            <p className="text-body-sm text-on-surface-variant">{noMatchBody}</p>
-            {register}
-          </div>
-        ) : null}
-        <LoadMore query={search} summary={showing} />
-      </Card>
+      {idle && !query ? idle : <Results query={query} {...results} />}
     </>
   );
 }

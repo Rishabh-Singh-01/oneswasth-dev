@@ -2,6 +2,7 @@
 export const patientKeys = {
   all: ["patients"] as const,
   search: (query: string) => [...patientKeys.all, "search", query] as const,
+  recentlySeen: () => [...patientKeys.all, "recently-seen"] as const,
   count: () => [...patientKeys.all, "count"] as const,
   detail: (patientId: string) => [...patientKeys.all, "detail", patientId] as const,
   duplicates: (probe = "") =>

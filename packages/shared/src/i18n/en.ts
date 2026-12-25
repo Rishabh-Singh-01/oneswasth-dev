@@ -7,6 +7,18 @@ import patients from "./locales/en/patients.json";
 import profile from "./locales/en/profile.json";
 import queue from "./locales/en/queue.json";
 import staff from "./locales/en/staff.json";
+import visits from "./locales/en/visits.json";
 
 /** English texts: the fallback, always loaded. */
-export const en = { auth, clinic, common, errors, nav, patients, profile, queue, staff } as const;
+export const en = {
+  auth,
+  clinic,
+  common,
+  errors,
+  nav,
+  patients,
+  profile,
+  queue,
+  staff,
+  visits,
+} as const;

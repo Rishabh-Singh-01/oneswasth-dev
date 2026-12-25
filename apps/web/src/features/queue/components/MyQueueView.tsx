@@ -1,5 +1,5 @@
 import type { MyQueueResponse, QueueVisit } from "@oneswasth/shared";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { SpotlightCard } from "../../../components/SpotlightCard";
@@ -25,12 +25,14 @@ function Current({
   visit,
   now,
   actions,
+  aside,
 }: {
   visit: QueueVisit;
   now: number;
   actions: QueueActions;
+  aside: ReactNode;
 }) {
-  const { t } = useTranslation("queue");
+  const { t } = useTranslation(["queue", "visits"]);
   const text = useVisitText();
   const since = visit.consultingAt ?? visit.registeredAt;
   return (
@@ -39,19 +41,20 @@ function Current({
       eyebrow={
         <>
           <Badge variant="info" dot>
-            {t("consulting.now")}
+            {t("queue:consulting.now")}
           </Badge>
           <IdChip>{text.number(visit)}</IdChip>
           <span>
             {[
-              t(`type.${visit.type}`),
-              t("consulting.started", { time: text.time(since) }),
+              t(`queue:type.${visit.type}`),
+              t("queue:consulting.started", { time: text.time(since) }),
               text.minutes(since, now),
             ].join(" · ")}
           </span>
         </>
       }
       facts={text.patientFacts(visit)}
+      aside={aside}
       actions={
         <>
           <Button
@@ -59,12 +62,18 @@ function Current({
             disabled={actions.offline || actions.busy}
             onClick={() => actions.complete(visit)}
           >
-            {t("actions.complete")}
+            {t("queue:actions.complete")}
+          </Button>
+          <Button asChild variant="secondary">
+            <Link to={`/visits/${visit.id}`}>
+              <Icon name="clinical_notes" size="md" />
+              {t("visits:today.open")}
+            </Link>
           </Button>
           <Button asChild variant="secondary">
             <Link to={`/patients/${visit.patient.id}`}>
               <Icon name="folder_shared" size="md" />
-              {t("actions.profile")}
+              {t("queue:actions.profile")}
             </Link>
           </Button>
         </>
@@ -72,7 +81,7 @@ function Current({
     >
       {visit.reason ? (
         <dl className="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-lg py-gutter-md">
-          <dt className="text-body-sm text-on-surface-variant">{t("add.reason")}</dt>
+          <dt className="text-body-sm text-on-surface-variant">{t("queue:add.reason")}</dt>
           <dd className="font-medium wrap-break-word">{visit.reason}</dd>
         </dl>
       ) : null}
@@ -81,7 +90,16 @@ function Current({
 }
 
 /** The doctor's own queue: who is inside, and who is next. */
-export function MyQueueView({ data, receivedAt }: { data: MyQueueResponse; receivedAt: number }) {
+export function MyQueueView({
+  data,
+  receivedAt,
+  aside,
+}: {
+  data: MyQueueResponse;
+  receivedAt: number;
+  /** What to show beside the patient in consultation. */
+  aside?: (visit: QueueVisit) => ReactNode;
+}) {
   const { t } = useTranslation("queue");
   const headingId = useId();
   const actions = useQueueActions();
@@ -114,7 +132,7 @@ export function MyQueueView({ data, receivedAt }: { data: MyQueueResponse; recei
         }}
       />
       {consulting ? (
-        <Current visit={consulting} now={now} actions={actions} />
+        <Current visit={consulting} now={now} actions={actions} aside={aside?.(consulting)} />
       ) : (
         <Card>
           <EmptyState

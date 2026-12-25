@@ -5,7 +5,8 @@ import type { ClinicCtx } from "../src/db/with-clinic-tx";
 import { createAuthClient } from "../src/lib/supabase-auth";
 import { findDuplicates, getPatientCount, registerPatient } from "../src/modules/patients";
 import { createPlatform, PlatformError } from "../src/modules/platform";
-import { createVisit, getBoard, startConsulting } from "../src/modules/queue";
+import { completeVisit, createVisit, getBoard, startConsulting } from "../src/modules/queue";
+import { addNote } from "../src/modules/visits";
 import { demoPatients } from "./lib/demo-patients";
 import { assertLocal } from "./lib/local-db";
 
@@ -43,20 +44,16 @@ const clinics: {
   },
 ];
 
-/** The demo clinic's receptionist, who does everything below. */
-async function demoReception(): Promise<ClinicCtx> {
+/** Someone of the demo clinic: the receptionist does most of what follows, doctors write notes. */
+async function demoMember(role: "receptionist" | "doctor", fullName?: string): Promise<ClinicCtx> {
   const { clinic, members } = await platform.showClinic({ clinicCode: "demo" });
-  const userId = members.find((m) => m.roles.some((r) => r.role === "receptionist"))?.userId;
+  const userId = members.find(
+    (m) => m.roles.some((r) => r.role === role) && (!fullName || m.fullName === fullName),
+  )?.userId;
   if (!userId) {
-    throw new Error("the demo clinic has no receptionist");
+    throw new Error(`the demo clinic has no ${role} ${fullName ?? ""}`);
   }
-  return {
-    clinicId: clinic.id,
-    userId,
-    roles: ["receptionist"],
-    actorKind: "user",
-    requestId: "seed",
-  };
+  return { clinicId: clinic.id, userId, roles: [role], actorKind: "user", requestId: "seed" };
 }
 
 /** Demo patients in the active clinic. Skipped if any exist. */
@@ -75,7 +72,34 @@ async function seedPatients(ctx: ClinicCtx) {
 
 const REASONS = ["Fever and cough", "Follow-up", "Back pain", undefined, "Blood pressure check"];
 
-/** A half-run day: one patient in each room, a few waiting, one just arrived. Skipped once today has visits. */
+/** Each doctor has seen their first patient (with a note and an amendment) and is with the second. */
+async function seedConsultations(ctx: ClinicCtx) {
+  for (const { fullName, waiting } of (await getBoard(ctx)).doctors) {
+    const [first, second] = waiting;
+    if (!first || !second) {
+      continue;
+    }
+    const start = (visit: typeof first) =>
+      startConsulting(ctx, visit.id, {
+        expectedVersion: visit.version,
+        expectedConsultingVisitId: null,
+      });
+    const doctor = await demoMember("doctor", fullName);
+    const { version } = await start(first);
+    await addNote(doctor, first.id, {
+      id: newId(),
+      body: "Viral fever, day three. Throat red, chest clear.\n\nRest, fluids, paracetamol if needed.",
+    });
+    await completeVisit(ctx, first.id, { expectedVersion: version });
+    await addNote(doctor, first.id, {
+      id: newId(),
+      body: "Advised a blood count if the fever lasts beyond Monday.",
+    });
+    await start(second);
+  }
+}
+
+/** A half-run day: visits seen and in progress, a few waiting, one just arrived. Skipped once today has visits. */
 async function seedToday(ctx: ClinicCtx) {
   const { doctors, arrived, finished, earlier } = await getBoard(ctx);
   if (arrived.length + finished.length > 0 || doctors.some((d) => d.consulting || d.waiting[0])) {
@@ -104,13 +128,7 @@ async function seedToday(ctx: ClinicCtx) {
         : {}),
     });
   }
-  for (const { waiting } of (await getBoard(ctx)).doctors) {
-    const [first] = waiting;
-    if (first) {
-      const body = { expectedVersion: first.version, expectedConsultingVisitId: null };
-      await startConsulting(ctx, first.id, body);
-    }
-  }
+  await seedConsultations(ctx);
   console.log(`created demo: ${people.length} visits today`);
 }
 
@@ -147,7 +165,7 @@ try {
       }
     }
   }
-  const reception = await demoReception();
+  const reception = await demoMember("receptionist");
   await seedPatients(reception);
   await seedToday(reception);
   console.log(`\nAll demo users sign in with password: ${DEV_PASSWORD}`);

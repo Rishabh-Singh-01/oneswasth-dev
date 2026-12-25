@@ -2,6 +2,7 @@ import type { QueueVisit } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../../components/ui/badge";
+import { EmptyState } from "../../../components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -53,9 +54,7 @@ export function WaitingTable({
   const { t } = useTranslation("queue");
   if (waiting.length === 0) {
     return (
-      <p className="px-gutter-xl pb-gutter-xl text-body-sm text-on-surface-variant">
-        {t("waiting.empty")}
-      </p>
+      <EmptyState icon="event_available" title={t("waiting.empty")} body={t("waiting.emptyBody")} />
     );
   }
   return (

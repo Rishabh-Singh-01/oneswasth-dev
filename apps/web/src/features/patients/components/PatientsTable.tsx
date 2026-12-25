@@ -1,4 +1,4 @@
-import type { PatientSummary } from "@oneswasth/shared";
+import type { PatientListItem, PatientSummary } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -22,12 +22,13 @@ function PatientRow({
   patient,
   action,
 }: {
-  patient: PatientSummary;
+  patient: PatientListItem;
   action?: PatientAction | undefined;
 }) {
   const { t } = useTranslation("patients");
   const text = usePatientText();
   const to = `/patients/${patient.id}`;
+  const { lastVisit } = patient;
   return (
     <TableRow>
       <TableCell>
@@ -43,7 +44,16 @@ function PatientRow({
       </TableCell>
       <TableCell>{text.ageGender(patient) || NONE}</TableCell>
       <TableCell className="whitespace-nowrap tabular">{text.mobile(patient) ?? NONE}</TableCell>
-      <TableCell className="whitespace-nowrap tabular">{text.date(patient.registeredAt)}</TableCell>
+      <TableCell>
+        {lastVisit ? (
+          <>
+            <p className="whitespace-nowrap tabular">{text.date(lastVisit.clinicDate)}</p>
+            <p className="text-body-sm text-on-surface-variant">{lastVisit.doctorName}</p>
+          </>
+        ) : (
+          <span className="text-on-surface-variant">{t("list.notSeen")}</span>
+        )}
+      </TableCell>
       <TableCell>
         <div className="flex items-center justify-end gap-gutter-xs">
           {action?.(patient)}
@@ -62,7 +72,7 @@ export function PatientsTable({
   patients,
   action,
 }: {
-  patients: PatientSummary[];
+  patients: PatientListItem[];
   /** An extra action before Open profile. */
   action?: PatientAction | undefined;
 }) {
@@ -74,7 +84,7 @@ export function PatientsTable({
           <TableHead>{t("columns.patient")}</TableHead>
           <TableHead>{t("columns.ageGender")}</TableHead>
           <TableHead>{t("columns.mobile")}</TableHead>
-          <TableHead>{t("columns.registered")}</TableHead>
+          <TableHead>{t("columns.lastVisit")}</TableHead>
           <TableHead className="text-right">{t("columns.actions")}</TableHead>
         </tr>
       </TableHeader>

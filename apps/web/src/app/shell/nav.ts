@@ -7,7 +7,7 @@ type NavItem = {
   /** Route path, also the key used to look the item up from the URL. */
   path: string;
   /** Pages opened from this item that live under another path: the item stays marked on them. */
-  also?: string;
+  also?: readonly string[];
   icon: string;
   /** Key under `nav:items.*`. */
   label:
@@ -41,7 +41,7 @@ type NavSection = {
 const FRONT_DESK: NavItem[] = [
   { path: "/dashboard", icon: "space_dashboard", label: "dashboard" },
   { path: "/queue", icon: "format_list_numbered", label: "queue" },
-  { path: "/patients", icon: "group", label: "patients" },
+  { path: "/patients", also: ["/visits"], icon: "group", label: "patients" },
   { path: "/appointments", icon: "calendar_today", label: "appointments" },
   { path: "/follow-ups", icon: "event_repeat", label: "followUps" },
 ];
@@ -55,7 +55,12 @@ const TODAY: NavItem[] = [
 ];
 
 const DOCTOR_PATIENTS: NavItem[] = [
-  { path: "/patient-search", also: "/patients", icon: "person_search", label: "patientSearch" },
+  {
+    path: "/patient-search",
+    also: ["/patients", "/visits"],
+    icon: "person_search",
+    label: "patientSearch",
+  },
   { path: "/my-follow-ups", icon: "event_repeat", label: "myFollowUps" },
 ];
 

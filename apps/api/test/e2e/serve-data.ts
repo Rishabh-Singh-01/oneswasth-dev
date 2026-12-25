@@ -18,6 +18,10 @@ try {
       newcomer: { roles: ["doctor"], mustChange: true },
     },
   });
+  // `visit-notes.spec.ts` runs beside the walk-in day, so it has a clinic of its own.
+  const notes = await fx.seedClinic({
+    users: { reception: { roles: ["receptionist"] }, doctor: { roles: ["doctor"] } },
+  });
   const inactive = await fx.seedClinic({
     subscription: "inactive",
     users: { reception: { roles: ["receptionist"] } },
@@ -30,6 +34,8 @@ try {
     reception: login(clinic.users.reception),
     doctor: login(clinic.users.doctor),
     newcomer: login(clinic.users.newcomer),
+    notesReception: login(notes.users.reception),
+    notesDoctor: login(notes.users.doctor),
     inactive: login(inactive.users.reception),
   };
   process.stdout.write(`${JSON.stringify(data)}\n`);

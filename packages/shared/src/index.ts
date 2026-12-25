@@ -3,6 +3,7 @@ export * from "./api/clinic";
 export * from "./api/patients";
 export * from "./api/queue";
 export * from "./api/staff";
+export * from "./api/visits";
 export * from "./auth/password";
 export * from "./auth/roles";
 export * from "./domain/availability";

@@ -25,7 +25,7 @@
   .rx-paper { background: #FFFDF6; border: 1px solid #EFE6CC; border-radius: 8px; padding: 28px; font-family: "Segoe Script", "Bradley Hand", cursive; color: #1E3A8A; }
 </style>
 </head>
-<body data-role="reception" data-active="patients" data-state="normal" data-correction="none">
+<body data-role="reception" data-active="patients" data-state="normal" data-correction="none" data-history="some">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -98,7 +98,8 @@
                 <span class="monogram sm">RK</span>
                 <div><p class="title-sm">Dr. Rajesh Kulkarni</p><p class="body-sm muted">Walk-in · checked in 10:08 am</p></div>
               </div>
-              <div><p class="body-sm muted">Reason for visit</p><p class="font-medium mt-0.5">Fever and cough for 3 days</p></div>
+              <!-- Changed in P5: the reason is for doctors; reception reads it in the opened visit -->
+              <div data-when="role:doctor"><p class="body-sm muted">Reason for visit</p><p class="font-medium mt-0.5">Fever and cough for 3 days</p></div>
               <div><a href="../shared_visit_detail/index.html" class="btn btn-secondary sm">Open visit detail<span class="ms">arrow_forward</span></a></div>
             </div>
           </section>
@@ -142,15 +143,21 @@
         <div class="panel-head">
           <div class="grow"><h2 id="vh-h" class="headline-md">Visit history</h2><p class="body-sm muted">Every visit at Arogya Clinic across doctors, newest first.</p></div>
         </div>
-        <div class="table-wrap">
+        <!-- Changed in P5: reception is only told that there are notes; "+1 amendment" when the text shown was amended -->
+        <div class="empty-state" data-when="history:none">
+          <span class="empty-icon"><span class="ms">clinical_notes</span></span>
+          <p class="title-md mt-3">No visits yet</p>
+          <p class="body-sm muted mt-1">Visits appear here once the patient has come to the clinic.</p>
+        </div>
+        <div class="table-wrap" data-when="history:some">
           <table class="table">
-            <thead><tr><th>Visit</th><th>Doctor</th><th>Type and status</th><th>Summary</th><th>Records</th><th></th></tr></thead>
+            <thead><tr><th>Visit</th><th>Doctor</th><th>Type and status</th><th><span data-when="role:doctor">Summary</span><span data-when="role:reception">Notes</span></th><th>Records</th><th></th></tr></thead>
             <tbody>
               <tr>
                 <td><p class="title-sm tnum">VIS-2041</p><p class="body-sm muted tnum">18 Dec 2026 · 10:08 am</p></td>
                 <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
                 <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge info"><span class="dot"></span>Consulting</span></div></td>
-                <td class="body-sm" style="max-width:280px">Fever and dry cough for 3 days. Temp 100.4°F.</td>
+                <td class="body-sm" style="max-width:280px"><div data-when="role:doctor">Fever and dry cough for 3 days. Temp 100.4°F.<p class="mt-0.5 font-medium" style="color:var(--primary)">+1 amendment</p></div><span class="body-md ink" data-when="role:reception">Has notes</span></td>
                 <td class="body-sm muted">1 Rx · follow-up</td>
                 <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
               </tr>
@@ -158,7 +165,7 @@
                 <td><p class="title-sm tnum">VIS-1988</p><p class="body-sm muted tnum">12 Nov 2026 · 11:20 am</p></td>
                 <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
                 <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Appointment</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
-                <td class="body-sm" style="max-width:280px">Routine hypertension check. BP 134/86 mmHg.</td>
+                <td class="body-sm" style="max-width:280px"><div data-when="role:doctor">Routine hypertension check. BP 134/86 mmHg.</div><span class="body-md ink" data-when="role:reception">Has notes</span></td>
                 <td class="body-sm muted">1 Rx · 1 report</td>
                 <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
               </tr>
@@ -166,7 +173,7 @@
                 <td><p class="title-sm tnum">VIS-1820</p><p class="body-sm muted tnum">03 Sep 2026 · 5:45 pm</p></td>
                 <td><p class="font-medium">Dr. Meera Deshmukh</p><p class="body-sm muted">General Physician</p></td>
                 <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
-                <td class="body-sm muted" style="max-width:280px">Mild ankle sprain. No notes recorded.</td>
+                <td class="body-sm muted" style="max-width:280px"><div data-when="role:doctor">Mild ankle sprain. No notes recorded.</div><span class="body-md ink" data-when="role:reception">—</span></td>
                 <td class="body-sm muted">1 Rx</td>
                 <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
               </tr>
@@ -174,7 +181,7 @@
                 <td><p class="title-sm tnum">VIS-1604</p><p class="body-sm muted tnum">14 Aug 2025 · 9:40 am</p></td>
                 <td><p class="font-medium">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician</p></td>
                 <td><div class="flex gap-1.5 flex-wrap"><span class="badge">Walk-in</span><span class="badge success"><span class="dot"></span>Completed</span></div></td>
-                <td class="body-sm" style="max-width:280px">First visit. Headache, BP 142/90 mmHg.</td>
+                <td class="body-sm" style="max-width:280px"><div data-when="role:doctor">First visit. Headache, BP 142/90 mmHg.</div><span class="body-md ink" data-when="role:reception">Has notes</span></td>
                 <td class="body-sm muted">1 Rx</td>
                 <td class="text-right"><a href="../shared_visit_detail/index.html" class="btn btn-ghost xs">Open</a></td>
               </tr>
@@ -340,5 +347,9 @@
   <span class="lbl">Correction</span>
   <button type="button" data-set="correction:none">None</button>
   <button type="button" data-set="correction:open">Open</button>
+  <span class="sep"></span>
+  <span class="lbl">History</span>
+  <button type="button" data-set="history:some" onclick="selectTab('visits')">Visits</button>
+  <button type="button" data-set="history:none" onclick="selectTab('visits')">None</button>
 </div>
 </body></html>

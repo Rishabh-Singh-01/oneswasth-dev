@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  AddNoteRequest,
   Availability,
+  acceptsNotes,
   blocksAssignment,
   CorrectVisitRequest,
   CreateVisitRequest,
@@ -81,5 +83,31 @@ describe("visit requests", () => {
 describe("formatVisitNumber", () => {
   it("adds the VIS prefix", () => {
     expect(formatVisitNumber(1001)).toBe("VIS-1001");
+  });
+});
+
+describe("acceptsNotes", () => {
+  it.each([
+    ["registered", false],
+    ["waiting", false],
+    ["consulting", true],
+    ["completed", true],
+    ["cancelled", false],
+  ] as const)("%s: %s", (status, expected) => {
+    expect(acceptsNotes(status)).toBe(expected);
+  });
+});
+
+describe("AddNoteRequest", () => {
+  const parse = (body: string) => AddNoteRequest.safeParse({ id: newId(), body });
+
+  it("trims the ends and keeps the line breaks inside", () => {
+    expect(parse("  Fever\n\nRest \n").data?.body).toBe("Fever\n\nRest");
+  });
+
+  it("refuses an empty note and one over 5,000 characters", () => {
+    expect(parse(" \n ").success).toBe(false);
+    expect(parse("a".repeat(5000)).success).toBe(true);
+    expect(parse("a".repeat(5001)).success).toBe(false);
   });
 });

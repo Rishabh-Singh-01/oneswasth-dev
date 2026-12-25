@@ -39,7 +39,10 @@ function useGate(): Resolved {
     if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
       return { kind: "loading" };
     }
-    return { kind: "error", error: e, retry: () => void me.refetch() };
+    // A failed refetch keeps the page as it is: someone may be typing in it.
+    if (!me.data) {
+      return { kind: "error", error: e, retry: () => void me.refetch() };
+    }
   }
   if (me.data.user.mustChangePassword) {
     return { kind: "change-password" };

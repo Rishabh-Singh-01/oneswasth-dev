@@ -43,6 +43,7 @@ export function DialogContent({
 /** Title, optional description and a close button. `closeLabel` is the translated accessible name. */
 const iconTones = {
   info: "bg-info-container text-primary",
+  success: "bg-success-container text-success",
   warning: "bg-warning-container text-warning",
   error: "bg-error-container text-error",
 } as const;

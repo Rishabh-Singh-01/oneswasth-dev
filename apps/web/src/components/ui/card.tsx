@@ -40,7 +40,7 @@ export function CardDescription({ className, ...props }: ComponentProps<"p">) {
   return <p className={cn("text-body-sm text-on-surface-variant", className)} {...props} />;
 }
 export function CardBody({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("p-5 md:p-panel", className)} {...props} />;
+  return <div className={cn("p-gutter-xl", className)} {...props} />;
 }
 export function CardFooter({ className, ...props }: ComponentProps<"div">) {
   return (

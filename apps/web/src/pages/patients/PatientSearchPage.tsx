@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
-import { PatientFinder } from "../../features/patients";
+import { PatientFinder, RecentlySeen } from "../../features/patients";
 
 /** The doctor's way to any patient of the clinic. */
 export function PatientSearchPage() {
@@ -15,7 +15,7 @@ export function PatientSearchPage() {
         <PatientFinder
           text={text}
           onTextChange={setText}
-          title={t("list.recent")}
+          idle={<RecentlySeen />}
           noMatchBody={t("list.noMatchDoctor")}
         />
       </PageBody>

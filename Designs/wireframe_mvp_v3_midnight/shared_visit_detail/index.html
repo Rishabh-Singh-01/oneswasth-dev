@@ -15,7 +15,7 @@
   .doc-tile { width: 36px; height: 44px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--outline-variant); background: var(--surface-container-low); color: var(--on-surface-variant); }
 </style>
 </head>
-<body data-role="doctor" data-active="queue" data-state="normal">
+<body data-role="doctor" data-active="patients" data-state="normal" data-visit="noted">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -26,26 +26,39 @@
           <a href="../shared_patient_profile/index.html" class="icon-btn sm bordered" aria-label="Back to patient"><span class="ms">arrow_back</span></a>
           <span class="monogram">RP</span>
           <h1 class="cmd-name">Visit VIS-2041</h1>
-          <span class="badge info"><span class="dot"></span>Consulting</span>
+          <span class="badge info" data-when="visit:noted,first"><span class="dot"></span>Consulting</span>
+          <span class="badge warning" data-when="visit:waiting"><span class="dot"></span>Waiting</span>
+          <span class="badge error" data-when="visit:cancelled,closed"><span class="dot"></span>Cancelled</span>
           <span class="body-sm muted"><a href="../shared_patient_profile/index.html" class="link">Ramesh Patil</a> · 54 M · 18 Dec 2026, 10:08 am</span>
         </div>
         <div class="cmdbar-actions">
-          <span class="save-state" data-when="state:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>Amendment saved</span>
+          <span class="save-state" data-when="state:saved" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span><span id="saved-text">Amendment saved</span></span>
           <button type="button" class="btn btn-secondary sm" data-open="dlg-upload"><span class="ms">upload_file</span>Upload document</button>
-          <span class="vdivider"></span>
-          <button type="button" class="btn btn-primary sm" data-when="role:doctor" onclick="openAmend()"><span class="ms">edit_note</span>Add amendment</button>
-          <button type="button" class="btn btn-secondary sm" data-when="role:reception" data-open="dlg-complete"><span class="ms" style="color:var(--success)">check_circle</span>Mark completed</button>
+          <span class="vdivider" data-when="visit:noted,first"></span>
+          <!-- Changed in P5: the visit's doctor may complete it too -->
+          <button type="button" class="btn btn-primary sm" data-when="role:doctor visit:noted" onclick="openAmend()" style="order:1"><span class="ms">edit_note</span>Add amendment</button>
+          <button type="button" class="btn btn-secondary sm" data-when="visit:noted,first" data-open="dlg-complete"><span class="ms" style="color:var(--success)">check_circle</span>Mark completed</button>
         </div>
       </div>
     </header>
 
     <main class="work">
-      <section class="panel stats" aria-label="Visit facts">
+      <section class="panel stats" aria-label="Visit facts" data-when="visit:noted,first,waiting">
         <div class="stat"><p class="stat-label">Doctor</p><p class="stat-value" style="font-size:15px">Dr. Rajesh Kulkarni</p></div>
         <div class="stat"><p class="stat-label">Visit type</p><p class="stat-value" style="font-size:15px">Walk-in</p></div>
         <div class="stat"><p class="stat-label">Checked in</p><p class="stat-value" style="font-size:15px">10:08 am</p></div>
-        <div class="stat"><p class="stat-label">Consulting since</p><p class="stat-value" style="font-size:15px">10:15 am <span class="stat-sub muted">27 min</span></p></div>
+        <div class="stat"><p class="stat-label"><span data-when="visit:noted,first">Consulting since</span><span data-when="visit:waiting">Waiting since</span></p><p class="stat-value" style="font-size:15px"><span data-when="visit:noted,first">10:15 am</span><span data-when="visit:waiting">10:08 am</span> <span class="stat-sub muted">27 min</span></p></div>
         <div class="stat"><p class="stat-label">Reason</p><p class="stat-value" style="font-size:15px">Fever and cough</p></div>
+      </section>
+
+      <!-- Added in P5: a cancelled visit says when and why -->
+      <section class="panel stats" aria-label="Visit facts" data-when="visit:cancelled,closed" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+        <div class="stat"><p class="stat-label">Doctor</p><p class="stat-value" style="font-size:15px">Dr. Rajesh Kulkarni</p></div>
+        <div class="stat"><p class="stat-label">Visit type</p><p class="stat-value" style="font-size:15px">Walk-in</p></div>
+        <div class="stat"><p class="stat-label">Checked in</p><p class="stat-value" style="font-size:15px">10:08 am</p></div>
+        <div class="stat"><p class="stat-label">Cancelled</p><p class="stat-value" style="font-size:15px">10:42 am</p></div>
+        <div class="stat"><p class="stat-label">Reason</p><p class="stat-value" style="font-size:15px">Fever and cough</p></div>
+        <div class="stat"><p class="stat-label">Cancel reason</p><p class="stat-value" style="font-size:15px">Had to leave</p></div>
       </section>
 
       <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px] items-start">
@@ -56,19 +69,35 @@
             <span class="badge outline" data-when="role:reception"><span class="ms">visibility</span>View only for reception</span>
           </div>
           <div class="p-6 flex flex-col gap-4">
-            <article class="note">
+            <article class="note" data-when="visit:noted">
               <div class="note-meta"><span class="badge">Original</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">18 Dec 2026, 10:16 am</span></div>
               <p class="mt-3" style="line-height:22px">C/O fever and dry cough for 3 days. Temp 100.4°F, SpO2 98% on room air, chest clear. Advised symptomatic treatment and hydration.</p>
             </article>
-            <div class="amend flex flex-col gap-4" id="amends">
+            <div class="amend flex flex-col gap-4" id="amends" data-when="visit:noted">
               <article class="note">
                 <div class="note-meta"><span class="badge info">Amendment</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">18 Dec 2026, 10:21 am</span></div>
                 <p class="mt-3">Review after 7 days if fever persists beyond 48 hours.</p>
               </article>
             </div>
+            <!-- Added in P5: the first note's box is open by itself -->
+            <div data-when="role:doctor visit:first,closed" class="rounded-xl p-5" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+              <div class="alert warning mb-4" role="status" data-when="visit:closed">
+                <span class="ms">warning</span>
+                <div class="grow"><p class="alert-title">This visit no longer takes notes from you</p><p>Its status or doctor was changed. Your text is not saved: copy it if you need it.</p></div>
+              </div>
+              <label class="field"><span class="field-label">Note</span>
+                <textarea class="textarea" id="note-text" rows="6" placeholder="Findings, advice, anything worth remembering"></textarea>
+                <span class="field-help" data-when="visit:first">Saved with your name and the time. It cannot be edited later, only amended.</span></label>
+              <div class="flex justify-end gap-2 mt-4">
+                <button type="button" class="btn btn-primary sm" data-when="visit:first" onclick="saveFirst()">Save note</button>
+                <button type="button" class="btn btn-ghost sm" data-when="visit:closed" data-set="visit:cancelled">Discard</button>
+              </div>
+            </div>
+            <div class="body-md muted" data-when="role:reception visit:first,closed"><p>No notes recorded</p></div>
+            <div class="body-md muted" data-when="visit:waiting,cancelled"><p>No notes recorded</p><p class="body-sm" data-when="visit:waiting">Notes can be added once the consultation starts.</p></div>
             <div id="amend-form" hidden class="rounded-xl p-5" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
               <label class="field"><span class="field-label">Amendment</span>
-                <textarea class="textarea" id="amend-text" rows="3" placeholder="Add an observation or clarification"></textarea>
+                <textarea class="textarea" id="amend-text" rows="6" placeholder="Add an observation or clarification"></textarea>
                 <span class="field-help">Saved with your name and the time. The original note stays as it is.</span></label>
               <div class="flex justify-end gap-2 mt-4">
                 <button type="button" class="btn btn-ghost sm" onclick="document.getElementById('amend-form').hidden=true">Cancel</button>
@@ -148,7 +177,7 @@
   <div class="dialog">
     <div class="flex gap-4">
       <span class="dialog-tile success"><span class="ms">check_circle</span></span>
-      <div><h2 id="dlg-c-t" class="headline-md">Mark this visit completed?</h2><p class="body-md muted mt-1">Do this when the doctor says they're done with Ramesh Patil. The doctor can still add notes afterwards.</p></div>
+      <div><h2 id="dlg-c-t" class="headline-md">Mark this visit completed?</h2><p class="body-md muted mt-1" data-when="role:reception">Do this when the doctor says they're done with Ramesh Patil. The doctor can still add notes afterwards.</p><p class="body-md muted mt-1" data-when="role:doctor">Do this when your consultation with Ramesh Patil is over. You can still add notes afterwards.</p></div>
     </div>
     <div class="dialog-foot">
       <button type="button" class="btn btn-secondary" data-close>Cancel</button>
@@ -157,19 +186,52 @@
   </div>
 </div>
 
+<!-- Added in P5: leaving with text that is not saved -->
+<div class="overlay" id="dlg-leave" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-l-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile" style="background:var(--warning-container);color:var(--warning)"><span class="ms">edit_note</span></span>
+      <div class="flex-1"><h2 id="dlg-l-t" class="headline-md">Leave without saving?</h2><p class="body-md muted mt-1">Your note is not saved. If you leave now, the text is lost.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep writing</button>
+      <a href="../shared_patient_profile/index.html" class="btn btn-primary" style="background:var(--error)">Leave</a>
+    </div>
+  </div>
+</div>
+
 <div class="preview" role="group" aria-label="Preview (wireframe only)">
   <span class="lbl">View as</span>
   <button type="button" data-set="role:doctor">Doctor</button>
   <button type="button" data-set="role:reception">Receptionist</button>
+  <span class="sep"></span>
+  <span class="lbl">Visit</span>
+  <button type="button" data-set="visit:noted">With notes</button>
+  <button type="button" data-set="visit:first">First note</button>
+  <button type="button" data-set="visit:waiting">Waiting</button>
+  <button type="button" data-set="visit:closed">Stopped taking notes</button>
+  <button type="button" data-set="visit:cancelled">Cancelled</button>
+  <button type="button" data-open="dlg-leave">Leave</button>
 </div>
 <script>
+  document.addEventListener("os:state", e => {
+    if (e.detail.key === "visit" || e.detail.key === "role") document.getElementById("amend-form").hidden = true;
+    if (e.detail.key === "visit") document.getElementById("note-text").value = e.detail.value === "closed" ? "C/O fever and dry cough for 3 days." : "";
+    document.getElementById("note-text").readOnly = document.body.dataset.visit === "closed";
+  });
+  function flash(text) {
+    document.getElementById("saved-text").textContent = text;
+    setState("state", "saved"); setTimeout(() => setState("state", "normal"), 2500);
+  }
+  function saveFirst() { setState("visit", "noted"); flash("Note saved"); }
   function openAmend() { const f = document.getElementById("amend-form"); f.hidden = false; document.getElementById("amend-text").focus(); }
   function saveAmend() {
     const t = document.getElementById("amend-text").value.trim() || "Patient advised to return earlier if breathless.";
     document.getElementById("amends").insertAdjacentHTML("beforeend", `<article class="note"><div class="note-meta"><span class="badge info">Amendment</span><span class="font-medium ink">Dr. Rajesh Kulkarni</span><span class="tnum">just now</span></div><p class="mt-3"></p></article>`);
     document.querySelector("#amends article:last-child p").textContent = t;
     document.getElementById("amend-form").hidden = true; document.getElementById("amend-text").value = "";
-    setState("state", "saved"); setTimeout(() => setState("state", "normal"), 2500);
+    flash("Amendment saved");
   }
 </script>
 </body></html>

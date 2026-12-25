@@ -6,9 +6,8 @@ import {
   type SearchPatientsRequest,
   type UpdatePatientRequest,
 } from "@oneswasth/shared";
-import { z } from "zod";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
-import { decodeCursor, pageOf } from "../../lib/cursor";
+import { decodeCursor, NumberKey, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
@@ -16,6 +15,7 @@ import { clinicDateOf } from "../clinic";
 import { assertNotFuture, patchedAge } from "./patients.age";
 import { selectOpenCorrectionsOf } from "./patients.corrections.repo";
 import { toCorrection, toPatientSummary } from "./patients.mapper";
+import { toListItems } from "./patients.recent";
 import * as repo from "./patients.repo";
 import { normalizeName, parseSearch, similarWords } from "./patients.search";
 
@@ -27,13 +27,6 @@ const MAX_OPEN_CORRECTIONS = 20;
  * "suneeta" finds "Sunita" and "mohamed" finds "Mohammad", but "ramesh" does not find "Suresh".
  */
 const SUGGESTIONS = { minSimilarity: 0.33, limit: 5 };
-
-/** A patient number as a cursor carries it: the column is a Postgres `integer`. */
-const NumberKey = z
-  .string()
-  .regex(/^\d{1,10}$/)
-  .transform(Number)
-  .refine((n) => n <= 2_147_483_647);
 
 export async function loadPatientDetail(
   tx: Tx,
@@ -76,9 +69,9 @@ export function searchPatients(
         : [];
     return {
       ...page,
-      items: page.items.map((p) => toPatientSummary(p, today)),
+      items: await toListItems(tx, ctx.clinicId, page.items, today),
       ...(similar.length > 0
-        ? { suggestions: similar.map((p) => toPatientSummary(p, today)) }
+        ? { suggestions: await toListItems(tx, ctx.clinicId, similar, today) }
         : {}),
     };
   });

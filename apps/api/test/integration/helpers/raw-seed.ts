@@ -4,6 +4,7 @@ import { URLS } from "../env";
 
 /** Tenant tables since P2, children first, so a clinic's rows can be removed before its memberships. */
 export const TENANT_TABLES = [
+  "consultation_notes",
   "visit_queue_events",
   "visit_status_events",
   "visits",

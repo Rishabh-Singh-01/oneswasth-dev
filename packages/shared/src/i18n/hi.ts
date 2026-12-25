@@ -7,6 +7,18 @@ import patients from "./locales/hi/patients.json";
 import profile from "./locales/hi/profile.json";
 import queue from "./locales/hi/queue.json";
 import staff from "./locales/hi/staff.json";
+import visits from "./locales/hi/visits.json";
 
 /** Hindi texts: loaded only when Hindi is used. */
-export const hi = { auth, clinic, common, errors, nav, patients, profile, queue, staff } as const;
+export const hi = {
+  auth,
+  clinic,
+  common,
+  errors,
+  nav,
+  patients,
+  profile,
+  queue,
+  staff,
+  visits,
+} as const;

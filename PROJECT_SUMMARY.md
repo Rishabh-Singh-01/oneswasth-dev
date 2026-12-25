@@ -47,7 +47,7 @@ Basic security, backups and data integrity are required from day one.
 11. **Follow-up ≠ appointment.** It reserves no slot. It is active as soon as it is saved. Doctor and receptionist can both create, edit and cancel follow-ups. It is marked Completed when the resulting visit completes. Reminder scheduled ≠ delivered, and the UI must never imply delivery.
 12. Duplicates: search first, show possible matches, never auto-merge or overwrite. Mobile is not a unique identifier. Patient IDs are clinic-scoped.
 13. Documents (Prescription / Medical Report / Other): belong to a patient, optionally to a visit (never auto-linked to "today's" visit). They keep both **document date and upload date**, plus the original file. The receptionist and the doctor can both correct the visit association, with history kept. Nothing is hard-deleted. Document content is never edited: a replacement creates a new version, and the original is kept and audited.
-14. Consultation notes are doctor-only and optional. Amendments preserve the original, actor and timestamp. The receptionist is view-only.
+14. Consultation notes are optional and written only by the visit's own doctor; every doctor can read them. Amendments are added below the original and preserve the original, actor and timestamp. The receptionist is view-only.
 15. Doctors can view all of the clinic's historical visits.
 16. **Close Clinic Day** is a receptionist action. It lists unresolved items but is never blocked by them. Nothing is auto-completed, cancelled or deleted. Previous-day unfinished visits stay visible for reconciliation. After closing, new patients are refused until the receptionist reopens the day; existing visits can still be finished.
 17. Nothing is silently destroyed: deactivation, corrections and closures all preserve history. Failed actions must be shown clearly and never as saved.
@@ -125,6 +125,11 @@ Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and
     - A doctor's availability starts as Available each clinic day.
     - A walk-in is added to the queue in one step, or recorded as arrived with "Not yet".
     - The cloud deploy waits until near the end of the MVP, before P8 at the latest.
+15. **Visit detail and notes (25 Dec 2026):**
+    - An amendment is a new signed and dated entry below the original. Nothing is edited.
+    - Only the visit's doctor writes, during the consultation or any time after it.
+    - Reception reads notes only in an opened visit. The visit history tells reception only that notes exist, and the API leaves the reason and the preview out.
+    - "Last visit" is the newest visit in which a doctor saw the patient (consulting or completed).
 
 ## 10. Still open
 

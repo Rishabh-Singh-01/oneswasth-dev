@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system, v3 Midnight (tokens, primitives, layout, screen map, deviations); wireframe reference is `Designs/wireframe_mvp_v3_midnight/` only (the `*_legacy/` folders are history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -45,7 +45,7 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `queue` (visits, order, corrections, availability, clinic day; the example for a module with several topics), `audit`, `platform` (support services, no routes) and `system`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
+`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `queue` (visits, order, corrections, availability, clinic day; the example for a module with several topics), `visits` (visit detail, consultation notes, visit history; the queue keeps the commands that change a visit), `audit`, `platform` (support services, no routes) and `system`. Module dependencies go one way: `patients` → `visits` → `queue`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
 
 ## Hard rules
 
@@ -68,7 +68,7 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - Errors use only `ProblemCode`s from `@oneswasth/shared`. Throw `new AppError(code, { detail })`: the status comes from the `PROBLEMS` catalog in `lib/errors.ts` (a new code needs a status and a title there).
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
-- No PHI in logs or realtime payloads.
+- No PHI in logs or realtime payloads. Consultation notes are append-only (an amendment is a new row), and their text never leaves the API except to people of the clinic.
 - No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
 - A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `MeResponse`, `Uuid`).
 - The service worker never caches API responses.

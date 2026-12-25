@@ -33,14 +33,19 @@
     "similarOnly": "No exact match, only similar names",
     "noMatchTitle": "No patients match \"{{query}}\"",
     "noMatchReception": "Try part of the name or the last digits of the mobile, or register them.",
-    "noMatchDoctor": "Try part of the name or the last digits of the mobile. Reception registers new patients."
+    "noMatchDoctor": "Try part of the name or the last digits of the mobile. Reception registers new patients.",
+    "seen": "Recently seen",
+    "seenEmptyTitle": "Nobody seen yet",
+    "seenEmptyBody": "Patients you see appear here. Search to find anyone at the clinic.",
+    "notSeen": "Not seen yet"
   },
   "columns": {
     "patient": "Patient",
     "ageGender": "Age · gender",
     "mobile": "Mobile",
     "registered": "Registered",
-    "actions": "Actions"
+    "actions": "Actions",
+    "lastVisit": "Last visit"
   },
   "age_one": "{{count}} yr",
   "age_other": "{{count}} yrs",

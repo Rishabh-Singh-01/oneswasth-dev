@@ -18,6 +18,7 @@ export function QueueSection() {
             </Badge>
           }
           facts={t("queue.facts")}
+          aside={<p className="text-body-sm">{t("queue.aside")}</p>}
           actions={<Button leadingIcon="check_circle">{t("queue.complete")}</Button>}
         />
       </Sample>

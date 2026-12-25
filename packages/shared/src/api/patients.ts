@@ -23,6 +23,18 @@ export const PatientSummary = z.object({
 });
 export type PatientSummary = z.infer<typeof PatientSummary>;
 
+/** The newest visit in which a doctor saw the patient. */
+export const LastVisit = z.object({
+  visitId: z.uuid(),
+  clinicDate: ClinicDate,
+  doctorName: z.string().optional(),
+});
+export type LastVisit = z.infer<typeof LastVisit>;
+
+/** A row of a patient list. Without `lastVisit`, no doctor has seen the patient yet. */
+export const PatientListItem = PatientSummary.extend({ lastVisit: LastVisit.optional() });
+export type PatientListItem = z.infer<typeof PatientListItem>;
+
 /** A search carries names and mobiles, so it is a POST body, never a query string (API-PHI-1). */
 export const SearchPatientsRequest = z.strictObject({
   ...CursorQuery.shape,
@@ -31,10 +43,14 @@ export const SearchPatientsRequest = z.strictObject({
 export type SearchPatientsRequest = z.infer<typeof SearchPatientsRequest>;
 
 /** `suggestions` ("did you mean"): similar names, only when a search by name found nobody. */
-export const PatientListResponse = cursorPage(PatientSummary).extend({
-  suggestions: z.array(PatientSummary).optional(),
+export const PatientListResponse = cursorPage(PatientListItem).extend({
+  suggestions: z.array(PatientListItem).optional(),
 });
 export type PatientListResponse = z.infer<typeof PatientListResponse>;
+
+/** The patients the signed-in doctor saw last, newest first. */
+export const RecentlySeenResponse = z.object({ items: z.array(PatientListItem) });
+export type RecentlySeenResponse = z.infer<typeof RecentlySeenResponse>;
 
 export const PatientCountResponse = z.object({ count: z.number().int().min(0) });
 export type PatientCountResponse = z.infer<typeof PatientCountResponse>;

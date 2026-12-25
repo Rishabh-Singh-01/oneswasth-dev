@@ -70,6 +70,13 @@ const CROSS_TENANT_FIXTURES: Record<
     as: "reception",
     params: { correctionId: correctionOfB },
   }),
+  "GET /v1/visits/:visitId": () => ({ as: "reception", params: { visitId: visitOfB } }),
+  "POST /v1/visits/:visitId/notes": () => ({
+    as: "other",
+    params: { visitId: visitOfB },
+    body: { id: newId(), body: "Hijacked" },
+  }),
+  "GET /v1/patients/:patientId/visits": () => ({ as: "other", params: { patientId: patientOfB } }),
   "POST /v1/doctors/:doctorId/availability": (b) => ({
     as: "reception",
     params: { doctorId: doctorOf(b) },

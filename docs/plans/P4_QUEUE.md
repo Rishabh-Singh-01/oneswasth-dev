@@ -1,6 +1,6 @@
 # OneSwasth: P4 queue and visits plan
 
-> **Phase:** P4 Queue & visits (core) · **Status:** ✅ built 25 Dec 2026, waiting for its PR
+> **Phase:** P4 Queue & visits (core) · **Status:** ✅ built 25 Dec 2026, merged as #14
 > **Branch:** `feat/p4-queue`, cut from an up-to-date `main`. **All P4 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P4_QUEUE.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (1–9, 16, 17), §7 · ADR §2, §3, §5, §8, §9, §11 · `DATA_MODEL.md` §2, §5 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `receptionist_queue`, `doctor_my_queue`, `doctor_my_availability`, plus the queue parts of `receptionist_patient_list`, `receptionist_patient_registration`, `shared_patient_profile` and the close-day dialog in `receptionist_dashboard`.

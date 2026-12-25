@@ -12,6 +12,11 @@ vi.mock("../../../src/lib/supabase", () => ({
   isSupabaseConfigured: () => true,
 }));
 
+const LAST_VISIT = {
+  visitId: "00000000-0000-7000-8000-000000000401",
+  clinicDate: "2026-11-12",
+  doctorName: "Dr Asha Rao",
+};
 let searches: SearchPatientsRequest[];
 
 startInEnglish();
@@ -57,6 +62,7 @@ describe("/patients (receptionist)", () => {
     expect(within(row as HTMLElement).getByText("PAT-1042")).toBeInTheDocument();
     expect(within(row as HTMLElement).getByText("54 yrs · Male")).toBeInTheDocument();
     expect(within(row as HTMLElement).getByText("+91 98230 44120")).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText("Not seen yet")).toBeInTheDocument();
     expect(searches.filter((s) => s.query).map((s) => s.query)).toEqual(["ramesh"]);
     expect(router.state.location.search).toBe("");
 
@@ -155,13 +161,24 @@ describe("/patient-search (doctor)", () => {
   beforeEach(() => {
     server.use(
       mockApi.get("/v1/me", () => me(DOCTOR)),
+      // First: the profile's path would match it too.
+      mockApi.get("/v1/patients/recently-seen", () => ({
+        items: [patient(7, { lastVisit: LAST_VISIT })],
+      })),
       mockApi.get("/v1/patients/{patientId}", () => DETAIL),
+      mockApi.get("/v1/patients/{patientId}/visits", () => ({
+        items: [],
+        clinicDate: "2026-12-25",
+      })),
     );
   });
 
-  it("starts with the recently registered, never offers to register, and opens a profile", async () => {
+  it("starts with the recently seen, never offers to register, and opens a profile", async () => {
     openAs("/patient-search", DOCTOR);
-    expect(await screen.findByText("Recently registered")).toBeInTheDocument();
+    expect(await screen.findByText("Recently seen")).toBeInTheDocument();
+    const seen = (await screen.findByRole("link", { name: "Patient 7" })).closest("tr");
+    expect(seen).toHaveTextContent(/12 Nov 2026.*Dr Asha Rao/);
+    expect(searches).toEqual([]);
     await userEvent.type(await box(), "zzz");
     expect(await screen.findByText(/Reception registers new patients/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Register patient/ })).toBeNull();
@@ -175,6 +192,16 @@ describe("/patient-search (doctor)", () => {
       "aria-current",
       "page",
     );
+  });
+});
+
+describe("a doctor who has seen nobody", () => {
+  it("gets an explanation and can still search", async () => {
+    server.use(mockApi.get("/v1/patients/recently-seen", () => ({ items: [] })));
+    openAs("/patient-search", DOCTOR);
+    expect(await screen.findByText("Nobody seen yet")).toBeInTheDocument();
+    await userEvent.type(await box(), "ram");
+    expect(await screen.findByRole("link", { name: "Ramesh Patil" })).toBeInTheDocument();
   });
 });
 

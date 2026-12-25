@@ -202,6 +202,27 @@ const MATRIX: Row[] = [
     payload: { expectedVersion: 1, ...body },
     expect: expected,
   })),
+  // P5 visit detail and notes.
+  {
+    method: "GET",
+    url: "/v1/visits/:visitId",
+    path: { visitId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/visits/:visitId/notes",
+    path: { visitId: MISSING },
+    payload: { id: MISSING, body: "X" },
+    expect: doctorOnly(404),
+  },
+  {
+    method: "GET",
+    url: "/v1/patients/:patientId/visits",
+    path: { patientId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  { method: "GET", url: "/v1/patients/recently-seen", expect: doctorOnly(200) },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",
