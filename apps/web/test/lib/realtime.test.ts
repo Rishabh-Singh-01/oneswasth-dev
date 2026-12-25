@@ -99,6 +99,22 @@ describe("live updates", () => {
     expect(supabase.fake.realtime.setAuth).toHaveBeenCalledTimes(3);
   });
 
+  it("a live client that could not be downloaded is tried again on Refresh", async () => {
+    supabase.fake.loadRealtime.mockRejectedValueOnce(new Error("offline"));
+    const status = await start();
+    wait(STALE_AFTER_MS);
+    expect(status.current).toBe("stale");
+    await act(async () => rejoin());
+    expect(status.current).toBe("live");
+  });
+
+  it("stopped while the live client is still loading, it never joins", async () => {
+    stop = startLiveUpdates("c1", onChange);
+    stop();
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(supabase.fake.channel).not.toHaveBeenCalled();
+  });
+
   it("joins with the user's token, and leaves the channel when stopped", async () => {
     await start();
     expect(supabase.fake.realtime.setAuth).toHaveBeenCalled();
