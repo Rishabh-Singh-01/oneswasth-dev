@@ -1,4 +1,9 @@
-import { formatIndianMobile, normalizeIndianMobile, type PatientDetail } from "@oneswasth/shared";
+import {
+  formatIndianMobile,
+  NAME_MAX,
+  normalizeIndianMobile,
+  type PatientDetail,
+} from "@oneswasth/shared";
 import { ApiError } from "../../lib/api/client";
 import { changedFields } from "../../lib/form";
 
@@ -90,7 +95,7 @@ export function probeOf(v: PatientValues, force: boolean): string {
   const age = v.ageYears.trim() === "" ? undefined : Number(v.ageYears);
   const ageYears = Number.isInteger(age) && age !== undefined && age >= 0 && age <= 120;
   return JSON.stringify({
-    ...(fullName ? { fullName: fullName.slice(0, 120) } : {}),
+    ...(fullName ? { fullName: fullName.slice(0, NAME_MAX) } : {}),
     ...(mobileE164 ? { mobileE164 } : {}),
     ...(v.gender ? { gender: v.gender } : {}),
     ...(v.dob >= "1900-01-01" && v.dob.length === 10 ? { dob: v.dob } : {}),

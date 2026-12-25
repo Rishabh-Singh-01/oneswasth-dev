@@ -79,15 +79,15 @@ export function MyAvailabilityPage() {
         }
       />
       <PageBody>
-        {data ? (
-          <>
-            <StaleBanner query={mine} />
-            <AvailabilityPanel availability={data.queue.availability} />
-            <WeeklySchedule doctorId={data.queue.doctorId} />
-          </>
-        ) : (
-          <QueryState query={mine}>{() => null}</QueryState>
-        )}
+        <QueryState query={mine} keepData>
+          {(data) => (
+            <>
+              <StaleBanner query={mine} />
+              <AvailabilityPanel availability={data.queue.availability} />
+              <WeeklySchedule doctorId={data.queue.doctorId} />
+            </>
+          )}
+        </QueryState>
       </PageBody>
     </>
   );

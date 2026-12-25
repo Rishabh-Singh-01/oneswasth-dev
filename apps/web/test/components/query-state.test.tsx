@@ -64,4 +64,18 @@ describe("QueryState", () => {
     render(<QueryState query={{ ...base, data: [] as string[] }}>{() => <p>shown</p>}</QueryState>);
     expect(screen.getByText("shown")).toBeInTheDocument();
   });
+
+  it("keepData: what is loaded stays when reading it again fails", () => {
+    const failed = { ...base, data: "rows", isError: true, error: new Error("x") };
+    const { rerender } = render(<QueryState query={failed}>{(d) => <p>{d}</p>}</QueryState>);
+    expect(screen.queryByText("rows")).not.toBeInTheDocument();
+    rerender(
+      <QueryState query={failed} keepData>
+        {(d) => <p>{d}</p>}
+      </QueryState>,
+    );
+    expect(screen.getByText("rows")).toBeInTheDocument();
+    rerender(<QueryState query={{ ...failed, data: undefined }} keepData />);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
 });

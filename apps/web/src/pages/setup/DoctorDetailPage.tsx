@@ -29,9 +29,7 @@ export function DoctorDetailPage() {
     <>
       <CommandBar title={t("doctor.title")} leading={back} />
       <PageBody>
-        <QueryState query={doctor}>
-          {() => <QueryState query={hours}>{() => null}</QueryState>}
-        </QueryState>
+        <QueryState query={doctor}>{() => <QueryState query={hours} />}</QueryState>
       </PageBody>
     </>
   );

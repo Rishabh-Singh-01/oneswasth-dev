@@ -51,7 +51,13 @@ These add to the tenancy and pipeline rules in `CLAUDE.md` and ADR §2, §12.
 **Exceptions.** none.
 
 ### SEC-RATE-1 · Rate-limit unauthenticated and expensive routes  `[test: rate-limit.test.ts]`
-**Rule.** Every route has the global limit per address (300 a minute). An expensive route sets `rateLimit: perUserLimit(max)` from `plugins/rate-limit.ts` instead; the plugin then adds a ceiling per address (600 a minute) that runs **before** authentication, so a flood of bad tokens is limited too. No route sets `rateLimit: false`.
+**Rule.** `plugins/rate-limit.ts` limits every route by itself: a signed-in one per user (300 a minute), a public one per address (300 a minute). An expensive route sets a limit of its own with `rateLimit: perUserLimit(max)`. Every signed-in route also has a ceiling per address (1,200 a minute) that runs **before** authentication, so a flood of bad tokens is limited too. No route sets `rateLimit: false`.
 **Why.** Credential guessing and cost abuse.
 **Do / Don't.** `config: { access: anyRole, rateLimit: perUserLimit(AS_YOU_TYPE) }` / a hand-written `keyGenerator`.
+**Exceptions.** none.
+
+### SEC-CACHE-1 · API responses are never stored  `[test: security.test.ts]`
+**Rule.** Every API response carries `Cache-Control: no-store`, errors included (`plugins/security.ts`). No route overrides it.
+**Why.** Reception PCs are shared: patient data must not stay on disk after sign-out.
+**Do / Don't.** Keep server data in the query cache, which sign-out empties / `Cache-Control: private, max-age=60` on a patient route.
 **Exceptions.** none.

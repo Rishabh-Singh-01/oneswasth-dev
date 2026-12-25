@@ -4,7 +4,6 @@ import {
   clinicMemberships,
   consultationNotes,
   doctorProfiles,
-  patients,
   users,
   visits,
 } from "../../db/schema";
@@ -12,7 +11,7 @@ import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
 
 /** A doctor saw the patient. */
-const SEEN: VisitStatus[] = ["consulting", "completed"];
+const SEEN: readonly VisitStatus[] = ["consulting", "completed"];
 
 /** What decides who may write a note, and when. */
 const accessColumns = {
@@ -104,13 +103,6 @@ export const selectNoteSummaries = (tx: Tx, clinicId: string, visitIds: string[]
     .groupBy(consultationNotes.visitId);
 
 export type NoteSummaryRow = Awaited<ReturnType<typeof selectNoteSummaries>>[number];
-
-export const selectPatientId = (tx: Tx, clinicId: string, patientId: string) =>
-  tx
-    .select({ id: patients.id })
-    .from(patients)
-    .where(and(eq(patients.clinicId, clinicId), eq(patients.id, patientId)))
-    .then(firstRow);
 
 type HistoryFilter = {
   patientId: string;

@@ -38,20 +38,20 @@ export function MyQueuePage() {
         }
       />
       <PageBody>
-        {data ? (
-          <>
-            <StaleBanner query={mine} />
-            <MyQueueView
-              data={data}
-              receivedAt={mine.dataUpdatedAt}
-              aside={(visit) => (
-                <PreviousVisit patientId={visit.patient.id} doctorId={visit.doctorId} />
-              )}
-            />
-          </>
-        ) : (
-          <QueryState query={mine}>{() => null}</QueryState>
-        )}
+        <QueryState query={mine} keepData>
+          {(data) => (
+            <>
+              <StaleBanner query={mine} />
+              <MyQueueView
+                data={data}
+                receivedAt={mine.dataUpdatedAt}
+                aside={(visit) => (
+                  <PreviousVisit patientId={visit.patient.id} doctorId={visit.doctorId} />
+                )}
+              />
+            </>
+          )}
+        </QueryState>
       </PageBody>
     </>
   );

@@ -11,6 +11,7 @@ import {
 } from "../domain/schedule";
 import { SetupItem } from "../domain/setup";
 import { SetupStatus } from "../domain/status";
+import { DATE_EXCEPTION_NOTE_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
 
 /** A link to the clinic on a map (Google Maps, Apple Maps, …): a full `http(s)` address. */
@@ -103,7 +104,7 @@ export const CreateDateExceptionRequest = z
     kind: DateExceptionKind,
     opensAt: TimeOfDay.optional(),
     closesAt: TimeOfDay.optional(),
-    note: z.string().trim().max(200).optional(),
+    note: z.string().trim().max(DATE_EXCEPTION_NOTE_MAX).optional(),
   })
   .superRefine((v, ctx) => {
     const hasTimes = v.opensAt !== undefined || v.closesAt !== undefined;

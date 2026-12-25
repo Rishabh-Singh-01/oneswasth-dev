@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
+import { DialogForm } from "../../../components/DialogForm";
 import { Button } from "../../../components/ui/button";
 import {
   Dialog,
@@ -11,11 +12,13 @@ import {
   DialogHeader,
   DialogTrigger,
 } from "../../../components/ui/dialog";
+import { Field } from "../../../components/ui/field";
 import { Section } from "./Section";
 
 export function DialogSection() {
   const { t } = useTranslation("dev");
   const [asking, setAsking] = useState(false);
+  const [filling, setFilling] = useState(false);
   return (
     <Section id="dialog" title={t("dialog.title")} note={t("dialog.note")}>
       <div>
@@ -36,6 +39,24 @@ export function DialogSection() {
               </DialogClose>
               <Button>{t("dialog.confirm")}</Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <div>
+        <Button variant="secondary" onClick={() => setFilling(true)}>
+          {t("dialog.openForm")}
+        </Button>
+        <Dialog open={filling} onOpenChange={setFilling}>
+          <DialogContent>
+            <DialogHeader title={t("dialog.heading")} closeLabel={t("dialog.close")} />
+            <DialogForm
+              action={{ isPending: false, error: null }}
+              onSubmit={() => setFilling(false)}
+              onCancel={() => setFilling(false)}
+              submitLabel={t("dialog.confirm")}
+            >
+              <Field label={t("workspace.room")} />
+            </DialogForm>
           </DialogContent>
         </Dialog>
       </div>

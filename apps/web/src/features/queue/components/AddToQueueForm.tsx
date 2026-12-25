@@ -1,17 +1,17 @@
 import { newId, type QueueBoard, type QueueVisit } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DialogForm } from "../../../components/DialogForm";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { DialogBody, DialogFooter } from "../../../components/ui/dialog";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
-import { errorKey } from "../../../lib/api/client";
+import { whenSaved } from "../../../lib/when-saved";
 import { useAddToQueue, useCreateVisit } from "../api";
 import { visitsOfPatient } from "../board";
 import { useVisitText } from "../use-visit-text";
 import { onlyDoctorId, toCreateVisit, type VisitDraft } from "../visit-draft";
-import { whenSaved } from "../when-saved";
-import { ClosedDayAlert } from "./ClinicDay";
+import { ClosedDayAlert } from "./ClosedDayAlert";
 import { VisitFields } from "./VisitFields";
 
 type Ending = "completed" | "cancelled";
@@ -74,7 +74,7 @@ export function AddToQueueForm({
   onDone: (visit: QueueVisit) => void;
   onCancel: () => void;
 }) {
-  const { t } = useTranslation(["queue", "common", "errors"]);
+  const { t } = useTranslation(["queue", "common"]);
   // One id per opening of the dialog, so a retry does not add the patient twice.
   const [id] = useState(newId);
   const { arrived, inQueue, earlier } = visitsOfPatient(board, patientId);
@@ -87,13 +87,12 @@ export function AddToQueueForm({
   const [tried, setTried] = useState(false);
   const create = useCreateVisit();
   const add = useAddToQueue();
-  const error = create.error ?? add.error;
   const pending = create.isPending || add.isPending;
 
   const submit = () => {
     const { mode, doctorId } = draft;
     setTried(true);
-    if (pending || (mode === "queue" && !doctorId) || (earlier && !ending)) {
+    if ((mode === "queue" && !doctorId) || (earlier && !ending)) {
       return;
     }
     if (arrived) {
@@ -127,35 +126,24 @@ export function AddToQueueForm({
     );
   }
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
+    <DialogForm
+      action={{ isPending: pending, error: create.error ?? add.error }}
+      onSubmit={submit}
+      onCancel={onCancel}
+      submitLabel={t(draft.mode === "queue" ? "queue:add.submit" : "queue:add.submitArrived")}
+      disabled={Boolean(board.closure)}
+      notice={board.closure ? <ClosedDayAlert closure={board.closure} canReopen /> : null}
     >
-      <DialogBody className="flex flex-col gap-gutter-lg">
-        {board.closure ? <ClosedDayAlert closure={board.closure} canReopen /> : null}
-        {error ? <Alert variant="error">{t(errorKey(error))}</Alert> : null}
-        {earlier ? (
-          <EarlierVisitQuestion visit={earlier} value={ending} onChange={setEnding} tried={tried} />
-        ) : null}
-        <VisitFields
-          board={board}
-          draft={draft}
-          modes={arrived ? ["queue"] : ["queue", "arrived"]}
-          onChange={(change) => setDraft((d) => ({ ...d, ...change }))}
-          tried={tried}
-        />
-      </DialogBody>
-      <DialogFooter>
-        <Button variant="secondary" onClick={onCancel}>
-          {t("common:cancel")}
-        </Button>
-        <Button type="submit" loading={pending} disabled={Boolean(board.closure)}>
-          {t(draft.mode === "queue" ? "queue:add.submit" : "queue:add.submitArrived")}
-        </Button>
-      </DialogFooter>
-    </form>
+      {earlier ? (
+        <EarlierVisitQuestion visit={earlier} value={ending} onChange={setEnding} tried={tried} />
+      ) : null}
+      <VisitFields
+        board={board}
+        draft={draft}
+        modes={arrived ? ["queue"] : ["queue", "arrived"]}
+        onChange={(change) => setDraft((d) => ({ ...d, ...change }))}
+        tried={tried}
+      />
+    </DialogForm>
   );
 }

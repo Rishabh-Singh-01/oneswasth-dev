@@ -1,5 +1,6 @@
 import { type AddNoteRequest, newId } from "@oneswasth/shared";
 import { useRef, useState } from "react";
+import { whenSaved } from "../../lib/when-saved";
 import { useAddNote } from "./api";
 
 /**
@@ -33,13 +34,11 @@ export function useNoteDraft(visitId: string) {
       if (lastTry.current?.body !== body) {
         lastTry.current = { id: newId(), body };
       }
-      void add.mutateAsync(lastTry.current).then(
-        () => {
-          clear();
-          done();
-        },
-        () => undefined, // `error` says why, and the text stays
-      );
+      // Refused: `error` says why, and the text stays.
+      whenSaved(add.mutateAsync(lastTry.current), () => {
+        clear();
+        done();
+      });
     },
   };
 }

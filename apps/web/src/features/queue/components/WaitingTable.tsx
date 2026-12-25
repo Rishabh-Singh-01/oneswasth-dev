@@ -11,8 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
+import { minutesSince } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
-import { minutesSince } from "../board";
 import { useVisitText } from "../use-visit-text";
 import { QueueRank } from "./QueueRank";
 import { VisitPatient } from "./VisitPatient";

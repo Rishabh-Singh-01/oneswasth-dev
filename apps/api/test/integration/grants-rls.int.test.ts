@@ -101,6 +101,34 @@ describe("no hard deletes by default", () => {
   });
 });
 
+describe("the worker has no rights on clinic data (P8 grants what reminders need)", () => {
+  it("no table of schema app is open to app_worker, by grant or by default", async () => {
+    const granted = await admin`
+      select table_name, privilege_type from information_schema.role_table_grants
+      where table_schema = 'app' and grantee = 'app_worker'`;
+    expect(granted).toEqual([]);
+    const defaults = await admin`
+      select d.defaclobjtype, a.privilege_type
+      from pg_default_acl d
+      join pg_namespace n on n.oid = d.defaclnamespace and n.nspname = 'app'
+      cross join lateral aclexplode(d.defaclacl) a
+      join pg_roles r on r.oid = a.grantee and r.rolname = 'app_worker'
+      where d.defaclobjtype in ('r', 'S')`;
+    expect(defaults).toEqual([]);
+  });
+
+  it("reading notes as app_worker is refused", async () => {
+    const worker = postgres(URLS.worker, { max: 1, onnotice: () => undefined });
+    try {
+      await expect(worker`select 1 from app.consultation_notes`).rejects.toThrow(
+        /permission denied/,
+      );
+    } finally {
+      await worker.end({ timeout: 2 });
+    }
+  });
+});
+
 describe("RLS is enabled and forced on every tenant table", () => {
   it("every app table with a clinic_id column has RLS enabled and forced", async () => {
     const rows = await admin<

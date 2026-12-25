@@ -47,7 +47,7 @@
 ## Fixtures and helpers
 
 ### TEST-FIX-1 · Use the shared harnesses  `[review]`
-**Rule.** API: `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` and `helpers/fixtures.ts`. Build data with factory functions, not copy-pasted literals. Web: `apps/web/test/render.tsx`.
+**Rule.** API: `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` and `helpers/fixtures.ts`. Build data with factory functions, not copy-pasted literals. Test files run side by side, so a suite creates and removes its own clinics and never counts rows of the whole table. Web: `apps/web/test/render.tsx`.
 **Why.** DB, app and fixture setup is written once.
 **Do / Don't.** `useApiSuite(...)` / a new `beforeAll` that builds its own app.
 **Exceptions.** none.

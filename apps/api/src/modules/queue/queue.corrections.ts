@@ -1,29 +1,26 @@
 import {
   type CorrectVisitRequest,
   correctionsOf,
+  OPEN_VISIT_STATUSES,
   type QueueVisit,
   type VisitStatus,
 } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf, assertVersion } from "../../lib/service-utils";
-import { recordAudit } from "../audit";
+import { assertVersion } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
 import { loadVisit } from "./queue.board";
-import {
-  fieldsFor,
-  firstPosition,
-  lastPosition,
-  recordStatusEvents,
-  sendSignal,
-} from "./queue.changes";
+import { selectLatestStatusEvent } from "./queue.events.repo";
 import { lockCounter, lockVisit, withQueueTx } from "./queue.locks";
+import { firstPosition, lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
+import { sendSignal } from "./queue.signal";
+import { applyStatus } from "./queue.status";
 
 /** Going back to an open status must not give the patient a second open visit. */
 async function assertNoOtherOpenVisit(tx: Tx, visit: repo.VisitRow, to: VisitStatus) {
-  if (!repo.OPEN.includes(to)) {
+  if (!OPEN_VISIT_STATUSES.includes(to)) {
     return;
   }
   const { clinicId, patientId, id } = visit;
@@ -50,18 +47,13 @@ async function applyCorrection(tx: Tx, ctx: ClinicCtx, visit: repo.VisitRow, to:
       throw new AppError("invalid_transition", { detail: "The doctor is with another patient" });
     }
   }
-  const latest = foundOr404(await repo.selectLatestStatusEvent(tx, visit.clinicId, visit.id));
-  await repo.updateVisit(tx, visit, actorOf(ctx), {
-    ...fieldsFor(visit, to, new Date()),
-    position: await positionAfter(tx, visit, to),
-  });
-  await recordStatusEvents(tx, ctx, [{ visit, to, corrects: latest.id }]);
-  await recordAudit(tx, ctx, {
+  const latest = foundOr404(await selectLatestStatusEvent(tx, visit.clinicId, visit.id));
+  await applyStatus(tx, ctx, {
+    visit,
+    to,
+    set: { position: await positionAfter(tx, visit, to) },
+    event: { corrects: latest.id },
     action: "visit.corrected",
-    entityType: "visit",
-    entityId: visit.id,
-    before: { status: visit.status },
-    after: { status: to },
   });
 }
 
@@ -72,7 +64,7 @@ async function lockReplaced(tx: Tx, visit: repo.VisitRow, reopenVisitId: string)
       ? await repo.lockVisitRow(tx, visit.clinicId, reopenVisitId)
       : undefined;
   const latest = replaced
-    ? await repo.selectLatestStatusEvent(tx, visit.clinicId, reopenVisitId)
+    ? await selectLatestStatusEvent(tx, visit.clinicId, reopenVisitId)
     : undefined;
   if (replaced?.status !== "completed" || !latest?.isAuto) {
     throw new AppError("stale_version", { detail: "The previous visit has changed" });

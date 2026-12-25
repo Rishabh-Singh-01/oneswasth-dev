@@ -75,7 +75,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 ## Forms
 
 ### FE-FORM-1 · One source of validation  `[review]`
-**Rule.** react-hook-form with a Zod resolver built from the **shared request schema**. A form that edits one record uses `useRequestForm` (`lib/form.ts`), which validates, sends the **parsed** request and feeds `SaveActions`; `EditFormLayout` lays it out. A create form generates its UUIDv7 once per form instance, so a retry is idempotent. `validation_failed` maps to field errors, other problems to the form alert. The submit button is disabled while the request is pending.
+**Rule.** react-hook-form with a Zod resolver built from the **shared request schema**. A form that edits one record uses `useRequestForm` (`lib/form.ts`), which validates, sends the **parsed** request and feeds `SaveActions`; `EditFormLayout` lays it out. A form in a dialog that sends one command uses `DialogForm`. Text limits (`maxLength`) come from `limits.ts` in `packages/shared`. A create form generates its UUIDv7 once per form instance, so a retry is idempotent. `validation_failed` maps to field errors, other problems to the form alert. The submit button is disabled while the request is pending.
 **Why.** The client and the server cannot disagree about what is valid, and double submits do not create duplicates.
 **Do / Don't.** `zodResolver(CreatePatientRequest)` / a second hand-written schema.
 **Exceptions.** none.
@@ -83,7 +83,7 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 ## Errors and async UI
 
 ### FE-ASYNC-1 · Every query view has three states  `[review]`
-**Rule.** Handle loading, empty and error explicitly. A shared `<QueryState>` is built with its first use in P2. Pipeline problems (401, 403, 503) are routed globally by `routeProblem`; a feature handles only its own codes. Each route has an error boundary.
+**Rule.** Handle loading, empty and error explicitly. `<QueryState>` does it; `keepData` keeps what is loaded on screen when reading it again fails. Pipeline problems (401, 403, 503) are routed globally by `routeProblem`; a feature handles only its own codes. Each route has an error boundary.
 **Why.** Blank screens in a clinic hide failures.
 **Do / Don't.** `<QueryState query={q}>{rows => …}</QueryState>` / `data?.map(…)` with nothing else.
 **Exceptions.** none.

@@ -1,6 +1,7 @@
 import type { QueueBoard, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader } from "../../../components/ui/dialog";
+import { visitsOn } from "../board";
 import type { QueueActions } from "../use-queue-actions";
 import { useVisitText } from "../use-visit-text";
 import { CancelVisitForm } from "./CancelVisitForm";
@@ -16,13 +17,6 @@ const HEADER = {
   cancel: { icon: "event_busy", tone: "error" },
   correct: { icon: "history", tone: "warning" },
 } as const;
-
-const visitsOn = (board: QueueBoard): QueueVisit[] => [
-  ...board.arrived,
-  ...board.earlier,
-  ...board.finished,
-  ...board.doctors.flatMap((d) => [...(d.consulting ? [d.consulting] : []), ...d.waiting]),
-];
 
 /** Reassign, cancel and correct for the visit picked on the board. */
 export function VisitDialogs({

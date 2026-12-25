@@ -4,17 +4,32 @@ import {
   type QueueVisit,
   type ReassignVisitRequest,
 } from "@oneswasth/shared";
-import type { ClinicCtx } from "../../db/with-clinic-tx";
+import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
+import { assertToday } from "./queue.access";
 import { assertAssignable } from "./queue.availability";
 import { loadVisit } from "./queue.board";
-import { assertToday, lastPosition, sendSignal } from "./queue.changes";
+import { selectDoctor } from "./queue.doctors.repo";
+import { insertQueueEvent } from "./queue.events.repo";
 import { ensureQueueDay, lockVisit, withQueueTx } from "./queue.locks";
 import * as repo from "./queue.repo";
+import { sendSignal } from "./queue.signal";
+
+/** The end of a queue: after everyone waiting. */
+export async function lastPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
+  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
+  return (waiting.at(-1)?.position ?? 0) + 1;
+}
+
+/** Before everyone waiting. */
+export async function firstPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
+  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
+  return (waiting[0]?.position ?? 2) - 1;
+}
 
 /** Only a waiting visit of today has a place in a queue. */
 function placeOf(visit: repo.VisitRow, today: string) {
@@ -45,7 +60,7 @@ export function moveVisit(
       throw new AppError("stale_version", { detail: "The order has changed" });
     }
     await repo.swapPositions(tx, clinicId, { id: visitId, position }, neighbour);
-    await repo.insertQueueEvent(tx, {
+    await insertQueueEvent(tx, {
       id: newId(),
       clinicId,
       visitId,
@@ -77,7 +92,7 @@ export function reassignVisit(
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
     foundOr404(await repo.selectVisit(tx, clinicId, visitId));
-    foundOr404((await repo.selectDoctors(tx, clinicId, today, body.doctorId))[0]);
+    foundOr404(await selectDoctor(tx, clinicId, today, body.doctorId));
     const targetId = await ensureQueueDay(tx, clinicId, body.doctorId, today);
     const visit = await lockVisit(tx, clinicId, visitId, targetId);
     assertVersion(visit.version, body.expectedVersion);
@@ -92,7 +107,7 @@ export function reassignVisit(
       queueDayId: targetId,
       position,
     });
-    await repo.insertQueueEvent(tx, {
+    await insertQueueEvent(tx, {
       id: newId(),
       clinicId,
       visitId,

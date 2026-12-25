@@ -2,6 +2,7 @@ import type { SetupFacts, SetupStatus } from "@oneswasth/shared";
 import { and, asc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import { clinicDateExceptions, clinicHours, clinicSettings, clinics } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
+import { todayIn } from "../../lib/clinic-date";
 import { firstRow } from "../../lib/rows";
 
 const profileColumns = {
@@ -36,12 +37,12 @@ export const selectClinicWithSettings = (tx: Tx, clinicId: string) =>
     .where(eq(clinics.id, clinicId))
     .then(firstRow);
 
-export const selectTimezone = (tx: Tx, clinicId: string) =>
+export const selectToday = (tx: Tx, clinicId: string) =>
   tx
-    .select({ timezone: clinics.timezone })
+    .select({ today: todayIn(clinics.timezone) })
     .from(clinics)
     .where(eq(clinics.id, clinicId))
-    .then((r) => r[0]?.timezone);
+    .then(firstRow);
 
 /**
  * Every setup mutation starts here: the clinic row is the first lock (BE-TX-3), then settings,

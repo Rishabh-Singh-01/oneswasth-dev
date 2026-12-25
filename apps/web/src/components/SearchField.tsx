@@ -1,3 +1,4 @@
+import { SEARCH_MAX } from "@oneswasth/shared";
 import { useEffect, useRef } from "react";
 import { Icon } from "./ui/icon";
 import { IconButton } from "./ui/icon-button";
@@ -46,7 +47,7 @@ export function SearchField({
       role="searchbox"
       inputMode="search"
       autoComplete="off"
-      maxLength={120}
+      maxLength={SEARCH_MAX}
       aria-label={label}
       aria-keyshortcuts="/"
       placeholder={placeholder}

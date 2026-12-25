@@ -1,19 +1,8 @@
-import type { VisitStatus } from "@oneswasth/shared";
+import { OPEN_VISIT_STATUSES } from "@oneswasth/shared";
 import { and, asc, eq, inArray, lt, ne, type SQL, sql } from "drizzle-orm";
-import {
-  clinicMemberships,
-  doctorAvailability,
-  doctorProfiles,
-  patients,
-  users,
-  visitQueueEvents,
-  visitStatusEvents,
-  visits,
-} from "../../db/schema";
+import { clinicMemberships, patients, users, visits } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
-
-export const OPEN: VisitStatus[] = ["registered", "waiting", "consulting"];
 
 const visitColumns = {
   id: visits.id,
@@ -73,7 +62,11 @@ export const selectVisitsOfDay = (tx: Tx, clinicId: string, date: string, doctor
   selectVisits(tx, clinicId, and(eq(visits.clinicDate, date), ofDoctor(doctorId)));
 
 export const selectOpenVisitsBefore = (tx: Tx, clinicId: string, date: string) =>
-  selectVisits(tx, clinicId, and(lt(visits.clinicDate, date), inArray(visits.status, OPEN)));
+  selectVisits(
+    tx,
+    clinicId,
+    and(lt(visits.clinicDate, date), inArray(visits.status, OPEN_VISIT_STATUSES)),
+  );
 
 /** The plain visit row, for commands. */
 export const selectVisit = (tx: Tx, clinicId: string, visitId: string) =>
@@ -106,7 +99,7 @@ export const selectOpenVisitsOfPatient = (
       and(
         eq(visits.clinicId, clinicId),
         eq(visits.patientId, patientId),
-        inArray(visits.status, OPEN),
+        inArray(visits.status, OPEN_VISIT_STATUSES),
         ne(visits.id, exceptVisitId),
       ),
     )
@@ -176,89 +169,12 @@ export const swapPositions = (tx: Tx, clinicId: string, a: Placed, b: Placed) =>
     })
     .where(and(eq(visits.clinicId, clinicId), inArray(visits.id, [a.id, b.id])));
 
-export const insertStatusEvents = (tx: Tx, rows: (typeof visitStatusEvents.$inferInsert)[]) =>
-  tx.insert(visitStatusEvents).values(rows);
-
-export const selectLatestStatusEvent = (tx: Tx, clinicId: string, visitId: string) =>
-  tx
-    .select()
-    .from(visitStatusEvents)
-    .where(and(eq(visitStatusEvents.clinicId, clinicId), eq(visitStatusEvents.visitId, visitId)))
-    .orderBy(sql`${visitStatusEvents.id} desc`)
-    .limit(1)
-    .then(firstRow);
-
-export const insertQueueEvent = (tx: Tx, row: typeof visitQueueEvents.$inferInsert) =>
-  tx.insert(visitQueueEvents).values(row);
-
 export const selectPatientId = (tx: Tx, clinicId: string, patientId: string) =>
   tx
     .select({ id: patients.id })
     .from(patients)
     .where(and(eq(patients.clinicId, clinicId), eq(patients.id, patientId)))
     .then(firstRow);
-
-const isActiveDoctor = sql<boolean>`${clinicMemberships.status} = 'active' and ${users.status} = 'active'`;
-
-/** Doctors with today's availability; a status set on another day no longer counts. */
-export const selectDoctors = (tx: Tx, clinicId: string, today: string, doctorId?: string) =>
-  tx
-    .select({
-      id: doctorProfiles.id,
-      fullName: users.fullName,
-      specialization: doctorProfiles.specialization,
-      room: doctorProfiles.room,
-      isActive: isActiveDoctor,
-      availability: doctorAvailability.status,
-      availabilityAt: doctorAvailability.updatedAt,
-    })
-    .from(doctorProfiles)
-    .innerJoin(
-      clinicMemberships,
-      and(
-        eq(clinicMemberships.clinicId, doctorProfiles.clinicId),
-        eq(clinicMemberships.id, doctorProfiles.id),
-      ),
-    )
-    .innerJoin(users, eq(users.id, clinicMemberships.userId))
-    .leftJoin(
-      doctorAvailability,
-      and(
-        eq(doctorAvailability.clinicId, doctorProfiles.clinicId),
-        eq(doctorAvailability.doctorId, doctorProfiles.id),
-        eq(doctorAvailability.clinicDate, today),
-      ),
-    )
-    .where(
-      and(
-        eq(doctorProfiles.clinicId, clinicId),
-        doctorId ? eq(doctorProfiles.id, doctorId) : undefined,
-      ),
-    )
-    .orderBy(asc(users.fullName), asc(doctorProfiles.id));
-
-export type DoctorRow = Awaited<ReturnType<typeof selectDoctors>>[number];
-
-/** The caller's own doctor id (= the id of their active doctor membership). */
-export const selectOwnDoctorId = (tx: Tx, clinicId: string, userId: string) =>
-  tx
-    .select({ id: clinicMemberships.id })
-    .from(clinicMemberships)
-    .where(
-      and(
-        eq(clinicMemberships.clinicId, clinicId),
-        eq(clinicMemberships.userId, userId),
-        eq(clinicMemberships.role, "doctor"),
-        eq(clinicMemberships.status, "active"),
-      ),
-    )
-    .then(firstRow);
-
-export const upsertAvailability = (tx: Tx, row: typeof doctorAvailability.$inferInsert) =>
-  tx
-    .insert(doctorAvailability)
-    .values(row)
-    .onConflictDoUpdate({ target: doctorAvailability.doctorId, set: row });
 
 /** A doctor's open visits of any day, by status. */
 export const countOpenByStatus = (tx: Tx, clinicId: string, doctorId: string) =>
@@ -269,7 +185,7 @@ export const countOpenByStatus = (tx: Tx, clinicId: string, doctorId: string) =>
       and(
         eq(visits.clinicId, clinicId),
         eq(visits.doctorId, doctorId),
-        inArray(visits.status, OPEN),
+        inArray(visits.status, OPEN_VISIT_STATUSES),
       ),
     )
     .groupBy(visits.status);

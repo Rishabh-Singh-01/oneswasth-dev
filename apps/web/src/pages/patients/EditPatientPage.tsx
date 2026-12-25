@@ -29,7 +29,7 @@ export function EditPatientPage() {
     <>
       {bar()}
       <PageBody>
-        <QueryState query={patient}>{() => null}</QueryState>
+        <QueryState query={patient} />
       </PageBody>
     </>
   );

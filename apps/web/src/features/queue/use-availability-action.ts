@@ -1,6 +1,6 @@
 import type { Availability, DoctorAvailability } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
-import { useLiveStatus } from "../../lib/realtime";
+import { useOffline } from "../../lib/realtime";
 import { showToast } from "../../lib/toast";
 import { useSetAvailability } from "./api";
 import { useRun } from "./use-run";
@@ -10,7 +10,7 @@ export function useAvailabilityAction({ doctorId, status: expectedStatus }: Doct
   const { t } = useTranslation("queue");
   const run = useRun();
   const change = useSetAvailability();
-  const offline = useLiveStatus() === "offline";
+  const offline = useOffline();
   return {
     disabled: offline || change.isPending,
     set: (status: Availability) =>

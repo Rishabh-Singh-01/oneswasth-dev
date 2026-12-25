@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Button } from "../../../components/ui/button";
 import { Icon } from "../../../components/ui/icon";
-import { useLiveStatus } from "../../../lib/realtime";
+import { useOffline } from "../../../lib/realtime";
 import { showToast } from "../../../lib/toast";
+import { whenSaved } from "../../../lib/when-saved";
 import { useEndVisit } from "../api";
 
 /** Mark completed outside the queue screens, where a click has no Undo: it asks first. */
@@ -22,7 +23,7 @@ export function CompleteVisitButton({
 }) {
   const { t } = useTranslation("queue");
   const [open, setOpen] = useState(false);
-  const offline = useLiveStatus() === "offline";
+  const offline = useOffline();
   const end = useEndVisit();
   const name = visit.patient.fullName;
   const close = () => {
@@ -30,14 +31,11 @@ export function CompleteVisitButton({
     end.reset();
   };
   const complete = () => {
-    const saved = end.mutateAsync({ visit, to: "completed" }).then(
-      () => {
-        setOpen(false);
-        showToast({ message: t("toast.completed", { name }) });
-      },
-      () => undefined, // the dialog stays open and shows why
-    );
-    void saved.then(onSettled);
+    // Refused: the dialog stays open and shows why.
+    whenSaved(end.mutateAsync({ visit, to: "completed" }).finally(onSettled), () => {
+      setOpen(false);
+      showToast({ message: t("toast.completed", { name }) });
+    });
   };
   return (
     <>

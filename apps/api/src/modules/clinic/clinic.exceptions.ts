@@ -10,7 +10,7 @@ import { decodeCursor, pageOf } from "../../lib/cursor";
 import { mapDbError } from "../../lib/db-errors";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
+import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { toException } from "./clinic.mapper";
 import * as repo from "./clinic.repo";
@@ -58,7 +58,7 @@ export async function addDateException(
       if (!inserted) {
         const existing = await repo.selectDateException(tx, ctx.clinicId, body.id);
         if (!existing) {
-          throw new AppError("validation_failed", { detail: "The id is already in use" });
+          throw idInUse();
         }
         return { exception: toException(existing), created: false };
       }

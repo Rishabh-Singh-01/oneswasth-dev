@@ -138,6 +138,7 @@
     "close": "Close",
     "cancel": "Cancel",
     "confirm": "Reassign doctor",
+    "openForm": "Open form dialog",
     "openConfirm": "Open confirm dialog",
     "confirmHeading": "Cancel this holiday?",
     "confirmDescription": "The day goes back to the regular hours.",

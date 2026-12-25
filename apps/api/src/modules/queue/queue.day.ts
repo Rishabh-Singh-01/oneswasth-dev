@@ -1,25 +1,19 @@
 import type { ClinicDayClosure, CloseClinicDayRequest } from "@oneswasth/shared";
-import { and, eq, inArray } from "drizzle-orm";
-import { clinicDayClosures, type UnresolvedSnapshot, visits } from "../../db/schema";
+import type { UnresolvedSnapshot } from "../../db/schema";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
-import { firstRow, foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
+import { foundOr404 } from "../../lib/rows";
+import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
-import { sendSignal } from "./queue.changes";
-import { lockCounter, selectClosure, withQueueTx } from "./queue.locks";
+import * as repo from "./queue.day.repo";
+import { lockCounter, withQueueTx } from "./queue.locks";
 import { toClosure } from "./queue.mapper";
-import { OPEN } from "./queue.repo";
+import { sendSignal } from "./queue.signal";
 
 /** What is still open on the day, by status: ids only. */
 async function loadUnresolved(tx: Tx, clinicId: string, date: string): Promise<UnresolvedSnapshot> {
-  const rows = await tx
-    .select({ id: visits.id, status: visits.status })
-    .from(visits)
-    .where(
-      and(eq(visits.clinicId, clinicId), eq(visits.clinicDate, date), inArray(visits.status, OPEN)),
-    );
+  const rows = await repo.selectOpenOfDay(tx, clinicId, date);
   const idsOf = (status: string) => rows.filter((r) => r.status === status).map((r) => r.id);
   return {
     registered: idsOf("registered"),
@@ -43,7 +37,7 @@ export function closeDay(
     const { clinicId } = ctx;
     await lockCounter(tx, clinicId);
     const today = await clinicDateOf(tx, clinicId);
-    const current = await selectClosure(tx, clinicId, today);
+    const current = await repo.selectClosure(tx, clinicId, today);
     if (current) {
       if (current.id === body.id) {
         return { closure: toClosure(current), created: false };
@@ -51,20 +45,15 @@ export function closeDay(
       throw new AppError("invalid_transition", { detail: "The clinic day is already closed" });
     }
     const unresolved = await loadUnresolved(tx, clinicId, today);
-    const inserted = await tx
-      .insert(clinicDayClosures)
-      .values({
-        id: body.id,
-        clinicId,
-        clinicDate: today,
-        closedBy: actorOf(ctx),
-        unresolvedSnapshot: unresolved,
-      })
-      .onConflictDoNothing({ target: clinicDayClosures.id })
-      .returning({ id: clinicDayClosures.id })
-      .then(firstRow);
+    const inserted = await repo.insertClosure(tx, {
+      id: body.id,
+      clinicId,
+      clinicDate: today,
+      closedBy: actorOf(ctx),
+      unresolvedSnapshot: unresolved,
+    });
     if (!inserted) {
-      throw new AppError("validation_failed", { detail: "The id is already in use" });
+      throw idInUse();
     }
     await recordAudit(tx, ctx, {
       action: "clinic_day.closed",
@@ -74,7 +63,7 @@ export function closeDay(
     });
     await sendSignal(tx, "clinic_day", body.id);
     return {
-      closure: toClosure(foundOr404(await selectClosure(tx, clinicId, today))),
+      closure: toClosure(foundOr404(await repo.selectClosure(tx, clinicId, today))),
       created: true,
     };
   });
@@ -86,15 +75,12 @@ export function reopenDay(ctx: ClinicCtx, closureId: string): Promise<ClinicDayC
     const { clinicId } = ctx;
     await lockCounter(tx, clinicId);
     const today = await clinicDateOf(tx, clinicId);
-    const current = await selectClosure(tx, clinicId, today);
+    const current = await repo.selectClosure(tx, clinicId, today);
     if (!current || current.id !== closureId) {
       throw new AppError("stale_version", { detail: "The clinic day is not closed by this entry" });
     }
     const reopenedAt = new Date();
-    await tx
-      .update(clinicDayClosures)
-      .set({ reopenedAt, reopenedBy: actorOf(ctx) })
-      .where(and(eq(clinicDayClosures.clinicId, clinicId), eq(clinicDayClosures.id, closureId)));
+    await repo.updateReopened(tx, clinicId, closureId, { reopenedAt, reopenedBy: actorOf(ctx) });
     await recordAudit(tx, ctx, {
       action: "clinic_day.reopened",
       entityType: "clinic_day",

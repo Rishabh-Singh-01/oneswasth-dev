@@ -10,7 +10,7 @@ import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, pageOf } from "../../lib/cursor";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
-import { actorOf } from "../../lib/service-utils";
+import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import * as repo from "./patients.corrections.repo";
 import { toCorrection } from "./patients.mapper";
@@ -33,7 +33,7 @@ export function suggestCorrection(
     });
     const row = await repo.selectCorrection(tx, ctx.clinicId, body.id);
     if (!row || row.patientId !== patientId) {
-      throw new AppError("validation_failed", { detail: "The id is already in use" });
+      throw idInUse();
     }
     if (inserted) {
       await recordAudit(tx, ctx, {

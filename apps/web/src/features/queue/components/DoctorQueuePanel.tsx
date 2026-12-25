@@ -45,17 +45,19 @@ function PanelHead({ doctor, headingId }: { doctor: DoctorQueue; headingId: stri
 
 function RowActions({
   doctor,
+  visit,
   index,
   actions,
   open,
 }: {
   doctor: DoctorQueue;
+  visit: QueueVisit;
+  /** Its place in the waiting list, from 0. */
   index: number;
   actions: QueueActions;
   open: OpenVisitDialog;
 }) {
   const { t } = useTranslation("queue");
-  const visit = doctor.waiting[index] as QueueVisit;
   const name = visit.patient.fullName;
   const { offline } = actions;
   const move = (direction: "up" | "down") => actions.move(doctor.waiting, index, direction);
@@ -144,8 +146,8 @@ export function DoctorQueuePanel({
           ) : null}
         </div>
         <WaitingTable waiting={doctor.waiting} now={now}>
-          {(_visit, index) => (
-            <RowActions doctor={doctor} index={index} actions={actions} open={open} />
+          {(visit, index) => (
+            <RowActions doctor={doctor} visit={visit} index={index} actions={actions} open={open} />
           )}
         </WaitingTable>
       </section>

@@ -40,16 +40,16 @@ export function AddToQueueDialog({
           description={t("queue:add.help")}
           closeLabel={t("common:close")}
         />
-        {board.data ? (
-          <AddToQueueForm
-            board={board.data}
-            patientId={patient.id}
-            onDone={done}
-            onCancel={onClose}
-          />
-        ) : (
-          <QueryState query={board}>{() => null}</QueryState>
-        )}
+        <QueryState query={board} keepData>
+          {(loaded) => (
+            <AddToQueueForm
+              board={loaded}
+              patientId={patient.id}
+              onDone={done}
+              onCancel={onClose}
+            />
+          )}
+        </QueryState>
       </DialogContent>
     </Dialog>
   );

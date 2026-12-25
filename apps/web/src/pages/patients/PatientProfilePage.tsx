@@ -12,7 +12,7 @@ import { EmptyState } from "../../components/ui/empty-state";
 import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
-import { useMe } from "../../features/auth";
+import { useHasRole } from "../../features/auth";
 import {
   CorrectionAlerts,
   PatientOverview,
@@ -130,7 +130,7 @@ export function PatientProfilePage() {
   const [params] = useSearchParams();
   const requested = params.get("tab");
   const tab: Tab = isTab(requested) ? requested : "overview";
-  const canEdit = useMe().data?.roles.includes("receptionist") ?? false;
+  const canEdit = useHasRole("receptionist");
   const query = usePatient(patientId);
   const text = usePatientText();
   const patient = query.data;

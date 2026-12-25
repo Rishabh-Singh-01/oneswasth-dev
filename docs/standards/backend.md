@@ -26,8 +26,8 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 **Do / Don't.** `accountRoutes({ auth })` / `import { auth } from "../../lib/supabase-auth"` inside a service.
 **Exceptions.** none.
 
-### BE-LAYER-4 · Repos are queries only  `[depcruise: module-public-api-only]`
-**Rule.** A repo function takes `tx` first, filters `clinic_id` explicitly, and returns rows or `undefined`. It never throws `AppError` and never imports another module's repo.
+### BE-LAYER-4 · Repos are queries only  `[depcruise: module-queries-in-repos, module-index-hides-repos]`
+**Rule.** Only `*.repo.ts` files use the tables (types may be imported anywhere), and a module's `index.ts` never exports a repo function. A repo function takes `tx` first, filters `clinic_id` explicitly, and returns rows or `undefined`. It never throws `AppError` and never imports another module's repo.
 **Why.** Tenancy is enforced twice (explicit filter plus RLS); the repo is the place the explicit one lives.
 **Do / Don't.** `selectPatient(tx, clinicId, patientId)` returning `undefined` / a repo that throws `not_found`.
 **Exceptions.** none.
@@ -157,7 +157,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 ## Logging and audit
 
 ### BE-LOG-1 · Structured, level-appropriate, PHI-free  `[review]` (the query string is covered by `[test: security.test.ts]`)
-**Rule.** Use `req.log` or the module logger only (`lib/logger.ts`); log objects like `{ event: "visit.marked_consulting", visitId }`. Levels: `error` needs action, `warn` means degraded or retried, `info` marks lifecycle events, `debug` is local only. Never log bodies or PHI; the redaction list in `logger.ts` is a safety net, not permission.
+**Rule.** Use `req.log` or the module logger only (`lib/logger.ts`); log objects like `{ event: "visit.marked_consulting", visitId }`. Levels: `error` needs action, `warn` means degraded or retried, `info` marks lifecycle events, `debug` is local only. Never log bodies or PHI; the redaction list in `logger.ts` is a safety net, not permission. A new free-text field of a contract is either redacted in `lib/logger.ts` or listed as safe in `log-redaction.test.ts`, which fails otherwise.
 **Why.** Logs outlive the database row and are read by more people.
 **Do / Don't.** IDs only / `req.log.info({ body: req.body })`.
 **Exceptions.** none.

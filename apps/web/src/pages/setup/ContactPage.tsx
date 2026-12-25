@@ -23,7 +23,7 @@ export function ContactPage() {
     <>
       {bar()}
       <PageBody>
-        <QueryState query={clinic}>{() => null}</QueryState>
+        <QueryState query={clinic} />
       </PageBody>
     </>
   );

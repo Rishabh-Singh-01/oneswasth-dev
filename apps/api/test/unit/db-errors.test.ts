@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapDbError } from "../../src/lib/db-errors";
+import { isDbUnavailable, mapDbError } from "../../src/lib/db-errors";
 import { AppError } from "../../src/lib/errors";
 
 const pg = (code: string, constraint_name: string) =>
@@ -33,5 +33,32 @@ describe("mapDbError", () => {
     const plain = new Error("boom");
     expect(mapDbError(plain, map)).toBe(plain);
     expect(mapDbError(undefined, map)).toBeUndefined();
+  });
+});
+
+describe("isDbUnavailable", () => {
+  const failed = (code: string) =>
+    new Error("Failed query", { cause: Object.assign(new Error("x"), { code }) });
+
+  it.each([
+    "57014", // statement_timeout
+    "55P03", // lock_timeout
+    "57P01", // the server is shutting down
+    "57P03", // the server is starting
+    "53300", // too many connections
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "ENOTFOUND",
+    "CONNECT_TIMEOUT",
+    "CONNECTION_CLOSED",
+  ])("%s: the client may try again", (code) => {
+    expect(isDbUnavailable(failed(code))).toBe(true);
+  });
+
+  it("a refused statement or a bug is not an outage", () => {
+    for (const code of ["23505", "42P01", "28P01"]) {
+      expect(isDbUnavailable(failed(code))).toBe(false);
+    }
+    expect(isDbUnavailable(new Error("boom"))).toBe(false);
   });
 });

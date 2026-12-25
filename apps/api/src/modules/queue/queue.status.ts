@@ -1,8 +1,8 @@
 import { newId, type VisitStatus } from "@oneswasth/shared";
-import { sql } from "drizzle-orm";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
-import { AppError } from "../../lib/errors";
 import { actorOf } from "../../lib/service-utils";
+import { recordAudit } from "../audit";
+import { insertStatusEvents } from "./queue.events.repo";
 import * as repo from "./queue.repo";
 
 type Fields = Parameters<typeof repo.updateVisit>[3];
@@ -60,7 +60,7 @@ export async function recordStatusEvents(
   ctx: ClinicCtx,
   inputs: readonly EventInput[],
 ): Promise<void> {
-  await repo.insertStatusEvents(
+  await insertStatusEvents(
     tx,
     inputs.map((e) => ({
       id: e.id ?? newId(),
@@ -77,48 +77,43 @@ export async function recordStatusEvents(
   );
 }
 
-/** The end of a queue: after everyone waiting. */
-export async function lastPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
-  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
-  return (waiting.at(-1)?.position ?? 0) + 1;
-}
-
-/** Before everyone waiting. */
-export async function firstPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
-  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
-  return (waiting[0]?.position ?? 2) - 1;
-}
-
-/** An earlier day's visit can only end; it takes no part in today's queues. */
-export function assertToday(visit: repo.VisitRow, today: string): void {
-  if (visit.clinicDate !== today) {
-    throw new AppError("invalid_transition", { detail: "The visit is from an earlier day" });
-  }
-}
-
-/** A doctor works on their own visits only; reception on all. Another clinic's visit was a 404. */
-export async function assertOwnVisit(tx: Tx, ctx: ClinicCtx, doctorId: string | null) {
-  if (ctx.roles.includes("receptionist")) {
-    return;
-  }
-  const own = await repo.selectOwnDoctorId(tx, ctx.clinicId, actorOf(ctx));
-  if (!own || own.id !== doctorId) {
-    throw new AppError("forbidden", { detail: "Another doctor's queue" });
-  }
-}
-
-/** The parts of the queue a browser refetches when told. */
-type SignalEntity = "visit" | "availability" | "clinic_day";
+type StatusChange = {
+  visit: repo.VisitRow;
+  to: VisitStatus;
+  /** Columns besides those of the status itself: the place in a queue, the reason. */
+  set?: Fields;
+  event?: Pick<EventInput, "id" | "isAuto" | "causeEventId" | "corrects">;
+  action: Parameters<typeof recordAudit>[2]["action"];
+  /** For the audit row, besides the status. Never a reason or other health data. */
+  after?: Record<string, string | null>;
+};
 
 /**
- * Tells the clinic's open screens to refetch: ids only, sent when the transaction commits
- * (PERF-RT-1).
+ * The only way to change the status of an existing visit: the row, its history and the audit entry
+ * together. Changes that belong together go in one call, in the order the rows must change (the
+ * database allows one consultation per queue).
  */
-export async function sendSignal(
+export async function applyStatus(
   tx: Tx,
-  entity: SignalEntity,
-  id: string,
-  doctorId: string | null = null,
+  ctx: ClinicCtx,
+  ...changes: readonly StatusChange[]
 ): Promise<void> {
-  await tx.execute(sql`select live.signal(${entity}, ${id}::uuid, ${doctorId}::uuid)`);
+  const at = new Date();
+  for (const { visit, to, set } of changes) {
+    await repo.updateVisit(tx, visit, actorOf(ctx), { ...fieldsFor(visit, to, at), ...set });
+  }
+  await recordStatusEvents(
+    tx,
+    ctx,
+    changes.map(({ visit, to, event }) => ({ visit, to, ...event })),
+  );
+  for (const { visit, to, action, after } of changes) {
+    await recordAudit(tx, ctx, {
+      action,
+      entityType: "visit",
+      entityId: visit.id,
+      before: { status: visit.status },
+      after: { status: to, ...after },
+    });
+  }
 }

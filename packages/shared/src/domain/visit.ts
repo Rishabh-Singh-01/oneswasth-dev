@@ -9,6 +9,9 @@ export const VisitStatus = z.enum([
 ]);
 export type VisitStatus = z.infer<typeof VisitStatus>;
 
+/** Not finished yet. A patient has at most one of these a day. */
+export const OPEN_VISIT_STATUSES: readonly VisitStatus[] = ["registered", "waiting", "consulting"];
+
 export const VisitType = z.enum(["walk_in", "appointment"]);
 export type VisitType = z.infer<typeof VisitType>;
 

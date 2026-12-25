@@ -1,4 +1,4 @@
-import { Gender } from "@oneswasth/shared";
+import { ADDITIONAL_CONTACT_MAX, Gender, NAME_MAX } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -61,7 +61,7 @@ function DetailsFields({ form, dobRefused }: FormProps) {
         label={t("patients:form.fullName")}
         required
         autoComplete="off"
-        maxLength={120}
+        maxLength={NAME_MAX}
         placeholder={t("patients:form.fullNamePlaceholder")}
         error={err("fullName")}
         {...register("fullName")}
@@ -141,7 +141,7 @@ export function PatientFields({
               <Textarea
                 {...a11y}
                 rows={2}
-                maxLength={300}
+                maxLength={ADDITIONAL_CONTACT_MAX}
                 placeholder={t("patients:form.additionalContactPlaceholder")}
                 {...form.register("additionalContact")}
               />

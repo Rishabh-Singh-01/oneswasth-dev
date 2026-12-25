@@ -1,16 +1,10 @@
 import { newId } from "@oneswasth/shared";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import {
-  clinicDayClosures,
-  clinicMemberships,
-  doctorQueueDays,
-  users,
-  visitCounters,
-} from "../../db/schema";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { mapDbError } from "../../lib/db-errors";
 import { AppError } from "../../lib/errors";
-import { firstRow, foundOr404 } from "../../lib/rows";
+import { foundOr404 } from "../../lib/rows";
+import { selectClosure } from "./queue.day.repo";
+import * as rows from "./queue.locks.repo";
 import * as repo from "./queue.repo";
 
 /**
@@ -42,24 +36,12 @@ export async function withQueueTx<T>(ctx: ClinicCtx, fn: (tx: Tx) => Promise<T>)
  * out. Taken first by everything that adds or reopens a visit and by closing the day.
  */
 export async function lockCounter(tx: Tx, clinicId: string): Promise<number> {
-  await tx
-    .insert(visitCounters)
-    .values({ clinicId, lastNumber: NUMBER_BEFORE_FIRST })
-    .onConflictDoNothing({ target: visitCounters.clinicId });
-  const row = await tx
-    .select({ lastNumber: visitCounters.lastNumber })
-    .from(visitCounters)
-    .where(eq(visitCounters.clinicId, clinicId))
-    .for("update")
-    .then(firstRow);
+  await rows.insertCounter(tx, { clinicId, lastNumber: NUMBER_BEFORE_FIRST });
+  const row = await rows.lockCounterRow(tx, clinicId);
   return row?.lastNumber ?? NUMBER_BEFORE_FIRST;
 }
 
-export const setCounter = (tx: Tx, clinicId: string, lastNumber: number) =>
-  tx
-    .update(visitCounters)
-    .set({ lastNumber, updatedAt: new Date() })
-    .where(eq(visitCounters.clinicId, clinicId));
+export const setCounter = rows.updateCounter;
 
 /** The id of a doctor's queue day, created on first use. Call before taking any queue-day lock. */
 export async function ensureQueueDay(
@@ -68,21 +50,8 @@ export async function ensureQueueDay(
   doctorId: string,
   clinicDate: string,
 ): Promise<string> {
-  await tx
-    .insert(doctorQueueDays)
-    .values({ id: newId(), clinicId, doctorId, clinicDate })
-    .onConflictDoNothing({ target: [doctorQueueDays.doctorId, doctorQueueDays.clinicDate] });
-  const row = await tx
-    .select({ id: doctorQueueDays.id })
-    .from(doctorQueueDays)
-    .where(
-      and(
-        eq(doctorQueueDays.clinicId, clinicId),
-        eq(doctorQueueDays.doctorId, doctorId),
-        eq(doctorQueueDays.clinicDate, clinicDate),
-      ),
-    )
-    .then(firstRow);
+  await rows.insertQueueDay(tx, { id: newId(), clinicId, doctorId, clinicDate });
+  const row = await rows.selectQueueDayId(tx, clinicId, doctorId, clinicDate);
   return foundOr404(row).id;
 }
 
@@ -93,15 +62,9 @@ export async function lockQueueDays(
   ids: readonly (string | null)[],
 ): Promise<void> {
   const present = ids.filter((id) => id !== null);
-  if (present.length === 0) {
-    return;
+  if (present.length > 0) {
+    await rows.lockQueueDayRows(tx, clinicId, present);
   }
-  await tx
-    .select({ id: doctorQueueDays.id })
-    .from(doctorQueueDays)
-    .where(and(eq(doctorQueueDays.clinicId, clinicId), inArray(doctorQueueDays.id, present)))
-    .orderBy(asc(doctorQueueDays.id))
-    .for("update");
 }
 
 /**
@@ -125,46 +88,12 @@ export async function lockVisit(
 
 /** A doctor of this clinic who still works here. Shared lock: they cannot be deactivated meanwhile. */
 export async function lockActiveDoctor(tx: Tx, clinicId: string, doctorId: string): Promise<void> {
-  const isDoctor = and(
-    eq(clinicMemberships.clinicId, clinicId),
-    eq(clinicMemberships.id, doctorId),
-    eq(clinicMemberships.role, "doctor"),
-  );
-  const membership = await tx
-    .select({ status: clinicMemberships.status, userId: clinicMemberships.userId })
-    .from(clinicMemberships)
-    .where(isDoctor)
-    .for("share")
-    .then(firstRow);
-  const { status, userId } = foundOr404(membership);
-  const user = await tx
-    .select({ status: users.status })
-    .from(users)
-    .where(eq(users.id, userId))
-    .then(firstRow);
+  const { status, userId } = foundOr404(await rows.lockDoctorMembership(tx, clinicId, doctorId));
+  const user = await rows.selectUserStatus(tx, userId);
   if (status !== "active" || user?.status !== "active") {
     throw new AppError("doctor_unavailable", { detail: "The doctor no longer works here" });
   }
 }
-
-export const selectClosure = (tx: Tx, clinicId: string, clinicDate: string) =>
-  tx
-    .select({
-      id: clinicDayClosures.id,
-      clinicDate: clinicDayClosures.clinicDate,
-      closedAt: clinicDayClosures.closedAt,
-      closedBy: users.fullName,
-    })
-    .from(clinicDayClosures)
-    .innerJoin(users, eq(users.id, clinicDayClosures.closedBy))
-    .where(
-      and(
-        eq(clinicDayClosures.clinicId, clinicId),
-        eq(clinicDayClosures.clinicDate, clinicDate),
-        sql`${clinicDayClosures.reopenedAt} is null`,
-      ),
-    )
-    .then(firstRow);
 
 /** Patients can be added only while the day is open. Call with the counter locked. */
 export async function assertDayOpen(tx: Tx, clinicId: string, today: string): Promise<void> {
