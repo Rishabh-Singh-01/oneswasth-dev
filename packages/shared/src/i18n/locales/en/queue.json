@@ -26,7 +26,7 @@
     "reconnecting": "Connecting…",
     "stale": "Last updated {{time}}",
     "offline": "Offline",
-    "staleTitle": "The queue may be out of date",
+    "staleTitle": "This page may be out of date",
     "staleBody": "Refresh before you reorder or reassign.",
     "refresh": "Refresh queue",
     "offlineTitle": "No internet connection",

@@ -13,6 +13,7 @@ import {
 } from "@oneswasth/shared";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "../../lib/api/client";
+import { dayKeys } from "../../lib/query-keys";
 import { withMove } from "./board";
 import { queueKeys } from "./query-keys";
 
@@ -54,11 +55,16 @@ export function refreshQueues(qc: QueryClient): Promise<void> {
 
 /**
  * A command on the queue. The screen changes only once the API has said yes, and is read again
- * also after a refusal, which mostly means that a colleague was first.
+ * also after a refusal, which mostly means that a colleague was first. Appointments follow their
+ * visit, so they are read again too.
  */
 function useCommand<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn, onSettled: () => refreshQueues(qc) });
+  return useMutation({
+    mutationFn,
+    onSettled: () =>
+      Promise.all([refreshQueues(qc), qc.invalidateQueries({ queryKey: dayKeys.appointments })]),
+  });
 }
 
 const at = (visitId: string) => ({ params: { path: { visitId } } });

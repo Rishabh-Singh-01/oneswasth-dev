@@ -1,4 +1,9 @@
-import { BOOKING_HORIZON_DAYS, type DoctorSlotsResponse, minutesOf } from "@oneswasth/shared";
+import {
+  addDays,
+  BOOKING_HORIZON_DAYS,
+  type DoctorSlotsResponse,
+  minutesOf,
+} from "@oneswasth/shared";
 import type { Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
@@ -12,12 +17,6 @@ import {
   overlaps,
   type Range,
 } from "./calendar.slots";
-
-const MS_PER_DAY = 86_400_000;
-
-/** `2026-12-26` and 180 → the calendar day 180 days later. */
-const addDays = (date: string, days: number): string =>
-  new Date(Date.parse(`${date}T00:00:00Z`) + days * MS_PER_DAY).toISOString().slice(0, 10);
 
 /** ISO weekday of a calendar day: Monday = 1 … Sunday = 7. */
 const weekdayOf = (date: string): number => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;

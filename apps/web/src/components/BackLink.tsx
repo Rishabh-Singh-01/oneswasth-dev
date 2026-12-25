@@ -1,9 +1,9 @@
-import { Link } from "react-router";
+import { Link, type To } from "react-router";
 import { Icon } from "./ui/icon";
 import { iconButtonVariants } from "./ui/icon-button";
 
 /** The arrow at the start of a command bar. `label` says where it goes. */
-export function BackLink({ to, label }: { to: string; label: string }) {
+export function BackLink({ to, label }: { to: To; label: string }) {
   return (
     <Link
       to={to}

@@ -1,5 +1,7 @@
+import { dayKeys } from "../../lib/query-keys";
+
 export const queueKeys = {
-  all: ["queue"] as const,
+  all: dayKeys.queue,
   /** Reception's board of every doctor. */
   board: () => [...queueKeys.all, "board"] as const,
   /** The signed-in doctor's own queue. */

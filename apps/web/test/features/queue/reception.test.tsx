@@ -418,10 +418,10 @@ describe("live updates", () => {
     await names();
     server.use(mockApi.get("/v1/queues/today", () => problem("internal_error", 500)));
     act(() => supabase.live.signal?.());
-    expect(await screen.findByText("The queue may be out of date")).toBeInTheDocument();
+    expect(await screen.findByText("This page may be out of date")).toBeInTheDocument();
     expect(await names()).toHaveLength(3);
     server.use(mockApi.get("/v1/queues/today", () => current));
     await click("Refresh queue");
-    await waitFor(() => expect(screen.queryByText("The queue may be out of date")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("This page may be out of date")).toBeNull());
   });
 });

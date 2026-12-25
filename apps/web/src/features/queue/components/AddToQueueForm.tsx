@@ -5,62 +5,13 @@ import { DialogForm } from "../../../components/DialogForm";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { DialogBody, DialogFooter } from "../../../components/ui/dialog";
-import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { whenSaved } from "../../../lib/when-saved";
 import { useAddToQueue, useCreateVisit } from "../api";
 import { visitsOfPatient } from "../board";
-import { useVisitText } from "../use-visit-text";
 import { onlyDoctorId, toCreateVisit, type VisitDraft } from "../visit-draft";
 import { ClosedDayAlert } from "./ClosedDayAlert";
+import { EarlierVisitQuestion, type Ending } from "./EarlierVisitQuestion";
 import { VisitFields } from "./VisitFields";
-
-type Ending = "completed" | "cancelled";
-const ENDINGS: readonly Ending[] = ["completed", "cancelled"];
-
-/** A visit left open on an earlier day: how did it end? */
-function EarlierVisitQuestion({
-  visit,
-  value,
-  onChange,
-  tried,
-}: {
-  visit: QueueVisit;
-  value: Ending | "";
-  onChange: (to: Ending) => void;
-  tried: boolean;
-}) {
-  const { t } = useTranslation("queue");
-  const text = useVisitText();
-  return (
-    <div>
-      <RadioCardGroup
-        stacked
-        legend={t("add.earlierTitle", { date: text.date(visit.clinicDate) })}
-        description={t("add.earlierHelp", {
-          number: text.number(visit),
-          status: t(`status.${visit.status}`),
-        })}
-      >
-        {ENDINGS.map((to) => (
-          <RadioCard
-            key={to}
-            name="earlier"
-            value={to}
-            checked={value === to}
-            onChange={() => onChange(to)}
-            title={t(`status.${to}`)}
-            description={t(`add.earlier.${to}`)}
-          />
-        ))}
-      </RadioCardGroup>
-      {tried && !value ? (
-        <p role="alert" className="mt-gutter-xs text-label-sm font-normal text-error">
-          {t("add.earlierRequired")}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 /** Adds a known patient to a queue. Someone who already arrived today keeps that visit. */
 export function AddToQueueForm({

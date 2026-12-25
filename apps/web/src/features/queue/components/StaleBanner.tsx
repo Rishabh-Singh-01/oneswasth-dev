@@ -4,11 +4,14 @@ import { Button } from "../../../components/ui/button";
 import { rejoin, retryConnection, useLiveStatus } from "../../../lib/realtime";
 import { showToast } from "../../../lib/toast";
 
-/** Says plainly that the queue may be old, or that nothing can be saved, and offers a refresh. */
+/** Says plainly that the page may be old, or that nothing can be saved, and offers a refresh. */
 export function StaleBanner({
   query,
+  body,
 }: {
   query: { isError: boolean; isFetching: boolean; refetch: () => unknown };
+  /** What to be careful with until then. Default: the order of the queue. */
+  body?: string;
 }) {
   const { t } = useTranslation(["queue", "common"]);
   const status = useLiveStatus();
@@ -59,7 +62,7 @@ export function StaleBanner({
         </Button>
       }
     >
-      {t("queue:live.staleBody")}
+      {body ?? t("queue:live.staleBody")}
     </Alert>
   );
 }

@@ -1,11 +1,20 @@
 import { createBrowserRouter } from "react-router";
 import { config } from "../config";
 import { AuthProvider, Gate } from "../features/auth";
+import { loadAppTexts } from "../i18n";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { lazyPage } from "./lazy-page";
 import { PageError } from "./PageError";
 import { RoleOnly } from "./shell/RoleOnly";
 import { ShellRoute } from "./shell/ShellRoute";
+
+/** Downloads the texts of the signed-in screens beside the page itself. */
+const withAppTexts =
+  <T,>(load: () => Promise<T>) =>
+  async (): Promise<T> => {
+    const [page] = await Promise.all([load(), loadAppTexts()]);
+    return page;
+  };
 
 export const routes = [
   {
@@ -35,8 +44,11 @@ export const routes = [
         element: <Gate allow={["ok", "setup"]} />,
         children: [
           {
-            // The signed-in frame (rail, drawer) is not needed to sign in.
-            lazy: lazyPage(() => import("./shell/AppShell"), "AppShell"),
+            // The signed-in frame (rail, drawer) and its texts are not needed to sign in.
+            lazy: lazyPage(
+              withAppTexts(() => import("./shell/AppShell")),
+              "AppShell",
+            ),
             children: [
               {
                 path: "/profile",
@@ -106,6 +118,13 @@ export const routes = [
                     lazy: lazyPage(() => import("../pages/queue/AddWalkInPage"), "AddWalkInPage"),
                   },
                   {
+                    path: "/appointments",
+                    lazy: lazyPage(
+                      () => import("../pages/appointments/AppointmentsPage"),
+                      "AppointmentsPage",
+                    ),
+                  },
+                  {
                     path: "/patients",
                     lazy: lazyPage(
                       () => import("../pages/patients/PatientListPage"),
@@ -134,6 +153,13 @@ export const routes = [
                   {
                     path: "/my-queue",
                     lazy: lazyPage(() => import("../pages/queue/MyQueuePage"), "MyQueuePage"),
+                  },
+                  {
+                    path: "/my-appointments",
+                    lazy: lazyPage(
+                      () => import("../pages/appointments/MyAppointmentsPage"),
+                      "MyAppointmentsPage",
+                    ),
                   },
                   {
                     path: "/my-availability",
@@ -182,7 +208,10 @@ export const routes = [
     ? [
         {
           path: "/dev/components",
-          lazy: lazyPage(() => import("../pages/dev/ComponentsPage"), "ComponentsPage"),
+          lazy: lazyPage(
+            withAppTexts(() => import("../pages/dev/ComponentsPage")),
+            "ComponentsPage",
+          ),
           errorElement: <PageError />,
         },
       ]

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "../../../components/ui/button";
@@ -7,9 +8,12 @@ import { Icon } from "../../../components/ui/icon";
 export function RegisterDoneActions({
   patientId,
   onAnother,
+  next,
 }: {
   patientId: string;
   onAnother: () => void;
+  /** What the patient was registered for: then this is the main action. */
+  next?: ReactNode;
 }) {
   const { t } = useTranslation("patients");
   return (
@@ -18,15 +22,22 @@ export function RegisterDoneActions({
         <Icon name="check_circle" size="sm" className="text-success" />
         {t("done.state")}
       </span>
-      <Button variant="secondary" size="sm" leadingIcon="person_add" autoFocus onClick={onAnother}>
+      <Button
+        variant="secondary"
+        size="sm"
+        leadingIcon="person_add"
+        autoFocus={!next}
+        onClick={onAnother}
+      >
         {t("done.another")}
       </Button>
-      <Button asChild size="sm">
+      <Button asChild size="sm" variant={next ? "secondary" : "primary"}>
         <Link to={`/patients/${patientId}`}>
           {t("done.open")}
           <Icon name="arrow_forward" size="md" />
         </Link>
       </Button>
+      {next}
     </>
   );
 }

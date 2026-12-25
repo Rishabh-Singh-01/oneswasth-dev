@@ -1,10 +1,13 @@
 export { refreshQueues, useAvailability, useBoard, useMyQueue } from "./api";
+export { visitsOfPatient } from "./board";
 export { AddToQueueButton } from "./components/AddToQueueButton";
 export { AvailabilityBadge } from "./components/AvailabilityBadge";
 export { AvailabilityPanel } from "./components/AvailabilityPanel";
 export { AvailabilitySelect } from "./components/AvailabilitySelect";
 export { CloseDayButton } from "./components/CloseDayButton";
+export { ClosedDayAlert } from "./components/ClosedDayAlert";
 export { CompleteVisitButton } from "./components/CompleteVisitButton";
+export { EarlierVisitQuestion, type Ending } from "./components/EarlierVisitQuestion";
 export { LiveIndicator } from "./components/LiveIndicator";
 export { MyQueueView } from "./components/MyQueueView";
 export { QueueBoardView } from "./components/QueueBoardView";

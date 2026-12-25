@@ -4,8 +4,8 @@ import {
   fallbackLng,
   type Language,
   languages,
+  loadAppEnglish,
   loadHindi,
-  namespaces,
 } from "@oneswasth/shared/i18n";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -23,13 +23,23 @@ function initialLanguage(): Language {
   }
 }
 
-/** Downloads a language's texts if they are not here yet. English is in the bundle. */
+function addTexts(lng: Language, texts: Record<string, object>) {
+  for (const [ns, bundle] of Object.entries(texts)) {
+    i18n.addResourceBundle(lng, ns, bundle);
+  }
+}
+
+/** Downloads a language's texts if they are not here yet. The first English texts are built in. */
 export async function loadLanguage(lng: Language): Promise<void> {
   if (lng === "hi" && !i18n.hasResourceBundle("hi", defaultNS)) {
-    const texts = await loadHindi();
-    for (const ns of namespaces) {
-      i18n.addResourceBundle("hi", ns, texts[ns]);
-    }
+    addTexts("hi", await loadHindi());
+  }
+}
+
+/** The English texts of the signed-in screens: what they show, or fall back to (PERF-WEB-1). */
+export async function loadAppTexts(): Promise<void> {
+  if (!i18n.hasResourceBundle("en", "queue")) {
+    addTexts("en", await loadAppEnglish());
   }
 }
 
@@ -40,7 +50,6 @@ export async function initI18n(lng: Language = initialLanguage()) {
       lng: fallbackLng,
       fallbackLng,
       defaultNS,
-      ns: namespaces,
       interpolation: { escapeValue: false },
     });
   }

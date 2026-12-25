@@ -43,6 +43,8 @@ export type RegistrationExtras = {
   addedAction: ReactNode;
   /** Under "is registered". */
   result: ReactNode;
+  /** What the patient is registered for: the main action once that is done. */
+  next?: ((patient: PatientDetail) => ReactNode) | undefined;
   /** False stops the registration; the section then says why. */
   validate: () => boolean;
   onRegistered: (patient: PatientDetail) => void;
@@ -118,7 +120,11 @@ function RegisterForm({
     <>
       {bar(
         done ? (
-          <RegisterDoneActions patientId={done.id} onAnother={onAnother} />
+          <RegisterDoneActions
+            patientId={done.id}
+            onAnother={onAnother}
+            next={extras.next?.(done)}
+          />
         ) : (
           <RegisterFormActions
             form={FORM_ID}

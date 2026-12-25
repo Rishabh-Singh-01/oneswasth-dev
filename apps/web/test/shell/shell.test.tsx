@@ -137,7 +137,7 @@ describe("role navigation", () => {
 
   it("a nav page that is not built yet shows the coming-soon message", async () => {
     signIn({ roles: ["receptionist"] });
-    renderApp("/appointments");
+    renderApp("/follow-ups");
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 

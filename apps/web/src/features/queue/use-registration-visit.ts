@@ -12,7 +12,12 @@ const EMPTY: Partial<VisitDraft> = {};
  * Today's visit of someone who is being registered. It is a second request, after the patient is
  * saved: if it fails, only the visit is tried again, with the same id.
  */
-export function useRegistrationVisit() {
+export function useRegistrationVisit({
+  suggest = true,
+}: {
+  /** Off when the patient is registered for something else than a visit today. */
+  suggest?: boolean;
+} = {}) {
   const board = useBoard().data;
   const [changes, setChanges] = useState(EMPTY);
   const [id, setId] = useState(newId);
@@ -22,7 +27,7 @@ export function useRegistrationVisit() {
   const create = useCreateVisit();
   const isOpen = Boolean(board && !board.closure);
   // The queue is the default only when it can work: someone takes patients.
-  const usual = board?.doctors.some(takesPatients) ? "queue" : "none";
+  const usual = suggest && board?.doctors.some(takesPatients) ? "queue" : "none";
   const draft: VisitDraft = {
     doctorId: changes.doctorId ?? onlyDoctorId(board),
     reason: changes.reason ?? "",

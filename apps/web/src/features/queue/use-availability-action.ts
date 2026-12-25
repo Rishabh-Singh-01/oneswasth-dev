@@ -2,8 +2,8 @@ import type { Availability, DoctorAvailability } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { useOffline } from "../../lib/realtime";
 import { showToast } from "../../lib/toast";
+import { useRun } from "../../lib/use-run";
 import { useSetAvailability } from "./api";
-import { useRun } from "./use-run";
 
 /** Sets a doctor's availability at once; the control keeps showing the saved value until then. */
 export function useAvailabilityAction({ doctorId, status: expectedStatus }: DoctorAvailability) {

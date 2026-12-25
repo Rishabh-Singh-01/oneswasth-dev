@@ -2,6 +2,7 @@ import { devResources } from "@oneswasth/shared/i18n/dev";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../../i18n";
 import { AlertsSection } from "./catalog/AlertsSection";
+import { AppointmentsSection } from "./catalog/AppointmentsSection";
 import { BadgesSection } from "./catalog/BadgesSection";
 import { ButtonsSection } from "./catalog/ButtonsSection";
 import { CardsSection } from "./catalog/CardsSection";
@@ -47,6 +48,7 @@ export function ComponentsPage() {
       <LayoutSection />
       <WorkspaceSection />
       <QueueSection />
+      <AppointmentsSection />
     </main>
   );
 }

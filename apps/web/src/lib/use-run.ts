@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { errorKey } from "../../lib/api/client";
-import { showToast } from "../../lib/toast";
+import { errorKey } from "./api/client";
+import { showToast } from "./toast";
 
 /**
  * Follows a one-click command: `done` once it is saved, a toast with the reason if it is refused.

@@ -1,4 +1,4 @@
-import { type Appointment, type DoctorQueue, newId } from "@oneswasth/shared";
+import { type Appointment, addDays, type DoctorQueue, newId } from "@oneswasth/shared";
 import type { ClinicCtx } from "../../src/db/with-clinic-tx";
 import {
   bookAppointment,
@@ -14,9 +14,6 @@ import { demoPatients } from "./demo-patients";
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 const REASONS = ["Skin rash", undefined, "Diabetes review", "Knee pain"];
-
-const daysAfter = (date: string, days: number): string =>
-  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** Long hours on every day, so a demo has free slots whenever it is given. Own hours are kept. */
 async function seedHours(owner: ClinicCtx, doctors: readonly DoctorQueue[]) {
@@ -48,7 +45,7 @@ async function findDay(
   days = 7,
 ): Promise<Day | undefined> {
   for (let i = 0; i < days; i++) {
-    const date = daysAfter(from, i);
+    const date = addDays(from, i);
     for (const { doctorId } of doctors) {
       const { slots } = await getSlots(ctx, doctorId, date);
       if (slots.length > 0) {
@@ -110,9 +107,9 @@ export async function seedAppointments(reception: ClinicCtx, owner: ClinicCtx): 
     const body = { expectedVersion: arriving.version, visitId: newId() };
     await confirmArrival(reception, arriving.id, body);
   }
-  const next = await findDay(reception, doctors, daysAfter(clinicDate, 1));
+  const next = await findDay(reception, doctors, addDays(clinicDate, 1));
   await bookDay(reception, next, patients.slice(4, 7));
-  const later = await findDay(reception, doctors, daysAfter(next?.date ?? clinicDate, 1));
+  const later = await findDay(reception, doctors, addDays(next?.date ?? clinicDate, 1));
   if (later) {
     await bookDay(reception, later, patients.slice(7));
     const { doctorId, date } = later;

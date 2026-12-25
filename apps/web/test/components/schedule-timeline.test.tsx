@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ScheduleTimeline } from "../../src/components/schedule/ScheduleTimeline";
-import { initI18n } from "../../src/i18n";
+import { initI18n, loadAppTexts } from "../../src/i18n";
 import type { WeekBlock } from "../../src/lib/timeline";
 
 beforeAll(async () => {
   await initI18n("en");
+  await loadAppTexts();
 });
 
 const HOURS = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, opensAt: "09:00", closesAt: "18:00" }));
