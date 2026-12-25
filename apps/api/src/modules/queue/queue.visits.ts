@@ -1,4 +1,5 @@
 import type { AddToQueueRequest, CreateVisitRequest, QueueVisit } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
@@ -22,7 +23,6 @@ import {
 } from "./queue.locks";
 import { lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
-import { sendSignal } from "./queue.signal";
 import { applyStatus, recordStatusEvents } from "./queue.status";
 
 /** Where a new visit goes: no doctor yet, a doctor's name only, or a place in their queue. */

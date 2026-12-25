@@ -4,6 +4,7 @@ import {
   type DoctorAvailabilityListResponse,
   type SetAvailabilityRequest,
 } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
@@ -14,7 +15,6 @@ import { assertOwnVisit } from "./queue.access";
 import { selectDoctor, selectDoctors, upsertAvailability } from "./queue.doctors.repo";
 import { ensureQueueDay, lockActiveDoctor, lockQueueDays, withQueueTx } from "./queue.locks";
 import { toAvailability } from "./queue.mapper";
-import { sendSignal } from "./queue.signal";
 
 const loadAvailability = async (tx: Tx, clinicId: string, today: string, doctorId: string) =>
   toAvailability(foundOr404(await selectDoctor(tx, clinicId, today, doctorId)));

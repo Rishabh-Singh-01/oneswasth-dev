@@ -7,6 +7,7 @@ import {
   type StartConsultingRequest,
   type VisitStatus,
 } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { assertVersion } from "../../lib/service-utils";
@@ -15,7 +16,6 @@ import { assertOwnVisit, assertToday } from "./queue.access";
 import { loadVisit } from "./queue.board";
 import { lockVisit, withQueueTx } from "./queue.locks";
 import * as repo from "./queue.repo";
-import { sendSignal } from "./queue.signal";
 import { applyStatus } from "./queue.status";
 
 /** Locks a visit for a normal step to `to`: the caller's own, unchanged, and in a fitting status. */

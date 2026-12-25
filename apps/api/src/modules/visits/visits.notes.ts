@@ -1,10 +1,11 @@
 import { type AddNoteRequest, acceptsNotes, type ConsultationNote } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
 import { idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import { ownDoctorIdOf, sendSignal } from "../queue";
+import { ownDoctorIdOf } from "../queue";
 import { toNote } from "./visits.mapper";
 import * as repo from "./visits.repo";
 

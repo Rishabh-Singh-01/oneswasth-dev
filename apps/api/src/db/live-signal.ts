@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
-import type { Tx } from "../../db/with-clinic-tx";
+import type { Tx } from "./with-clinic-tx";
 
-/** The parts of the queue a browser refetches when told. */
-type SignalEntity = "visit" | "availability" | "clinic_day";
+/** What changed. A browser reads again whatever it shows of it. */
+type SignalEntity = "visit" | "availability" | "clinic_day" | "appointment";
 
 /**
  * Tells the clinic's open screens to refetch: ids only, sent when the transaction commits

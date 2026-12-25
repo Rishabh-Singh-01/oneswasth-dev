@@ -7,7 +7,6 @@ export { assertPatientExists, ownDoctorIdOf } from "./queue.access";
 export { getBoard, loadVisit } from "./queue.board";
 export { countOpenVisits } from "./queue.counts";
 export { completeVisit, startConsulting } from "./queue.progress";
-export { sendSignal } from "./queue.signal";
 export { createVisit } from "./queue.visits";
 
 /** The queue module's public surface: `/v1/visits*`, `/v1/queues*`, availability and the clinic day. */

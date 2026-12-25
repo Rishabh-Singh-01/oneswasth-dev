@@ -1,4 +1,5 @@
 import type { ClinicDayClosure, CloseClinicDayRequest } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import type { UnresolvedSnapshot } from "../../db/schema";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
@@ -9,7 +10,6 @@ import { clinicDateOf } from "../clinic";
 import * as repo from "./queue.day.repo";
 import { lockCounter, withQueueTx } from "./queue.locks";
 import { toClosure } from "./queue.mapper";
-import { sendSignal } from "./queue.signal";
 
 /** What is still open on the day, by status: ids only. */
 async function loadUnresolved(tx: Tx, clinicId: string, date: string): Promise<UnresolvedSnapshot> {
