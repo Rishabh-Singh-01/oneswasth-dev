@@ -6,6 +6,7 @@ import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
+import { listExpected } from "../calendar";
 import { clinicDateOf } from "../clinic";
 import * as repo from "./queue.day.repo";
 import { lockCounter, withQueueTx } from "./queue.locks";
@@ -13,12 +14,16 @@ import { toClosure } from "./queue.mapper";
 
 /** What is still open on the day, by status: ids only. */
 async function loadUnresolved(tx: Tx, clinicId: string, date: string): Promise<UnresolvedSnapshot> {
-  const rows = await repo.selectOpenOfDay(tx, clinicId, date);
+  const [rows, expected] = await Promise.all([
+    repo.selectOpenOfDay(tx, clinicId, date),
+    listExpected(tx, clinicId, date),
+  ]);
   const idsOf = (status: string) => rows.filter((r) => r.status === status).map((r) => r.id);
   return {
     registered: idsOf("registered"),
     waiting: idsOf("waiting"),
     consulting: idsOf("consulting"),
+    appointments: expected.map((a) => a.id),
   };
 }
 
@@ -26,9 +31,13 @@ const countsOf = (s: UnresolvedSnapshot) => ({
   registered: s.registered.length,
   waiting: s.waiting.length,
   consulting: s.consulting.length,
+  appointments: s.appointments?.length ?? 0,
 });
 
-/** Closes the clinic day. Open visits never stop it: they are noted and stay as they are. */
+/**
+ * Closes the clinic day. Open visits and patients who have not arrived never stop it: they are
+ * noted and stay as they are.
+ */
 export function closeDay(
   ctx: ClinicCtx,
   body: CloseClinicDayRequest,

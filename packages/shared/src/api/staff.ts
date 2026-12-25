@@ -68,6 +68,8 @@ export const DeactivationImpact = z.object({
   weeklyBlocksKept: z.number().int().min(0),
   waitingVisits: z.number().int().min(0),
   consultingVisits: z.number().int().min(0),
+  /** Still Scheduled from now on: kept, and flagged for reception. */
+  upcomingAppointments: z.number().int().min(0),
 });
 export type DeactivationImpact = z.infer<typeof DeactivationImpact>;
 

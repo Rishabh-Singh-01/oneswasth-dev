@@ -60,6 +60,2130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The appointments of one clinic day, by time */
+        get: {
+            parameters: {
+                query?: {
+                    date?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            attentionCount: number;
+                            clinicDate: string;
+                            date: string;
+                            items: {
+                                /** Format: date-time */
+                                arrivedAt?: string;
+                                /** @enum {string} */
+                                attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                                /** @enum {string} */
+                                cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                clinicDate: string;
+                                /** Format: uuid */
+                                doctorId: string;
+                                doctorName: string;
+                                /** Format: uuid */
+                                id: string;
+                                patient: {
+                                    ageYears?: number;
+                                    fullName: string;
+                                    /** @enum {string} */
+                                    gender?: "male" | "female" | "other";
+                                    /** Format: uuid */
+                                    id: string;
+                                    mobileE164?: string;
+                                    patientNumber: number;
+                                };
+                                reason?: string;
+                                slotMinutes: number;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** @enum {string} */
+                                status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                version: number;
+                                visit?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                    version: number;
+                                };
+                            }[];
+                            /** Format: date-time */
+                            serverTime: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Book a free slot; it adds nobody to a queue */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        doctorId: string;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        patientId: string;
+                        reason?: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The id was already created (a retry) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description slot_unavailable, doctor_unavailable */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move a scheduled appointment to another free slot, or change its reason */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        doctorId?: string;
+                        expectedVersion: number;
+                        reason?: string | null;
+                        /** Format: date-time */
+                        startsAt?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the patient's arrival: a Registered visit, in no queue yet */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedVersion: number;
+                        resolveEarlier?: {
+                            expectedVersion: number;
+                            /** @enum {string} */
+                            to: "completed" | "cancelled";
+                            /** Format: uuid */
+                            visitId: string;
+                        };
+                        /** Format: uuid */
+                        visitId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The visit was already created (a retry) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description duplicate_active_visit, doctor_unavailable, clinic_day_closed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an appointment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedVersion: number;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo an arrival, a cancellation or a no-show; the history is kept */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedVersion: number;
+                        /** @enum {string} */
+                        to: "scheduled";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep a flagged appointment as it is */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedVersion: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/{appointmentId}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The patient did not come */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedVersion: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            arrivedAt?: string;
+                            /** @enum {string} */
+                            attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                            /** @enum {string} */
+                            cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            clinicDate: string;
+                            /** Format: uuid */
+                            doctorId: string;
+                            doctorName: string;
+                            /** Format: uuid */
+                            id: string;
+                            patient: {
+                                ageYears?: number;
+                                fullName: string;
+                                /** @enum {string} */
+                                gender?: "male" | "female" | "other";
+                                /** Format: uuid */
+                                id: string;
+                                mobileE164?: string;
+                                patientNumber: number;
+                            };
+                            reason?: string;
+                            slotMinutes: number;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                            version: number;
+                            visit?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                version: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Appointments of any day that need a decision, oldest first */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicDate: string;
+                            items: {
+                                /** Format: date-time */
+                                arrivedAt?: string;
+                                /** @enum {string} */
+                                attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                                /** @enum {string} */
+                                cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                clinicDate: string;
+                                /** Format: uuid */
+                                doctorId: string;
+                                doctorName: string;
+                                /** Format: uuid */
+                                id: string;
+                                patient: {
+                                    ageYears?: number;
+                                    fullName: string;
+                                    /** @enum {string} */
+                                    gender?: "male" | "female" | "other";
+                                    /** Format: uuid */
+                                    id: string;
+                                    mobileE164?: string;
+                                    patientNumber: number;
+                                };
+                                reason?: string;
+                                slotMinutes: number;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** @enum {string} */
+                                status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                version: number;
+                                visit?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                    version: number;
+                                };
+                            }[];
+                            nextCursor?: string;
+                            /** Format: date-time */
+                            serverTime: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in doctor's own appointments */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                    when?: "today" | "upcoming" | "past";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicDate: string;
+                            flaggedCount: number;
+                            items: {
+                                /** Format: date-time */
+                                arrivedAt?: string;
+                                /** @enum {string} */
+                                attentionReason?: "doctor_inactive" | "clinic_closed" | "doctor_on_leave" | "doctor_absent" | "outside_schedule";
+                                /** @enum {string} */
+                                cancelledFrom?: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                clinicDate: string;
+                                /** Format: uuid */
+                                doctorId: string;
+                                doctorName: string;
+                                /** Format: uuid */
+                                id: string;
+                                patient: {
+                                    ageYears?: number;
+                                    fullName: string;
+                                    /** @enum {string} */
+                                    gender?: "male" | "female" | "other";
+                                    /** Format: uuid */
+                                    id: string;
+                                    mobileE164?: string;
+                                    patientNumber: number;
+                                };
+                                reason?: string;
+                                slotMinutes: number;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** @enum {string} */
+                                status: "scheduled" | "arrived" | "completed" | "cancelled" | "no_show";
+                                version: number;
+                                visit?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
+                                    version: number;
+                                };
+                            }[];
+                            nextCursor?: string;
+                            todayCount: number;
+                            upcomingCount: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clinic": {
         parameters: {
             query?: never;
@@ -2507,6 +4631,543 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/doctors/{doctorId}/date-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A doctor's upcoming leave and special days */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    doctorId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                date: string;
+                                endsAt?: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "unavailable" | "modified_hours";
+                                note?: string;
+                                startsAt?: string;
+                            }[];
+                            nextCursor?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a day of leave or a day with other hours; affected appointments are flagged */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    doctorId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        date: string;
+                        endsAt?: string;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "unavailable" | "modified_hours";
+                        note?: string;
+                        startsAt?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The id was already created (a retry) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            date: string;
+                            endsAt?: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "unavailable" | "modified_hours";
+                            note?: string;
+                            startsAt?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            date: string;
+                            endsAt?: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "unavailable" | "modified_hours";
+                            note?: string;
+                            startsAt?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/doctors/{doctorId}/date-exceptions/{exceptionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a day of leave or a day with other hours */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    doctorId: string;
+                    exceptionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            date: string;
+                            endsAt?: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "unavailable" | "modified_hours";
+                            note?: string;
+                            startsAt?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/doctors/{doctorId}/deactivate": {
         parameters: {
             query?: never;
@@ -2725,6 +5386,7 @@ export interface paths {
                             consultingVisits: number;
                             isSelf: boolean;
                             setupBecomesIncomplete: boolean;
+                            upcomingAppointments: number;
                             waitingVisits: number;
                             weeklyBlocksKept: number;
                         };
@@ -3235,6 +5897,162 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/v1/doctors/{doctorId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A doctor's free slots on a day, or why there are none */
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                };
+                header?: never;
+                path: {
+                    doctorId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            date: string;
+                            /** @enum {string} */
+                            reason?: "clinic_closed" | "doctor_off" | "doctor_absent" | "full";
+                            slotMinutes: number;
+                            slots: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
+                            detail?: string;
+                            errors?: {
+                                code?: string;
+                                message: string;
+                                path: string;
+                            }[];
+                            requestId: string;
+                            status: number;
+                            title: string;
+                            type: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/me": {
@@ -6149,6 +8967,18 @@ export interface paths {
                                 visitNumber: number;
                                 /** Format: date-time */
                                 waitingAt?: string;
+                            }[];
+                            expected: {
+                                /** Format: uuid */
+                                doctorId: string;
+                                doctorName: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                patientId: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                                version: number;
                             }[];
                             finished: {
                                 /** Format: date-time */

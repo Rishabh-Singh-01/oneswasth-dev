@@ -116,6 +116,8 @@ export const QueueBoard = z.object({
   earlier: z.array(QueueVisit),
   /** Completed or cancelled today, latest first. */
   finished: z.array(QueueVisit),
+  /** Today's appointments that are still Scheduled, by time. */
+  expected: z.array(ExpectedAppointment),
 });
 export type QueueBoard = z.infer<typeof QueueBoard>;
 

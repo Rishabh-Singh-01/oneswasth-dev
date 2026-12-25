@@ -235,6 +235,7 @@ describe("/setup/doctors/:doctorId", () => {
         weeklyBlocksKept: 2,
         waitingVisits: 3,
         consultingVisits: 1,
+        upcomingAppointments: 18,
       })),
       mockApi.post("/v1/doctors/{doctorId}/deactivate", () => {
         doctor = { ...doctor, status: "deactivated" };
@@ -271,6 +272,7 @@ describe("/setup/doctors/:doctorId", () => {
           weeklyBlocksKept: 0,
           waitingVisits: 0,
           consultingVisits: 0,
+          upcomingAppointments: 0,
         };
       }),
       mockApi.post("/v1/doctors/{doctorId}/reactivate", () => {

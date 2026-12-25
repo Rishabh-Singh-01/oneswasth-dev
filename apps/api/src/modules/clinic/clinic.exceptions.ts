@@ -12,8 +12,10 @@ import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
+import { refreshFlags } from "../calendar";
 import { toException } from "./clinic.mapper";
 import * as repo from "./clinic.repo";
+import { lockClinicForSetup } from "./clinic.setup";
 import { clinicDateOf } from "./clinic.today";
 
 export function listDateExceptions(
@@ -42,7 +44,9 @@ export async function addDateException(
 ): Promise<{ exception: DateException; created: boolean }> {
   try {
     return await withClinicTx(ctx, async (tx) => {
-      if (body.date < (await clinicDateOf(tx, ctx.clinicId))) {
+      await lockClinicForSetup(tx, ctx.clinicId);
+      const today = await clinicDateOf(tx, ctx.clinicId);
+      if (body.date < today) {
         throw new AppError("validation_failed", { detail: "The date is in the past" });
       }
       const inserted = await repo.insertDateException(tx, {
@@ -73,6 +77,7 @@ export async function addDateException(
           closesAt: body.closesAt ?? null,
         },
       });
+      await refreshFlags(tx, ctx, { today });
       return { exception: toException(inserted), created: true };
     });
   } catch (err) {
@@ -85,6 +90,7 @@ export async function addDateException(
 
 export function cancelDateException(ctx: ClinicCtx, exceptionId: string): Promise<DateException> {
   return withClinicTx(ctx, async (tx) => {
+    await lockClinicForSetup(tx, ctx.clinicId);
     const row = foundOr404(await repo.lockDateException(tx, ctx.clinicId, exceptionId));
     if (row.cancelledAt) {
       throw new AppError("invalid_transition", { detail: "Already cancelled" });
@@ -96,6 +102,7 @@ export function cancelDateException(ctx: ClinicCtx, exceptionId: string): Promis
       entityId: exceptionId,
       before: { date: row.date, kind: row.kind },
     });
+    await refreshFlags(tx, ctx, { today: await clinicDateOf(tx, ctx.clinicId) });
     return toException(row);
   });
 }

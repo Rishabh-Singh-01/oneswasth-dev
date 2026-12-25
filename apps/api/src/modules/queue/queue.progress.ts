@@ -102,6 +102,15 @@ function endVisit(
   });
 }
 
+/**
+ * Cancels the visit of an arrival that is undone or cancelled with its appointment. The patient is
+ * in no queue yet. Call with the visit locked.
+ */
+export async function cancelArrival(tx: Tx, ctx: ClinicCtx, visit: repo.VisitRow): Promise<void> {
+  await applyStatus(tx, ctx, { visit, to: "cancelled", action: "visit.cancelled" });
+  await sendSignal(tx, "visit", visit.id, visit.doctorId);
+}
+
 export const completeVisit = (ctx: ClinicCtx, visitId: string, body: CompleteVisitRequest) =>
   endVisit(ctx, visitId, { to: "completed", ...body });
 

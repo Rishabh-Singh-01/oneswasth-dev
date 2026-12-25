@@ -101,6 +101,10 @@ export async function listFreeSlots(
   return { date, slotMinutes, slots, ...(slots.length > 0 ? {} : { reason: noSlotsReason(day) }) };
 }
 
+/** Whether a time has come, by the database's clock. */
+export const hasStarted = async (tx: Tx, clinicId: string, at: Date): Promise<boolean> =>
+  foundOr404(await rules.selectLocalTime(tx, clinicId, at)).hasStarted;
+
 type WantedSlot = {
   doctorId: string;
   startsAt: Date;

@@ -3,13 +3,16 @@ import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { mapDbError } from "../../lib/db-errors";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
+import { lockClinicForQueue } from "../calendar";
 import { selectClosure } from "./queue.day.repo";
 import * as rows from "./queue.locks.repo";
 import * as repo from "./queue.repo";
 
 /**
- * Lock order of the module (BE-TX-3): the clinic's visit counter, then queue days in id order, then
- * visits, then the doctor's membership. Every command follows it, so two of them cannot deadlock.
+ * Lock order of the module (BE-TX-3), a part of the calendar module's: the clinic row, the doctor's
+ * profile (only when their availability changes), the clinic's visit counter, queue days in id
+ * order, visits, the doctor's membership, appointments. Every command follows it, so two of them
+ * cannot deadlock.
  */
 
 /** The first visit of a clinic is VIS-1001. */
@@ -18,6 +21,7 @@ const NUMBER_BEFORE_FIRST = 1000;
 /** What the database refuses if two commands still meet (the indexes are the last word). */
 const CONFLICTS = {
   visits_one_active_per_patient: () => new AppError("duplicate_active_visit"),
+  visits_one_live_per_appointment: () => new AppError("duplicate_active_visit"),
   visits_one_consulting_per_queue_day: () => new AppError("stale_version"),
   visits_waiting_position_excl: () => new AppError("stale_version"),
 };
@@ -25,7 +29,10 @@ const CONFLICTS = {
 /** A queue command: a clinic transaction whose constraint conflicts come back as problems. */
 export async function withQueueTx<T>(ctx: ClinicCtx, fn: (tx: Tx) => Promise<T>): Promise<T> {
   try {
-    return await withClinicTx(ctx, fn);
+    return await withClinicTx(ctx, async (tx) => {
+      await lockClinicForQueue(tx, ctx.clinicId);
+      return fn(tx);
+    });
   } catch (err) {
     throw mapDbError(err, CONFLICTS);
   }

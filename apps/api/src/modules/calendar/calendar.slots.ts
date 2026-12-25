@@ -45,7 +45,7 @@ export function openStretches(day: DoctorDay): Range[] {
 }
 
 /** A slot every `slotMinutes` from the start of each stretch; it has to fit in it whole. */
-export function slotStarts(stretches: readonly Range[], slotMinutes: number): number[] {
+function slotStarts(stretches: readonly Range[], slotMinutes: number): number[] {
   return stretches.flatMap(({ from, to }) =>
     Array.from({ length: Math.floor((to - from) / slotMinutes) }, (_, i) => from + i * slotMinutes),
   );

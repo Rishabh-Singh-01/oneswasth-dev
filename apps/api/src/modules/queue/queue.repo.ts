@@ -1,6 +1,6 @@
 import { OPEN_VISIT_STATUSES } from "@oneswasth/shared";
 import { and, asc, eq, inArray, lt, ne, type SQL, sql } from "drizzle-orm";
-import { clinicMemberships, patients, users, visits } from "../../db/schema";
+import { appointments, clinicMemberships, patients, users, visits } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
 
@@ -28,6 +28,7 @@ const visitColumns = {
   dob: patients.dob,
   ageYears: patients.ageYears,
   ageRecordedOn: patients.ageRecordedOn,
+  appointmentAt: appointments.startsAt,
 };
 
 /** Visits with their patient and doctor, in queue order, then in the order they were created. */
@@ -47,6 +48,10 @@ const selectVisits = (tx: Tx, clinicId: string, where: SQL | undefined) =>
       ),
     )
     .leftJoin(users, eq(users.id, clinicMemberships.userId))
+    .leftJoin(
+      appointments,
+      and(eq(appointments.clinicId, visits.clinicId), eq(appointments.id, visits.appointmentId)),
+    )
     .where(and(eq(visits.clinicId, clinicId), where))
     .orderBy(asc(visits.position), asc(visits.visitNumber));
 

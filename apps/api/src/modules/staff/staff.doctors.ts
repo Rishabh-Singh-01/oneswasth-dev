@@ -12,7 +12,8 @@ import { decodeCursor, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import { lockClinicForSetup, refreshSetupStatus } from "../clinic";
+import { refreshFlags } from "../calendar";
+import { clinicDateOf, lockClinicForSetup, refreshSetupStatus } from "../clinic";
 import { toBlock, toSummary } from "./staff.mapper";
 import * as repo from "./staff.repo";
 
@@ -62,7 +63,7 @@ export function getDoctor(ctx: ClinicCtx, doctorId: string): Promise<DoctorDetai
 }
 
 /** Clinic lock, then the doctor's row; 404 for an id that is not a doctor of this clinic. */
-async function lockedDoctor(tx: Tx, ctx: ClinicCtx, doctorId: string) {
+export async function lockedDoctor(tx: Tx, ctx: ClinicCtx, doctorId: string) {
   await lockClinicForSetup(tx, ctx.clinicId);
   const doctor = foundOr404(await repo.lockDoctor(tx, ctx.clinicId, doctorId));
   return doctor;
@@ -133,6 +134,7 @@ export function updateDoctorSchedule(
       after: { weekly: body.blocks },
     });
     await refreshSetupStatus(tx, ctx);
+    await refreshFlags(tx, ctx, { today: await clinicDateOf(tx, ctx.clinicId), doctorId });
     return loadDoctorDetail(tx, ctx.clinicId, doctorId);
   });
 }

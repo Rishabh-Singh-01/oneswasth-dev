@@ -6,14 +6,23 @@ import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import * as repo from "./calendar.repo";
 
+export type AppointmentRow = repo.AppointmentRow;
 type Fields = repo.AppointmentFields;
+
+/** Changes anything but the status, which only `applyAppointmentStatus` may. Bumps the version. */
+export const changeAppointment = (
+  tx: Tx,
+  ctx: ClinicCtx,
+  appointment: AppointmentRow,
+  set: Omit<Fields, "status">,
+) => repo.updateAppointment(tx, appointment, actorOf(ctx), set);
 
 /**
  * The columns that go with a status. The arrival time is kept for as long as the patient has
  * arrived, so a corrected visit does not change it. Only a scheduled appointment can be flagged.
  */
 export function fieldsFor(
-  appointment: Pick<repo.AppointmentRow, "status" | "arrivedAt">,
+  appointment: Pick<AppointmentRow, "status" | "arrivedAt">,
   to: AppointmentStatus,
   at: Date,
 ): Fields {
@@ -67,7 +76,7 @@ export async function recordAppointmentEvent(
 }
 
 type StatusChange = {
-  appointment: repo.AppointmentRow;
+  appointment: AppointmentRow;
   to: AppointmentStatus;
   /** Columns besides those of the status itself: a reason, the flag of a restored one. */
   set?: { cancelReason?: string; attentionReason?: AttentionReason | null };

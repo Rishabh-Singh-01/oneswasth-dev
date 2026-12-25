@@ -2,6 +2,7 @@ import { newId, type VisitStatus } from "@oneswasth/shared";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
+import { followVisits } from "../calendar";
 import { insertStatusEvents } from "./queue.events.repo";
 import * as repo from "./queue.repo";
 
@@ -89,8 +90,8 @@ type StatusChange = {
 };
 
 /**
- * The only way to change the status of an existing visit: the row, its history and the audit entry
- * together. Changes that belong together go in one call, in the order the rows must change (the
+ * The only way to change the status of an existing visit: the row, its history, the audit entry and
+ * what follows for its appointment together. Changes that belong together go in one call, in the order the rows must change (the
  * database allows one consultation per queue).
  */
 export async function applyStatus(
@@ -116,4 +117,14 @@ export async function applyStatus(
       after: { status: to, ...after },
     });
   }
+  await followVisits(
+    tx,
+    ctx,
+    changes.map(({ visit, to }) => ({
+      visitId: visit.id,
+      appointmentId: visit.appointmentId,
+      from: visit.status,
+      to,
+    })),
+  );
 }

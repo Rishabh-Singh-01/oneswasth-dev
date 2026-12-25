@@ -3,6 +3,7 @@ import {
   type ClinicDayClosure,
   type DoctorAvailability,
   type DoctorQueue,
+  type ExpectedAppointment,
   type QueueVisit,
 } from "@oneswasth/shared";
 import type { DoctorRow } from "./queue.doctors.repo";
@@ -17,6 +18,7 @@ export function toQueueVisit(v: VisitView, today: string): QueueVisit {
     id: v.id,
     visitNumber: v.visitNumber,
     type: v.visitType,
+    ...instant("appointmentAt", v.appointmentAt),
     status: v.status,
     clinicDate: v.clinicDate,
     patient: {
@@ -45,6 +47,13 @@ export const toAvailability = (d: DoctorRow): DoctorAvailability => ({
   doctorId: d.id,
   status: d.availability ?? "available",
   ...instant("updatedAt", d.availabilityAt),
+});
+
+type ExpectedRow = Omit<ExpectedAppointment, "startsAt"> & { startsAt: Date };
+
+export const toExpected = (a: ExpectedRow): ExpectedAppointment => ({
+  ...a,
+  startsAt: a.startsAt.toISOString(),
 });
 
 /** A doctor's queue from today's visits (any doctor's; already in queue order). */

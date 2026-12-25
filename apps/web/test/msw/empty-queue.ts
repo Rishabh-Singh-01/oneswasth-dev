@@ -10,6 +10,7 @@ export const QUEUE_BOARD: QueueBoard = {
   arrived: [],
   earlier: [],
   finished: [],
+  expected: [],
 };
 
 export const MY_QUEUE: MyQueueResponse = {
