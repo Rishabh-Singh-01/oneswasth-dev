@@ -10,7 +10,7 @@ import { Skeleton } from "../../../components/ui/skeleton";
 import { Spinner } from "../../../components/ui/spinner";
 import { Sample, Section } from "./Section";
 
-const AVATAR_SIZES = ["sm", "md", "lg"] as const;
+const AVATAR_SIZES = ["sm", "md", "lg", "xl"] as const;
 type Lang = "en" | "hi";
 
 const idle = {
@@ -45,6 +45,7 @@ export function MiscSection() {
             <Avatar key={size} size={size} name={t("misc.person")} />
           ))}
           <Avatar tone="soft" name={t("misc.person")} />
+          <Avatar tone="outline" name={t("misc.person")} />
         </div>
       </Sample>
       <Sample label={t("misc.segmented")}>

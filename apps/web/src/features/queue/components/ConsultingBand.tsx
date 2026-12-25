@@ -2,8 +2,8 @@ import type { QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
-import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
+import { Icon } from "../../../components/ui/icon";
 import type { QueueActions } from "../use-queue-actions";
 import { useVisitText } from "../use-visit-text";
 
@@ -32,38 +32,48 @@ export function ConsultingBand({
   const since = visit.consultingAt ?? visit.registeredAt;
   const disabled = actions.offline || actions.busy;
   return (
-    <div className="flex flex-wrap items-center gap-gutter-lg border-b border-outline-variant bg-primary-container/50 px-gutter-xl py-gutter-lg">
-      <Avatar name={visit.patient.fullName} size="lg" />
+    <div className="flex flex-wrap items-center gap-gutter-lg border-b border-outline-variant bg-primary-container px-gutter-xl py-gutter-lg">
+      <Avatar name={visit.patient.fullName} size="lg" tone="outline" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-gutter-sm text-label-sm text-on-primary-container tabular">
-          <Badge variant="info" dot>
-            {t("consulting.now")}
-          </Badge>
-          {text.minutes(since, now)}
+          <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+          {t("consulting.nowFor", { time: text.minutes(since, now) })}
         </p>
-        <p className="mt-gutter-xs">
+        <p className="mt-0.5 flex flex-wrap items-baseline gap-x-gutter-sm">
           <Link
             to={`/patients/${visit.patient.id}`}
             className="font-title text-title-md hover:text-primary"
           >
             {visit.patient.fullName}
           </Link>
-        </p>
-        <p className="text-body-sm text-on-surface-variant tabular">
-          {`${text.facts(visit)} · ${t("consulting.started", { time: text.time(since) })}`}
+          <span className="text-body-sm text-on-surface-variant tabular">
+            {[
+              text.facts(visit),
+              t(`type.${visit.type}`),
+              t("consulting.started", { time: text.time(since) }),
+            ].join(" · ")}
+          </span>
         </p>
       </div>
       <div className="flex flex-wrap gap-gutter-sm">
+        <Button asChild variant="ghost" size="sm">
+          <Link
+            to={`/patients/${visit.patient.id}`}
+            aria-label={t("actions.openProfileFor", { name: visit.patient.fullName })}
+          >
+            {t("actions.openProfile")}
+          </Link>
+        </Button>
         <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onCorrect(visit)}>
           {t("actions.correct")}
         </Button>
         <Button
           variant="secondary"
           size="sm"
-          leadingIcon="check_circle"
           disabled={disabled}
-          onClick={() => actions.end(visit, "completed")}
+          onClick={() => actions.complete(visit)}
         >
+          <Icon name="check_circle" size="md" className="text-success" />
           {t("actions.complete")}
         </Button>
       </div>

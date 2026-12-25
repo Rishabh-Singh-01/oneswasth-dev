@@ -14,6 +14,7 @@ export function QueueStats({ board, now }: { board: QueueBoard; now: number }) {
   const consulting = board.doctors.filter((d) => d.consulting).length;
   const seen = board.finished.filter((v) => v.status === "completed").length;
   const active = board.doctors.filter((d) => d.isActive);
+  const delayed = active.filter((d) => d.availability.status === "delayed").length;
   const longest = board.doctors
     .flatMap((d) => d.waiting)
     .map((v) => ({ name: v.patient.fullName, since: v.waitingAt ?? v.registeredAt }))
@@ -27,7 +28,12 @@ export function QueueStats({ board, now }: { board: QueueBoard; now: number }) {
         {
           label: t("stats.onDuty"),
           value: active.filter(takesPatients).length,
-          sub: t("stats.ofDoctors", { count: active.length }),
+          sub: [
+            t("stats.ofDoctors", { count: active.length }),
+            delayed > 0 ? t("stats.delayed", { count: delayed }) : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
         },
         {
           label: t("stats.longestWait"),

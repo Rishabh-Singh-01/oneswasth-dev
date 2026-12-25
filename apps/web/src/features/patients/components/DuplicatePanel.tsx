@@ -49,7 +49,7 @@ function Match({
         </p>
       </div>
       {/* A new tab, so looking at a match does not throw away what is typed here. */}
-      <Button asChild variant="secondary" size="sm">
+      <Button asChild variant="ghost" size="sm">
         <Link
           to={`/patients/${match.id}`}
           target="_blank"

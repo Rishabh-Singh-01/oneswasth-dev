@@ -29,11 +29,12 @@ export function AddToQueueButton({
   if (inQueue && !open) {
     return <VisitStatusBadge status={inQueue.status} />;
   }
+  const strong = usePatient ? "secondary" : "primary";
   const label = t(usePatient ? "add.usePatient" : "add.submit");
   return (
     <>
       <Button
-        variant={size === "xs" ? "tonal" : "primary"}
+        variant={size === "xs" ? "tonal" : strong}
         size={size}
         disabled={offline}
         aria-label={`${label}: ${patient.fullName}`}

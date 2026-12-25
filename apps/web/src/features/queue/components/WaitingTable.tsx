@@ -29,7 +29,7 @@ function Arrived({ since, now }: { since: string; now: number }) {
       <p
         className={cn(
           "whitespace-nowrap text-body-sm tabular",
-          long ? "font-medium text-warning" : "text-on-surface-variant",
+          long ? "font-semibold text-on-warning-container" : "text-on-surface-variant",
         )}
       >
         {t("waiting.wait", { time: text.minutes(since, now) })}
@@ -42,10 +42,12 @@ function Arrived({ since, now }: { since: string; now: number }) {
 export function WaitingTable({
   waiting,
   now,
+  showReason = false,
   children,
 }: {
   waiting: readonly QueueVisit[];
   now: number;
+  showReason?: boolean;
   children: (visit: QueueVisit, index: number) => ReactNode;
 }) {
   const { t } = useTranslation("queue");
@@ -74,10 +76,13 @@ export function WaitingTable({
               <QueueRank rank={index + 1} />
             </TableCell>
             <TableCell>
-              <VisitPatient visit={visit} />
+              <VisitPatient visit={visit} showReason={showReason} />
             </TableCell>
             <TableCell>
-              <Badge icon={visit.type === "walk_in" ? "directions_walk" : "event"}>
+              <Badge
+                variant={visit.type === "walk_in" ? "neutral" : "info"}
+                icon={visit.type === "walk_in" ? "directions_walk" : "event"}
+              >
                 {t(`type.${visit.type}`)}
               </Badge>
             </TableCell>

@@ -34,6 +34,7 @@ function EarlierVisitQuestion({
   return (
     <div>
       <RadioCardGroup
+        stacked
         legend={t("add.earlierTitle", { date: text.date(visit.clinicDate) })}
         description={t("add.earlierHelp", {
           number: text.number(visit),

@@ -17,8 +17,8 @@ async function registerWalkIn(page: Page, name: string) {
   await page
     .getByLabel(/^Doctor/)
     .selectOption({ label: `${DOCTOR} · Available · ${await count(page)} waiting` });
-  await page.getByRole("button", { name: /^Register (patient|as new patient)$/ }).click();
-  await expect(page.getByText(`Added to the queue of ${DOCTOR}.`)).toBeVisible();
+  await page.getByRole("button", { name: "Register and add to queue" }).click();
+  await expect(page.getByText(`Added to the queue of ${DOCTOR} at #`)).toBeVisible();
 }
 const count = async (page: Page) => {
   const option = page.getByRole("option", { name: new RegExp(`^${DOCTOR} · `) });
@@ -78,11 +78,9 @@ test("a walk-in day, with reception and the doctor on two computers", async ({ p
     await page.goto("/queue");
     await page.getByRole("button", { name: "Move Bharat Jadhav up" }).click();
     await expect(waiting(page)).toHaveText(["Bharat Jadhav", "Asha Pawar", "Chitra Naik"]);
-    await expect(room.getByRole("table").getByRole("link")).toHaveText([
-      "Bharat Jadhav",
-      "Asha Pawar",
-      "Chitra Naik",
-    ]);
+    await expect(
+      room.getByRole("table").getByRole("link", { name: /^(?!View profile)/ }),
+    ).toHaveText(["Bharat Jadhav", "Asha Pawar", "Chitra Naik"]);
   });
 
   await test.step("the doctor calls the first patient; reception sees who is inside", async () => {
@@ -136,9 +134,9 @@ test("a walk-in day, with reception and the doctor on two computers", async ({ p
   await test.step("closing the day blocks new patients until reception reopens it", async () => {
     await page.getByRole("button", { name: "Close clinic day" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("Waiting: 1")).toBeVisible();
-    await dialog.getByRole("button", { name: "Close clinic day" }).click();
-    await expect(room.getByText(/The clinic day was closed at/)).toBeVisible();
+    await expect(dialog.getByText("1 visit waiting in queues")).toBeVisible();
+    await dialog.getByRole("button", { name: "Close day" }).click();
+    await expect(room.getByText(/Clinic day closed at/)).toBeVisible();
 
     await page.getByRole("link", { name: "Add walk-in" }).click();
     await page.getByRole("button", { name: "Use this patient: Bharat Jadhav" }).click();

@@ -7,7 +7,7 @@ export function QueueRank({ rank }: { rank: number }) {
       className={cn(
         "inline-flex size-7 items-center justify-center rounded-lg border text-label-lg tabular",
         rank === 1
-          ? "border-primary bg-primary text-on-primary"
+          ? "border-primary/15 bg-primary-container text-on-primary-container"
           : "border-outline-variant bg-surface-container-low",
       )}
     >

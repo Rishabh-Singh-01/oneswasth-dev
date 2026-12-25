@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatClinicDate,
+  formatClinicLongDate,
   formatClinicTime,
   formatTimeOfDay,
   formatWeekday,
@@ -25,6 +26,12 @@ describe("formatClinicDate", () => {
     expect(formatClinicDate("2026-12-20", IST, "hi")).not.toBe(
       formatClinicDate("2026-12-20", IST, "en"),
     );
+  });
+});
+
+describe("formatClinicLongDate", () => {
+  it("starts with the weekday", () => {
+    expect(formatClinicLongDate("2026-12-18", IST, "en")).toBe("Friday, 18 Dec 2026");
   });
 });
 

@@ -4,7 +4,14 @@ import { Avatar } from "../../../components/ui/avatar";
 import { useVisitText } from "../use-visit-text";
 
 /** The patient cell of every queue table; the name opens the profile. */
-export function VisitPatient({ visit }: { visit: QueueVisit }) {
+export function VisitPatient({
+  visit,
+  showReason = false,
+}: {
+  visit: QueueVisit;
+  /** Only on the doctor's own screen: reception's stands on the front desk. */
+  showReason?: boolean;
+}) {
   const text = useVisitText();
   const { patient, reason } = visit;
   return (
@@ -18,7 +25,7 @@ export function VisitPatient({ visit }: { visit: QueueVisit }) {
           {patient.fullName}
         </Link>
         <p className="text-body-sm text-on-surface-variant tabular">{text.facts(visit)}</p>
-        {reason ? (
+        {showReason && reason ? (
           <p className="max-w-80 truncate text-body-sm text-on-surface-variant" title={reason}>
             {reason}
           </p>

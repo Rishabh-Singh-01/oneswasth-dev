@@ -7,11 +7,14 @@ export function RegisterFormActions({
   form,
   saving,
   hasMatches,
+  submitLabel,
 }: {
   /** The id of the form to submit. */
   form: string;
   saving: boolean;
   hasMatches: boolean;
+  /** Replaces the label when registering does more than that. */
+  submitLabel?: string | undefined;
 }) {
   const { t } = useTranslation(["patients", "common"]);
   if (saving) {
@@ -31,7 +34,7 @@ export function RegisterFormActions({
         <Link to="/patients">{t("common:cancel")}</Link>
       </Button>
       <Button type="submit" form={form} size="sm" leadingIcon="how_to_reg">
-        {t(hasMatches ? "patients:form.submitNew" : "patients:form.submit")}
+        {submitLabel ?? t(hasMatches ? "patients:form.submitNew" : "patients:form.submit")}
       </Button>
     </>
   );

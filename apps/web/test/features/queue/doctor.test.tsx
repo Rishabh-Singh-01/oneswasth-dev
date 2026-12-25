@@ -30,6 +30,11 @@ describe("/my-queue", () => {
     expect(within(now).getByText("Fever for 3 days")).toBeInTheDocument();
     expect(within(now).getByText("40 yrs · Female · PAT-1001")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Waiting (2)" })).toBeInTheDocument();
+    expect(screen.getByText("Available", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View profile: Mohan Verma" })).toHaveAttribute(
+      "href",
+      `/patients/${MOHAN.patient.id}`,
+    );
     expect(screen.getByText("12 min")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^My queue ?2$/ })).toBeInTheDocument();
     // The order is reception's.
@@ -89,7 +94,13 @@ describe("/my-availability", () => {
       })),
       mockApi.post("/v1/doctors/{doctorId}/availability", ({ body }) => {
         sent.push(body);
-        current = myQueue({ availability: { doctorId: KULKARNI, status: "delayed" } });
+        current = myQueue({
+          availability: {
+            doctorId: KULKARNI,
+            status: "delayed",
+            updatedAt: "2026-12-25T04:58:00.000Z",
+          },
+        });
         return current.queue.availability;
       }),
     );
@@ -98,6 +109,7 @@ describe("/my-availability", () => {
     expect(await screen.findByRole("button", { name: /Monday/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: /^Delayed/ }));
     await waitFor(() => expect(screen.getByRole("radio", { name: /^Delayed/ })).toBeChecked());
+    expect(screen.getByText("Updated 10:28 am")).toBeInTheDocument();
     expect(sent).toEqual([{ status: "delayed", expectedStatus: "available" }]);
   });
 });

@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 export function RadioCardGroup({
   legend,
   description,
+  stacked = false,
   className,
   children,
   ...props
@@ -12,6 +13,8 @@ export function RadioCardGroup({
   /** Leave out when a heading outside names the group; give `aria-label` then. */
   legend?: ReactNode;
   description?: ReactNode;
+  /** One card per row, e.g. in a dialog. */
+  stacked?: boolean;
 }) {
   return (
     <fieldset className={cn("flex flex-col gap-gutter-xs", className)} {...props}>
@@ -19,7 +22,11 @@ export function RadioCardGroup({
         <legend className="font-label text-label-lg text-on-surface">{legend}</legend>
       ) : null}
       {description ? <p className="text-body-sm text-on-surface-variant">{description}</p> : null}
-      <div className="mt-gutter-xs grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">{children}</div>
+      <div
+        className={cn("mt-gutter-xs grid grid-cols-1 gap-gutter-sm", !stacked && "sm:grid-cols-2")}
+      >
+        {children}
+      </div>
     </fieldset>
   );
 }

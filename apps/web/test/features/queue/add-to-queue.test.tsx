@@ -166,15 +166,40 @@ describe("today's visit in the registration", () => {
     openAs("/patients/new", RECEPTION);
     await fill();
     await screen.findByLabelText(/^Doctor/);
-    await click("Register patient");
+    server.use(
+      mockApi.post("/v1/visits", ({ body }) => {
+        const asked = body as CreateVisitRequest;
+        created.push(asked);
+        const added = visit(9, "Tanvi Kale", { id: asked.id });
+        const [first, ...others] = current.doctors;
+        if (first) {
+          current = {
+            ...current,
+            doctors: [{ ...first, waiting: [...first.waiting, added] }, ...others],
+          };
+        }
+        return added;
+      }),
+    );
+    await click("Register and add to queue");
     expect(await screen.findByText("Choose a doctor.")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText(/^Doctor/), KULKARNI);
-    await click("Register patient");
+    await click("Register and add to queue");
     expect(await screen.findByText("Tanvi Kale is registered as PAT-1058")).toBeInTheDocument();
     expect(
-      await screen.findByText("Added to the queue of Dr. Rajesh Kulkarni."),
+      await screen.findByText("Added to the queue of Dr. Rajesh Kulkarni at #4 (visit VIS-1009)."),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View queue" })).toHaveAttribute("href", "/queue");
     expect(created[0]).toMatchObject({ patientId: registered.id, doctorId: KULKARNI });
+  });
+
+  it("Not yet: registers and records the arrival, without a doctor", async () => {
+    openAs("/patients/new", RECEPTION);
+    await fill();
+    await click("Not yet");
+    await click("Register and record arrival");
+    expect(await screen.findByText(/^The arrival is recorded/)).toBeInTheDocument();
+    expect(created[0]).toMatchObject({ patientId: registered.id, addToQueue: false });
   });
 
   it("no visit today: only the patient is saved", async () => {
@@ -198,7 +223,7 @@ describe("today's visit in the registration", () => {
     openAs("/patients/new", RECEPTION);
     await fill();
     await screen.findByLabelText(/^Doctor/);
-    await click("Register patient");
+    await click("Register and add to queue");
     expect(
       await screen.findByText("The patient is saved, but today's visit is not"),
     ).toBeInTheDocument();
@@ -214,7 +239,7 @@ describe("today's visit in the registration", () => {
     await fill();
     await click("Use this patient: Ramesh Patil");
     expect(
-      await screen.findByRole("dialog", { name: "Add Ramesh Patil to the queue" }),
+      await screen.findByRole("dialog", { name: "Add Ramesh Patil to a queue" }),
     ).toBeInTheDocument();
   });
 });

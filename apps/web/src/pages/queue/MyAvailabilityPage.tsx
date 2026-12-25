@@ -6,13 +6,14 @@ import { QueryState } from "../../components/QueryState";
 import { ScheduleTimeline } from "../../components/schedule/ScheduleTimeline";
 import { Badge } from "../../components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
+import { Icon } from "../../components/ui/icon";
 import { useHours } from "../../features/clinic";
 import {
   AvailabilityBadge,
   AvailabilityPanel,
-  LiveIndicator,
   StaleBanner,
   useMyQueue,
+  useVisitText,
 } from "../../features/queue";
 import { useDoctor } from "../../features/staff";
 
@@ -60,12 +61,22 @@ export function MyAvailabilityPage() {
   const { t } = useTranslation("queue");
   const mine = useMyQueue();
   const { data } = mine;
+  const text = useVisitText();
+  const updatedAt = data?.queue.availability.updatedAt;
   return (
     <>
       <CommandBar
         title={t("myAvailability.title")}
         status={data ? <AvailabilityBadge status={data.queue.availability.status} /> : undefined}
-        actions={<LiveIndicator updatedAt={mine.dataUpdatedAt} />}
+        meta={data ? t("myAvailability.meta", { date: text.longDate(data.clinicDate) }) : undefined}
+        actions={
+          updatedAt ? (
+            <span className="inline-flex items-center gap-1.5 text-body-sm text-on-surface-variant tabular">
+              <Icon name="check_circle" size="sm" className="text-success" />
+              {t("myAvailability.updated", { time: text.time(updatedAt) })}
+            </span>
+          ) : undefined
+        }
       />
       <PageBody>
         {data ? (

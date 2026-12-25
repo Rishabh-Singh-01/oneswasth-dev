@@ -1,13 +1,17 @@
 import type { QueueBoard, QueueVisit } from "@oneswasth/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../../components/ui/button";
 import { Card } from "../../../components/ui/card";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { useServerNow } from "../../../lib/use-now";
 import { useQueueActions } from "../use-queue-actions";
+import { ArrivedVisits } from "./ArrivedVisits";
+import { BoardNotice } from "./BoardNotice";
 import { ClosedDayAlert } from "./ClinicDay";
 import { DoctorQueuePanel } from "./DoctorQueuePanel";
-import { ArrivedVisits, EarlierVisits, FinishedVisits } from "./OtherVisits";
+import { EarlierVisits } from "./EarlierVisits";
+import { FinishedVisits } from "./FinishedVisits";
 import { QueueStats } from "./QueueStats";
 import { type PickedVisit, VisitDialogs } from "./VisitDialogs";
 
@@ -27,6 +31,11 @@ export function QueueBoardView({
   const now = useServerNow(board.serverTime, receivedAt);
   const actions = useQueueActions();
   const [picked, setPicked] = useState<PickedVisit | null>(null);
+  const arrivedRef = useRef<HTMLHeadingElement>(null);
+  const showArrived = () => {
+    arrivedRef.current?.scrollIntoView?.({ block: "center" });
+    arrivedRef.current?.focus({ preventScroll: true });
+  };
   const open = (kind: PickedVisit["kind"], visit: QueueVisit) => setPicked({ kind, visit });
   const shown = <T extends { doctorId?: string | undefined }>(items: readonly T[]) =>
     doctorId ? items.filter((i) => i.doctorId === doctorId) : items;
@@ -35,7 +44,18 @@ export function QueueBoardView({
       {board.closure ? <ClosedDayAlert closure={board.closure} canReopen /> : null}
       <QueueStats board={board} now={now} />
       <EarlierVisits board={board} actions={actions} />
-      <ArrivedVisits board={board} actions={actions} open={open} />
+      {board.arrived.length > 0 ? (
+        <BoardNotice
+          icon="how_to_reg"
+          title={t("arrived.notice", { count: board.arrived.length })}
+          detail={t("arrived.noticeHelp")}
+          action={
+            <Button variant="secondary" size="sm" onClick={showArrived}>
+              {t("show")}
+            </Button>
+          }
+        />
+      ) : null}
       {board.doctors.length === 0 ? (
         <Card>
           <EmptyState
@@ -54,6 +74,13 @@ export function QueueBoardView({
           open={open}
         />
       ))}
+      <ArrivedVisits
+        board={board}
+        now={now}
+        actions={actions}
+        open={open}
+        headingRef={arrivedRef}
+      />
       <FinishedVisits board={board} visits={shown(board.finished)} actions={actions} open={open} />
       <VisitDialogs
         board={board}

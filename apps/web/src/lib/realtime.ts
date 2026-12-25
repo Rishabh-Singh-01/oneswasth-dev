@@ -30,6 +30,18 @@ function setStatus(next: LiveStatus) {
   }
 }
 
+/** Set while live updates run. */
+let recheck: (() => void) | undefined;
+
+/**
+ * Looks at the network again: a computer that wakes up does not always announce it. Returns whether
+ * the browser is online now.
+ */
+export function retryConnection(): boolean {
+  recheck?.();
+  return navigator.onLine;
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
@@ -99,12 +111,14 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
       }
     });
   });
+  recheck = backOnline;
   window.addEventListener("online", backOnline);
   window.addEventListener("offline", update);
   update();
 
   return () => {
     stopped = true;
+    recheck = undefined;
     clearTimeout(staleTimer);
     clearTimeout(changeTimer);
     window.removeEventListener("online", backOnline);

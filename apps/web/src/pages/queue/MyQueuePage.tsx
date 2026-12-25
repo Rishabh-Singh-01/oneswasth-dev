@@ -3,6 +3,7 @@ import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
 import {
+  AvailabilityBadge,
   AvailabilitySelect,
   LiveIndicator,
   MyQueueView,
@@ -21,11 +22,17 @@ export function MyQueuePage() {
     <>
       <CommandBar
         title={t("mine.title")}
-        meta={data ? text.dateWithDay(data.clinicDate) : undefined}
+        status={data ? <AvailabilityBadge status={data.queue.availability.status} /> : undefined}
+        meta={data ? t("mine.meta", { date: text.longDate(data.clinicDate) }) : undefined}
         actions={
           <>
             <LiveIndicator updatedAt={mine.dataUpdatedAt} />
-            {data ? <AvailabilitySelect availability={data.queue.availability} /> : null}
+            {data ? (
+              <AvailabilitySelect
+                availability={data.queue.availability}
+                label={t("myAvailability.title")}
+              />
+            ) : null}
           </>
         }
       />

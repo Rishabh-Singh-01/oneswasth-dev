@@ -40,12 +40,13 @@
     "label": "Today so far",
     "waiting": "Waiting",
     "consulting": "In consultation",
-    "onDuty": "Doctors taking patients",
+    "onDuty": "Doctors on duty",
     "ofDoctors": "of {{count}}",
     "longestWait": "Longest wait",
     "seen": "Seen today",
     "average": "Average consultation",
-    "list": "Today's list"
+    "list": "Today's list",
+    "delayed": "{{count}} delayed"
   },
   "columns": {
     "rank": "#",
@@ -55,7 +56,11 @@
     "actions": "Actions",
     "doctor": "Doctor",
     "status": "Status",
-    "when": "When"
+    "when": "When",
+    "leftAs": "Left as",
+    "date": "Date",
+    "howEnded": "How did it end?",
+    "finished": "Finished"
   },
   "doctor": {
     "deactivated": "Deactivated",
@@ -68,7 +73,8 @@
     "now": "Consulting now",
     "started": "started {{time}}",
     "none": "No one in consultation",
-    "noneHelp": "Mark the next patient consulting when the doctor is ready."
+    "noneHelp": "Mark the next patient consulting when the doctor is ready.",
+    "nowFor": "Consulting now · {{time}}"
   },
   "waiting": {
     "title": "Waiting ({{count}})",
@@ -87,7 +93,11 @@
     "cancelFor": "Cancel visit: {{name}}",
     "correct": "Correct status",
     "correctFor": "Correct status: {{name}}",
-    "profile": "Patient profile"
+    "profile": "Patient profile",
+    "openProfile": "Open profile",
+    "openProfileFor": "Open profile: {{name}}",
+    "viewProfile": "View profile",
+    "viewProfileFor": "View profile: {{name}}"
   },
   "reassign": {
     "title": "Reassign {{name}}",
@@ -119,31 +129,44 @@
   },
   "arrived": {
     "title": "Arrived, not in a queue ({{count}})",
-    "help": "Add them to a doctor's queue when they are ready."
+    "help": "Add them to a doctor's queue when they are ready.",
+    "notice_one": "{{count}} patient has arrived",
+    "notice_other": "{{count}} patients have arrived",
+    "noticeHelp": "Not in a queue yet.",
+    "ago": "{{time}} ago",
+    "noDoctor": "Not chosen"
   },
   "earlier": {
-    "title": "Still open from earlier days ({{count}})",
-    "help": "Say how each visit ended. They can't go back into a queue."
+    "help": "Say how each visit ended. They can't go back into a queue.",
+    "notice_one": "{{count}} unfinished visit from an earlier day",
+    "notice_other": "{{count}} unfinished visits from earlier days",
+    "reconcile": "Reconcile"
   },
   "finished": {
     "title": "Finished today ({{count}})",
-    "help": "Completed and cancelled visits, latest first.",
     "all": "Show all {{count}}",
-    "less": "Show fewer"
+    "less": "Show fewer",
+    "summary": "{{completed}} completed, {{cancelled}} cancelled. Open it to correct a wrong status.",
+    "shown": "Latest first · showing {{shown}} of {{total}}"
   },
   "day": {
     "close": "Close clinic day",
     "reopen": "Reopen day",
-    "closedTitle": "The clinic day was closed at {{time}} by {{name}}",
+    "closedTitle": "Clinic day closed at {{time}} by {{name}}",
     "closedBody": "No patients can be added. Visits already in the list can still be finished.",
     "closeTitle": "Close the clinic day?",
-    "openVisits": "These visits are still open:",
     "nothingOpen": "Every visit today is finished.",
-    "closeHelp": "Adding patients stops until you reopen the day. Open visits stay open.",
-    "left": {
-      "consulting": "In consultation: {{count}}",
-      "waiting": "Waiting: {{count}}",
-      "arrived": "Arrived, not in a queue: {{count}}"
+    "closeIntro": "New patients can't be added until you reopen the day.",
+    "stillOpen": "Still open today",
+    "openHelp": "Closing never changes these. Open visits stay visible tomorrow for reconciliation.",
+    "confirm": "Close day",
+    "open": {
+      "waiting_one": "{{count}} visit waiting in queues",
+      "waiting_other": "{{count}} visits waiting in queues",
+      "consulting_one": "{{count}} visit in consultation",
+      "consulting_other": "{{count}} visits in consultation",
+      "arrived_one": "{{count}} patient arrived, not in a queue",
+      "arrived_other": "{{count}} patients arrived, not in a queue"
     }
   },
   "add": {
@@ -151,7 +174,7 @@
     "pageTitle": "Find or add patient",
     "pageMeta": "Search first; register only someone new",
     "usePatient": "Use this patient",
-    "title": "Add {{name}} to the queue",
+    "title": "Add {{name}} to a queue",
     "help": "They join the end of the doctor's queue.",
     "submit": "Add to queue",
     "submitArrived": "Record arrival",
@@ -185,10 +208,16 @@
     "title": "Today's visit",
     "help": "Adds them to the end of a doctor's queue. You can also do this later from their profile.",
     "saving": "Adding today's visit…",
-    "added": "Added to the queue of {{doctor}}.",
-    "arrived": "The arrival is recorded. Add them to a queue from the queue screen.",
+    "added": "Added to the queue of {{doctor}} (visit {{number}}).",
+    "arrived": "The arrival is recorded (visit {{number}}). Add them to a queue from the queue screen.",
     "failedTitle": "The patient is saved, but today's visit is not",
-    "failedHint": "Only the visit is tried again."
+    "failedHint": "Only the visit is tried again.",
+    "submit": {
+      "queue": "Register and add to queue",
+      "arrived": "Register and record arrival"
+    },
+    "addedAt": "Added to the queue of {{doctor}} at #{{rank}} (visit {{number}}).",
+    "viewQueue": "View queue"
   },
   "mine": {
     "title": "My queue",
@@ -196,7 +225,9 @@
     "blockedBody": "Patients already waiting stay as they are.",
     "callNext": "Mark the next patient consulting when you are ready.",
     "nobody": "New patients appear here as soon as reception adds them.",
-    "orderHelp": "In the order reception set."
+    "orderHelp": "In the order reception set.",
+    "meta": "{{date}} · reception manages the order",
+    "startHelp": "In the order reception set. Marking someone consulting completes the current consultation."
   },
   "myAvailability": {
     "title": "My availability",
@@ -211,7 +242,9 @@
     },
     "schedule": "Weekly schedule",
     "scheduleHelp": "Set by the clinic owner.",
-    "viewOnly": "View only"
+    "viewOnly": "View only",
+    "meta": "{{date}} · reception sees this when assigning patients",
+    "updated": "Updated {{time}}"
   },
   "toast": {
     "undo": "Undo",
@@ -226,6 +259,17 @@
     "added": "{{name}} added to the queue of {{doctor}}",
     "arrived": "Arrival of {{name}} recorded",
     "dayClosed": "The clinic day is closed",
-    "dayReopened": "The clinic day is open again"
-  }
+    "dayReopened": "The clinic day is open again",
+    "moved": "{{name}} moved to #{{rank}}",
+    "reassignUndone": "{{name}} is back with {{doctor}}, at the end of the queue"
+  },
+  "meta": "{{date}} · today's waiting order across doctors",
+  "refresh": "Refresh",
+  "genderShort": {
+    "male": "M",
+    "female": "F",
+    "other": "Other"
+  },
+  "show": "Show",
+  "hide": "Hide"
 }

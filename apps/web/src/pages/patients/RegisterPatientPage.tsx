@@ -5,20 +5,26 @@ import { CommandBar } from "../../components/layout/CommandBar";
 import { RegisterPatientForm } from "../../features/patients";
 import {
   AddToQueueButton,
+  TodayVisitAdded,
   TodayVisitResult,
   TodayVisitSection,
   useTodayVisit,
+  ViewQueueLink,
 } from "../../features/queue";
 
 /** Registers a patient and, usually, adds them to a doctor's queue. */
 export function RegisterPatientPage() {
-  const { t } = useTranslation("patients");
+  const { t } = useTranslation(["patients", "queue"]);
   const navigate = useNavigate();
   const today = useTodayVisit();
+  const { mode } = today.draft;
   return (
     <RegisterPatientForm
       extras={{
         section: <TodayVisitSection today={today} />,
+        submitLabel: mode === "none" ? undefined : t(`queue:today.submit.${mode}`),
+        added: <TodayVisitAdded today={today} />,
+        addedAction: <ViewQueueLink today={today} />,
         result: <TodayVisitResult today={today} />,
         validate: today.validate,
         onRegistered: today.onRegistered,
@@ -29,9 +35,9 @@ export function RegisterPatientPage() {
       }}
       bar={(actions) => (
         <CommandBar
-          leading={<BackLink to="/patients" label={t("back")} />}
-          title={t("form.title")}
-          meta={t("form.meta")}
+          leading={<BackLink to="/patients" label={t("patients:back")} />}
+          title={t("patients:form.title")}
+          meta={t("patients:form.meta")}
           actions={actions}
         />
       )}

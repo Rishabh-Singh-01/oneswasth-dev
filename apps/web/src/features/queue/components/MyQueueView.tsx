@@ -9,6 +9,7 @@ import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader } from "../../../components/ui/card";
 import { EmptyState } from "../../../components/ui/empty-state";
+import { Icon } from "../../../components/ui/icon";
 import { IdChip } from "../../../components/ui/id-chip";
 import { formatDuration } from "../../../lib/format";
 import { useServerNow } from "../../../lib/use-now";
@@ -42,7 +43,11 @@ function Current({
           </Badge>
           <IdChip>{text.number(visit)}</IdChip>
           <span>
-            {`${t("consulting.started", { time: text.time(since) })} · ${text.minutes(since, now)}`}
+            {[
+              t(`type.${visit.type}`),
+              t("consulting.started", { time: text.time(since) }),
+              text.minutes(since, now),
+            ].join(" · ")}
           </span>
         </>
       }
@@ -52,12 +57,15 @@ function Current({
           <Button
             leadingIcon="check_circle"
             disabled={actions.offline || actions.busy}
-            onClick={() => actions.end(visit, "completed")}
+            onClick={() => actions.complete(visit)}
           >
             {t("actions.complete")}
           </Button>
           <Button asChild variant="secondary">
-            <Link to={`/patients/${visit.patient.id}`}>{t("actions.profile")}</Link>
+            <Link to={`/patients/${visit.patient.id}`}>
+              <Icon name="folder_shared" size="md" />
+              {t("actions.profile")}
+            </Link>
           </Button>
         </>
       }
@@ -122,21 +130,29 @@ export function MyQueueView({ data, receivedAt }: { data: MyQueueResponse; recei
             <h2 id={headingId} className="font-headline text-headline-md">
               {t("waiting.title", { count: waiting.length })}
             </h2>
-            <CardDescription>
-              {t(consulting ? "waiting.startHelp" : "mine.orderHelp")}
-            </CardDescription>
+            <CardDescription>{t(consulting ? "mine.startHelp" : "mine.orderHelp")}</CardDescription>
           </CardHeader>
-          <WaitingTable waiting={waiting} now={now}>
+          <WaitingTable waiting={waiting} now={now} showReason>
             {(visit) => (
-              <Button
-                variant="tonal"
-                size="xs"
-                disabled={actions.offline || actions.busy}
-                aria-label={t("actions.startFor", { name: visit.patient.fullName })}
-                onClick={() => actions.start(visit, queue)}
-              >
-                {t("actions.start")}
-              </Button>
+              <>
+                <Button
+                  variant="tonal"
+                  size="xs"
+                  disabled={actions.offline || actions.busy}
+                  aria-label={t("actions.startFor", { name: visit.patient.fullName })}
+                  onClick={() => actions.start(visit, queue)}
+                >
+                  {t("actions.start")}
+                </Button>
+                <Button asChild variant="ghost" size="xs">
+                  <Link
+                    to={`/patients/${visit.patient.id}`}
+                    aria-label={t("actions.viewProfileFor", { name: visit.patient.fullName })}
+                  >
+                    {t("actions.viewProfile")}
+                  </Link>
+                </Button>
+              </>
             )}
           </WaitingTable>
         </section>

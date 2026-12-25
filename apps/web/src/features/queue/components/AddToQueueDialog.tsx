@@ -35,7 +35,7 @@ export function AddToQueueDialog({
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent>
         <DialogHeader
-          icon="playlist_add"
+          icon="format_list_numbered"
           title={t("queue:add.title", { name: patient.fullName })}
           description={t("queue:add.help")}
           closeLabel={t("common:close")}

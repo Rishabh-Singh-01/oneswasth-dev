@@ -6,6 +6,7 @@ import { Avatar } from "../../../components/ui/avatar";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { Card } from "../../../components/ui/card";
+import { Icon } from "../../../components/ui/icon";
 import { IconButton } from "../../../components/ui/icon-button";
 import { takesPatients } from "../board";
 import type { QueueActions } from "../use-queue-actions";
@@ -136,7 +137,10 @@ export function DoctorQueuePanel({
         <div className="flex flex-wrap items-center justify-between gap-gutter-lg px-gutter-xl pt-gutter-lg pb-gutter-sm">
           <h3 className="font-title text-title-sm">{t("waiting.title", { count })}</h3>
           {doctor.consulting && count > 0 ? (
-            <p className="text-body-sm text-on-surface-variant">{t("waiting.startHelp")}</p>
+            <p className="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+              <Icon name="info" size="sm" />
+              {t("waiting.startHelp")}
+            </p>
           ) : null}
         </div>
         <WaitingTable waiting={doctor.waiting} now={now}>

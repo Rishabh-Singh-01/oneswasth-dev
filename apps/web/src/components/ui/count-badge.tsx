@@ -10,6 +10,8 @@ const countBadgeVariants = cva(
         primary: "bg-primary-container text-on-primary-container",
         warning: "bg-warning-container text-on-warning-container",
         neutral: "bg-surface-container text-on-surface-variant",
+        /** On the dark rail: indigo on the current page, quiet on the others. */
+        rail: "bg-surface-container-high text-on-surface in-aria-[current=page]:bg-secondary in-aria-[current=page]:text-on-secondary",
       },
     },
     defaultVariants: { variant: "primary" },

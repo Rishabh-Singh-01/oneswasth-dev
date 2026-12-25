@@ -1,6 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STALE_AFTER_MS, startLiveUpdates, useLiveStatus } from "../../src/lib/realtime";
+import {
+  retryConnection,
+  STALE_AFTER_MS,
+  startLiveUpdates,
+  useLiveStatus,
+} from "../../src/lib/realtime";
 import { fakeSession } from "../app";
 
 vi.mock("../../src/lib/supabase", () => ({
@@ -28,6 +33,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   stop();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -60,6 +66,17 @@ describe("live updates", () => {
     expect(status.current).toBe("live");
     wait(1000);
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("Retry notices a network that came back without the browser saying so", async () => {
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const status = await start();
+    expect(status.current).toBe("offline");
+    act(() => expect(retryConnection()).toBe(false));
+    expect(status.current).toBe("offline");
+    onLine.mockReturnValue(true);
+    act(() => expect(retryConnection()).toBe(true));
+    expect(status.current).toBe("live");
   });
 
   it("joins with the user's token, and leaves the channel when stopped", async () => {

@@ -1,9 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { SettingsPanel, SettingsRow } from "../../../components/layout/SettingsPanel";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { errorKey } from "../../../lib/api/client";
+import { useBoard } from "../api";
 import type { TodayVisit } from "../use-today-visit";
+import { useVisitText } from "../use-visit-text";
 import { AddToQueueButton } from "./AddToQueueButton";
 import { ClosedDayAlert } from "./ClinicDay";
 import { VisitFields } from "./VisitFields";
@@ -33,10 +36,10 @@ export function TodayVisitSection({ today }: { today: TodayVisit }) {
   );
 }
 
-/** What became of today's visit, once the patient is registered. */
+/** Today's visit while it is being saved, and when that failed. */
 export function TodayVisitResult({ today }: { today: TodayVisit }) {
   const { t } = useTranslation(["queue", "common", "errors"]);
-  const { visit, error, saving, patient } = today;
+  const { error, saving, patient } = today;
   if (saving) {
     return <Alert variant="info">{t("queue:today.saving")}</Alert>;
   }
@@ -59,13 +62,36 @@ export function TodayVisitResult({ today }: { today: TodayVisit }) {
       </Alert>
     );
   }
+  return null;
+}
+
+/** Where the new patient waits now, under "is registered". */
+export function TodayVisitAdded({ today }: { today: TodayVisit }) {
+  const { t } = useTranslation("queue");
+  const text = useVisitText();
+  const board = useBoard().data;
+  const { visit } = today;
   if (!visit) {
     return null;
   }
+  const number = text.number(visit);
+  if (visit.status !== "waiting") {
+    return t("today.arrived", { number });
+  }
   const doctor = visit.doctorName ?? "";
-  return (
-    <Alert variant="success">
-      {visit.status === "waiting" ? t("queue:today.added", { doctor }) : t("queue:today.arrived")}
-    </Alert>
-  );
+  const queue = board?.doctors.find((d) => d.doctorId === visit.doctorId)?.waiting ?? [];
+  const rank = queue.findIndex((v) => v.id === visit.id) + 1;
+  return rank > 0
+    ? t("today.addedAt", { doctor, rank, number })
+    : t("today.added", { doctor, number });
+}
+
+/** From the registration to the queue the new patient is in. */
+export function ViewQueueLink({ today }: { today: TodayVisit }) {
+  const { t } = useTranslation("queue");
+  return today.visit ? (
+    <Button asChild variant="secondary" size="sm">
+      <Link to="/queue">{t("today.viewQueue")}</Link>
+    </Button>
+  ) : null;
 }

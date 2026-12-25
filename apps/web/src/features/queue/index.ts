@@ -8,8 +8,14 @@ export { LiveIndicator } from "./components/LiveIndicator";
 export { MyQueueView } from "./components/MyQueueView";
 export { QueueBoardView } from "./components/QueueBoardView";
 export { QueueTabs } from "./components/QueueTabs";
+export { RefreshButton } from "./components/RefreshButton";
 export { StaleBanner } from "./components/StaleBanner";
-export { TodayVisitResult, TodayVisitSection } from "./components/TodayVisit";
+export {
+  TodayVisitAdded,
+  TodayVisitResult,
+  TodayVisitSection,
+  ViewQueueLink,
+} from "./components/TodayVisit";
 export { useTodayVisit } from "./use-today-visit";
 export { useVisitText } from "./use-visit-text";
 export { useWaitingCount } from "./use-waiting-count";

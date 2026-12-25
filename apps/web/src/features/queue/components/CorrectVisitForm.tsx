@@ -72,7 +72,7 @@ export function CorrectVisitForm({
     >
       <DialogBody className="flex flex-col gap-gutter-lg">
         {correct.error ? <Alert variant="error">{t(errorKey(correct.error))}</Alert> : null}
-        <RadioCardGroup legend={t("queue:correct.to")}>
+        <RadioCardGroup stacked legend={t("queue:correct.to")}>
           {options.map((status) => (
             <RadioCard
               key={status}

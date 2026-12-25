@@ -36,6 +36,11 @@ type Bar = (actions: ReactNode) => ReactNode;
 export type RegistrationExtras = {
   /** After the patient's fields. */
   section: ReactNode;
+  /** Names what else the submit button does. Default: only "Register patient". */
+  submitLabel?: string | undefined;
+  /** Inside "is registered": a line of text and a link. */
+  added: ReactNode;
+  addedAction: ReactNode;
   /** Under "is registered". */
   result: ReactNode;
   /** False stops the registration; the section then says why. */
@@ -49,7 +54,7 @@ export type RegistrationExtras = {
 /** The new patient's number is at the top, and the form may be scrolled down. */
 const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "center" });
 
-function Registered({ patient, children }: { patient: PatientDetail; children: ReactNode }) {
+function Registered({ patient, extras }: { patient: PatientDetail; extras: RegistrationExtras }) {
   const { t } = useTranslation("patients");
   const number = formatPatientNumber(patient.patientNumber);
   return (
@@ -58,8 +63,11 @@ function Registered({ patient, children }: { patient: PatientDetail; children: R
         ref={showIt}
         variant="success"
         title={t("done.title", { name: patient.fullName, number })}
-      />
-      {children}
+        action={extras.addedAction}
+      >
+        {extras.added}
+      </Alert>
+      {extras.result}
     </>
   );
 }
@@ -116,11 +124,12 @@ function RegisterForm({
             form={FORM_ID}
             saving={save.isPending}
             hasMatches={review.hasMatches}
+            submitLabel={extras.submitLabel}
           />
         ),
       )}
       <PageBody>
-        {done ? <Registered patient={done}>{extras.result}</Registered> : null}
+        {done ? <Registered patient={done} extras={extras} /> : null}
         <form
           id={FORM_ID}
           noValidate

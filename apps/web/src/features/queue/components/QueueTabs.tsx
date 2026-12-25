@@ -24,6 +24,11 @@ export function QueueTabs({
         <TabItem key={d.doctorId} asChild active={d.doctorId === doctorId} count={d.waiting.length}>
           <Link to={`?doctor=${d.doctorId}`} replace>
             {d.fullName}
+            {d.isActive && d.availability.status === "delayed" ? (
+              <span className="-order-1 size-1.5 rounded-full bg-warning">
+                <span className="sr-only">{t("availability.delayed")}</span>
+              </span>
+            ) : null}
           </Link>
         </TabItem>
       ))}

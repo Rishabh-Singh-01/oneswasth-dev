@@ -56,7 +56,14 @@ export function VisitDialogs({
           })}
           closeLabel={t("common:close")}
         />
-        {kind === "reassign" ? <ReassignForm board={board} visit={visit} onDone={onClose} /> : null}
+        {kind === "reassign" ? (
+          <ReassignForm
+            board={board}
+            visit={visit}
+            onReassigned={actions.reassigned}
+            onDone={onClose}
+          />
+        ) : null}
         {kind === "cancel" ? (
           <CancelVisitForm visit={visit} onCancelled={actions.cancelled} onDone={onClose} />
         ) : null}

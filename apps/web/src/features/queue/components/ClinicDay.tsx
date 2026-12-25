@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
+import { Icon } from "../../../components/ui/icon";
 import { errorKey } from "../../../lib/api/client";
 import { useLiveStatus } from "../../../lib/realtime";
 import { showToast } from "../../../lib/toast";
@@ -28,7 +29,7 @@ export function ClosedDayAlert({
   return (
     <Alert
       variant="info"
-      icon="event_available"
+      icon="lock_clock"
       title={t("queue:day.closedTitle", {
         time: text.time(closure.closedAt),
         name: closure.closedBy,
@@ -56,6 +57,12 @@ export function ClosedDayAlert({
   );
 }
 
+const OPEN_ICON = {
+  waiting: "groups",
+  consulting: "stethoscope",
+  arrived: "how_to_reg",
+} as const;
+
 /** Closes the clinic day. Open visits are named first, but never stop it. */
 export function CloseDayButton({ board }: { board: QueueBoard }) {
   const { t } = useTranslation("queue");
@@ -68,7 +75,7 @@ export function CloseDayButton({ board }: { board: QueueBoard }) {
     waiting: waitingCount(board),
     consulting: board.doctors.filter((d) => d.consulting).length,
   };
-  const left = (["consulting", "waiting", "arrived"] as const).filter((key) => open[key] > 0);
+  const left = (["waiting", "consulting", "arrived"] as const).filter((key) => open[key] > 0);
   const onClose = () => {
     close.reset();
     setId(null);
@@ -78,7 +85,7 @@ export function CloseDayButton({ board }: { board: QueueBoard }) {
       <Button
         variant="secondary"
         size="sm"
-        leadingIcon="event_available"
+        leadingIcon="lock_clock"
         disabled={offline}
         onClick={() => setId(newId())}
       >
@@ -88,9 +95,9 @@ export function CloseDayButton({ board }: { board: QueueBoard }) {
         open={id !== null}
         onClose={onClose}
         title={t("day.closeTitle")}
-        icon="event_available"
-        tone={left.length > 0 ? "warning" : "info"}
-        confirmLabel={t("day.close")}
+        icon="lock_clock"
+        tone="info"
+        confirmLabel={t("day.confirm")}
         action={close}
         onConfirm={() =>
           id &&
@@ -100,15 +107,23 @@ export function CloseDayButton({ board }: { board: QueueBoard }) {
           })
         }
       >
-        <p className="text-body-md">{t(left.length > 0 ? "day.openVisits" : "day.nothingOpen")}</p>
+        <p className="text-body-md text-on-surface-variant">{t("day.closeIntro")}</p>
         {left.length > 0 ? (
-          <ul className="flex list-disc flex-col gap-gutter-xs pl-gutter-xl text-body-md">
-            {left.map((key) => (
-              <li key={key}>{t(`day.left.${key}`, { count: open[key] })}</li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="text-body-sm text-on-surface-variant">{t("day.closeHelp")}</p>
+          <>
+            <p className="text-label-sm text-on-surface-variant">{t("day.stillOpen")}</p>
+            <ul className="flex flex-col gap-gutter-sm text-body-sm">
+              {left.map((key) => (
+                <li key={key} className="flex items-center gap-gutter-sm">
+                  <Icon name={OPEN_ICON[key]} size="md" className="text-on-surface-variant" />
+                  {t(`day.open.${key}`, { count: open[key] })}
+                </li>
+              ))}
+            </ul>
+            <Alert variant="info">{t("day.openHelp")}</Alert>
+          </>
+        ) : (
+          <p className="text-body-sm">{t("day.nothingOpen")}</p>
+        )}
       </ConfirmDialog>
     </>
   );

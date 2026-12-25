@@ -22,7 +22,7 @@ export function SpotlightCard({ name, eyebrow, facts, actions, children }: Spotl
     <Card>
       <section aria-labelledby={id} className="border-t-4 border-primary">
         <div className="flex flex-col gap-gutter-lg p-5 sm:flex-row md:p-panel">
-          <Avatar name={name} size="lg" />
+          <Avatar name={name} size="xl" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-gutter-sm text-label-sm text-on-surface-variant tabular">
               {eyebrow}

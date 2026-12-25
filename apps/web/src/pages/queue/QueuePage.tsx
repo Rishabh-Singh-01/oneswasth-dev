@@ -10,6 +10,7 @@ import {
   LiveIndicator,
   QueueBoardView,
   QueueTabs,
+  RefreshButton,
   StaleBanner,
   useBoard,
   useVisitText,
@@ -28,10 +29,12 @@ export function QueuePage() {
     <>
       <CommandBar
         title={t("title")}
-        meta={data ? text.dateWithDay(data.clinicDate) : undefined}
+        meta={data ? t("meta", { date: text.longDate(data.clinicDate) }) : undefined}
         actions={
           <>
             <LiveIndicator updatedAt={board.dataUpdatedAt} />
+            <RefreshButton onRefresh={() => board.refetch()} />
+            <span aria-hidden="true" className="h-5 w-px bg-outline-variant max-sm:hidden" />
             {data && !data.closure ? <CloseDayButton board={data} /> : null}
             <Button asChild size="sm">
               <Link to="/queue/add">

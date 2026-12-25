@@ -9,14 +9,14 @@ type SideNavItemProps = ComponentProps<"a"> & {
   asChild?: boolean;
   icon: string;
   count?: number;
-  countVariant?: "primary" | "warning" | "neutral";
+  countVariant?: "rail" | "warning";
 };
 
 export function SideNavItem({
   asChild,
   icon,
   count,
-  countVariant,
+  countVariant = "rail",
   className,
   children,
   ...props

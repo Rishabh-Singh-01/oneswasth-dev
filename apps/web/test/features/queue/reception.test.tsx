@@ -11,6 +11,7 @@ import {
   CLOSURE,
   doctor,
   KAVITA,
+  KULKARNI,
   MEERA,
   MOHAN,
   RECEPTION,
@@ -69,13 +70,15 @@ describe("/queue", () => {
     expect(await names()).toEqual(["Anjali Deshpande", "Mohan Verma", "Kavita Rao"]);
     const region = await panel();
     expect(within(region).getByText("Sunita Deshmukh")).toBeInTheDocument();
-    expect(within(region).getByText("40 min wait")).toHaveClass("text-warning");
+    expect(within(region).getByText("40 min wait")).toHaveClass("text-on-warning-container");
     expect(within(region).getAllByText("15 min wait")).toHaveLength(2);
-    expect(screen.getByText("25 Dec 2026 (Fri)")).toBeInTheDocument();
+    expect(screen.getByText(/^Friday, 25 Dec 2026 · /)).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Seen today" })).toHaveAttribute(
       "aria-valuemax",
       "4",
     );
+    // The reason is health data: not on the front desk's screen.
+    expect(screen.queryByText("Fever for 3 days")).toBeNull();
     // The rail counts everyone who waits.
     expect(screen.getByRole("link", { name: /^Queue ?3$/ })).toBeInTheDocument();
   });
@@ -150,6 +153,72 @@ describe("/queue", () => {
     expect(await names()).toEqual(["Anjali Deshpande", "Mohan Verma", "Kavita Rao"]);
   });
 
+  it("a saved move can be undone: the same two change places again", async () => {
+    onCommand("move", { ...MOHAN });
+    openAs("/queue", RECEPTION);
+    await click("Move Mohan Verma up");
+    expect(await screen.findByText("Mohan Verma moved to #1")).toBeInTheDocument();
+    await click("Undo");
+    expect(await screen.findByText("Undone for Mohan Verma")).toBeInTheDocument();
+    expect(sent.map((s) => s.body)).toEqual([
+      { expectedVersion: 1, direction: "up", swapWithVisitId: ANJALI.id },
+      { expectedVersion: 1, direction: "down", swapWithVisitId: ANJALI.id },
+    ]);
+  });
+
+  it("Mark completed can be undone", async () => {
+    onCommand("complete", { ...SUNITA, status: "completed", version: 2 });
+    onCommand("correct", { ...SUNITA, version: 3 });
+    openAs("/queue", RECEPTION);
+    await click("Mark completed");
+    expect(await screen.findByText("Visit of Sunita Deshmukh completed")).toBeInTheDocument();
+    await click("Undo");
+    await screen.findByText("Undone for Sunita Deshmukh");
+    expect(sent.map((s) => s.body)).toEqual([
+      { expectedVersion: 1 },
+      { expectedVersion: 2, to: "consulting" },
+    ]);
+  });
+
+  it("marks a delayed doctor in the tabs and the numbers", async () => {
+    current = board({
+      doctors: [
+        doctor({ waiting: [ANJALI] }),
+        doctor({
+          doctorId: MEERA,
+          fullName: "Dr. Meera Deshmukh",
+          availability: { doctorId: MEERA, status: "delayed" },
+        }),
+      ],
+    });
+    openAs("/queue", RECEPTION);
+    const tab = await screen.findByRole("link", { name: /^Dr. Meera Deshmukh/ });
+    expect(within(tab).getByText("Delayed")).toBeInTheDocument();
+    expect(screen.getByText("of 2 · 1 delayed")).toBeInTheDocument();
+  });
+
+  it("a line at the top leads to who has arrived but is in no queue", async () => {
+    current = board({
+      arrived: [visit(8, "Farida Sheikh", { status: "registered", doctorName: undefined })],
+    });
+    openAs("/queue", RECEPTION);
+    expect(await screen.findByText("1 patient has arrived")).toBeInTheDocument();
+    expect(screen.getByText("Not chosen")).toBeInTheDocument();
+    await click("Show");
+    expect(screen.getByRole("heading", { name: "Arrived, not in a queue (1)" })).toHaveFocus();
+  });
+
+  it("finished visits stay closed until someone needs one", async () => {
+    current = board({
+      finished: [{ ...KAVITA, status: "completed", completedAt: "2026-12-25T04:50:00.000Z" }],
+    });
+    openAs("/queue", RECEPTION);
+    expect(await screen.findByText(/^1 completed, 0 cancelled/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Correct status: Kavita Rao" })).toBeNull();
+    await click("Show: Finished today (1)");
+    expect(screen.getByRole("button", { name: "Correct status: Kavita Rao" })).toBeVisible();
+  });
+
   it("the first cannot go up, the last cannot go down", async () => {
     openAs("/queue", RECEPTION);
     expect(await screen.findByRole("button", { name: "Move Anjali Deshpande up" })).toBeDisabled();
@@ -181,7 +250,17 @@ describe("/queue", () => {
     expect(
       await screen.findByText("Anjali Deshpande moved to the queue of Dr. Meera Deshmukh"),
     ).toBeInTheDocument();
-    expect(sent[0]?.body).toEqual({ expectedVersion: 1, doctorId: MEERA });
+    // Undo sends them back, and says that their old place is gone.
+    await click("Undo");
+    expect(
+      await screen.findByText(
+        "Anjali Deshpande is back with Dr. Rajesh Kulkarni, at the end of the queue",
+      ),
+    ).toBeInTheDocument();
+    expect(sent.map((s) => s.body)).toEqual([
+      { expectedVersion: 1, doctorId: MEERA },
+      { expectedVersion: 1, doctorId: KULKARNI },
+    ]);
   });
 
   it("cancel takes an optional reason and can be undone", async () => {
@@ -236,11 +315,16 @@ describe("/queue", () => {
       current = board();
     });
     openAs("/queue", RECEPTION);
-    expect(await screen.findByText("24 Dec 2026")).toBeInTheDocument();
+    expect(await screen.findByText("1 unfinished visit from an earlier day")).toBeInTheDocument();
+    expect(screen.getByText("24 Dec 2026 · Vikram Joshi")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Completed: Vikram Joshi" })).toBeNull();
+    await click("Reconcile");
     await click("Completed: Vikram Joshi");
     expect(await screen.findByText("Visit of Vikram Joshi completed")).toBeInTheDocument();
+    // It could not go back to where it was.
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
     expect(sent[0]?.body).toEqual({ expectedVersion: 1, to: "completed" });
-    expect(screen.queryByText(/Still open from earlier days/)).toBeNull();
+    expect(screen.queryByText(/from an earlier day/)).toBeNull();
   });
 
   it("availability is saved at once with what the screen showed; a blocked queue says so", async () => {
@@ -281,10 +365,12 @@ describe("/queue", () => {
     openAs("/queue", RECEPTION);
     await click("Close clinic day");
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("In consultation: 1")).toBeInTheDocument();
-    expect(within(dialog).getByText("Waiting: 3")).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Close clinic day" }));
-    expect(await screen.findByText(/was closed at 10:25 am by Priya Nair/)).toBeInTheDocument();
+    expect(within(dialog).getByText("1 visit in consultation")).toBeInTheDocument();
+    expect(within(dialog).getByText("3 visits waiting in queues")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close day" }));
+    expect(
+      await screen.findByText("Clinic day closed at 10:25 am by Priya Nair"),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Close clinic day" })).toBeNull();
     // Work on visits that exist goes on.
     expect(screen.getByRole("button", { name: "Mark completed" })).toBeEnabled();

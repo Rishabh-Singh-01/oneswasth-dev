@@ -1,11 +1,10 @@
-import type { QueueBoard, QueueVisit } from "@oneswasth/shared";
+import type { DoctorQueue, QueueBoard, QueueVisit } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { DialogBody, DialogFooter } from "../../../components/ui/dialog";
 import { errorKey } from "../../../lib/api/client";
-import { showToast } from "../../../lib/toast";
 import { useReassign } from "../api";
 import { whenSaved } from "../when-saved";
 import { DoctorSelect } from "./DoctorSelect";
@@ -14,10 +13,12 @@ import { DoctorSelect } from "./DoctorSelect";
 export function ReassignForm({
   board,
   visit,
+  onReassigned,
   onDone,
 }: {
   board: QueueBoard;
   visit: QueueVisit;
+  onReassigned: (visit: QueueVisit, from: DoctorQueue | undefined) => void;
   onDone: () => void;
 }) {
   const { t } = useTranslation(["queue", "errors"]);
@@ -36,9 +37,10 @@ export function ReassignForm({
         }
         const body = { expectedVersion: visit.version, doctorId };
         whenSaved(reassign.mutateAsync({ visitId: visit.id, body }), (moved) => {
-          const name = moved.patient.fullName;
-          const doctor = moved.doctorName ?? "";
-          showToast({ message: t("queue:toast.reassigned", { name, doctor }) });
+          onReassigned(
+            moved,
+            board.doctors.find((d) => d.doctorId === visit.doctorId),
+          );
           onDone();
         });
       }}

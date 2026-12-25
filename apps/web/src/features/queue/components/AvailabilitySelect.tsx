@@ -7,14 +7,17 @@ import { useAvailabilityAction } from "../use-availability-action";
 export function AvailabilitySelect({
   availability,
   doctorName,
+  label: ownLabel,
 }: {
   availability: DoctorAvailability;
   /** Names the control when several doctors are on screen. */
   doctorName?: string;
+  /** Default: "Availability". */
+  label?: string;
 }) {
   const { t } = useTranslation("queue");
   const action = useAvailabilityAction(availability);
-  const label = t("availability.label");
+  const label = ownLabel ?? t("availability.label");
   return (
     <div className="flex items-center gap-gutter-sm text-body-sm text-on-surface-variant">
       <span aria-hidden="true">{label}</span>
