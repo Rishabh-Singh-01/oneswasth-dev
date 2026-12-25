@@ -115,7 +115,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -137,7 +137,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -159,7 +159,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -239,7 +239,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -261,7 +261,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -283,7 +283,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -305,7 +305,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -327,7 +327,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -415,7 +415,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -437,7 +437,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -459,7 +459,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -481,7 +481,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -503,7 +503,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -577,7 +577,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -599,7 +599,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -621,7 +621,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -643,7 +643,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -665,7 +665,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -736,7 +736,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -758,7 +758,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -780,7 +780,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -802,7 +802,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -886,7 +886,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -908,7 +908,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -930,7 +930,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -952,7 +952,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -974,7 +974,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1043,7 +1043,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1065,7 +1065,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1087,7 +1087,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1109,7 +1109,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1131,7 +1131,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1153,7 +1153,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1216,7 +1216,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1238,7 +1238,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1260,7 +1260,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1326,7 +1326,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1348,7 +1348,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1370,7 +1370,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1392,7 +1392,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1414,7 +1414,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1504,7 +1504,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1526,7 +1526,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1548,7 +1548,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1570,7 +1570,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1592,7 +1592,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1653,7 +1653,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1675,7 +1675,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1697,7 +1697,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1764,7 +1764,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1786,7 +1786,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1808,7 +1808,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1883,7 +1883,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1905,7 +1905,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1927,7 +1927,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -1949,7 +1949,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2027,7 +2027,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2049,7 +2049,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2071,7 +2071,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2093,7 +2093,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2115,7 +2115,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2193,7 +2193,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2215,7 +2215,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2237,7 +2237,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2259,7 +2259,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2281,7 +2281,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2303,7 +2303,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2375,7 +2375,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2397,7 +2397,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2419,7 +2419,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2441,7 +2441,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2463,7 +2463,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2485,7 +2485,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2563,7 +2563,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2585,7 +2585,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2607,7 +2607,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2629,7 +2629,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2651,7 +2651,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2673,7 +2673,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2738,7 +2738,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2760,7 +2760,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2782,7 +2782,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2804,7 +2804,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2826,7 +2826,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2906,7 +2906,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2928,7 +2928,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2950,7 +2950,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2972,7 +2972,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -2994,7 +2994,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3016,7 +3016,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3109,7 +3109,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3131,7 +3131,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3153,7 +3153,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3175,7 +3175,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3197,7 +3197,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3219,7 +3219,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3292,7 +3292,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3314,7 +3314,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3336,7 +3336,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3414,7 +3414,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3436,7 +3436,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3458,7 +3458,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3480,7 +3480,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3539,7 +3539,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3561,7 +3561,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3583,7 +3583,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3605,7 +3605,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3627,7 +3627,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3649,7 +3649,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3724,7 +3724,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3746,7 +3746,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3768,7 +3768,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3790,7 +3790,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3863,7 +3863,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3885,7 +3885,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3907,7 +3907,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3929,7 +3929,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3951,7 +3951,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -3973,7 +3973,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4044,7 +4044,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4066,7 +4066,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4088,7 +4088,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4110,7 +4110,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4132,7 +4132,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4154,7 +4154,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4290,7 +4290,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4312,7 +4312,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4334,7 +4334,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4356,7 +4356,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4378,7 +4378,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4463,7 +4463,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4485,7 +4485,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4507,7 +4507,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4529,7 +4529,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4551,7 +4551,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4640,7 +4640,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4662,7 +4662,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4684,7 +4684,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4706,7 +4706,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4728,7 +4728,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4750,7 +4750,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4845,7 +4845,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4867,7 +4867,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4889,7 +4889,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4911,7 +4911,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -4933,7 +4933,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5017,7 +5017,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5039,7 +5039,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5061,7 +5061,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5083,7 +5083,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5105,7 +5105,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5165,7 +5165,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5187,7 +5187,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5209,7 +5209,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5295,7 +5295,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5317,7 +5317,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5339,7 +5339,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5361,7 +5361,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5383,7 +5383,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5458,7 +5458,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5480,7 +5480,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5502,7 +5502,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5609,7 +5609,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5631,7 +5631,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5653,7 +5653,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5675,7 +5675,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5697,7 +5697,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5755,6 +5755,11 @@ export interface paths {
                                 /** Format: date-time */
                                 reopenedAt?: string;
                             };
+                            nextAppointment?: {
+                                patientName: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                            };
                             queue: {
                                 availability: {
                                     /** Format: uuid */
@@ -5766,6 +5771,8 @@ export interface paths {
                                 };
                                 completedCount: number;
                                 consulting?: {
+                                    /** Format: date-time */
+                                    appointmentAt?: string;
                                     /** Format: date-time */
                                     cancelledAt?: string;
                                     /** @enum {string} */
@@ -5810,6 +5817,8 @@ export interface paths {
                                 room?: string;
                                 specialization?: string;
                                 waiting: {
+                                    /** Format: date-time */
+                                    appointmentAt?: string;
                                     /** Format: date-time */
                                     cancelledAt?: string;
                                     /** @enum {string} */
@@ -5861,7 +5870,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5883,7 +5892,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5905,7 +5914,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -5954,6 +5963,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             arrived: {
+                                /** Format: date-time */
+                                appointmentAt?: string;
                                 /** Format: date-time */
                                 cancelledAt?: string;
                                 /** @enum {string} */
@@ -6014,6 +6025,8 @@ export interface paths {
                                 completedCount: number;
                                 consulting?: {
                                     /** Format: date-time */
+                                    appointmentAt?: string;
+                                    /** Format: date-time */
                                     cancelledAt?: string;
                                     /** @enum {string} */
                                     cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -6058,6 +6071,8 @@ export interface paths {
                                 specialization?: string;
                                 waiting: {
                                     /** Format: date-time */
+                                    appointmentAt?: string;
+                                    /** Format: date-time */
                                     cancelledAt?: string;
                                     /** @enum {string} */
                                     cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -6097,6 +6112,8 @@ export interface paths {
                             }[];
                             earlier: {
                                 /** Format: date-time */
+                                appointmentAt?: string;
+                                /** Format: date-time */
                                 cancelledAt?: string;
                                 /** @enum {string} */
                                 cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -6134,6 +6151,8 @@ export interface paths {
                                 waitingAt?: string;
                             }[];
                             finished: {
+                                /** Format: date-time */
+                                appointmentAt?: string;
                                 /** Format: date-time */
                                 cancelledAt?: string;
                                 /** @enum {string} */
@@ -6184,7 +6203,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6206,7 +6225,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6228,7 +6247,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6299,7 +6318,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6321,7 +6340,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6343,7 +6362,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6365,7 +6384,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6434,7 +6453,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6456,7 +6475,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6478,7 +6497,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6500,7 +6519,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6522,7 +6541,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6544,7 +6563,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6611,7 +6630,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6633,7 +6652,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6655,7 +6674,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6677,7 +6696,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6699,7 +6718,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6721,7 +6740,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6764,6 +6783,11 @@ export interface paths {
                 content: {
                     "application/json": {
                         addToQueue: boolean;
+                        appointment?: {
+                            expectedVersion: number;
+                            /** Format: uuid */
+                            id: string;
+                        };
                         /** Format: uuid */
                         doctorId?: string;
                         /** Format: uuid */
@@ -6789,6 +6813,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** Format: date-time */
+                            appointmentAt?: string;
                             /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
@@ -6836,6 +6862,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -6882,7 +6910,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6904,7 +6932,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6926,7 +6954,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6948,7 +6976,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6970,7 +6998,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -6992,7 +7020,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7040,6 +7068,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** Format: date-time */
+                            appointmentAt?: string;
                             canAddNote: boolean;
                             /** Format: date-time */
                             cancelledAt?: string;
@@ -7100,7 +7130,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7122,7 +7152,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7144,7 +7174,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7166,7 +7196,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7188,7 +7218,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7249,6 +7279,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -7295,7 +7327,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7317,7 +7349,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7339,7 +7371,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7361,7 +7393,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7383,7 +7415,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7405,7 +7437,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7463,6 +7495,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -7509,7 +7543,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7531,7 +7565,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7553,7 +7587,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7575,7 +7609,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7597,7 +7631,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7619,7 +7653,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7676,6 +7710,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -7722,7 +7758,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7744,7 +7780,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7766,7 +7802,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7788,7 +7824,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7810,7 +7846,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7832,7 +7868,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7893,6 +7929,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -7939,7 +7977,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7961,7 +7999,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -7983,7 +8021,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8005,7 +8043,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8027,7 +8065,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8049,7 +8087,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8110,6 +8148,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -8156,7 +8196,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8178,7 +8218,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8200,7 +8240,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8222,7 +8262,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8244,7 +8284,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8266,7 +8306,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8359,7 +8399,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8381,7 +8421,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8403,7 +8443,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8425,7 +8465,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8447,7 +8487,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8469,7 +8509,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8528,6 +8568,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -8574,7 +8616,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8596,7 +8638,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8618,7 +8660,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8640,7 +8682,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8662,7 +8704,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8684,7 +8726,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8742,6 +8784,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** Format: date-time */
+                            appointmentAt?: string;
+                            /** Format: date-time */
                             cancelledAt?: string;
                             /** @enum {string} */
                             cancelledFrom?: "registered" | "waiting" | "consulting" | "completed" | "cancelled";
@@ -8788,7 +8832,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8810,7 +8854,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8832,7 +8876,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8854,7 +8898,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8876,7 +8920,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;
@@ -8898,7 +8942,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "rate_limited" | "service_unavailable" | "internal_error";
+                            code: "validation_failed" | "not_found" | "unauthorized" | "forbidden" | "clinic_inactive" | "password_change_required" | "account_deactivated" | "current_password_incorrect" | "weak_password" | "stale_version" | "invalid_transition" | "doctor_unavailable" | "duplicate_active_visit" | "clinic_day_closed" | "possible_duplicate" | "receptionist_already_active" | "date_exception_exists" | "slot_unavailable" | "rate_limited" | "service_unavailable" | "internal_error";
                             detail?: string;
                             errors?: {
                                 code?: string;

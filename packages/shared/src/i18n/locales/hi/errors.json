@@ -16,6 +16,7 @@
   "possible_duplicate": "यह मौजूदा मरीज़ हो सकता है। मिलते-जुलते मरीज़ देखें, फिर आगे बढ़ें।",
   "receptionist_already_active": "इस क्लिनिक में पहले से एक सक्रिय रिसेप्शनिस्ट है। पहले उन्हें निष्क्रिय करें।",
   "date_exception_exists": "उस तारीख के लिए अवकाश या विशेष समय पहले से मौजूद है।",
+  "slot_unavailable": "यह समय अब खाली नहीं है। कोई दूसरा समय चुनें।",
   "rate_limited": "Too many requests. Please wait a moment and try again.",
   "service_unavailable": "सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
   "internal_error": "Something went wrong on our side. Please try again."
