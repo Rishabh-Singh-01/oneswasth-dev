@@ -8,6 +8,13 @@ export type CursorPosition = { sortKey: string; id: string };
 const AnyKey = z.string().max(200);
 const Position = z.strictObject({ k: AnyKey, i: Uuid });
 
+/** A patient or visit number as a cursor carries it: the columns are Postgres `integer`s. */
+export const NumberKey = z
+  .string()
+  .regex(/^\d{1,10}$/)
+  .transform(Number)
+  .refine((n) => n <= 2_147_483_647);
+
 /** Opaque base64url token for `?cursor=` (API-LIST-1). */
 export function encodeCursor(pos: CursorPosition): string {
   return Buffer.from(JSON.stringify({ k: pos.sortKey, i: pos.id })).toString("base64url");

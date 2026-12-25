@@ -15,6 +15,7 @@ import { patientsModule } from "./modules/patients";
 import { queueModule } from "./modules/queue";
 import { staffModule } from "./modules/staff";
 import { systemModule } from "./modules/system";
+import { visitsModule } from "./modules/visits";
 import { type AuthDeps, authPlugin } from "./plugins/auth";
 import { errorsPlugin } from "./plugins/errors";
 import { inputGuardPlugin } from "./plugins/input-guard";
@@ -72,6 +73,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(staffModule);
   await app.register(patientsModule);
   await app.register(queueModule);
+  await app.register(visitsModule);
   await app.register(
     accountModule({
       auth:

@@ -3,6 +3,7 @@ import {
   PatientDetail,
   PatientListResponse,
   Problem,
+  RecentlySeenResponse,
   SearchPatientsRequest,
   UpdatePatientRequest,
   Uuid,
@@ -11,6 +12,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { guardedSchema, requireRole } from "../../plugins/auth";
 import { perUserLimit } from "../../plugins/rate-limit";
+import { listRecentlySeen } from "./patients.recent";
 import { AS_YOU_TYPE } from "./patients.search";
 import * as service from "./patients.service";
 
@@ -48,6 +50,19 @@ export const patientRoutes: FastifyPluginAsyncZod = async (app) => {
       }),
     },
     async (req) => service.getPatientCount(req.ctx),
+  );
+
+  app.get(
+    "/patients/recently-seen",
+    {
+      config: { access: requireRole("doctor") },
+      schema: guardedSchema({
+        tags,
+        summary: "The patients the signed-in doctor saw last, newest first (at most 20)",
+        response: { 200: RecentlySeenResponse },
+      }),
+    },
+    async (req) => listRecentlySeen(req.ctx),
   );
 
   app.get(

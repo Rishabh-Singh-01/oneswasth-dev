@@ -32,6 +32,7 @@ type AuditAction =
   | "patient_correction.applied"
   | "patient_correction.dismissed"
   | "visit.registered"
+  | "consultation_note.added"
   | "visit.queued"
   | "visit.consulting_started"
   | "visit.completed"

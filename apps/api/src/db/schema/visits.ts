@@ -141,7 +141,9 @@ export const visits = app.table(
     index("visits_open_idx")
       .on(t.clinicId, t.clinicDate)
       .where(sql`${t.status} in ('registered', 'waiting', 'consulting')`),
-    index("visits_clinic_id_patient_id_idx").on(t.clinicId, t.patientId),
+    // A patient's history and last visit; the patients a doctor saw last. Newest first.
+    index("visits_patient_id_visit_number_idx").on(t.clinicId, t.patientId, t.visitNumber),
+    index("visits_doctor_id_visit_number_idx").on(t.clinicId, t.doctorId, t.visitNumber),
     check("visits_position_check", sql`(${t.status} = 'waiting') = (${t.position} is not null)`),
     check(
       "visits_queue_day_check",

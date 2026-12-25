@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, type SQL, sql } from "drizzle-orm";
 import { patientCounters, patients, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
@@ -56,6 +56,14 @@ export const selectPatients = (
     )
     .orderBy(desc(patients.patientNumber))
     .limit(limit);
+
+export type SummaryRow = Awaited<ReturnType<typeof selectPatients>>[number];
+
+export const selectPatientsById = (tx: Tx, clinicId: string, ids: string[]) =>
+  tx
+    .select(summaryColumns)
+    .from(patients)
+    .where(and(eq(patients.clinicId, clinicId), inArray(patients.id, ids)));
 
 /**
  * Patients whose name has a word similar to each of `words`, best first. The other terms (digits)

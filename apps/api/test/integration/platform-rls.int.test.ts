@@ -75,6 +75,8 @@ beforeAll(async () => {
     values (${queueDayA}, ${A.clinic}, ${A.m2}, '2026-12-25')`;
   await admin`insert into app.doctor_availability (doctor_id, clinic_id, status, clinic_date, updated_by)
     values (${A.m2}, ${A.clinic}, 'delayed', '2026-12-25', ${A.u1})`;
+  await admin`insert into app.consultation_notes (id, clinic_id, visit_id, doctor_id, entry_number, body)
+    values (${newId()}, ${A.clinic}, ${A.visit}, ${A.m2}, 1, 'Rest and fluids')`;
   await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id) values
     (${auditA}, ${A.clinic}, 'system', 't', 'clinic', ${A.clinic}),
     (${auditB}, ${B.clinic}, 'system', 't', 'clinic', ${B.clinic}),
@@ -95,6 +97,7 @@ afterAll(async () => {
 
 /** Seeded for clinic A only: clinic B has no doctor. */
 const DOCTOR_TABLES: readonly string[] = [
+  "consultation_notes",
   "doctor_profiles",
   "doctor_schedule_blocks",
   "doctor_queue_days",
@@ -561,6 +564,22 @@ describe("tenant tables (P2 onwards)", () => {
         as({ clinic: A.clinic }, (tx) => tx.unsafe(`update app.${t} set at = now()`)),
       ).rejects.toThrow(/permission denied/);
     }
+  });
+
+  it("notes are append-only, numbered once per visit, and stay inside the clinic", async () => {
+    const add = (visitId: string, entryNumber: number, body = "Text") =>
+      as(
+        { clinic: A.clinic },
+        (tx) =>
+          tx`insert into app.consultation_notes (id, clinic_id, visit_id, doctor_id, entry_number, body)
+             values (${newId()}, ${A.clinic}, ${visitId}, ${A.m2}, ${entryNumber}, ${body})`,
+      );
+    await expect(
+      as({ clinic: A.clinic }, (tx) => tx`update app.consultation_notes set body = 'x'`),
+    ).rejects.toThrow(/permission denied/);
+    await expect(add(A.visit, 1)).rejects.toThrow(/consultation_notes_visit_id_entry_number_key/);
+    await expect(add(B.visit, 1)).rejects.toThrow(/consultation_notes_visit_fkey/);
+    await expect(add(A.visit, 2, "")).rejects.toThrow(/consultation_notes_body_check/);
   });
 
   it("DELETE and TRUNCATE are permission denied", async () => {

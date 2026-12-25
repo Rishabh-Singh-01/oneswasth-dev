@@ -2,6 +2,7 @@
 export * from "./app";
 export * from "./audit";
 export * from "./clinic";
+export * from "./notes";
 export * from "./patients";
 export * from "./platform";
 export * from "./staff";
