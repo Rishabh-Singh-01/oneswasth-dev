@@ -1,0 +1,79 @@
+{
+  "title": "Visit {{number}}",
+  "loadingTitle": "Visit",
+  "back": "Back to the patient's visits",
+  "facts": {
+    "label": "Visit facts",
+    "doctor": "Doctor",
+    "noDoctor": "Not chosen",
+    "type": "Visit type",
+    "checkedIn": "Checked in",
+    "waitingSince": "Waiting since",
+    "consultingSince": "Consulting since",
+    "completedAt": "Completed",
+    "cancelledAt": "Cancelled",
+    "reason": "Reason",
+    "cancelReason": "Cancel reason",
+    "notGiven": "Not given"
+  },
+  "notes": {
+    "title": "Consultation notes",
+    "help": "Optional. Amendments are added below; the original is never changed.",
+    "viewOnly": "View only for reception",
+    "original": "Original",
+    "amendment": "Amendment",
+    "empty": "No notes recorded",
+    "notStarted": "Notes can be added once the consultation starts.",
+    "add": "Add amendment",
+    "noteLabel": "Note",
+    "notePlaceholder": "Findings, advice, anything worth remembering",
+    "amendmentPlaceholder": "Add an observation or clarification",
+    "noteHelp": "Saved with your name and the time. It cannot be edited later, only amended.",
+    "amendmentHelp": "Saved with your name and the time. The original note stays as it is.",
+    "saveNote": "Save note",
+    "saveAmendment": "Save amendment",
+    "noteSaved": "Note saved",
+    "amendmentSaved": "Amendment saved",
+    "closedTitle": "This visit no longer takes notes from you",
+    "closedBody": "Its status or doctor was changed. Your text is not saved: copy it if you need it."
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "body": "Your note is not saved. If you leave now, the text is lost.",
+    "stay": "Keep writing",
+    "leave": "Leave"
+  },
+  "later": {
+    "prescriptions": "Prescriptions",
+    "reports": "Medical reports",
+    "followUp": "Follow-up"
+  },
+  "history": {
+    "title": "Visit history",
+    "help": "Every visit at this clinic across doctors, newest first.",
+    "visit": "Visit",
+    "doctor": "Doctor",
+    "status": "Type and status",
+    "summary": "Summary",
+    "notes": "Notes",
+    "hasNotes": "Has notes",
+    "noNotes": "No notes recorded",
+    "amendments_one": "+{{count}} amendment",
+    "amendments_other": "+{{count}} amendments",
+    "open": "Open",
+    "openFor": "Open visit {{number}}",
+    "emptyTitle": "No visits yet",
+    "emptyBody": "Visits appear here once the patient has come to the clinic."
+  },
+  "today": {
+    "title": "Today's visit",
+    "checkedIn": "{{type}} · checked in {{time}}",
+    "reason": "Reason for visit",
+    "open": "Open visit detail",
+    "openShort": "Open today's visit"
+  },
+  "previous": {
+    "title": "Last visit",
+    "none": "First completed visit at this clinic."
+  }
+}

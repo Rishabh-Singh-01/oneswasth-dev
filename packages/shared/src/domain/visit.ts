@@ -28,6 +28,10 @@ const TRANSITIONS: Record<VisitStatus, readonly VisitStatus[]> = {
 export const canTransitionVisit = (from: VisitStatus, to: VisitStatus): boolean =>
   TRANSITIONS[from].includes(to);
 
+/** The doctor writes during the consultation or any time after it. */
+export const acceptsNotes = (status: VisitStatus): boolean =>
+  status === "consulting" || status === "completed";
+
 /** What `correctionsOf` needs to know about a visit. */
 type CorrectableVisit = {
   status: VisitStatus;
