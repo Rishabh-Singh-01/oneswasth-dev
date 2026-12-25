@@ -56,6 +56,8 @@
   },
   "optional": "optional",
   "loadFailedHint": "Check your connection and try again.",
+  "pageFailedTitle": "This page could not be opened",
+  "pageCrashedHint": "Something went wrong. Reload to continue.",
   "staleTitle": "Someone else updated this",
   "saveFailedTitle": "Could not save",
   "support": {

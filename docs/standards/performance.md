@@ -5,15 +5,15 @@ Target device: a low-end Android tablet on 4G at the front desk.
 ## Web
 
 ### PERF-WEB-1 · Initial JS budget  `[ci]` `apps/web` `check:bundle`
-**Rule.** The gzipped initial JS must not exceed the budget in `apps/web/bundle-budget.json`; CI fails above it. The long-term target is ≤ 200 KB gzip. The check measures with its own gzip (`scripts/bundle-size.ts`, kB of 1000 bytes), which reads about 262 KB today (Vite's report shows 264.9 KB: a different gzip setting), so the starting budget is 289 KB (that measurement + 10%, decision of 20 Dec 2026). Lower it, never raise it, as routes become lazy.
+**Rule.** The gzipped initial JS must not exceed the budget in `apps/web/bundle-budget.json`; CI fails above it. The long-term target is ≤ 200 KB gzip. The check measures with its own gzip (`scripts/bundle-size.ts`, kB of 1000 bytes), which read 239 kB on 25 Dec 2026; the budget is 241 kB. Lower it when the size drops, never raise it.
 **Why.** Load time on 4G is the first thing a clinic notices.
 **Do / Don't.** Check `dist` sizes before adding a heavy dependency.
 **Exceptions.** none.
 
-### PERF-WEB-2 · Lazy routes  `[review]`
-**Rule.** Every page except login and the shell is a lazy route chunk (`React.lazy` / router `lazy`). New pages follow this from the start; existing pages move in WP6 or when next touched.
+### PERF-WEB-2 · Lazy routes  `[depcruise: web-pages-lazy]`
+**Rule.** Every page except login is a lazy route chunk, made with `lazyPage` (`app/lazy-page.ts`). `lazyPage` also marks a failed download, so that `PageError` can reload a tab that is older than the last deploy.
 **Why.** A page's code loads only when it is used.
-**Do / Don't.** `lazy: () => import("../pages/patients/PatientListPage")` / a static import in `router.tsx`.
+**Do / Don't.** `lazy: lazyPage(() => import("../pages/patients/PatientListPage"), "PatientListPage")` / a static import in `router.tsx`.
 **Exceptions.** none.
 
 ### PERF-WEB-3 · Large lists  `[review]`
@@ -33,6 +33,18 @@ Target device: a low-end Android tablet on 4G at the front desk.
 **Why.** Avoids layout shift and wasted bandwidth.
 **Do / Don't.** `<img loading="lazy" width height>`.
 **Exceptions.** The logo above the fold.
+
+### PERF-WEB-6 · Font and total size budget  `[ci]` `apps/web` `check:bundle`
+**Rule.** The largest font and all built files together (raw size, without source maps) stay within `bundle-budget.json`. Raise the total only for a real feature, with the reason in the PR; never for a font or an image that could be smaller.
+**Why.** The JS budget did not see a 4 MB icon font that every clinic downloaded.
+**Do / Don't.** Subset a font to what is used / import a whole icon set.
+**Exceptions.** none.
+
+### PERF-WEB-7 · Only the Supabase parts we use  `[ci]` `check:bundle`
+**Rule.** The web uses `@supabase/auth-js` and `@supabase/realtime-js` through `lib/supabase.ts`, never `@supabase/supabase-js`. Keep both at the same version. Realtime loads after sign-in.
+**Why.** The full client also brings its database, storage and functions clients. Leaving them out and loading realtime later took 33 kB off the first load.
+**Do / Don't.** `getSupabase().auth` / `createClient(...)`.
+**Exceptions.** none.
 
 ## API
 

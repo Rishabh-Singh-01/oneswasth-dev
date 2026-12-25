@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "../LogoMark";
 import { Icon } from "../ui/icon";
+import type { IconName } from "../ui/icon-names";
 
-type BrandItem = { icon: string; title: string; body: string };
+type BrandItem = { icon: IconName; title: string; body: string };
 
 type BrandPanelProps = {
   /** Wordmark next to the logo. */
@@ -16,7 +17,7 @@ type BrandPanelProps = {
   preview?: ReactNode;
   items: readonly BrandItem[];
   /** Bottom strip: an icon and a line (e.g. "Encrypted clinic session"). */
-  footer: { icon: string; label: string };
+  footer: { icon: IconName; label: string };
 };
 
 /**

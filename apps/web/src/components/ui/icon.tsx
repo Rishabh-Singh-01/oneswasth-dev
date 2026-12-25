@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
+import type { IconName } from "./icon-names";
 
 const iconVariants = cva("material-symbols-outlined select-none leading-none", {
   variants: {
@@ -17,8 +18,8 @@ const iconVariants = cva("material-symbols-outlined select-none leading-none", {
 
 type IconProps = Omit<ComponentProps<"span">, "children"> &
   VariantProps<typeof iconVariants> & {
-    /** Material Symbols ligature name, e.g. "refresh". */
-    name: string;
+    /** From `ICONS` in `icon-names.ts`, e.g. "refresh". */
+    name: IconName;
     /** Provide a label only when the icon carries meaning on its own; otherwise it is hidden from AT. */
     label?: string;
   };

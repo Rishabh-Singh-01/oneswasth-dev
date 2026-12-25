@@ -66,7 +66,7 @@ Because step 2 checks the user's status on every request, **a deactivated user i
 **Supabase lockdown**
 
 - App tables live in the `app` schema, which is **not exposed** by the Supabase Data API. All privileges are revoked from `anon` and `authenticated`.
-- The browser uses `supabase-js` **only** for sign-in, refresh and sign-out, and for the realtime subscription. All data goes through the API.
+- The browser uses Supabase's `auth-js` and `realtime-js` (not the full `supabase-js`, PERF-WEB-7) **only** for sign-in, refresh and sign-out, and for the realtime subscription. All data goes through the API.
 
 **DB connections**
 

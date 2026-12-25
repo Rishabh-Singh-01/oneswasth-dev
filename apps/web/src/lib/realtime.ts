@@ -1,3 +1,4 @@
+import type { RealtimeChannel, RealtimeClient } from "@supabase/realtime-js";
 import { useSyncExternalStore } from "react";
 import { getSupabase } from "./supabase";
 
@@ -57,23 +58,26 @@ export const useLiveStatus = (): LiveStatus => useSyncExternalStore(subscribe, (
 export const useOffline = (): boolean => useLiveStatus() === "offline";
 
 /**
- * Runs `subscribe` once the client has the user's token (from the session), which a private channel
- * is joined with. If that fails the screen turns stale, and calling the function tries again.
+ * Runs `subscribe` once the live client is loaded and has the user's token (from the session), which
+ * a private channel is joined with. If either fails the screen turns stale, and calling the function
+ * tries again.
  */
-function onceAuthorized(subscribe: () => void): () => void {
+function onceAuthorized(subscribe: (realtime: RealtimeClient) => void): () => void {
   let started = false;
   const attempt = async () => {
     if (started) {
       return;
     }
     started = true;
+    let realtime: RealtimeClient;
     try {
-      await getSupabase().realtime.setAuth();
+      realtime = await getSupabase().loadRealtime();
+      await realtime.setAuth();
     } catch {
       started = false;
       return;
     }
-    subscribe();
+    subscribe(realtime);
   };
   return () => void attempt();
 }
@@ -83,7 +87,6 @@ function onceAuthorized(subscribe: () => void): () => void {
  * signal, and each time the connection is back, because signals sent meanwhile are lost.
  */
 export function startLiveUpdates(clinicId: string, onChange: () => void): () => void {
-  const supabase = getSupabase();
   let stopped = false;
   let joined = false;
   let staleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -125,13 +128,15 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
     changed();
   };
 
-  const channel = supabase
-    .channel(`clinic:${clinicId}`, { config: { private: true } })
-    .on("broadcast", { event: "changed" }, changed);
-  join = onceAuthorized(() => {
+  let leave: (() => void) | undefined;
+  join = onceAuthorized((realtime) => {
     if (stopped) {
       return;
     }
+    const channel: RealtimeChannel = realtime
+      .channel(`clinic:${clinicId}`, { config: { private: true } })
+      .on("broadcast", { event: "changed" }, changed);
+    leave = () => void realtime.removeChannel(channel);
     channel.subscribe((state) => {
       joined = state === "SUBSCRIBED";
       update();
@@ -155,6 +160,6 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
     window.removeEventListener("online", backOnline);
     window.removeEventListener("offline", update);
     status = "reconnecting";
-    void supabase.removeChannel(channel);
+    leave?.();
   };
 }

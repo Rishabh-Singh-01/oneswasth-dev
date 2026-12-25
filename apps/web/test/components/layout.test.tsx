@@ -73,7 +73,7 @@ describe("SideNav", () => {
           <SideNavItem asChild icon="format_list_numbered" count={4}>
             <NavLink to="/queue">Queue</NavLink>
           </SideNavItem>
-          <SideNavItem asChild icon="home">
+          <SideNavItem asChild icon="domain">
             <NavLink to="/">Home</NavLink>
           </SideNavItem>
         </SideNav>

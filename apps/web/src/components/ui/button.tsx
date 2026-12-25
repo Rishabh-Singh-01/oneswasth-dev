@@ -3,6 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-names";
 import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
@@ -38,9 +39,9 @@ type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     /** Material Symbols name rendered before the label. */
-    leadingIcon?: string;
+    leadingIcon?: IconName;
     /** Material Symbols name rendered after the label (e.g. `arrow_forward`). */
-    trailingIcon?: string;
+    trailingIcon?: IconName;
     /** A request is running: shows a spinner, disables the button (no double submit) and sets `aria-busy`. */
     loading?: boolean;
   };

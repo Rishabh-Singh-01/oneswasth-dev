@@ -1,4 +1,5 @@
 import type { Role } from "@oneswasth/shared";
+import type { IconName } from "../../components/ui/icon-names";
 
 /** The signed-in user's own account page; reachable by every role. */
 export const PROFILE_PATH = "/profile";
@@ -8,7 +9,7 @@ type NavItem = {
   path: string;
   /** Pages opened from this item that live under another path: the item stays marked on them. */
   also?: readonly string[];
-  icon: string;
+  icon: IconName;
   /** Key under `nav:items.*`. */
   label:
     | "dashboard"

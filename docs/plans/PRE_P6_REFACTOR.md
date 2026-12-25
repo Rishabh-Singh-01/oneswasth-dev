@@ -1,6 +1,6 @@
 # OneSwasth: refactor and hardening before P6
 
-> **Status:** ✅ built 25 Dec 2026, waiting for its PR. Branch: `refactor/pre-p6-hardening`. What differs from the plan is in the implementation notes at the end
+> **Status:** ✅ built 25 Dec 2026, merged as #16. Branch: `refactor/pre-p6-hardening`. What differs from the plan is in the implementation notes at the end
 
 ## Context
 

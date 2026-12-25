@@ -104,6 +104,13 @@ Support actions: `user:reset-password` (new temporary password, forced change, a
 - **Deferred check (user step):** staging was only verified on port 5432. Re-run `corepack pnpm --filter @oneswasth/api cli db:ping --as api` against staging with `DATABASE_URL_API` on port 6543, once the Railway services exist.
 - If `/health` says `db: down`: check the pooler username format (`app_api.<ref>`), that the role has `LOGIN` and a password, and the host/port.
 
+**Speed checks (once, after the first deploy; they cannot be checked locally):**
+
+- A file under `/assets/` answers with `Cache-Control: public, max-age=604800`, and `/` does not.
+- In the browser's network tab, a queue read repeated within two hours sends no new `OPTIONS` request.
+- Whether API responses have a `Content-Encoding`. If they do not, measure the queue response on 4G before adding compression.
+- After a second deploy, a tab left open from the first one opens a page it had not loaded before (it reloads once).
+
 ## 5. Gotchas
 
 - **Free Supabase projects pause after about a week idle.** Resume from the dashboard; the API will report `db: down` until then.

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Alert } from "../../../components/ui/alert";
+import type { IconName } from "../../../components/ui/icon-names";
 
 /** One line above the queues about people who are not in one, with a button that leads to them. */
 export function BoardNotice({
@@ -9,7 +10,7 @@ export function BoardNotice({
   action,
   className,
 }: {
-  icon: string;
+  icon: IconName;
   title: string;
   detail?: string | undefined;
   action: ReactNode;

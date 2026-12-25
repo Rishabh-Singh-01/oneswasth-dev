@@ -1,4 +1,4 @@
-import type { Session } from "@supabase/supabase-js";
+import type { Session } from "@supabase/auth-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { Outlet } from "react-router";
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
       }
       apply(data.session);
     });
-    // Only synchronous work in this callback (supabase-js can deadlock on awaited calls here).
+    // Only synchronous work in this callback (auth-js can deadlock on awaited calls here).
     const { data } = auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         queryClient.clear();

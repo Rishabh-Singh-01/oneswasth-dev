@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 
 const base = { data: undefined, isPending: false, isError: false, error: null, refetch: vi.fn() };
-const empty = { icon: "group", title: "Nobody here yet" };
+const empty = { icon: "group", title: "Nobody here yet" } as const;
 
 describe("QueryState", () => {
   it("loading: a status with the loading text", () => {

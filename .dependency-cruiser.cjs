@@ -88,6 +88,18 @@ module.exports = {
       to: { path: "^apps/web/src/pages/" },
     },
     {
+      name: "web-pages-lazy",
+      comment:
+        "Every page but sign-in is a chunk of its own: import it with lazyPage(() => import(...)) (PERF-WEB-2).",
+      severity: "error",
+      from: { path: "^apps/web/src/app/router\\.tsx$" },
+      to: {
+        path: "^apps/web/src/pages/",
+        pathNot: "^apps/web/src/pages/auth/LoginPage\\.tsx$",
+        dynamic: false,
+      },
+    },
+    {
       name: "web-pages-own-area-only",
       comment:
         "A page may import files inside its own area folder (pages/<area>/**, e.g. the dev catalog sections), never another area's.",

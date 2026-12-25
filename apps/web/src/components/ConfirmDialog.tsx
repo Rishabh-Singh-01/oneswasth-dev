@@ -4,6 +4,7 @@ import { errorKey } from "../lib/api/client";
 import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "./ui/dialog";
+import type { IconName } from "./ui/icon-names";
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -11,7 +12,7 @@ export type ConfirmDialogProps = {
   onClose: () => void;
   title: string;
   /** A Material Symbols name. */
-  icon: string;
+  icon: IconName;
   tone: "info" | "success" | "warning" | "error";
   confirmLabel: string;
   /** Default: "Cancel". */

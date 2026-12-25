@@ -108,6 +108,12 @@ Code outside `features/<x>/` imports only `features/<x>/index.ts` (tests under `
 **Do / Don't.** Add a row to the deviations table / quietly ship a different layout.
 **Exceptions.** none.
 
+### FE-DS-3 · Icons come from `ICONS`  `[tsc]` `[test: icons.test.ts]`
+**Rule.** An icon is an `IconName`. To add or remove one, change `components/ui/icon-names.ts`, run `corepack pnpm --filter @oneswasth/web icons:update` (needs the internet) and commit the new font with it. Type icon props `IconName`, never `string`.
+**Why.** The font holds only these icons; any other name would show as text.
+**Do / Don't.** `icon: IconName` / `icon: string`.
+**Exceptions.** none.
+
 ## i18n
 
 ### FE-I18N-1 · No hard-coded strings  `[biome: style/noJsxLiterals]`

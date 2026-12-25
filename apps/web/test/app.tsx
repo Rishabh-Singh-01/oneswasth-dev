@@ -30,10 +30,15 @@ function makeSupabase(initial: unknown = null) {
       return channel;
     }),
   };
-  const fake = {
+  const realtime = {
+    setAuth: vi.fn(async () => undefined),
     channel: vi.fn((_topic: string, _options: unknown) => channel),
     removeChannel: vi.fn(async () => "ok"),
-    realtime: { setAuth: vi.fn(async () => undefined) },
+  };
+  const fake = {
+    ...realtime,
+    realtime,
+    loadRealtime: vi.fn(async () => realtime),
     auth: {
       getSession: vi.fn(async () => ({ data: { session } })),
       onAuthStateChange: vi.fn((cb: Listener) => {

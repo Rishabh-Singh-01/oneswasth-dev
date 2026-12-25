@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-names";
 
 /** Also for a link that looks like an icon button (`BackLink`). */
 export const iconButtonVariants = cva(
@@ -22,7 +23,7 @@ export const iconButtonVariants = cva(
 type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> &
   VariantProps<typeof iconButtonVariants> & {
     /** Material Symbols name. */
-    icon: string;
+    icon: IconName;
     /** Required: an icon-only control needs an accessible name. */
     label: string;
   };

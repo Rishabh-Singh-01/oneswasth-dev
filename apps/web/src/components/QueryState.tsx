@@ -4,6 +4,7 @@ import { errorKey } from "../lib/api/client";
 import { Button } from "./ui/button";
 import { EmptyState } from "./ui/empty-state";
 import { Icon } from "./ui/icon";
+import type { IconName } from "./ui/icon-names";
 import { Skeleton } from "./ui/skeleton";
 
 /** The part of a TanStack query this component reads, so it also takes a test double. */
@@ -19,7 +20,7 @@ export type QueryStateProps<T> = {
   query: QueryLike<T>;
   /** When true for the loaded data, the empty state shows instead of `children`. */
   isEmpty?: (data: T) => boolean;
-  empty?: { icon: string; title: ReactNode; body?: ReactNode; action?: ReactNode };
+  empty?: { icon: IconName; title: ReactNode; body?: ReactNode; action?: ReactNode };
   /** What is loaded stays when reading it again fails; the page says that it may be old. */
   keepData?: boolean;
   /** Left out where the page itself shows what is loaded. */
