@@ -171,6 +171,37 @@ const MATRIX: Row[] = [
     path: { correctionId: MISSING },
     expect: receptionOnly(404),
   },
+  // P4 queue. Commands address a visit that does not exist: 404 is past the role check.
+  { method: "GET", url: "/v1/queues/today", expect: receptionOnly(200) },
+  { method: "GET", url: "/v1/queues/mine", expect: doctorOnly(200) },
+  { method: "GET", url: "/v1/doctor-availability", expect: everyone(200) },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/availability",
+    path: { doctorId: MISSING },
+    payload: { status: "absent", expectedStatus: "available" },
+    expect: receptionAndDoctor(404),
+  },
+  { method: "POST", url: "/v1/clinic-day/close", payload: {}, expect: receptionOnly(400) },
+  { method: "POST", url: "/v1/clinic-day/reopen", payload: {}, expect: receptionOnly(400) },
+  { method: "POST", url: "/v1/visits", payload: {}, expect: receptionOnly(400) },
+  ...(
+    [
+      ["add-to-queue", { doctorId: MISSING }, receptionOnly(404)],
+      ["move", { direction: "up", swapWithVisitId: MISSING }, receptionOnly(404)],
+      ["reassign", { doctorId: MISSING }, receptionOnly(404)],
+      ["cancel", {}, receptionOnly(404)],
+      ["correct", { to: "waiting" }, receptionOnly(404)],
+      ["start-consulting", { expectedConsultingVisitId: null }, receptionAndDoctor(404)],
+      ["complete", {}, receptionAndDoctor(404)],
+    ] as const
+  ).map(([name, body, expected]) => ({
+    method: "POST" as const,
+    url: `/v1/visits/:visitId/${name}`,
+    path: { visitId: MISSING },
+    payload: { expectedVersion: 1, ...body },
+    expect: expected,
+  })),
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",
@@ -326,7 +357,10 @@ describe("role matrix while the clinic is not active", () => {
   const P2_PREFIXES = ["/v1/clinic", "/v1/doctors", "/v1/receptionists"];
 
   it("every P2 route is a setup route open to the owner while the clinic is inactive", () => {
-    const rows = MATRIX.filter((r) => P2_PREFIXES.some((p) => r.url.startsWith(p)));
+    const isSetup = (url: string) =>
+      P2_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`)) &&
+      url !== "/v1/doctors/:doctorId/availability"; // P4: the queue, not setup
+    const rows = MATRIX.filter((r) => isSetup(r.url));
     expect(rows.length).toBeGreaterThan(15);
     for (const row of rows) {
       expect({ row: `${row.method} ${row.url}`, for: accessOf(row).allowInactiveFor }).toEqual({

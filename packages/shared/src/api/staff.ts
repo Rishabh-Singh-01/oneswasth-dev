@@ -59,6 +59,8 @@ export const DeactivationImpact = z.object({
   setupBecomesIncomplete: z.boolean(),
   isSelf: z.boolean(),
   weeklyBlocksKept: z.number().int().min(0),
+  waitingVisits: z.number().int().min(0),
+  consultingVisits: z.number().int().min(0),
 });
 export type DeactivationImpact = z.infer<typeof DeactivationImpact>;
 

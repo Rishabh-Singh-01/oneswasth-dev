@@ -70,6 +70,29 @@ const CROSS_TENANT_FIXTURES: Record<
     as: "reception",
     params: { correctionId: correctionOfB },
   }),
+  "POST /v1/doctors/:doctorId/availability": (b) => ({
+    as: "reception",
+    params: { doctorId: doctorOf(b) },
+    body: { status: "absent", expectedStatus: "available" },
+  }),
+  ...Object.fromEntries(
+    Object.entries({
+      "add-to-queue": () => ({ doctorId: doctorOf(a) }),
+      move: () => ({ direction: "up", swapWithVisitId: visitOfB }),
+      reassign: () => ({ doctorId: doctorOf(a) }),
+      "start-consulting": () => ({ expectedConsultingVisitId: null }),
+      complete: () => ({}),
+      cancel: () => ({}),
+      correct: () => ({ to: "waiting" }),
+    }).map(([name, body]) => [
+      `POST /v1/visits/:visitId/${name}`,
+      () => ({
+        as: "reception" as const,
+        params: { visitId: visitOfB },
+        body: { expectedVersion: 1, ...body() },
+      }),
+    ]),
+  ),
 };
 
 /** The doctor id (= the doctor membership id) of a fixture clinic's doctor user. */
@@ -80,6 +103,8 @@ let exceptionOfB = "";
 /** Clinic B's patient and its open correction suggestion, seeded in `beforeAll`. */
 let patientOfB = "";
 let correctionOfB = "";
+/** Clinic B's arrived patient's visit, seeded in `beforeAll`. */
+let visitOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -110,6 +135,11 @@ beforeAll(async () => {
   await suite.fx.admin`
     insert into app.patient_correction_suggestions (id, clinic_id, patient_id, note, suggested_by)
     values (${correctionOfB}, ${b.id}, ${patientOfB}, 'Wrong age', ${b.users.other.id})`;
+  visitOfB = newId();
+  await suite.fx.admin`
+    insert into app.visits (id, clinic_id, visit_number, patient_id, visit_type, status, clinic_date, registered_at, created_by)
+    values (${visitOfB}, ${b.id}, 1001, ${patientOfB}, 'walk_in', 'registered',
+      (now() at time zone 'Asia/Kolkata')::date, now(), ${b.users.reception.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -228,6 +258,38 @@ describe("another clinic's IDs", () => {
     // An id already used in clinic B cannot be created in A, and says nothing about B.
     const taken = await post("/v1/patients", { id: patientOfB, fullName: "Someone Else" });
     expect([taken.statusCode, problemOf(taken).code]).toEqual([400, "validation_failed"]);
+  });
+
+  it("clinic B's visit is untouched, and its ids are refused inside a body too", async () => {
+    const token = a.users.reception.token;
+    const post = (url: string, payload: object) =>
+      suite.app.inject({
+        method: "POST",
+        url,
+        headers: { authorization: `Bearer ${token}` },
+        payload,
+      });
+    const patientOfA = newId();
+    await post("/v1/patients", { id: patientOfA, fullName: "Asha Rao" });
+    const visit = { patientId: patientOfA, doctorId: doctorOf(a), addToQueue: true };
+    for (const foreign of [{ patientId: patientOfB }, { doctorId: doctorOf(b) }]) {
+      const res = await post("/v1/visits", { id: newId(), ...visit, ...foreign });
+      expect([res.statusCode, problemOf(res).code]).toEqual([404, "not_found"]);
+    }
+    const own = await post("/v1/visits", { id: newId(), ...visit });
+    expect(own.statusCode).toBe(201);
+    const reassign = await post(`/v1/visits/${own.json().id}/reassign`, {
+      expectedVersion: 1,
+      doctorId: doctorOf(b),
+    });
+    expect([reassign.statusCode, problemOf(reassign).code]).toEqual([404, "not_found"]);
+    const taken = await post("/v1/visits", { id: visitOfB, ...visit });
+    expect([taken.statusCode, problemOf(taken).code]).not.toContain(200);
+
+    const [row] = await suite.fx
+      .admin`select status, version from app.visits where id = ${visitOfB}`;
+    expect(row).toEqual({ status: "registered", version: 1 });
+    expect((await get("/v1/queues/today", token)).body).not.toContain(visitOfB);
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {

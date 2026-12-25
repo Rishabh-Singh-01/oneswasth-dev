@@ -30,7 +30,18 @@ type AuditAction =
   | "patient.updated"
   | "patient_correction.suggested"
   | "patient_correction.applied"
-  | "patient_correction.dismissed";
+  | "patient_correction.dismissed"
+  | "visit.registered"
+  | "visit.queued"
+  | "visit.consulting_started"
+  | "visit.completed"
+  | "visit.cancelled"
+  | "visit.corrected"
+  | "visit.reordered"
+  | "visit.reassigned"
+  | "doctor.availability_changed"
+  | "clinic_day.closed"
+  | "clinic_day.reopened";
 
 type AuditInput = {
   action: AuditAction;

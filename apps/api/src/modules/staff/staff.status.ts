@@ -7,6 +7,7 @@ import {
 import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
 import { loadSetupFacts } from "../clinic";
+import { countOpenVisits } from "../queue";
 import { loadDoctorDetail } from "./staff.doctors";
 import { changeMembership } from "./staff.membership";
 import * as repo from "./staff.repo";
@@ -18,10 +19,11 @@ export function getDeactivationImpact(
 ): Promise<DeactivationImpact> {
   return withClinicTx(ctx, async (tx) => {
     const target = foundOr404(await repo.selectMembership(tx, ctx.clinicId, doctorId, "doctor"));
-    const [facts, activeDoctors, blocks] = await Promise.all([
+    const [facts, activeDoctors, blocks, openVisits] = await Promise.all([
       loadSetupFacts(tx, ctx.clinicId),
       repo.countActiveDoctors(tx, ctx.clinicId),
       repo.selectActiveBlocks(tx, ctx.clinicId, doctorId),
+      countOpenVisits(tx, ctx.clinicId, doctorId),
     ]);
     const counts = target.status === "active" && target.userStatus === "active";
     const after = {
@@ -33,6 +35,7 @@ export function getDeactivationImpact(
       setupBecomesIncomplete: setupChecklist(facts).isComplete && !setupChecklist(after).isComplete,
       isSelf: target.userId === ctx.userId,
       weeklyBlocksKept: blocks.length,
+      ...openVisits,
     };
   });
 }

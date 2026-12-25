@@ -1,0 +1,81 @@
+import {
+  blocksAssignment,
+  type DoctorAvailability,
+  type DoctorAvailabilityListResponse,
+  type SetAvailabilityRequest,
+} from "@oneswasth/shared";
+import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
+import { AppError } from "../../lib/errors";
+import { foundOr404 } from "../../lib/rows";
+import { actorOf } from "../../lib/service-utils";
+import { recordAudit } from "../audit";
+import { clinicDateOf } from "../clinic";
+import { assertOwnVisit, sendSignal } from "./queue.changes";
+import { ensureQueueDay, lockActiveDoctor, lockQueueDays, withQueueTx } from "./queue.locks";
+import { toAvailability } from "./queue.mapper";
+import * as repo from "./queue.repo";
+
+const loadAvailability = async (tx: Tx, clinicId: string, today: string, doctorId: string) =>
+  toAvailability(foundOr404((await repo.selectDoctors(tx, clinicId, today, doctorId))[0]));
+
+export function listAvailability(ctx: ClinicCtx): Promise<DoctorAvailabilityListResponse> {
+  return withClinicTx(ctx, async (tx) => {
+    const today = await clinicDateOf(tx, ctx.clinicId);
+    const doctors = await repo.selectDoctors(tx, ctx.clinicId, today);
+    return { items: doctors.filter((d) => d.isActive).map(toAvailability) };
+  });
+}
+
+/** Locks today's queue of the doctor, so nobody is added while the status changes. */
+export function setAvailability(
+  ctx: ClinicCtx,
+  doctorId: string,
+  body: SetAvailabilityRequest,
+): Promise<DoctorAvailability> {
+  return withQueueTx(ctx, async (tx) => {
+    const { clinicId } = ctx;
+    const today = await clinicDateOf(tx, clinicId);
+    await loadAvailability(tx, clinicId, today, doctorId); // 404 before 403
+    await assertOwnVisit(tx, ctx, doctorId);
+    await lockQueueDays(tx, clinicId, [await ensureQueueDay(tx, clinicId, doctorId, today)]);
+    await lockActiveDoctor(tx, clinicId, doctorId);
+    const before = await loadAvailability(tx, clinicId, today, doctorId);
+    if (before.status === body.status) {
+      return before;
+    }
+    if (before.status !== body.expectedStatus) {
+      throw new AppError("stale_version");
+    }
+    await repo.upsertAvailability(tx, {
+      doctorId,
+      clinicId,
+      status: body.status,
+      clinicDate: today,
+      updatedBy: actorOf(ctx),
+      updatedAt: new Date(),
+    });
+    await recordAudit(tx, ctx, {
+      action: "doctor.availability_changed",
+      entityType: "doctor",
+      entityId: doctorId,
+      before: { status: before.status },
+      after: { status: body.status },
+    });
+    await sendSignal(tx, "availability", doctorId, doctorId);
+    return loadAvailability(tx, clinicId, today, doctorId);
+  });
+}
+
+/** The doctor can be given a new patient right now. Call with their queue day locked. */
+export async function assertAssignable(
+  tx: Tx,
+  clinicId: string,
+  doctorId: string,
+  today: string,
+): Promise<void> {
+  await lockActiveDoctor(tx, clinicId, doctorId);
+  const { status } = await loadAvailability(tx, clinicId, today, doctorId);
+  if (blocksAssignment(status)) {
+    throw new AppError("doctor_unavailable");
+  }
+}

@@ -27,6 +27,7 @@ export const QueueVisit = z.object({
   patient: VisitPatient,
   /** Missing only while a registered visit has no doctor yet. */
   doctorId: z.uuid().optional(),
+  doctorName: z.string().optional(),
   reason: z.string().optional(),
   registeredAt: Instant,
   waitingAt: Instant.optional(),
@@ -79,6 +80,8 @@ export const ClinicDayClosure = z.object({
   clinicDate: ClinicDate,
   closedAt: Instant,
   closedBy: z.string(),
+  /** Set once the day was opened again. */
+  reopenedAt: Instant.optional(),
 });
 export type ClinicDayClosure = z.infer<typeof ClinicDayClosure>;
 
@@ -141,9 +144,13 @@ export const AddToQueueRequest = z.strictObject({
 });
 export type AddToQueueRequest = z.infer<typeof AddToQueueRequest>;
 
-/** Swaps two neighbours. If they are no longer neighbours: 409 `stale_version`. */
+/**
+ * Swaps two neighbours. `swapWithVisitId` is who the screen shows right above (`up`) or below
+ * (`down`); anyone else there now is 409 `stale_version`, so a repeated call cannot swap them back.
+ */
 export const MoveVisitRequest = z.strictObject({
   expectedVersion: Version,
+  direction: z.enum(["up", "down"]),
   swapWithVisitId: z.uuid(),
 });
 export type MoveVisitRequest = z.infer<typeof MoveVisitRequest>;
