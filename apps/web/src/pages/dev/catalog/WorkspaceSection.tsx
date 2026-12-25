@@ -32,6 +32,15 @@ export function WorkspaceSection() {
           progress={{ label: t("workspace.steps"), done: 4, total: 5 }}
         />
       </Sample>
+      <Sample label={t("workspace.facts")}>
+        <StatStrip
+          label={t("workspace.facts")}
+          stats={[
+            { label: t("workspace.room"), value: t("workspace.detailsTitle") },
+            { label: t("workspace.doctors"), value: t("misc.person") },
+          ]}
+        />
+      </Sample>
       <Sample label={t("workspace.settings")}>
         <SettingsPanel>
           <SettingsRow title={t("workspace.detailsTitle")} help={t("workspace.detailsHelp")}>

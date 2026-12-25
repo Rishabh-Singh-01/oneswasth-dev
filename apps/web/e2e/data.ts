@@ -1,6 +1,9 @@
 export type Login = { mobile: string; password: string };
 /** What `apps/api/test/e2e/serve-data.ts` prints. Doctors are called "User doctor" and so on. */
-export type E2eData = Record<"reception" | "doctor" | "newcomer" | "inactive", Login>;
+export type E2eData = Record<
+  "reception" | "doctor" | "newcomer" | "inactive" | "notesReception" | "notesDoctor",
+  Login
+>;
 
 const KEY = "E2E_DATA";
 

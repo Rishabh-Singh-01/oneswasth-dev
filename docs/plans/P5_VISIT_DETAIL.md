@@ -1,6 +1,6 @@
 # OneSwasth: P5 visit detail and consultation notes plan
 
-> **Phase:** P5 Visit detail & consultation notes · **Status:** 🟡 in progress (planned 25 Dec 2026)
+> **Phase:** P5 Visit detail & consultation notes · **Status:** ✅ built 25 Dec 2026, waiting for its PR
 > **Branch:** `feat/p5-visit-detail`, cut from an up-to-date `main`. **All P5 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P5_VISIT_DETAIL.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (6, 7, 14, 15, 17), §6, §7 · IA §7.3, §8, §14.5 · ADR §2, §3, §5, §9 · `DATA_MODEL.md` §5, §6 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `shared_visit_detail`, `shared_patient_profile`, `doctor_my_queue`, `doctor_patient_search`, `receptionist_patient_list`.
@@ -156,3 +156,29 @@ Documents, prescriptions, reports, follow-ups, the Records column, and the profi
 ## Implementation notes
 
 **WP0 (baseline, 25 Dec 2026).** 639 unit and web tests, 1,064 integration tests, depcruise 0 violations (549 modules), initial JS 269.81 kB of 273 kB (as measured at the end of P4).
+
+**Built 25 Dec 2026.** WP1–WP7 are done on `feat/p5-visit-detail`.
+
+**Deviations and choices made while building**
+
+- API: `NumberKey` (the cursor's number) moved from the patients service to `lib/cursor.ts`, now that two lists page on a number. `*.cancelReason` is redacted from logs too.
+- **A retry keeps its id only while the text is the same.** After a failed save the first text may have been stored; a changed text sent with the old id would be answered with the stored one and be lost without a word. It gets a new id instead. At worst both versions are kept.
+- **Two more ways to lose a draft were closed:** a failed background refetch of the visit, or of `/v1/me` (`Gate`), no longer replaces the page with an error while its data is there.
+- Leaving asks first, except when the app itself ends the session or access (`/login`, `/inactive`, `/change-password`): patient data must not stay on screen. So Sign out does not ask either.
+- `PatientFinder` takes `idle`: what a doctor sees before typing. No search is sent until then.
+- Mark completed on the visit asks first and has no Undo, unlike the queue screens.
+- The panel beside the current patient in My queue is hidden when the previous visit cannot be loaded.
+
+**Metrics**
+
+| | Before (`main`) | After |
+|---|---|---|
+| Unit and web tests | 639 | 668 |
+| Integration tests | 1,064 | 1,132 |
+| Browser tests | 3 | 4 |
+| Initial JS, gzip | 269.81 kB of 273 | 271.69 kB of 273 |
+| depcruise | 0 violations, 549 modules | 0 violations, 584 modules |
+
+With 20,000 past visits and notes in one clinic (local, `EXPLAIN ANALYZE` as `app_api` with RLS, in a transaction that was rolled back): history page 0.25 ms, last visit of 20 patients 0.56 ms, Recently seen 0.05 ms, note summaries of 20 visits 0.07 ms. All use an index. These are query times, not request times; the target is 300 ms per read.
+
+**Verification (§6).** Items 1–3 pass locally; the CI run waits for the push. Item 4 is covered by `visit-notes.spec.ts` (offline save, leave question, both roles, no preview in reception's response) and the web tests (a colleague's visit). Item 5: the dev API's log and the local realtime messages hold no note text, and the audit row is asserted in `visits.int.test.ts`. `db:seed` was run on a throwaway clinic, which was removed. Not done: an empty-database run (`db:reset` wipes local data; CI does it), and item 6, the user's visual and Hindi check.

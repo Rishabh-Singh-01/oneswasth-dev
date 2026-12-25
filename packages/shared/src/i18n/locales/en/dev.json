@@ -187,7 +187,8 @@
     "steps": "Required steps",
     "detailsTitle": "Clinic details",
     "detailsHelp": "Title and help on the left, fields on the right.",
-    "open": "Open"
+    "open": "Open",
+    "facts": "Facts in words (stat strip without progress)"
   },
   "queue": {
     "title": "Queue",
@@ -198,6 +199,7 @@
     "toast": "Toast (done, error)",
     "undo": "Undo",
     "done": "Ravi Kumar is in consultation",
-    "failed": "That was changed by someone else."
+    "failed": "That was changed by someone else.",
+    "aside": "Last visit · 12 Nov 2026"
   }
 }

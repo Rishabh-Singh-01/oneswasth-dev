@@ -47,7 +47,7 @@ export function SpotlightCard({
           </div>
         </div>
         {aside ? (
-          <div className="border-outline-variant border-t bg-surface-container-low p-5 md:p-panel xl:w-95 xl:shrink-0 xl:border-t-0 xl:border-l">
+          <div className="border-outline-variant border-t bg-surface-container-low p-5 empty:hidden md:p-panel xl:w-95 xl:shrink-0 xl:border-t-0 xl:border-l">
             {aside}
           </div>
         ) : null}

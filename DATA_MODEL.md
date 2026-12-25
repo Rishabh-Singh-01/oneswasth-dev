@@ -12,7 +12,7 @@
 - **Enums:** Postgres enums, mirrored as Zod enums in `packages/shared`.
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
 - **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes. The bootstrap's default privileges give `app_api` and `app_worker` `SELECT, INSERT, UPDATE` only on new `app` tables, so a table has no DELETE unless a migration grants it on purpose.
-- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_note_amendments`, `document_visit_link_history`, `visit_queue_events`, `communication_events`.
+- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `*_status_events`, `consultation_notes`, `document_visit_link_history`, `visit_queue_events`, `communication_events`.
 - **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
 - **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its SELECT policy allows the row whose ID equals `app.user_id`, the users who hold a membership in `app.clinic_id`, and (support tooling only) the one row named by `app.lookup_mobile`. The `app` schema has **no security-definer function** (realtime's two live in the schema `live`, ADR §5): the auth pipeline reads the user's own rows under a user-scoped transaction. Roles `app_owner`, `app_api` and `app_worker` are all NOBYPASSRLS and RLS is FORCE-enabled; the platform tables (`clinics`, `users`, `clinic_memberships`, `audit_events`) have their policies in `0002_platform_rls.sql`, and the directory lookup terms (`app.lookup_clinic_code()`, `app.lookup_mobile()`) are in `0003_platform_lookup.sql`.
 
@@ -139,6 +139,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 `id`, `clinic_id`, `visit_number` (unique per clinic), `patient_id`, `doctor_id?` (null only while `registered`, or cancelled from there), `queue_day_id?`, `appointment_id?` (**added in P6**; unique: an appointment gives 0 or 1 visits), `visit_type` enum `walk_in | appointment`, `status` enum **`registered | waiting | consulting | completed | cancelled`**, `position int?` (set while `waiting`), `clinic_date`, `reason?` (up to 200 characters; health data, never in audit rows or logs), `registered_at`, `waiting_at?`, `consulting_at?`, `completed_at?`, `cancelled_at?`, `cancelled_from?`, `cancel_reason?`, `replaced_visit_id?` (the visit this start auto-completed, so that a correction can reopen it), `version`.
 
+- **Indexes for reading:** `(clinic_id, patient_id, visit_number)` for a patient's history and last visit, `(clinic_id, doctor_id, visit_number)` for the patients a doctor saw last.
 - **One active visit per patient per clinic:** a partial unique index `(clinic_id, patient_id) where status in ('waiting','consulting')`.
 - **One Consulting visit per queue day:** a partial unique index `(queue_day_id) where status = 'consulting'`.
 - An exclusion constraint on `(queue_day_id, position) where status = 'waiting'` (deferrable, so neighbour swaps work; hand-written in the migration, Drizzle has none).
@@ -179,13 +180,14 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ## 6. Consultation notes
 
-### consultation_notes
+### consultation_notes (append-only)
 
-`id`, `clinic_id`, `visit_id`, `doctor_id` (the author), `body text`, `created_at`. Optional, written only by doctors, and the current text is always the latest amendment.
+`id`, `clinic_id`, `visit_id`, `doctor_id` (the author's doctor profile; the visit's doctor may be someone else by now), `entry_number int`, `body text` (1 to 5,000 characters, plain text), `created_at`.
 
-### consultation_note_amendments (append-only)
-
-`id`, `clinic_id`, `note_id`, `previous_body`, `new_body`, `actor_id`, `at`. The original text is always recoverable.
+- **Entry 1 is the original; every later entry is an amendment**, shown below it. Nothing is edited, so there is no amendments table with old and new text. Unique `(clinic_id, visit_id, entry_number)`.
+- Written only by the visit's doctor, while the visit is `consulting` or `completed` (no time limit). Notes stay on a visit whose status or doctor is corrected later.
+- `addNote` takes `FOR UPDATE` on the visit row and no other lock. It does not change `visits.version`.
+- The text is health data: never in audit rows, logs or realtime payloads.
 
 ---
 
@@ -229,7 +231,7 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 `id`, `clinic_id?` (null for platform-level), `actor_user_id?`, `actor_kind` enum `user | platform_admin | system`, `actor_roles[]?` (every role the actor held at the time; null for `platform_admin` and `system`), `action` (e.g. `visit.status_changed`, `queue.reordered`, `user.deactivated`, `clinic.subscription_changed`), `entity_type`, `entity_id`, `before jsonb?`, `after jsonb?`, `request_id?`, `at`.
 
 - Index `(clinic_id, at desc)` and `(entity_type, entity_id)`.
-- It never stores document contents or full note bodies (it references the amendment row instead).
+- It never stores document contents or full note bodies (it references the note by id, visit and entry number instead).
 
 ---
 
@@ -248,6 +250,6 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 | Follow-up ≠ appointment                         | Separate table with no slot. Completion via `resulting_visit_id`                                                    |
 | Duplicates never auto-merged, mobile not unique | No unique index on mobile. A suggestion flow only                                                                   |
 | Documents keep both dates and the original file | `document_date`, `uploaded_at`, an immutable object, link history                                                   |
-| Notes are amended, never overwritten            | `consultation_note_amendments`                                                                                      |
+| Notes are amended, never overwritten            | `consultation_notes` is append-only: an amendment is a new row (UPDATE and DELETE revoked)                          |
 | Close Clinic Day never blocks or mutates        | `clinic_day_closures` with a snapshot only                                                                          |
 | Nothing silently destroyed                      | No hard deletes. Status plus history tables, and audit                                                              |

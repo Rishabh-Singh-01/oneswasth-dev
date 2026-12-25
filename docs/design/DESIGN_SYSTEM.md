@@ -124,8 +124,8 @@ Add new statuses here first.
 | `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `Table`, `Dialog` | P6 |
 | `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
 | `doctor_my_availability` | `CommandBar`, `SettingsPanel`, `RadioCard`, `ScheduleTimeline` (read-only) | ✅ |
-| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; the other tabs fill in P5 and P7 | ✅ |
-| `shared_visit_detail` | `CommandBar`, `SettingsPanel`, `Badge`, `Dialog` | P5 |
+| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; `Table` for the visit history (`features/visits`); Documents and Follow-ups fill in P7 | ✅ |
+| `shared_visit_detail` | `CommandBar`, `StatStrip` (facts, without progress), `Card`, `Badge`, `Textarea`, `ConfirmDialog` (`features/visits`); documents and follow-up fill in P7 | ✅ |
 
 ## 9. Deviations from the wireframes (deliberate)
 
@@ -157,16 +157,20 @@ Add new statuses here first.
 | Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |
 | Language applies at once, not on Save | It is an instant, account-wide action. |
 | No logo upload, doctor photo or dark mode | Out of scope. |
-| Patients: no last-visit and today columns, no filter chips | They need the visit history (P5) and follow-ups (P7). |
+| Patients: no today column, no filter chips | A patient in a queue shows their status in place of Add to queue; the chips need follow-ups (P7). |
 | Patients: "Load more" instead of page numbers | Lists are cursor-paged (API-LIST-1). |
-| Doctor search starts with "Recently registered", not "Recently seen" | The visit history arrives in P5. |
 | The profile has no stat strip | Its numbers come from visits, documents and follow-ups. |
 | Every dialog has a close button, also where the wireframe has none | One `DialogHeader` for all of them. |
-| Visit history, Documents and Follow-ups on the profile say "Coming soon" | They fill in with P5 and P7. |
+| Documents and Follow-ups on the profile, and Prescriptions, Medical reports and Follow-up on the visit, say "Coming soon" without buttons | They fill in with P7. |
+| The visit history has no Records column | Documents and follow-ups arrive in P7. |
+| Reception's visit history has a Notes column ("Has notes") instead of Summary, and Today's visit shows no reason | Reception reads what was written only in an opened visit. |
+| The visit history says "+1 amendment" under the summary | An amendment may correct the text shown. |
+| The first note has an open text box, and leaving with unsaved text asks first | The wireframe draws only the amendment box. |
+| A cancelled visit shows when and why | Not drawn. |
 | After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
 | Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
 | Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
-| My queue has no Open visit detail button, Next appointment or At a glance | They need the visit detail (P5), appointments (P6) and follow-ups (P7). |
+| My queue has no Next appointment, and beside the patient only the last visit | Appointments (P6), follow-ups and documents (P7). |
 | Undo after a reassignment puts the patient at the end of the first doctor's queue, and says so | Their old place is not kept. |
 | The live state reads "Live · 10:42 am" everywhere, not "Synced" | One `LiveIndicator` for reception and doctors. |
 | The notice about unfinished visits says "from an earlier day" and gives the date, not "yesterday" | The clinic may have been closed yesterday. |
