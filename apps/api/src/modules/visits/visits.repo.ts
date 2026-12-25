@@ -12,7 +12,7 @@ import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
 
 /** A doctor saw the patient. */
-const SEEN: VisitStatus[] = ["consulting", "completed"];
+const SEEN: readonly VisitStatus[] = ["consulting", "completed"];
 
 /** What decides who may write a note, and when. */
 const accessColumns = {

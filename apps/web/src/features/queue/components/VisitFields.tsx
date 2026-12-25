@@ -1,4 +1,4 @@
-import type { QueueBoard } from "@oneswasth/shared";
+import { type QueueBoard, REASON_MAX } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Field } from "../../../components/ui/field";
 import { SegmentedControl } from "../../../components/ui/segmented-control";
@@ -54,7 +54,7 @@ export function VisitFields({
             optionalLabel={t("common:optional")}
             placeholder={t("queue:add.reasonPlaceholder")}
             autoComplete="off"
-            maxLength={200}
+            maxLength={REASON_MAX}
             value={draft.reason}
             onChange={(e) => onChange({ reason: e.target.value })}
           />

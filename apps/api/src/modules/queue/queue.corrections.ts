@@ -1,6 +1,7 @@
 import {
   type CorrectVisitRequest,
   correctionsOf,
+  OPEN_VISIT_STATUSES,
   type QueueVisit,
   type VisitStatus,
 } from "@oneswasth/shared";
@@ -23,7 +24,7 @@ import * as repo from "./queue.repo";
 
 /** Going back to an open status must not give the patient a second open visit. */
 async function assertNoOtherOpenVisit(tx: Tx, visit: repo.VisitRow, to: VisitStatus) {
-  if (!repo.OPEN.includes(to)) {
+  if (!OPEN_VISIT_STATUSES.includes(to)) {
     return;
   }
   const { clinicId, patientId, id } = visit;

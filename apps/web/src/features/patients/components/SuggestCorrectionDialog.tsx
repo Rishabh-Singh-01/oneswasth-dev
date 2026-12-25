@@ -1,4 +1,4 @@
-import { newId, SuggestCorrectionRequest } from "@oneswasth/shared";
+import { CORRECTION_NOTE_MAX, newId, SuggestCorrectionRequest } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
@@ -45,7 +45,7 @@ function SuggestForm({ patientId, onDone }: { patientId: string; onDone: () => v
             <Textarea
               {...a11y}
               required
-              maxLength={500}
+              maxLength={CORRECTION_NOTE_MAX}
               placeholder={t("patients:corrections.placeholder")}
               value={note}
               onChange={(e) => setNote(e.target.value)}

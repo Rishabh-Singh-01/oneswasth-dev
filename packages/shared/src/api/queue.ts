@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { text, Version } from "../contract";
+import { Instant, text, Version } from "../contract";
 import { Availability } from "../domain/availability";
 import { Gender } from "../domain/patient";
 import { ClinicDate } from "../domain/schedule";
 import { VisitStatus, VisitType } from "../domain/visit";
+import { REASON_MAX } from "../limits";
 
 /** Reason for the visit, or for cancelling it. Health data: never in audit rows or logs. */
-const Reason = text(200);
-const Instant = z.iso.datetime();
+const Reason = text(REASON_MAX);
 
 const VisitPatient = z.object({
   id: z.uuid(),

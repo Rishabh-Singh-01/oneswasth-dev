@@ -1,3 +1,4 @@
+import { CONSULTATION_NOTE_MAX } from "@oneswasth/shared";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
@@ -73,7 +74,7 @@ export function NoteEditor(props: NoteEditorProps) {
             {...a11y}
             ref={box}
             rows={6}
-            maxLength={5000}
+            maxLength={CONSULTATION_NOTE_MAX}
             // What is on its way or can no longer be saved must not change.
             readOnly={closed || draft.saving}
             placeholder={t(text.placeholder)}

@@ -1,4 +1,9 @@
-import { CreateDateExceptionRequest, DateExceptionKind, newId } from "@oneswasth/shared";
+import {
+  CreateDateExceptionRequest,
+  DATE_EXCEPTION_NOTE_MAX,
+  DateExceptionKind,
+  newId,
+} from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { validationKey } from "../../../components/field-error";
@@ -92,7 +97,7 @@ function HolidayFields({ draft, set, err }: FieldsProps) {
       <Field
         label={t("holidays.reason")}
         optionalLabel={t("common:optional")}
-        maxLength={200}
+        maxLength={DATE_EXCEPTION_NOTE_MAX}
         placeholder={t("holidays.reasonPlaceholder")}
         value={draft.note}
         onChange={(e) => set({ note: e.target.value })}

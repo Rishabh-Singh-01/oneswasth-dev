@@ -1,13 +1,14 @@
 import { z } from "zod";
-import { FullName, NOT_EMPTY, text, Version } from "../contract";
+import { FullName, Instant, NOT_EMPTY, text, Version } from "../contract";
 import { CorrectionStatus } from "../domain/correction";
 import { Gender } from "../domain/patient";
 import { MobileE164 } from "../domain/phone";
 import { ClinicDate } from "../domain/schedule";
+import { ADDITIONAL_CONTACT_MAX, CORRECTION_NOTE_MAX, SEARCH_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
 
 const AgeYears = z.number().int().min(0).max(120);
-const AdditionalContact = text(300);
+const AdditionalContact = text(ADDITIONAL_CONTACT_MAX);
 /** Not before 1900. "Not in the future" needs the clinic's date, so the API checks it. */
 const Dob = ClinicDate.refine((d) => d >= "1900-01-01", { message: "invalid_date" });
 
@@ -19,7 +20,7 @@ export const PatientSummary = z.object({
   ageYears: z.number().int().optional(),
   gender: Gender.optional(),
   mobileE164: MobileE164.optional(),
-  registeredAt: z.iso.datetime(),
+  registeredAt: Instant,
 });
 export type PatientSummary = z.infer<typeof PatientSummary>;
 
@@ -38,7 +39,7 @@ export type PatientListItem = z.infer<typeof PatientListItem>;
 /** A search carries names and mobiles, so it is a POST body, never a query string (API-PHI-1). */
 export const SearchPatientsRequest = z.strictObject({
   ...CursorQuery.shape,
-  query: z.string().trim().max(120).optional(),
+  query: z.string().trim().max(SEARCH_MAX).optional(),
 });
 export type SearchPatientsRequest = z.infer<typeof SearchPatientsRequest>;
 
@@ -61,7 +62,7 @@ export const PatientCorrection = z.object({
   note: z.string(),
   status: CorrectionStatus,
   suggestedBy: z.string(),
-  suggestedAt: z.iso.datetime(),
+  suggestedAt: Instant,
 });
 export type PatientCorrection = z.infer<typeof PatientCorrection>;
 
@@ -131,7 +132,7 @@ export type UpdatePatientRequest = z.infer<typeof UpdatePatientRequest>;
 
 export const SuggestCorrectionRequest = z.strictObject({
   id: z.uuid(),
-  note: text(500),
+  note: text(CORRECTION_NOTE_MAX),
 });
 export type SuggestCorrectionRequest = z.infer<typeof SuggestCorrectionRequest>;
 

@@ -1,4 +1,8 @@
-import type { ClinicDayClosure, CloseClinicDayRequest } from "@oneswasth/shared";
+import {
+  type ClinicDayClosure,
+  type CloseClinicDayRequest,
+  OPEN_VISIT_STATUSES,
+} from "@oneswasth/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { clinicDayClosures, type UnresolvedSnapshot, visits } from "../../db/schema";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
@@ -10,7 +14,6 @@ import { clinicDateOf } from "../clinic";
 import { sendSignal } from "./queue.changes";
 import { lockCounter, selectClosure, withQueueTx } from "./queue.locks";
 import { toClosure } from "./queue.mapper";
-import { OPEN } from "./queue.repo";
 
 /** What is still open on the day, by status: ids only. */
 async function loadUnresolved(tx: Tx, clinicId: string, date: string): Promise<UnresolvedSnapshot> {
@@ -18,7 +21,11 @@ async function loadUnresolved(tx: Tx, clinicId: string, date: string): Promise<U
     .select({ id: visits.id, status: visits.status })
     .from(visits)
     .where(
-      and(eq(visits.clinicId, clinicId), eq(visits.clinicDate, date), inArray(visits.status, OPEN)),
+      and(
+        eq(visits.clinicId, clinicId),
+        eq(visits.clinicDate, date),
+        inArray(visits.status, OPEN_VISIT_STATUSES),
+      ),
     );
   const idsOf = (status: string) => rows.filter((r) => r.status === status).map((r) => r.id);
   return {

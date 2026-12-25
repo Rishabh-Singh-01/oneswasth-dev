@@ -1,4 +1,4 @@
-import type { QueueVisit } from "@oneswasth/shared";
+import { type QueueVisit, REASON_MAX } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
@@ -44,7 +44,7 @@ export function CancelVisitForm({
           optionalLabel={t("common:optional")}
           placeholder={t("queue:cancel.reasonPlaceholder")}
           autoComplete="off"
-          maxLength={200}
+          maxLength={REASON_MAX}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />

@@ -1,11 +1,10 @@
 import { z } from "zod";
-import { text } from "../contract";
+import { Instant, text } from "../contract";
 import { ClinicDate } from "../domain/schedule";
 import { VisitStatus, VisitType } from "../domain/visit";
+import { CONSULTATION_NOTE_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
 import { QueueVisit } from "./queue";
-
-const Instant = z.iso.datetime();
 
 /** One entry of a visit's notes. Entries are never changed: a correction is a new entry. */
 export const ConsultationNote = z.object({
@@ -20,7 +19,7 @@ export const ConsultationNote = z.object({
 export type ConsultationNote = z.infer<typeof ConsultationNote>;
 
 /** Health data: the text is never in audit rows, logs or live updates. */
-export const AddNoteRequest = z.strictObject({ id: z.uuid(), body: text(5000) });
+export const AddNoteRequest = z.strictObject({ id: z.uuid(), body: text(CONSULTATION_NOTE_MAX) });
 export type AddNoteRequest = z.infer<typeof AddNoteRequest>;
 
 /** Everything the visit screen shows, for reception and doctors. */

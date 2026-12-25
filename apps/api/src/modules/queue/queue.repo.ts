@@ -1,4 +1,4 @@
-import type { VisitStatus } from "@oneswasth/shared";
+import { OPEN_VISIT_STATUSES } from "@oneswasth/shared";
 import { and, asc, eq, inArray, lt, ne, type SQL, sql } from "drizzle-orm";
 import {
   clinicMemberships,
@@ -12,8 +12,6 @@ import {
 } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
-
-export const OPEN: VisitStatus[] = ["registered", "waiting", "consulting"];
 
 const visitColumns = {
   id: visits.id,
@@ -73,7 +71,11 @@ export const selectVisitsOfDay = (tx: Tx, clinicId: string, date: string, doctor
   selectVisits(tx, clinicId, and(eq(visits.clinicDate, date), ofDoctor(doctorId)));
 
 export const selectOpenVisitsBefore = (tx: Tx, clinicId: string, date: string) =>
-  selectVisits(tx, clinicId, and(lt(visits.clinicDate, date), inArray(visits.status, OPEN)));
+  selectVisits(
+    tx,
+    clinicId,
+    and(lt(visits.clinicDate, date), inArray(visits.status, OPEN_VISIT_STATUSES)),
+  );
 
 /** The plain visit row, for commands. */
 export const selectVisit = (tx: Tx, clinicId: string, visitId: string) =>
@@ -106,7 +108,7 @@ export const selectOpenVisitsOfPatient = (
       and(
         eq(visits.clinicId, clinicId),
         eq(visits.patientId, patientId),
-        inArray(visits.status, OPEN),
+        inArray(visits.status, OPEN_VISIT_STATUSES),
         ne(visits.id, exceptVisitId),
       ),
     )
@@ -269,7 +271,7 @@ export const countOpenByStatus = (tx: Tx, clinicId: string, doctorId: string) =>
       and(
         eq(visits.clinicId, clinicId),
         eq(visits.doctorId, doctorId),
-        inArray(visits.status, OPEN),
+        inArray(visits.status, OPEN_VISIT_STATUSES),
       ),
     )
     .groupBy(visits.status);
