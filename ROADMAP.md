@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is built** on `feat/p4-queue`, waiting for its PR (plan: `docs/plans/P4_QUEUE.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) 🟡 is in progress** on `feat/p5-visit-detail` (plan: `docs/plans/P5_VISIT_DETAIL.md`)
 > **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -163,7 +163,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ P4 — Queue & visits (core) · 3 wk
 
-**Detailed plan:** `docs/plans/P4_QUEUE.md` (branch `feat/p4-queue`)
+**Detailed plan:** `docs/plans/P4_QUEUE.md` (branch `feat/p4-queue`, merged as #14)
 
 **Goal:** run a full walk-in clinic day. This is the heart of the product.
 
@@ -184,7 +184,9 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 **Exit (M2):** a simulated clinic day with 2 doctors and about 40 walk-ins runs end to end locally and in CI. Concurrent updates from two browsers stay consistent.
 
-### ⬜ P5 — Visit detail & consultation notes · 1 wk
+### 🟡 P5 — Visit detail & consultation notes · 1 wk
+
+**Detailed plan:** `docs/plans/P5_VISIT_DETAIL.md` (branch `feat/p5-visit-detail`)
 
 **Goal:** a record of what happened in each encounter.
 
