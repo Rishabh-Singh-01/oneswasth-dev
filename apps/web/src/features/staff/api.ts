@@ -1,4 +1,8 @@
-import type { UpdateDoctorRequest, UpdateDoctorScheduleRequest } from "@oneswasth/shared";
+import type {
+  CreateDoctorDateExceptionRequest,
+  UpdateDoctorRequest,
+  UpdateDoctorScheduleRequest,
+} from "@oneswasth/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "../../lib/api/client";
 import { setupKeys } from "../../lib/query-keys";
@@ -30,6 +34,47 @@ export function useDeactivationImpact(doctorId: string, enabled: boolean) {
       ),
     enabled,
     gcTime: 0,
+  });
+}
+
+/** A doctor's leave and special days, from today on. */
+export function useLeave(doctorId: string) {
+  return useQuery({
+    queryKey: staffKeys.leave(doctorId),
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/doctors/{doctorId}/date-exceptions", {
+          params: { path: { doctorId }, ...LIST.params },
+        }),
+      ),
+  });
+}
+
+/** The caller supplies the client-generated id, once per dialog open, so a retry is idempotent. */
+export function useAddLeave(doctorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateDoctorDateExceptionRequest) =>
+      unwrap(
+        api.POST("/v1/doctors/{doctorId}/date-exceptions", {
+          params: { path: { doctorId } },
+          body,
+        }),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: staffKeys.leave(doctorId) }),
+  });
+}
+
+export function useCancelLeave(doctorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (exceptionId: string) =>
+      unwrap(
+        api.POST("/v1/doctors/{doctorId}/date-exceptions/{exceptionId}/cancel", {
+          params: { path: { doctorId, exceptionId } },
+        }),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: staffKeys.leave(doctorId) }),
   });
 }
 

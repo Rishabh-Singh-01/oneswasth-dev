@@ -11,6 +11,7 @@ import { formatDuration } from "../../../lib/format";
 import { useServerNow } from "../../../lib/use-now";
 import { takesPatients } from "../board";
 import { useQueueActions } from "../use-queue-actions";
+import { useVisitText } from "../use-visit-text";
 import { ClosedDayAlert } from "./ClosedDayAlert";
 import { CurrentPatient } from "./CurrentPatient";
 import { WaitingTable } from "./WaitingTable";
@@ -32,7 +33,8 @@ export function MyQueueView({
   const headingId = useId();
   const actions = useQueueActions();
   const now = useServerNow(data.serverTime, receivedAt);
-  const { queue } = data;
+  const text = useVisitText();
+  const { queue, nextAppointment: next } = data;
   const { waiting, consulting, completedCount } = queue;
   const average = data.averageConsultMin;
   return (
@@ -51,6 +53,11 @@ export function MyQueueView({
           {
             label: t("stats.average"),
             value: average === undefined ? NONE : formatDuration(average),
+          },
+          {
+            label: t("stats.next"),
+            value: next ? text.time(next.startsAt) : NONE,
+            sub: next?.patientName,
           },
         ]}
         progress={{

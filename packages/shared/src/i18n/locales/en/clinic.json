@@ -134,7 +134,7 @@
   },
   "holidays": {
     "title": "Holidays and special days",
-    "help": "These save as soon as you add or cancel one.",
+    "help": "These save as soon as you add or cancel one. Affected appointments are flagged for reception.",
     "add": "Add a day",
     "emptyTitle": "No holidays or special days coming up",
     "emptyBody": "Add a day when the clinic is closed or runs different hours.",

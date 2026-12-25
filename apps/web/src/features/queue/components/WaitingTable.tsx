@@ -52,6 +52,7 @@ export function WaitingTable({
   children: (visit: QueueVisit, index: number) => ReactNode;
 }) {
   const { t } = useTranslation("queue");
+  const text = useVisitText();
   if (waiting.length === 0) {
     return (
       <EmptyState icon="event_available" title={t("waiting.empty")} body={t("waiting.emptyBody")} />
@@ -81,8 +82,9 @@ export function WaitingTable({
               <Badge
                 variant={visit.type === "walk_in" ? "neutral" : "info"}
                 icon={visit.type === "walk_in" ? "directions_walk" : "event"}
+                className="tabular"
               >
-                {t(`type.${visit.type}`)}
+                {text.type(visit)}
               </Badge>
             </TableCell>
             <TableCell>

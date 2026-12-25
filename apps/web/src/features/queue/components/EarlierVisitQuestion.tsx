@@ -2,8 +2,8 @@ import type { QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { useVisitText } from "../use-visit-text";
+import type { Ending } from "../visit-draft";
 
-export type Ending = "completed" | "cancelled";
 const ENDINGS: readonly Ending[] = ["completed", "cancelled"];
 
 /** A visit left open on an earlier day: how did it end? */

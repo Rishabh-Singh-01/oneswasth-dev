@@ -1,4 +1,10 @@
-import type { DoctorQueue, MyQueueResponse, QueueBoard, QueueVisit } from "@oneswasth/shared";
+import type {
+  DoctorQueue,
+  ExpectedAppointment,
+  MyQueueResponse,
+  QueueBoard,
+  QueueVisit,
+} from "@oneswasth/shared";
 import { MY_QUEUE, QUEUE_BOARD } from "../../msw/empty-queue";
 
 export const RECEPTION = { roles: ["receptionist"] as ["receptionist"] };
@@ -65,3 +71,14 @@ export const CLOSURE = {
   closedAt: "2026-12-25T04:55:00.000Z",
   closedBy: "Priya Nair",
 };
+
+/** An appointment at 10:45 am that has not arrived. */
+export const expected = (over: Partial<ExpectedAppointment> = {}): ExpectedAppointment => ({
+  id: id(701),
+  patientId: id(601),
+  doctorId: MEERA,
+  doctorName: "Dr. Meera Deshmukh",
+  startsAt: "2026-12-25T05:15:00.000Z",
+  version: 3,
+  ...over,
+});
