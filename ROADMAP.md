@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is built** on `feat/p5-visit-detail`, waiting for its PR (plan: `docs/plans/P5_VISIT_DETAIL.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is built on `refactor/pre-p6-hardening`, waiting for its PR (plan: `docs/plans/PRE_P6_REFACTOR.md`)
 > **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -186,7 +186,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ P5 — Visit detail & consultation notes · 1 wk
 
-**Detailed plan:** `docs/plans/P5_VISIT_DETAIL.md` (branch `feat/p5-visit-detail`)
+**Detailed plan:** `docs/plans/P5_VISIT_DETAIL.md` (branch `feat/p5-visit-detail`, merged as #15)
 
 **Goal:** a record of what happened in each encounter.
 
@@ -197,6 +197,16 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ⬜ User steps: visual check and a Hindi read-through
 
 **Exit:** a doctor can add and amend notes on a visit, and the full history is visible.
+
+### ✅ Refactor and hardening (between P5 and P6)
+
+**Detailed plan:** `docs/plans/PRE_P6_REFACTOR.md`. Branch `refactor/pre-p6-hardening`, waiting for its PR. No change to normal use or the API contract; one migration, permissions only.
+
+- ✅ Responses are never stored by the browser; limits count per user; a lost database is a 503; more fields are redacted from logs
+- ✅ The worker has no rights on clinic data until it has a job that needs them
+- ✅ One function changes a visit's status, with its history and audit; the queue module is split by topic, with every query in a repo
+- ✅ Web: shared hooks, one dialog form, one component per file in queue and visits
+- ✅ Integration tests run side by side
 
 ### ⬜ P6 — Appointments · 1.5 wk
 
@@ -231,7 +241,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 **Goal:** asynchronous reminders that can never break a workflow.
 
-- ⬜ Worker process and a pg-boss job queue
+- ⬜ Worker process and a pg-boss job queue, with a migration that grants `app_worker` only what the reminders need (it has no rights on clinic tables since `0011`)
 - ⬜ Provider interface, with a stub or log provider for dev and staging
 - ⬜ Patient WhatsApp consent and preferred reminder channel (moved from P3), and consent and opt-out checks before sending
 - ⬜ Appointment reminder and follow-up reminder jobs
@@ -283,6 +293,8 @@ _P3 run (24 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: 
 _P5 run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §9 and the module list, DATA_MODEL §1, §5, §6, §10, PROJECT_SUMMARY §4 and §9, DESIGN_SYSTEM §8–9 and CLAUDE.md were updated in the P5 branch._
 
 _Pre-P4 refactor run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§12, the runbook, six standards files, DESIGN_SYSTEM §3 and CLAUDE.md were updated in the branch._
+
+_Pre-P6 refactor run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§4/§12, the runbook, four standards files, DESIGN_SYSTEM §3, the P5 status and CLAUDE.md were updated in the branch._
 
 ## Launch track (non-code, runs in parallel)
 

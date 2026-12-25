@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system, v3 Midnight (tokens, primitives, layout, screen map, deviations); wireframe reference is `Designs/wireframe_mvp_v3_midnight/` only (the `*_legacy/` folders are history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`; the refactor before P6 is `PRE_P6_REFACTOR.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -53,10 +53,10 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - Write every state change through `recordAudit(tx, ctx, ...)` from `modules/audit`, in the same transaction.
 - `withAdminTx` and `withAdminLookupTx` are for platform services and the CLI only (depcruise `admin-tx-cli-only`). The Supabase secret key is CLI-only and never set on Railway.
 - Every route with a path parameter needs a fixture in `cross-tenant.int.test.ts` (or a reasoned `NO_TENANT_RESOURCE` entry), and every route needs a row in the role matrix (`roles.int.test.ts`); both fail otherwise.
-- Reuse the helpers in `apps/api/src/lib`: `firstRow` and `foundOr404` (`rows.ts`), `assertVersion` and `hasChanges` (`service-utils.ts`), `mapDbError` (`db-errors.ts`), `decodeCursor(cursor, sortKeySchema)` (`cursor.ts`); `clinicDateOf` comes from `modules/clinic`. In shared contracts use `Version`, `text(max)` and `FullName` from `src/contract.ts`.
-- A route's own rate limit is `perUserLimit(max)` from `plugins/rate-limit.ts`; the per-address ceiling is added by the plugin. NUL characters and broken Unicode are refused for every route by `plugins/input-guard.ts`.
-- Web forms that edit one record use `useRequestForm` (`lib/form.ts`) with `EditFormLayout`; confirmations use `ConfirmDialog`; paged tables use `LoadMore`.
-- `withClinicTx` is the only DB entry for routes. Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
+- Reuse the helpers in `apps/api/src/lib`: `firstRow` and `foundOr404` (`rows.ts`), `assertVersion`, `idInUse` and `hasChanges` (`service-utils.ts`), `mapDbError` (`db-errors.ts`), `decodeCursor(cursor, sortKeySchema)` (`cursor.ts`); `clinicDateOf` comes from `modules/clinic`. In shared contracts use `Version`, `Instant`, `text(max)` and `FullName` from `src/contract.ts`, and name text limits in `src/limits.ts`.
+- `plugins/rate-limit.ts` limits every route (signed-in: per user, plus a ceiling per address); a stricter limit of its own is `perUserLimit(max)`. NUL characters and broken Unicode are refused for every route by `plugins/input-guard.ts`.
+- Web forms that edit one record use `useRequestForm` (`lib/form.ts`) with `EditFormLayout`; confirmations use `ConfirmDialog`; a form in a dialog uses `DialogForm`; paged tables use `LoadMore`. Shared hooks: `useHasRole` and `useClinicTime` (`features/auth`), `useOffline` (`lib/realtime.ts`).
+- `withClinicTx` is the only DB entry for routes. Only `*.repo.ts` files query the tables (depcruise `module-queries-in-repos`). Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
 - One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
 - New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
 - Web layering is enforced by depcruise (rules and reasons: `FE-LAYOUT-1`, `FE-LAYOUT-2`). In short: code lives in `src/features/<name>/`; outside a feature, import only its `index.ts`; features use each other only through `index.ts` (and only `auth` may be depended on); `lib/` is a leaf; only `app/router.tsx` imports `pages/`. Read `import.meta.env` only in `src/config.ts`.
@@ -64,7 +64,7 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
 - Concurrent edits send `expectedVersion`; mismatch → 409 `stale_version`.
-- Queue mutations take `FOR UPDATE` on `doctor_queue_days` through `queue.locks.ts` (lock order: `visit_counters`, queue days by id, visits) and end with the realtime signal, which carries ids only.
+- Queue mutations take `FOR UPDATE` on `doctor_queue_days` through `queue.locks.ts` (lock order: `visit_counters`, queue days by id, visits) and end with the realtime signal, which carries ids only. The status of an existing visit changes only through `applyStatus` (`queue.status.ts`): row, history and audit together.
 - Errors use only `ProblemCode`s from `@oneswasth/shared`. Throw `new AppError(code, { detail })`: the status comes from the `PROBLEMS` catalog in `lib/errors.ts` (a new code needs a status and a title there).
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
@@ -72,7 +72,7 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
 - A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `MeResponse`, `Uuid`).
 - The service worker never caches API responses.
-- No hard deletes; append-only tables have UPDATE/DELETE revoked.
+- No hard deletes; append-only tables have UPDATE/DELETE revoked. `app_worker` has no rights on `app` tables; a migration grants what a job needs.
 - Dependencies: the root holds only repo-wide CLIs (Biome, dependency-cruiser, Supabase, TypeScript, Vitest, knip). A package declares everything it imports. Versions used by more than one package live in the `catalog:` in `pnpm-workspace.yaml`.
 - Frozen invariants in PROJECT_SUMMARY §4 are requirements, not suggestions.
 - Module boundaries: other modules only via `modules/<b>/index.ts`; `shared` imports nothing from `apps/*`; web and api never import each other.

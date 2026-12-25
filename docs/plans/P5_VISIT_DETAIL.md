@@ -1,6 +1,6 @@
 # OneSwasth: P5 visit detail and consultation notes plan
 
-> **Phase:** P5 Visit detail & consultation notes · **Status:** ✅ built 25 Dec 2026, waiting for its PR
+> **Phase:** P5 Visit detail & consultation notes · **Status:** ✅ built 25 Dec 2026, merged (#15)
 > **Branch:** `feat/p5-visit-detail`, cut from an up-to-date `main`. **All P5 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P5_VISIT_DETAIL.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (6, 7, 14, 15, 17), §6, §7 · IA §7.3, §8, §14.5 · ADR §2, §3, §5, §9 · `DATA_MODEL.md` §5, §6 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `shared_visit_detail`, `shared_patient_profile`, `doctor_my_queue`, `doctor_patient_search`, `receptionist_patient_list`.

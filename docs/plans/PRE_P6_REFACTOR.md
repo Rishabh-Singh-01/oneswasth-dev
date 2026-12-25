@@ -1,6 +1,6 @@
 # OneSwasth: refactor and hardening before P6
 
-> **Status:** ⬜ planned 25 Dec 2026, not started. Branch: `refactor/pre-p6-hardening`
+> **Status:** ✅ built 25 Dec 2026, waiting for its PR. Branch: `refactor/pre-p6-hardening`. What differs from the plan is in the implementation notes at the end
 
 ## Context
 
@@ -50,7 +50,7 @@ Write the failing test first for each. **Confirmed** means it was reproduced whi
 
 **Tests that change on purpose:** `rate-limit.test.ts` (which routes have a limit of their own) and `grants-rls.int.test.ts` (the worker's default rights).
 
-**User step:** run the bootstrap again on staging, then migrate.
+**User step:** migrate staging. _(Corrected: no bootstrap re-run is needed, see the notes.)_
 
 ## WP2: Shared contracts
 
@@ -133,3 +133,30 @@ WP1 → WP2 → WP3 → WP4 → WP5 → WP6. WP3 and WP4 do not depend on each o
 - Rate-limit counters are in memory: fine for one API instance.
 - Someone deactivated while connected may receive live signals until their token is renewed. Signals hold ids only.
 - Out of scope: P6 features, major dependency upgrades (`typescript` 7, `@types/node` 26), the cloud deploy.
+
+## Implementation notes (25 Dec 2026)
+
+**Findings confirmed by the new tests on the old code** include the worker's rights: `app_worker` could read `consultation_notes`.
+
+**Differences from the plan**
+- **Body limit 128 KiB, not 64.** An existing test sends 100 KB of nested JSON and expects a 400. With 64 KiB it would get a different answer, so the limit moved and the assertion stayed.
+- **No bootstrap re-run for the worker's rights.** Migration `0011` runs as `app_owner` and also removes the default grants for new tables.
+- **Unknown routes are not limited**, before or after this work: the limits attach to registered routes. The plan said they keep 300 a minute.
+- The rate-limit package counts per route, so the limit shared by all of a user's routes is built in `plugins/rate-limit.ts`.
+- `applyStatus` takes several changes at once, because starting a consultation can also complete the previous one.
+- Integration files now run side by side, four at a time (five green runs in a row).
+
+**Existing tests that changed:** the ceiling in `rate-limit.test.ts` (600 to 1,200), as planned. Not named in WP1: `clinic-date.int.test.ts` calls the new query through its helper, because `clinicToday` is gone; its assertions are the same. Everything else is imports, setup or additions.
+
+**Checked by script in a real browser, on the local stack:** the browser tests (a walk-in day with reception and doctor side by side, notes and an amendment, offline, first login, inactive clinic), then reassign, cancel, correct, add and suggest a correction, with their empty-field messages; Hindi; 390px width. No 5xx, no page errors, `no-store` on every API response. The worker starts and beats with its reduced rights.
+
+**Not checked:** the migrations on an empty database (CI does this) and anything on hosted Supabase.
+
+| Metric | Before | After |
+|---|---|---|
+| Unit and web tests | 671 | 718 |
+| Integration tests | 1,132 in 78 s | 1,134 in 20 s |
+| depcruise | 585 modules, 0 violations | 602 modules, 0 violations, 2 new rules |
+| Initial JS (budget 273 kB) | 271.75 kB | 271.83 kB |
+| `openapi.json`, `schema.d.ts` | | unchanged |
+| Migrations | | one, permissions only (`0011`) |
