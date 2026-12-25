@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../_theme/midnight.css">
 <script src="../_theme/shell.js"></script>
 <style>
+  .wait-long { color: var(--on-warning-container); font-weight: 600; }
   .now { border-color: #DCE0FF; overflow: hidden; }
   .now-main { padding: 28px; display: grid; grid-template-columns: auto minmax(0,1fr); gap: 20px; }
   .now-side { padding: 24px 28px; background: var(--surface-container-low); border-left: 1px solid var(--outline-variant); }
@@ -30,7 +31,7 @@
         <div class="cmdbar-id">
           <h1 class="cmd-name">My queue</h1>
           <span class="badge success" id="av-badge"><span class="dot"></span>Available</span>
-          <span class="body-sm muted">Friday, 18 Dec 2026 · reception manages the order and statuses</span>
+          <span class="body-sm muted">Friday, 18 Dec 2026 · reception manages the order</span>
         </div>
         <div class="cmdbar-actions">
           <span class="save-state"><span class="dot green live-dot"></span>Live</span>
@@ -53,13 +54,13 @@
       </div>
 
       <section class="panel stats" aria-label="Today so far">
-        <div class="stat"><p class="stat-label">Waiting</p><p class="stat-value"><span data-when="state:normal,free">4</span><span data-when="state:empty">0</span></p></div>
-        <div class="stat"><p class="stat-label">Seen today</p><p class="stat-value">7</p></div>
+        <div class="stat"><p class="stat-label">Waiting</p><p class="stat-value"><span data-count>4</span></p></div>
+        <div class="stat"><p class="stat-label">Seen today</p><p class="stat-value" id="seen">7</p></div>
         <div class="stat"><p class="stat-label">Average consult</p><p class="stat-value">12 min</p></div>
         <div class="stat"><p class="stat-label">Next appointment</p><p class="stat-value">11:00 am <span class="stat-sub muted">Deepak S.</span></p></div>
         <div class="stat">
-          <div class="flex justify-between"><p class="stat-label">Today's list</p><p class="label-lg tnum">7 / 12</p></div>
-          <div class="progress"><i style="width:58%"></i></div>
+          <div class="flex justify-between"><p class="stat-label">Today's list</p><p class="label-lg tnum"><span id="list-done">7</span> / 12</p></div>
+          <div class="progress"><i id="list-bar" style="width:58%"></i></div>
         </div>
       </section>
 
@@ -68,21 +69,23 @@
         <div class="now-strip"></div>
         <div class="grid xl:grid-cols-[minmax(0,1fr)_380px]">
           <div class="now-main">
-            <span class="monogram xl">RP</span>
+            <span class="monogram xl" id="now-mono">RP</span>
             <div class="min-w-0">
               <p class="label-sm flex items-center gap-2 flex-wrap" style="color:var(--on-primary-container)">
                 <span class="badge info"><span class="dot"></span>Consulting now</span>
-                <span class="id-chip">VIS-2041</span>
-                <span class="muted tnum">Walk-in · started 10:15 am · 27 min</span>
+                <span class="id-chip" id="now-visit">VIS-2041</span>
+                <span class="muted tnum" id="now-time">Walk-in · started 10:15 am · 27 min</span>
               </p>
               <h2 id="now-h" class="mt-3" style="font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.4px">Ramesh Patil</h2>
-              <p class="body-md muted mt-1 tnum">54 yrs · Male · PAT-1042</p>
-              <div class="mt-4 rounded-lg px-4 py-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
+              <p class="body-md muted mt-1 tnum" id="now-facts">54 yrs · Male · PAT-1042</p>
+              <div id="now-reason" class="mt-4 rounded-lg px-4 py-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)">
                 <p class="body-sm muted">Reason for visit</p>
                 <p class="font-medium mt-0.5">Fever and dry cough for 3 days</p>
               </div>
               <div class="flex gap-2 mt-5 flex-wrap">
-                <a href="../shared_visit_detail/index.html" class="btn btn-primary"><span class="ms">clinical_notes</span>Open visit detail</a>
+                <!-- Changed in P4: the doctor may also set the status (PROJECT_SUMMARY §7) -->
+                <button type="button" class="btn btn-primary" onclick="complete()"><span class="ms">check_circle</span>Mark completed</button>
+                <a href="../shared_visit_detail/index.html" class="btn btn-secondary"><span class="ms">clinical_notes</span>Open visit detail</a>
                 <a href="../shared_patient_profile/index.html" class="btn btn-secondary"><span class="ms">folder_shared</span>Patient profile</a>
               </div>
             </div>
@@ -109,7 +112,7 @@
         <div class="empty-state">
           <span class="empty-icon"><span class="ms">meeting_room</span></span>
           <p class="title-md mt-3">No one in consultation</p>
-          <p class="body-sm muted mt-1">Reception will send in the next patient.</p>
+          <p class="body-sm muted mt-1"><span data-when="state:free">Mark the next patient consulting when you are ready.</span><span data-when="state:empty">New patients appear here as soon as reception adds them.</span></p>
         </div>
       </section>
 
@@ -117,46 +120,41 @@
       <section class="panel overflow-hidden" aria-labelledby="w-h">
         <div class="panel-head">
           <div class="grow">
-            <h2 id="w-h" class="headline-md">Waiting <span class="muted tnum" data-when="state:normal,free">(4)</span></h2>
-            <p class="body-sm muted">In the order reception set. Tell reception when you're ready for the next patient.</p>
+            <h2 id="w-h" class="headline-md">Waiting <span class="muted tnum">(<span data-count>4</span>)</span></h2>
+            <p class="body-sm muted">In the order reception set.<span data-when="state:normal"> Marking someone consulting completes the current consultation.</span></p>
           </div>
-          <span class="badge outline"><span class="ms">visibility</span>View only</span>
         </div>
         <div class="table-wrap" data-when="state:normal,free">
           <table class="table">
-            <thead><tr><th style="width:56px">#</th><th>Patient</th><th>Visit type</th><th>Arrived</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th style="width:56px">#</th><th>Patient</th><th>Visit type</th><th>Arrived</th><th style="text-align:right">Actions</th></tr></thead>
             <tbody>
               <tr>
                 <td><span class="qpos next">1</span></td>
                 <td><div class="person"><span class="monogram sm soft">AD</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anita Deshmukh</a><p class="body-sm muted tnum">38 yrs · F · VIS-2042</p></div></div></td>
                 <td><span class="badge info"><span class="ms">event</span>Appt · 10:30 am</span></td>
-                <td><p class="tnum">10:12 am</p><p class="body-sm muted tnum">30 min wait</p></td>
-                <td><span class="badge neutral"><span class="dot"></span>Waiting</span></td>
-                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></td>
+                <td><p class="tnum">10:12 am</p><p class="body-sm tnum wait-long">30 min wait</p></td>
+                <td><div class="flex justify-end gap-1"><button type="button" class="btn btn-tonal xs" onclick="start(this)">Mark consulting</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></div></td>
               </tr>
               <tr>
                 <td><span class="qpos">2</span></td>
                 <td><div class="person"><span class="monogram sm soft">MS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Mohan Sawant</a><p class="body-sm muted tnum">62 yrs · M · VIS-2043</p></div></div></td>
                 <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
                 <td><p class="tnum">10:19 am</p><p class="body-sm muted tnum">23 min wait</p></td>
-                <td><span class="badge neutral"><span class="dot"></span>Waiting</span></td>
-                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></td>
+                <td><div class="flex justify-end gap-1"><button type="button" class="btn btn-tonal xs" onclick="start(this)">Mark consulting</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></div></td>
               </tr>
               <tr>
                 <td><span class="qpos">3</span></td>
                 <td><div class="person"><span class="monogram sm soft">PK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Priyanka Kale</a><p class="body-sm muted tnum">27 yrs · F · VIS-2044</p></div></div></td>
                 <td><span class="badge"><span class="ms">directions_walk</span>Walk-in</span></td>
                 <td><p class="tnum">10:25 am</p><p class="body-sm muted tnum">17 min wait</p></td>
-                <td><span class="badge neutral"><span class="dot"></span>Waiting</span></td>
-                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></td>
+                <td><div class="flex justify-end gap-1"><button type="button" class="btn btn-tonal xs" onclick="start(this)">Mark consulting</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></div></td>
               </tr>
               <tr>
                 <td><span class="qpos">4</span></td>
                 <td><div class="person"><span class="monogram sm soft">AP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anjali Patwardhan</a><p class="body-sm muted tnum">49 yrs · F · VIS-2045</p></div></div></td>
                 <td><span class="badge info"><span class="ms">event</span>Appt · 10:15 am</span></td>
                 <td><p class="tnum">10:28 am</p><p class="body-sm muted tnum">14 min wait</p></td>
-                <td><span class="badge neutral"><span class="dot"></span>Waiting</span></td>
-                <td class="text-right"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></td>
+                <td><div class="flex justify-end gap-1"><button type="button" class="btn btn-tonal xs" onclick="start(this)">Mark consulting</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">View profile</a></div></td>
               </tr>
             </tbody>
           </table>
@@ -178,7 +176,36 @@
   <button type="button" data-set="state:empty">Queue empty</button>
 </div>
 <script>
-  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["error", "Absent"] };
+  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["neutral", "Absent"] };
+  /* Added in P4. Doctors get no Undo: corrections are the receptionist's */
+  let seen = 7;
+  const rows = () => [...document.querySelectorAll("tbody tr")];
+  function counts() {
+    rows().forEach((r, i) => { const q = r.querySelector(".qpos"); q.textContent = i + 1; q.classList.toggle("next", i === 0); });
+    document.querySelectorAll("[data-count]").forEach(e => { e.textContent = document.body.dataset.state === "empty" ? 0 : rows().length; });
+    document.getElementById("seen").textContent = document.getElementById("list-done").textContent = seen;
+    document.getElementById("list-bar").style.width = (seen / 12 * 100) + "%";
+  }
+  const settle = () => setState("state", rows().length ? "free" : "empty");
+  function complete() {
+    seen++; settle();
+    toast(`Visit of ${document.getElementById("now-h").textContent} completed`, { undo: false });
+  }
+  function start(btn) {
+    const row = btn.closest("tr"), name = row.querySelector(".person-name").textContent;
+    const [age, gender, visit] = row.querySelector(".person p").textContent.split(" · ");
+    const previous = document.body.dataset.state === "normal" ? document.getElementById("now-h").textContent : null;
+    if (previous) seen++;
+    document.getElementById("now-h").textContent = name;
+    document.getElementById("now-mono").textContent = row.querySelector(".monogram").textContent;
+    document.getElementById("now-visit").textContent = visit;
+    document.getElementById("now-time").textContent = "started just now";
+    document.getElementById("now-facts").textContent = `${age} · ${gender === "F" ? "Female" : "Male"}`;
+    document.getElementById("now-reason").hidden = true;
+    row.remove(); setState("state", "normal");
+    toast(`${name} is in consultation` + (previous ? ` · visit of ${previous} completed` : ""), { undo: false });
+  }
+  document.addEventListener("os:state", counts);
   function setAv(v) {
     const b = document.getElementById("av-badge");
     b.className = "badge " + AV[v][0]; b.innerHTML = `<span class="dot"></span>${AV[v][1]}`;

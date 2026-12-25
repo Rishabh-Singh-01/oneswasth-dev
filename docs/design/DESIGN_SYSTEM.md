@@ -116,6 +116,7 @@ Add new statuses here first.
 | `clinic_owner_doctor_detail` | `CommandBar` with tabs, `StatStrip`, `SettingsPanel`, `ScheduleTimeline`, `Dialog` | ✅ |
 | `doctor_profile_account` | `CommandBar` with tabs, `SettingsPanel`, `SegmentedControl` | ✅ |
 | `receptionist_dashboard`, `doctor_dashboard` | `CommandBar`, `StatStrip`, `QuickActionTile`, `Table`, `Alert` | P9 |
+| `receptionist_add_walk_in` | `CommandBar`, `SearchField`, `Table`, `Dialog` (`features/patients` finder, `features/queue` dialog). Drawn after it was built in P4 | ✅ |
 | `receptionist_queue`, `doctor_my_queue` | `CommandBar` with doctor tabs, `StatStrip`, `SpotlightCard`, `Table`, `Badge`, `ToastBar`, `Dialog` (`features/queue`) | ✅ |
 | `receptionist_patient_list`, `doctor_patient_search` | `CommandBar` (tabs for reception: All patients, Corrections), `SearchField`, `Table`, `EmptyState` | ✅ |
 | `receptionist_edit_registration` | `CommandBar`, `SaveActions`, `SettingsPanel`, `Alert`. Drawn after it was built in P3 | ✅ |
@@ -165,9 +166,15 @@ Add new statuses here first.
 | After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
 | Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
 | Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
+| My queue has no Open visit detail button, Next appointment or At a glance | They need the visit detail (P5), appointments (P6) and follow-ups (P7). |
+| Undo after a reassignment puts the patient at the end of the first doctor's queue, and says so | Their old place is not kept. |
+| The live state reads "Live · 10:42 am" everywhere, not "Synced" | One `LiveIndicator` for reception and doctors. |
+| The notice about unfinished visits says "from an earlier day" and gives the date, not "yesterday" | The clinic may have been closed yesterday. |
 | Hindi copy is a draft | Native review is part of P9. |
 
 **Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
+
+**Added to the wireframes after P4 (25 Dec 2026).** Built first, then drawn in v3 and approved, so they are the reference and not deviations: the `receptionist_add_walk_in` screen with the earlier-visit question and the closed day; in `receptionist_queue` Correct status, Close clinic day and Reopen day, the two one-line notices (unfinished visits, arrived patients), Arrived below the doctors, and Finished today closed at first; Mark consulting and Mark completed in `doctor_my_queue`, without a Status column; the three choices under Today's visit in `receptionist_patient_registration`; Not yet in the Add to queue dialog; today's availability in the owner's doctors list; a grey Absent badge. Two rules come with them: a wait is marked from **30 minutes**, and the visit reason is shown on the doctor's screen only.
 
 ## 10. How to build a new screen
 

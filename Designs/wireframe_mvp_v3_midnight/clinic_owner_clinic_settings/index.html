@@ -162,13 +162,13 @@
             <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">
               <td><div class="person"><span class="monogram sm">RK</span><div><p class="person-name">Dr. Rajesh Kulkarni</p><p class="body-sm muted">General Physician · you</p></div></div></td>
               <td>Room 1</td><td class="body-sm tnum">36 h · Mon–Sat</td>
-              <td><span class="badge success"><span class="dot"></span>Active</span></td>
+              <td><!-- Added in P4: today's availability --><div class="flex gap-1.5 flex-wrap"><span class="badge success"><span class="dot"></span>Active</span><span data-when="clinic:active" class="badge success"><span class="dot"></span>Available</span></div></td>
               <td class="text-right"><span class="ms muted">chevron_right</span></td>
             </tr>
             <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">
               <td><div class="person"><span class="monogram sm">MD</span><div><p class="person-name">Dr. Meera Deshmukh</p><p class="body-sm muted">General Physician</p></div></div></td>
               <td>Room 2</td><td class="body-sm tnum"><span class="inline-flex items-center gap-1.5">22 h 30 min · Mon–Fri <span class="badge warning"><span class="dot"></span>1 block outside hours</span></span></td>
-              <td><span class="badge success"><span class="dot"></span>Active</span></td>
+              <td><!-- Added in P4: today's availability --><div class="flex gap-1.5 flex-wrap"><span class="badge success"><span class="dot"></span>Active</span><span data-when="clinic:active" class="badge warning"><span class="dot"></span>Delayed</span></div></td>
               <td class="text-right"><span class="ms muted">chevron_right</span></td>
             </tr>
             <tr onclick="location.href='../clinic_owner_doctor_detail/index.html'" style="cursor:pointer">

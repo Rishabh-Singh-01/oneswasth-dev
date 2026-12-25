@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find or add patient — OneSwasth (v3 Midnight)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="../_theme/tailwind.js"></script>
+<link rel="stylesheet" href="../_theme/midnight.css">
+<script src="../_theme/shell.js"></script>
+<style>
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); height: 40px; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); }
+  .seg input:checked + span { background: #fff; color: var(--on-surface); box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 0 0 1px var(--outline-variant); }
+  .seg input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+</style>
+</head>
+<!-- Added in P4 (25 Dec 2026): the first step of Add walk-in. Search first, so nobody is registered twice -->
+<body data-role="reception" data-active="queue" data-visit="new">
+<div class="app">
+  <aside id="rail"></aside>
+  <div class="workspace">
+
+    <header class="cmdbar">
+      <div class="cmdbar-row">
+        <div class="cmdbar-id">
+          <a href="../receptionist_queue/index.html" class="icon-btn sm bordered" aria-label="Back to the queue"><span class="ms">arrow_back</span></a>
+          <h1 class="cmd-name">Find or add patient</h1>
+          <span class="body-sm muted">Search first; register only someone new</span>
+        </div>
+        <div class="cmdbar-actions">
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Register patient</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="work">
+      <label class="search">
+        <span class="ms">search</span>
+        <input class="input" id="q" type="search" placeholder="Search by name, mobile or patient ID" oninput="filter()" aria-label="Search patients">
+        <kbd>/</kbd>
+      </label>
+
+      <section class="panel overflow-hidden" aria-labelledby="pl-h">
+        <div class="panel-head">
+          <h2 id="pl-h" class="headline-md grow">Recently registered</h2>
+          <span class="body-sm muted tnum" id="count">Showing 5 patients</span>
+        </div>
+        <div class="table-wrap" id="tbl">
+          <table class="table">
+            <thead><tr><th>Patient</th><th>Age · gender</th><th>Mobile</th><th>Registered</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody>
+              <tr data-q="ramesh patil +919823044120 pat-1042">
+                <td><div class="person"><span class="monogram sm soft">RP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a><p class="body-sm muted tnum">PAT-1042</p></div></div></td><td>54 · Male</td><td class="tnum">+91 98230 44120</td><td class="tnum">02 Aug 2025</td>
+                <td><div class="flex justify-end items-center gap-1"><span class="badge info"><span class="dot"></span>Consulting</span><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div></td>
+              </tr>
+              <tr data-q="anita deshmukh +919822119044 pat-1041">
+                <td><div class="person"><span class="monogram sm soft">AD</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anita Deshmukh</a><p class="body-sm muted tnum">PAT-1041</p></div></div></td><td>38 · Female</td><td class="tnum">+91 98221 19044</td><td class="tnum">14 Aug 2025</td>
+                <td><div class="flex justify-end items-center gap-1"><span class="badge warning"><span class="dot"></span>Waiting</span><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div></td>
+              </tr>
+              <tr data-q="vikram joshi +919765432108 pat-1039">
+                <td><div class="person"><span class="monogram sm soft">VJ</span><div><a href="../shared_patient_profile/index.html" class="person-name">Vikram Joshi</a><p class="body-sm muted tnum">PAT-1039</p></div></div></td><td>61 · Male</td><td class="tnum">+91 97654 32108</td><td class="tnum">03 Sep 2025</td>
+                <td><div class="flex justify-end items-center gap-1"><button type="button" class="btn btn-tonal xs" onclick="use(this)">Use this patient</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div></td>
+              </tr>
+              <tr data-q="meera kulkarni +919890112233 pat-1035">
+                <td><div class="person"><span class="monogram sm soft">MK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Meera Kulkarni</a><p class="body-sm muted tnum">PAT-1035</p></div></div></td><td>29 · Female</td><td class="tnum">+91 98901 12233</td><td class="tnum">21 Oct 2025</td>
+                <td><div class="flex justify-end items-center gap-1"><button type="button" class="btn btn-tonal xs" onclick="use(this)">Use this patient</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div></td>
+              </tr>
+              <tr data-q="suresh bhosale +919823044199 pat-1028">
+                <td><div class="person"><span class="monogram sm soft">SB</span><div><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a><p class="body-sm muted tnum">PAT-1028</p></div></div></td><td>47 · Male</td><td class="tnum">+91 98230 44199</td><td class="tnum">11 Jan 2026</td>
+                <td><div class="flex justify-end items-center gap-1"><button type="button" class="btn btn-tonal xs" onclick="use(this)">Use this patient</button><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty" hidden>
+          <span class="empty-icon"><span class="ms">person_search</span></span>
+          <p class="title-md mt-3">No patients match "<span id="empty-q"></span>"</p>
+          <p class="body-sm muted mt-1">Try part of the name or the last digits of the mobile, or register them.</p>
+          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm mt-4"><span class="ms">person_add</span>Register new patient</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Add to queue: the same dialog as on the patient list and profile -->
+<div class="overlay" id="dlg-queue" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-q-t">
+  <div class="dialog">
+    <div class="flex gap-4">
+      <span class="dialog-tile"><span class="ms">format_list_numbered</span></span>
+      <div class="flex-1 min-w-0">
+        <h2 id="dlg-q-t" class="headline-md">Add <span data-picked>Vikram Joshi</span> to a queue</h2>
+        <p class="body-md muted mt-1">Creates today's visit and puts them at the end of the doctor's queue.</p>
+        <div class="flex flex-col gap-4 mt-5">
+          <div class="alert info" role="status" data-when="visit:closed" style="flex-wrap:wrap">
+            <span class="ms">lock_clock</span>
+            <p class="grow body-sm"><strong class="font-semibold">The clinic day is closed.</strong> No patients can be added.</p>
+            <button type="button" class="btn btn-secondary xs" data-set="visit:new">Reopen day</button>
+          </div>
+          <div data-when="visit:earlier">
+            <p class="field-label">Their visit of 17 Dec 2026 is still open. How did it end?<span class="req">*</span></p>
+            <p class="field-help mt-1">VIS-1031, left as Waiting. A patient can have one open visit at a time.</p>
+            <div class="flex flex-col gap-2 mt-3" role="radiogroup" aria-label="How did the earlier visit end?">
+              <label class="radio-card"><input type="radio" name="end"><span><span class="block title-sm">Completed</span><span class="block body-sm muted mt-0.5">The doctor saw them.</span></span></label>
+              <label class="radio-card"><input type="radio" name="end"><span><span class="block title-sm">Cancelled</span><span class="block body-sm muted mt-0.5">They left without being seen.</span></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <div class="seg self-start" role="radiogroup" aria-label="Today's visit">
+              <label><input type="radio" name="visit" value="queue" checked onchange="setVisit(this.value)"><span>Add to queue</span></label>
+              <label><input type="radio" name="visit" value="arrived" onchange="setVisit(this.value)"><span>Not yet</span></label>
+            </div>
+            <span class="field-help" id="visit-help">They wait for the doctor from now on.</span>
+          </div>
+          <label class="field"><span class="field-label">Doctor<span class="req" id="doctor-req">*</span> <span class="opt" id="doctor-opt" hidden>(optional)</span></span>
+            <select class="select"><option>Dr. Rajesh Kulkarni · Available · 4 waiting</option><option>Dr. Meera Deshmukh · Delayed · 2 waiting</option><option disabled>Dr. Anil Joshi · Absent</option></select></label>
+          <label class="field"><span class="field-label">Reason for visit <span class="opt">(optional)</span></span><input class="input" placeholder="For example, fever, routine check"></label>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" id="visit-submit" onclick="location.href='../receptionist_queue/index.html'">Add to queue</button>
+    </div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">Dialog</span>
+  <button type="button" data-set="visit:new" onclick="openDialog()">New visit</button>
+  <button type="button" data-set="visit:earlier" onclick="openDialog()">Earlier visit open</button>
+  <button type="button" data-set="visit:closed" onclick="openDialog()">Day closed</button>
+</div>
+<script>
+  function setVisit(v) {
+    const queue = v === "queue";
+    document.getElementById("doctor-req").hidden = !queue;
+    document.getElementById("doctor-opt").hidden = queue;
+    document.getElementById("visit-help").textContent = queue ? "They wait for the doctor from now on." : "Only note that they are here. Add them to a queue later.";
+    document.getElementById("visit-submit").textContent = queue ? "Add to queue" : "Record arrival";
+  }
+  const openDialog = () => { document.getElementById("dlg-queue").hidden = false; };
+  function use(btn) {
+    document.querySelector("[data-picked]").textContent = btn.closest("tr").querySelector(".person-name").textContent;
+    openDialog();
+  }
+  document.addEventListener("os:state", () => { document.getElementById("visit-submit").disabled = document.body.dataset.visit === "closed"; });
+  function filter() {
+    const v = q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll("#tbl tbody tr").forEach(r => { r.hidden = !r.dataset.q.includes(v); if (!r.hidden) n++; });
+    tbl.hidden = n === 0; empty.hidden = n !== 0;
+    document.getElementById("empty-q").textContent = q.value.trim();
+    document.getElementById("pl-h").textContent = v ? "Results" : "Recently registered";
+    count.textContent = `Showing ${n} patient${n === 1 ? "" : "s"}`;
+  }
+  document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
+</script>
+</body></html>

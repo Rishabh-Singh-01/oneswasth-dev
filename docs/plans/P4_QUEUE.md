@@ -206,6 +206,7 @@ Takeover of a consultation, doctor-requested priority, patient-facing tokens →
 - Web:
   - Changes fail at once when offline, and are never sent later.
   - Doctors get no Undo, because corrections are reception's.
+  - After a design review (25 Dec 2026) the screens were aligned with v3, and what had been built without a drawing was drawn and approved: `DESIGN_SYSTEM.md` §9, "Added to the wireframes after P4". Undo now also covers Mark completed, a move and a reassignment.
   - A wait counts as long from 30 minutes.
   - English stays in the bundle; Hindi is downloaded when used. The budget was **lowered** to 273 kB.
 - E2E: runs as steps of the CI integration job, not as a job of its own, because it needs the same database setup. The test data comes from a small API process (`apps/api/test/e2e/serve-data.ts`), since the web may not import API code.

@@ -70,7 +70,7 @@
         <span class="ms">check_circle</span>
         <div class="grow">
           <p class="alert-title">Ramesh Gaikwad is registered as PAT-1058</p>
-          <p class="body-sm mt-0.5">Added to Dr. Rajesh Kulkarni's queue at #5 (visit V-1048).</p>
+          <p class="body-sm mt-0.5">Added to Dr. Rajesh Kulkarni's queue at #5 (visit VIS-1048).</p>
         </div>
         <a href="../receptionist_queue/index.html" class="btn btn-secondary sm">View queue</a>
       </div>
@@ -195,12 +195,17 @@
               <p class="body-sm muted mt-1">Adds them to the end of a doctor's queue. You can also do this later from their profile.</p>
             </div>
             <div class="fields">
-              <label class="check span-2 items-center">
-                <span class="switch"><input type="checkbox" id="toggle-q" checked onchange="toggleQ()"><span></span></span>
-                <span><span class="label-lg">Add to today's walk-in queue</span></span>
-              </label>
+              <div class="field span-2">
+                <!-- Changed in P4: three choices instead of a switch, because a patient can arrive and wait to be queued -->
+                <div class="seg self-start" role="radiogroup" aria-label="Today's visit">
+                  <label><input type="radio" name="visit" value="queue" checked onchange="setVisit(this.value)"><span>Add to queue</span></label>
+                  <label><input type="radio" name="visit" value="arrived" onchange="setVisit(this.value)"><span>Not yet</span></label>
+                  <label><input type="radio" name="visit" value="none" onchange="setVisit(this.value)"><span>No visit today</span></label>
+                </div>
+                <span class="field-help" id="visit-help">They wait for the doctor from now on.</span>
+              </div>
               <label class="field" data-q>
-                <span class="field-label">Doctor<span class="req">*</span></span>
+                <span class="field-label">Doctor<span class="req" id="doctor-req">*</span> <span class="opt" id="doctor-opt" hidden>(optional)</span></span>
                 <select class="select">
                   <option>Dr. Rajesh Kulkarni · Available · 4 waiting</option>
                   <option>Dr. Meera Deshmukh · Delayed · 2 waiting</option>
@@ -248,10 +253,17 @@
     document.getElementById("no-dup").hidden = hit || (n.length < 3 && m.length < 10);
     if (n) showErr(false);
   }
-  function toggleQ() {
-    const on = document.getElementById("toggle-q").checked;
-    document.querySelectorAll("[data-q]").forEach(e => e.hidden = !on);
-    document.getElementById("submit-label").textContent = on ? "Register and add to queue" : "Register patient";
+  const VISIT = {
+    queue: ["They wait for the doctor from now on.", "Register and add to queue"],
+    arrived: ["Only note that they are here. Add them to a queue later.", "Register and record arrival"],
+    none: ["Only register the patient.", "Register patient"],
+  };
+  function setVisit(v) {
+    document.querySelectorAll("[data-q]").forEach(e => e.hidden = v === "none");
+    document.getElementById("doctor-req").hidden = v !== "queue";
+    document.getElementById("doctor-opt").hidden = v !== "arrived";
+    document.getElementById("visit-help").textContent = VISIT[v][0];
+    document.getElementById("submit-label").textContent = VISIT[v][1];
   }
   function showErr(on) {
     const i = document.getElementById("in-name");
