@@ -9,6 +9,7 @@ import { DialogSection } from "./catalog/DialogSection";
 import { FormsSection } from "./catalog/FormsSection";
 import { LayoutSection } from "./catalog/LayoutSection";
 import { MiscSection } from "./catalog/MiscSection";
+import { QueueSection } from "./catalog/QueueSection";
 import { TableSection } from "./catalog/TableSection";
 import { TabsSection } from "./catalog/TabsSection";
 import { TokensSection } from "./catalog/TokensSection";
@@ -45,6 +46,7 @@ export function ComponentsPage() {
       <MiscSection />
       <LayoutSection />
       <WorkspaceSection />
+      <QueueSection />
     </main>
   );
 }

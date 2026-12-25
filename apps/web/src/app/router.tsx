@@ -100,6 +100,14 @@ export const routes = [
                 element: <RoleOnly allow={["receptionist"]} />,
                 children: [
                   {
+                    path: "/queue",
+                    lazy: lazyPage(() => import("../pages/queue/QueuePage"), "QueuePage"),
+                  },
+                  {
+                    path: "/queue/add",
+                    lazy: lazyPage(() => import("../pages/queue/AddWalkInPage"), "AddWalkInPage"),
+                  },
+                  {
                     path: "/patients",
                     lazy: lazyPage(
                       () => import("../pages/patients/PatientListPage"),
@@ -125,6 +133,17 @@ export const routes = [
               {
                 element: <RoleOnly allow={["doctor"]} />,
                 children: [
+                  {
+                    path: "/my-queue",
+                    lazy: lazyPage(() => import("../pages/queue/MyQueuePage"), "MyQueuePage"),
+                  },
+                  {
+                    path: "/my-availability",
+                    lazy: lazyPage(
+                      () => import("../pages/queue/MyAvailabilityPage"),
+                      "MyAvailabilityPage",
+                    ),
+                  },
                   {
                     path: "/patient-search",
                     lazy: lazyPage(

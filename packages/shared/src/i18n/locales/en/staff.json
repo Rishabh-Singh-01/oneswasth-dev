@@ -70,7 +70,10 @@
     "kept": "Their weekly schedule ({{count}} blocks) is kept for when they return.",
     "self": "This is your own doctor role. You keep your owner access.",
     "lastDoctor": "No other active doctor has a schedule. The clinic goes back to setup incomplete.",
-    "confirm": "Deactivate doctor"
+    "confirm": "Deactivate doctor",
+    "waiting_one": "{{count}} patient is waiting in their queue today. Reception has to reassign them.",
+    "waiting_other": "{{count}} patients are waiting in their queue today. Reception has to reassign them.",
+    "consulting": "A patient is in consultation with them now."
   },
   "reactivate": {
     "button": "Reactivate",

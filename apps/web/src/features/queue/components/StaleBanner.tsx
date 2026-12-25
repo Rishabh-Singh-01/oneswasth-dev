@@ -1,0 +1,44 @@
+import { useTranslation } from "react-i18next";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import { useLiveStatus } from "../../../lib/realtime";
+
+/** Says plainly that the queue may be old, or that nothing can be saved, and offers a refresh. */
+export function StaleBanner({
+  query,
+}: {
+  query: { isError: boolean; isFetching: boolean; refetch: () => unknown };
+}) {
+  const { t } = useTranslation(["queue", "common"]);
+  const status = useLiveStatus();
+  if (status === "offline") {
+    return (
+      <Alert variant="error" icon="wifi_off" title={t("queue:live.offlineTitle")}>
+        {t("queue:live.offlineBody")}
+      </Alert>
+    );
+  }
+  if (status !== "stale" && !query.isError) {
+    return null;
+  }
+  return (
+    <Alert
+      variant="warning"
+      icon="sync_problem"
+      title={t("queue:live.staleTitle")}
+      action={
+        <Button
+          size="sm"
+          variant="secondary"
+          leadingIcon="refresh"
+          loading={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
+          {t("queue:live.refresh")}
+        </Button>
+      }
+    >
+      {t("queue:live.staleBody")}
+    </Alert>
+  );
+}

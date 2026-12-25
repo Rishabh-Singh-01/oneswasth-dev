@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "../../components/FullPageSpinner";
 import { Logo } from "../../components/Logo";
+import { Toaster } from "../../components/Toaster";
 import { IconButton } from "../../components/ui/icon-button";
 import { isSetupMode, useMe } from "../../features/auth";
 import { LeftRail } from "./LeftRail";
+import { LiveUpdates } from "./LiveUpdates";
 import { railFor } from "./nav";
 
 /**
@@ -24,9 +26,12 @@ export function AppShell() {
   if (!me.data) {
     return <FullPageSpinner />;
   }
-  const rail = railFor(me.data.roles, pathname, { setupOnly: isSetupMode(me.data) });
+  const setupOnly = isSetupMode(me.data);
+  const rail = railFor(me.data.roles, pathname, { setupOnly });
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
+      {/* An inactive clinic has no queue. */}
+      {setupOnly ? null : <LiveUpdates clinicId={me.data.clinic.id} />}
       <aside className="hidden shrink-0 lg:block">
         <div className="plane-dark sticky top-0 h-screen overflow-y-auto">
           <LeftRail me={me.data} rail={rail} />
@@ -62,6 +67,7 @@ export function AppShell() {
       <main className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
+      <Toaster />
     </div>
   );
 }

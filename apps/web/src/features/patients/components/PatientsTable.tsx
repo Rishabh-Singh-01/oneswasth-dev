@@ -1,4 +1,5 @@
 import type { PatientSummary } from "@oneswasth/shared";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
@@ -15,7 +16,15 @@ import { usePatientText } from "../use-patient-text";
 
 const NONE = "—";
 
-function PatientRow({ patient }: { patient: PatientSummary }) {
+export type PatientAction = (patient: PatientSummary) => ReactNode;
+
+function PatientRow({
+  patient,
+  action,
+}: {
+  patient: PatientSummary;
+  action?: PatientAction | undefined;
+}) {
   const { t } = useTranslation("patients");
   const text = usePatientText();
   const to = `/patients/${patient.id}`;
@@ -35,18 +44,28 @@ function PatientRow({ patient }: { patient: PatientSummary }) {
       <TableCell>{text.ageGender(patient) || NONE}</TableCell>
       <TableCell className="whitespace-nowrap tabular">{text.mobile(patient) ?? NONE}</TableCell>
       <TableCell className="whitespace-nowrap tabular">{text.date(patient.registeredAt)}</TableCell>
-      <TableCell className="text-right">
-        <Button asChild variant="ghost" size="xs">
-          <Link to={to} aria-label={`${t("list.open")}: ${patient.fullName}`}>
-            {t("list.open")}
-          </Link>
-        </Button>
+      <TableCell>
+        <div className="flex items-center justify-end gap-gutter-xs">
+          {action?.(patient)}
+          <Button asChild variant="ghost" size="xs">
+            <Link to={to} aria-label={`${t("list.open")}: ${patient.fullName}`}>
+              {t("list.open")}
+            </Link>
+          </Button>
+        </div>
       </TableCell>
     </TableRow>
   );
 }
 
-export function PatientsTable({ patients }: { patients: PatientSummary[] }) {
+export function PatientsTable({
+  patients,
+  action,
+}: {
+  patients: PatientSummary[];
+  /** An extra action before Open profile. */
+  action?: PatientAction | undefined;
+}) {
   const { t } = useTranslation("patients");
   return (
     <Table>
@@ -61,7 +80,7 @@ export function PatientsTable({ patients }: { patients: PatientSummary[] }) {
       </TableHeader>
       <TableBody>
         {patients.map((p) => (
-          <PatientRow key={p.id} patient={p} />
+          <PatientRow key={p.id} patient={p} action={action} />
         ))}
       </TableBody>
     </Table>

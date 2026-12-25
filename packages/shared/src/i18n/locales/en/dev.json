@@ -188,5 +188,16 @@
     "detailsTitle": "Clinic details",
     "detailsHelp": "Title and help on the left, fields on the right.",
     "open": "Open"
+  },
+  "queue": {
+    "title": "Queue",
+    "spotlight": "Spotlight card",
+    "consulting": "Consulting now",
+    "facts": "54 yrs · Male · PAT-1042",
+    "complete": "Mark completed",
+    "toast": "Toast (done, error)",
+    "undo": "Undo",
+    "done": "Ravi Kumar is in consultation",
+    "failed": "That was changed by someone else."
   }
 }

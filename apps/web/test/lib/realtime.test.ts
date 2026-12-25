@@ -1,0 +1,74 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STALE_AFTER_MS, startLiveUpdates, useLiveStatus } from "../../src/lib/realtime";
+import { fakeSession } from "../app";
+
+vi.mock("../../src/lib/supabase", () => ({
+  getSupabase: vi.fn(),
+  isSupabaseConfigured: () => true,
+}));
+
+const onChange = vi.fn();
+let supabase: ReturnType<typeof fakeSession>;
+let stop: () => void;
+
+/** The status hook on a started connection. */
+async function start() {
+  stop = startLiveUpdates("c1", onChange);
+  const { result } = renderHook(useLiveStatus);
+  await act(async () => vi.advanceTimersByTimeAsync(0));
+  return result;
+}
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  onChange.mockClear();
+  supabase = fakeSession();
+});
+afterEach(() => {
+  stop();
+  vi.useRealTimers();
+});
+
+describe("live updates", () => {
+  it("several signals at once cause one read", async () => {
+    await start();
+    wait(1000);
+    onChange.mockClear();
+    supabase.live.signal?.();
+    supabase.live.signal?.();
+    wait(1000);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("a short drop is quiet, a longer one is stale; once back, everything is read again", async () => {
+    const status = await start();
+    expect(status.current).toBe("live");
+    wait(1000);
+    onChange.mockClear();
+    act(() => supabase.live.status?.("CHANNEL_ERROR"));
+    expect(status.current).toBe("reconnecting");
+    wait(STALE_AFTER_MS - 1);
+    expect(status.current).toBe("reconnecting");
+    // Another failed attempt does not start the wait again.
+    act(() => supabase.live.status?.("TIMED_OUT"));
+    wait(1);
+    expect(status.current).toBe("stale");
+    expect(onChange).not.toHaveBeenCalled();
+    act(() => supabase.live.status?.("SUBSCRIBED"));
+    expect(status.current).toBe("live");
+    wait(1000);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("joins with the user's token, and leaves the channel when stopped", async () => {
+    await start();
+    expect(supabase.fake.realtime.setAuth).toHaveBeenCalled();
+    stop();
+    expect(supabase.fake.removeChannel).toHaveBeenCalledTimes(1);
+    supabase.live.signal?.();
+    wait(1000);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

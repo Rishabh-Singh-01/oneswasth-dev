@@ -17,7 +17,23 @@ type Listener = (event: string, session: unknown) => void;
 function makeSupabase(initial: unknown = null) {
   let session: unknown = initial;
   let listener: Listener | undefined;
+  /** What the app listens to: the clinic's live channel. */
+  const live: { signal?: () => void; status?: (state: string) => void } = {};
+  const channel = {
+    on: vi.fn((_type: string, _filter: unknown, onSignal: () => void) => {
+      live.signal = onSignal;
+      return channel;
+    }),
+    subscribe: vi.fn((onStatus: (state: string) => void) => {
+      live.status = onStatus;
+      onStatus("SUBSCRIBED");
+      return channel;
+    }),
+  };
   const fake = {
+    channel: vi.fn((_topic: string, _options: unknown) => channel),
+    removeChannel: vi.fn(async () => "ok"),
+    realtime: { setAuth: vi.fn(async () => undefined) },
     auth: {
       getSession: vi.fn(async () => ({ data: { session } })),
       onAuthStateChange: vi.fn((cb: Listener) => {
@@ -34,6 +50,7 @@ function makeSupabase(initial: unknown = null) {
   };
   const handle = {
     fake,
+    live,
     emit(event: string, next: unknown) {
       session = next;
       listener?.(event, next);
@@ -95,8 +112,8 @@ export function openAs(path: string, profile?: Profile) {
   if (profile) {
     server.use(mockApi.get("/v1/me", () => me(profile)));
   }
-  fakeSession();
-  return renderApp(path);
+  const supabase = fakeSession();
+  return { supabase, ...renderApp(path) };
 }
 
 /** Opens `path` in the real app, with whatever session the test has set up. */

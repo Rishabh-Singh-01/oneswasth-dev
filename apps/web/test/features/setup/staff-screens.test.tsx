@@ -46,6 +46,18 @@ describe("/setup/doctors", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows today's availability next to the status", async () => {
+    server.use(
+      mockApi.get("/v1/me", () => me({ roles: ["owner"], access: "active" })),
+      mockApi.get("/v1/doctors", () => ({ items: [DOCTOR_SUMMARY] })),
+      mockApi.get("/v1/doctor-availability", () => ({
+        items: [{ doctorId: DOCTOR.id, status: "delayed" as const }],
+      })),
+    );
+    openAs("/setup/doctors");
+    expect(await screen.findByText("Delayed")).toBeInTheDocument();
+  });
+
   it("no doctors: the empty state", async () => {
     server.use(mockApi.get("/v1/doctors", () => ({ items: [] })));
     openAs("/setup/doctors");
@@ -221,8 +233,8 @@ describe("/setup/doctors/:doctorId", () => {
         setupBecomesIncomplete: true,
         isSelf: true,
         weeklyBlocksKept: 2,
-        waitingVisits: 0,
-        consultingVisits: 0,
+        waitingVisits: 3,
+        consultingVisits: 1,
       })),
       mockApi.post("/v1/doctors/{doctorId}/deactivate", () => {
         doctor = { ...doctor, status: "deactivated" };
@@ -237,6 +249,8 @@ describe("/setup/doctors/:doctorId", () => {
     ).toBeInTheDocument();
     expect(within(dialog).getByText(/your own doctor role/)).toBeInTheDocument();
     expect(within(dialog).getByText(/goes back to setup incomplete/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/3 patients are waiting in their queue/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/A patient is in consultation with them/)).toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Deactivate doctor" }));
     expect(await screen.findByRole("button", { name: "Reactivate" })).toBeInTheDocument();

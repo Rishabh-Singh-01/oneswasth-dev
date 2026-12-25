@@ -1,5 +1,5 @@
 import type { PatientMatch } from "@oneswasth/shared";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
@@ -11,7 +11,17 @@ import { cn } from "../../../lib/utils";
 import { usePatientText } from "../use-patient-text";
 import { Mark, Marked } from "./Marked";
 
-function Match({ match, typedName }: { match: PatientMatch; typedName: string }) {
+export type MatchAction = (match: PatientMatch) => ReactNode;
+
+function Match({
+  match,
+  typedName,
+  action,
+}: {
+  match: PatientMatch;
+  typedName: string;
+  action?: MatchAction | undefined;
+}) {
   const { t } = useTranslation("patients");
   const text = usePatientText();
   const about = text.ageGender(match);
@@ -50,6 +60,7 @@ function Match({ match, typedName }: { match: PatientMatch; typedName: string })
           <Icon name="open_in_new" size="md" />
         </Link>
       </Button>
+      {action?.(match)}
     </li>
   );
 }
@@ -64,6 +75,7 @@ export function DuplicatePanel({
   mustAnswer,
   asked,
   onDifferent,
+  matchAction,
   ref,
 }: {
   matches: PatientMatch[];
@@ -74,6 +86,8 @@ export function DuplicatePanel({
   /** Someone tried to register without answering. */
   asked: boolean;
   onDifferent: () => void;
+  /** E.g. Use this patient. */
+  matchAction?: MatchAction | undefined;
   ref?: Ref<HTMLElement>;
 }) {
   const { t } = useTranslation("patients");
@@ -112,7 +126,7 @@ export function DuplicatePanel({
       </div>
       <ul className="divide-y divide-outline-variant">
         {matches.map((m) => (
-          <Match key={m.id} match={m} typedName={typedName} />
+          <Match key={m.id} match={m} typedName={typedName} action={matchAction} />
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md text-body-sm text-on-surface-variant">

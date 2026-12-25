@@ -12,6 +12,7 @@ import {
   useOpenCorrections,
   usePatientCount,
 } from "../../features/patients";
+import { AddToQueueButton } from "../../features/queue";
 
 const TABS = ["all", "corrections"] as const;
 
@@ -59,6 +60,7 @@ export function PatientListPage() {
             total={count}
             noMatchBody={t("list.noMatchReception")}
             register={<RegisterPatientLink typed={text} />}
+            action={(patient) => <AddToQueueButton patient={patient} size="xs" />}
           />
         )}
       </PageBody>

@@ -1,4 +1,9 @@
-import { CreatePatientRequest, formatPatientNumber, newId } from "@oneswasth/shared";
+import {
+  CreatePatientRequest,
+  formatPatientNumber,
+  newId,
+  type PatientDetail,
+} from "@oneswasth/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -19,6 +24,7 @@ import {
 import { patientKeys } from "../query-keys";
 import { useDuplicateReview } from "../use-duplicate-review";
 import { DuplicateCheck } from "./DuplicateCheck";
+import type { MatchAction } from "./DuplicatePanel";
 import { PatientFields } from "./PatientFields";
 import { RegisterDoneActions } from "./RegisterDoneActions";
 import { RegisterFormActions } from "./RegisterFormActions";
@@ -26,19 +32,49 @@ import { RegisterFormActions } from "./RegisterFormActions";
 const FORM_ID = "register-patient";
 type Bar = (actions: ReactNode) => ReactNode;
 
+/** What the page adds to the registration: today's visit, which belongs to the queue. */
+export type RegistrationExtras = {
+  /** After the patient's fields. */
+  section: ReactNode;
+  /** Under "is registered". */
+  result: ReactNode;
+  /** False stops the registration; the section then says why. */
+  validate: () => boolean;
+  onRegistered: (patient: PatientDetail) => void;
+  /** Before the next registration. */
+  reset: () => void;
+  matchAction: MatchAction;
+};
+
 /** The new patient's number is at the top, and the form may be scrolled down. */
 const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "center" });
+
+function Registered({ patient, children }: { patient: PatientDetail; children: ReactNode }) {
+  const { t } = useTranslation("patients");
+  const number = formatPatientNumber(patient.patientNumber);
+  return (
+    <>
+      <Alert
+        ref={showIt}
+        variant="success"
+        title={t("done.title", { name: patient.fullName, number })}
+      />
+      {children}
+    </>
+  );
+}
 
 function RegisterForm({
   bar,
   start,
+  extras,
   onAnother,
 }: {
   bar: Bar;
+  extras: RegistrationExtras;
   start: PatientValues;
   onAnother: () => void;
 }) {
-  const { t } = useTranslation("patients");
   // One id per form, so a retry after a lost response does not register the patient twice.
   const [id] = useState(newId);
   const save = useRegisterPatient();
@@ -57,12 +93,16 @@ function RegisterForm({
   const review = useDuplicateReview(done ? EMPTY_PATIENT : values, wasRefused);
 
   const submit = form.handleSubmit((v) => {
+    if (!extras.validate()) {
+      return;
+    }
     if (review.mustAnswer) {
       review.ask();
       return;
     }
     const body = CreatePatientRequest.parse(toCreate(id, review.seenIds)(v));
     save.mutate(body, {
+      onSuccess: extras.onRegistered,
       onError: (e) => setWasRefused(e instanceof ApiError && e.code === "possible_duplicate"),
     });
   });
@@ -80,16 +120,7 @@ function RegisterForm({
         ),
       )}
       <PageBody>
-        {done ? (
-          <Alert
-            ref={showIt}
-            variant="success"
-            title={t("done.title", {
-              name: done.fullName,
-              number: formatPatientNumber(done.patientNumber),
-            })}
-          />
-        ) : null}
+        {done ? <Registered patient={done}>{extras.result}</Registered> : null}
         <form
           id={FORM_ID}
           noValidate
@@ -106,8 +137,14 @@ function RegisterForm({
           <fieldset disabled={Boolean(done)} className="flex min-w-0 flex-col gap-gutter-lg">
             <FormProblem error={save.error} onReload={save.reset} />
             <PatientFields form={form} dobRefused={isDobRefused(save.error, values)}>
-              <DuplicateCheck review={review} typedName={values.fullName} focus={refused} />
+              <DuplicateCheck
+                review={review}
+                typedName={values.fullName}
+                focus={refused}
+                matchAction={extras.matchAction}
+              />
             </PatientFields>
+            {extras.section}
           </fieldset>
         </form>
       </PageBody>
@@ -119,7 +156,7 @@ function RegisterForm({
  * Registers one patient, then offers the next. Each round starts with a fresh form and id; the
  * first one starts with what was typed in the search, if the person came from there.
  */
-export function RegisterPatientForm({ bar }: { bar: Bar }) {
+export function RegisterPatientForm({ bar, extras }: { bar: Bar; extras: RegistrationExtras }) {
   const qc = useQueryClient();
   const [start, setStart] = useState(() =>
     valuesFromSearch(qc.getQueryData<string>(patientKeys.typed()) ?? ""),
@@ -132,7 +169,9 @@ export function RegisterPatientForm({ bar }: { bar: Bar }) {
       key={round}
       bar={bar}
       start={start}
+      extras={extras}
       onAnother={() => {
+        extras.reset();
         setStart(EMPTY_PATIENT);
         setRound(round + 1);
       }}

@@ -19,6 +19,7 @@ import {
   usePatient,
   usePatientText,
 } from "../../features/patients";
+import { AddToQueueButton } from "../../features/queue";
 
 const TABS = ["overview", "visits", "documents", "followUps"] as const;
 type Tab = (typeof TABS)[number];
@@ -99,7 +100,10 @@ export function PatientProfilePage() {
   const text = usePatientText();
   const patient = query.data;
   const action: ReactNode = canEdit ? (
-    <EditLink patientId={patientId} size="sm" />
+    <>
+      <EditLink patientId={patientId} size="sm" />
+      {patient ? <AddToQueueButton patient={patient} /> : null}
+    </>
   ) : (
     <SuggestButton patientId={patientId} />
   );
