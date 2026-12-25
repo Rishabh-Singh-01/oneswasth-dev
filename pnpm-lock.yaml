@@ -147,9 +147,6 @@ importers:
       i18next:
         specifier: 27.2.15
         version: 27.2.15(typescript@6.0.3)
-      material-symbols:
-        specifier: 0.51.0
-        version: 0.51.0
       openapi-fetch:
         specifier: 0.17.0
         version: 0.17.0
@@ -2716,9 +2713,6 @@ packages:
 
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
-
-  material-symbols@0.51.0:
-    resolution: {integrity: sha512-zGDrLDNIZchjZVDHelmwJlqDLQgHH4Pff7h448fiBxJwSFvsVk7fmCJlREVNYlXKYH10FKvNDd0uH7ES+cCzHg==}
 
   mime@3.0.0:
     resolution: {integrity: sha512-jSCU7/VB1loIWBZe14aEYHU/+1UMEHoaO7qxCOVJOw9GgH72VAWppxNcjU+x9a2k3GSIBXNKxXQFqRvvZ7vr3A==}
@@ -5542,8 +5536,6 @@ snapshots:
   magic-string@1.5.1:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
-
-  material-symbols@0.51.0: {}
 
   mime@3.0.0: {}
 

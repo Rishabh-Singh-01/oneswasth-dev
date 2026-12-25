@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build && tsx scripts/write-headers.ts",
     "preview": "vite preview",
+    "icons:update": "tsx scripts/update-icons.ts",
     "check:bundle": "tsx scripts/check-bundle-size.ts",
     "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
     "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium-headless-shell"
@@ -24,7 +25,6 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "i18next": "27.2.15",
-    "material-symbols": "0.51.0",
     "openapi-fetch": "0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

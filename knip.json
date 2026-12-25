@@ -9,7 +9,7 @@
     "apps/web": {
       "entry": ["src/main.tsx", "scripts/*.ts", "test/**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "test/**/*.{ts,tsx}", "e2e/**/*.ts"],
-      "ignoreDependencies": ["@fontsource/.*", "material-symbols", "tailwindcss"]
+      "ignoreDependencies": ["@fontsource/.*", "tailwindcss"]
     },
     "packages/shared": {
       "project": ["src/**/*.ts"]

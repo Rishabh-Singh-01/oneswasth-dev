@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-names";
 
 const alertVariants = cva(
   "flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border px-gutter-lg py-gutter-md text-body-md",
@@ -36,7 +37,7 @@ type AlertProps = Omit<ComponentProps<"div">, "title"> &
   VariantProps<typeof alertVariants> & {
     title?: ReactNode;
     /** Replaces the variant's icon. */
-    icon?: string;
+    icon?: IconName;
     /** Recovery action, e.g. a Retry or Refresh button. */
     action?: ReactNode;
   };

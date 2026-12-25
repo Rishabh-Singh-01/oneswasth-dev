@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-names";
 
 const badgeVariants = cva(
   "inline-flex h-5.5 items-center gap-1.5 whitespace-nowrap rounded-full px-gutter-sm font-label text-label-sm",
@@ -37,7 +38,7 @@ type BadgeProps = ComponentProps<"span"> &
     /** Leading status dot. */
     dot?: boolean;
     /** Leading Material Symbols icon (use instead of `dot`). */
-    icon?: string;
+    icon?: IconName;
   };
 
 /** Read-only status pill. Status colours are used only here, in CountBadge and in Alert. */

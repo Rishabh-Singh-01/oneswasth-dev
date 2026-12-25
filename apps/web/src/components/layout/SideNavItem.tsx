@@ -3,11 +3,12 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 import { CountBadge } from "../ui/count-badge";
 import { Icon } from "../ui/icon";
+import type { IconName } from "../ui/icon-names";
 
 type SideNavItemProps = ComponentProps<"a"> & {
   /** Render the single child (e.g. a router `NavLink`) as the item; it receives the styling, icon and count. */
   asChild?: boolean;
-  icon: string;
+  icon: IconName;
   count?: number;
   countVariant?: "rail" | "warning";
 };

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-names";
 
 export function EmptyState({
   icon,
@@ -9,7 +10,7 @@ export function EmptyState({
   action,
   className,
 }: {
-  icon: string;
+  icon: IconName;
   title: ReactNode;
   body?: ReactNode;
   action?: ReactNode;

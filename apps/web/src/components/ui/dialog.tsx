@@ -3,6 +3,7 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
+import type { IconName } from "./icon-names";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -60,7 +61,7 @@ export function DialogHeader({
   description?: ReactNode;
   closeLabel: string;
   /** A Material Symbols name shown in a round tile before the title (support, a warning, a removal). */
-  icon?: string;
+  icon?: IconName;
   tone?: keyof typeof iconTones;
   className?: string;
 }) {
