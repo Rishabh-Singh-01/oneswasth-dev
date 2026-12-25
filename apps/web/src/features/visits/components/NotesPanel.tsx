@@ -3,7 +3,6 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../../components/ui/badge";
 import { Card, CardBody, CardDescription, CardHeader } from "../../../components/ui/card";
-import { showToast } from "../../../lib/toast";
 import { useNoteDraft } from "../use-note-draft";
 import { LeaveDialog } from "./LeaveDialog";
 import { NoteEditor } from "./NoteEditor";
@@ -27,13 +26,16 @@ type NotesPanelProps = {
   /** The box for an amendment is open. The first note's box is open by itself. */
   amending: boolean;
   onAmendingChange: (amending: boolean) => void;
+  /** The API has stored the entry. `message` says so. */
+  onSaved: (message: string) => void;
 };
 
 /**
  * A visit's notes: the original, then the amendments below it, and the box for the visit's doctor.
  * Text in the box survives everything that happens to the visit meanwhile.
  */
-export function NotesPanel({ visit, viewOnly, amending, onAmendingChange }: NotesPanelProps) {
+export function NotesPanel(props: NotesPanelProps) {
+  const { visit, viewOnly, amending, onAmendingChange, onSaved } = props;
   const { t } = useTranslation("visits");
   const headingId = useId();
   const draft = useNoteDraft(visit.id);
@@ -48,7 +50,7 @@ export function NotesPanel({ visit, viewOnly, amending, onAmendingChange }: Note
   const save = () =>
     draft.save(() => {
       onAmendingChange(false);
-      showToast({ message: t(original ? "notes.amendmentSaved" : "notes.noteSaved") });
+      onSaved(t(original ? "notes.amendmentSaved" : "notes.noteSaved"));
     });
   return (
     <Card>
@@ -70,7 +72,7 @@ export function NotesPanel({ visit, viewOnly, amending, onAmendingChange }: Note
         <CardBody className="flex flex-col gap-gutter-lg">
           {original ? <NoteEntry note={original} /> : null}
           {amendments.length > 0 ? (
-            <div className="ml-gutter-lg flex flex-col gap-gutter-lg border-outline-variant border-l-2 pl-gutter-lg">
+            <div className="ml-4.5 flex flex-col gap-gutter-lg border-primary-line border-l-2 pl-4.5">
               {amendments.map((note) => (
                 <NoteEntry key={note.id} note={note} />
               ))}

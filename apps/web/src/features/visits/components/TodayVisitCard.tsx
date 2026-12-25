@@ -17,9 +17,10 @@ export function TodayVisitCard({ visit }: { visit: PatientVisit }) {
   const headingId = useId();
   const doctor = visit.doctorName ?? t("visits:facts.noDoctor");
   return (
-    <Card>
+    <Card className="border-primary-border">
       <section aria-labelledby={headingId}>
         <CardHeader
+          className="border-primary-border bg-primary-container"
           actions={
             <>
               <IdChip>{formatVisitNumber(visit.visitNumber)}</IdChip>
@@ -27,7 +28,11 @@ export function TodayVisitCard({ visit }: { visit: PatientVisit }) {
             </>
           }
         >
-          <h2 id={headingId} className="font-headline text-headline-md">
+          <h2
+            id={headingId}
+            className="flex items-center gap-gutter-md font-title text-title-sm text-on-primary-container"
+          >
+            <Icon name="stethoscope" className="text-primary" />
             {t("visits:today.title")}
           </h2>
         </CardHeader>

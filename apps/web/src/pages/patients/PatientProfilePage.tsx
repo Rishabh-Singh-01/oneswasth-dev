@@ -11,6 +11,7 @@ import { Card } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/empty-state";
 import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
+import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useMe } from "../../features/auth";
 import {
   CorrectionAlerts,
@@ -76,17 +77,16 @@ function SuggestButton({ patientId }: { patientId: string }) {
   );
 }
 
-function OpenTodayLink({ patientId }: { patientId: string }) {
+function OpenTodayLink({ visitId }: { visitId: string }) {
   const { t } = useTranslation("visits");
-  const visit = useTodayVisitOf(patientId);
-  return visit ? (
-    <Button asChild variant="secondary" size="sm">
-      <Link to={`/visits/${visit.id}`}>
+  return (
+    <Button asChild size="sm">
+      <Link to={`/visits/${visitId}`}>
         <Icon name="clinical_notes" size="md" />
         {t("today.openShort")}
       </Link>
     </Button>
-  ) : null;
+  );
 }
 
 function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boolean }) {
@@ -134,16 +134,21 @@ export function PatientProfilePage() {
   const query = usePatient(patientId);
   const text = usePatientText();
   const patient = query.data;
+  const today = useTodayVisitOf(patientId);
+  const isHere = today !== undefined && today.status !== "completed";
+  const openToday = today ? <OpenTodayLink visitId={today.id} /> : null;
   const action: ReactNode = canEdit ? (
     <>
-      <OpenTodayLink patientId={patientId} />
       <EditLink patientId={patientId} size="sm" />
-      {patient ? <AddToQueueButton patient={patient} /> : null}
+      {patient ? (
+        <AddToQueueButton patient={patient} secondary={Boolean(today)} showStatus={!isHere} />
+      ) : null}
+      {openToday}
     </>
   ) : (
     <>
       <SuggestButton patientId={patientId} />
-      <OpenTodayLink patientId={patientId} />
+      {openToday}
     </>
   );
   return (
@@ -152,7 +157,12 @@ export function PatientProfilePage() {
         leading={<BackLink to={canEdit ? "/patients" : "/patient-search"} label={t("back")} />}
         title={patient?.fullName ?? t("title")}
         monogram={patient?.fullName}
-        meta={patient ? `${text.number(patient)} · ${text.facts(patient)}` : undefined}
+        status={isHere ? <VisitStatusBadge status={today.status} /> : undefined}
+        meta={
+          patient
+            ? [text.number(patient), text.facts(patient)].filter(Boolean).join(" · ")
+            : undefined
+        }
         actions={patient ? action : undefined}
         tabs={patient ? <ProfileTabs tab={tab} /> : undefined}
       />

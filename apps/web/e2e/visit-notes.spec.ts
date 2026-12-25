@@ -22,7 +22,7 @@ test("a doctor's notes on a visit, seen by reception as they are saved", async (
     await page.getByLabel(/^Doctor/).selectOption({ index: 1 });
     await page.getByRole("button", { name: "Register and add to queue" }).click();
     await room.getByRole("button", { name: `Mark consulting: ${NAME}` }).click();
-    await expect(room.getByText("First completed visit at this clinic.")).toBeVisible();
+    await expect(room.getByText("No earlier visits at this clinic.")).toBeVisible();
     await room.getByRole("link", { name: "Open visit detail" }).click();
     await expect(room.getByRole("textbox", { name: "Note" })).toBeVisible();
   });

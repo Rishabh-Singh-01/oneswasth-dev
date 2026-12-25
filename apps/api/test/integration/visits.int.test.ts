@@ -197,6 +197,7 @@ describe("a patient's history", () => {
       status: "consulting",
       clinicDate: visit.clinicDate,
       registeredAt: visit.registeredAt,
+      doctorId: doctorId(c, "drA"),
       doctorName: "User drA",
       noteCount: 2,
     };

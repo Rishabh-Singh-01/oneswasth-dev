@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SAVED_MS, SavedState } from "./SavedState";
 import { Button } from "./ui/button";
-import { Icon } from "./ui/icon";
-
-/** How long "All changes saved" stays before it becomes "Up to date" again. */
-const SAVED_MS = 2500;
 
 type SaveActionsProps = {
   /** There are edits to save. Save is off until there are. */
@@ -49,12 +46,7 @@ function SaveState({ dirty, saving, saved }: Pick<SaveActionsProps, "dirty" | "s
     );
   }
   if (justSaved) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-on-success-container">
-        <Icon name="check_circle" size="sm" className="text-success" />
-        {t("allSaved")}
-      </span>
-    );
+    return <SavedState>{t("allSaved")}</SavedState>;
   }
   return t("upToDate");
 }

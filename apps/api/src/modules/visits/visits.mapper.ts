@@ -26,6 +26,7 @@ export function toPatientVisit(
     status: v.status,
     clinicDate: v.clinicDate,
     registeredAt: v.registeredAt.toISOString(),
+    ...(v.doctorId ? { doctorId: v.doctorId } : {}),
     ...(v.doctorName ? { doctorName: v.doctorName } : {}),
     ...(v.doctorSpecialization ? { doctorSpecialization: v.doctorSpecialization } : {}),
     noteCount: notes?.count ?? 0,

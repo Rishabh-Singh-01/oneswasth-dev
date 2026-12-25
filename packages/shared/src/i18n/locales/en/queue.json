@@ -79,7 +79,8 @@
   "waiting": {
     "title": "Waiting ({{count}})",
     "wait": "{{time}} wait",
-    "empty": "No one is waiting. New patients appear here as soon as they are added.",
+    "empty": "No one is waiting",
+    "emptyBody": "New patients appear here as soon as they are added.",
     "startHelp": "Marking someone consulting completes the current consultation."
   },
   "actions": {
@@ -274,6 +275,7 @@
   "hide": "Hide",
   "complete": {
     "title": "Mark this visit completed?",
-    "body": "Do this when the consultation with {{name}} is over. The doctor can still add notes afterwards."
+    "body": "Do this when the doctor says they're done with {{name}}. The doctor can still add notes afterwards.",
+    "bodyOwn": "Do this when your consultation with {{name}} is over. You can still add notes afterwards."
   }
 }

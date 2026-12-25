@@ -44,7 +44,9 @@ export function MyQueuePage() {
             <MyQueueView
               data={data}
               receivedAt={mine.dataUpdatedAt}
-              aside={(visit) => <PreviousVisit patientId={visit.patient.id} />}
+              aside={(visit) => (
+                <PreviousVisit patientId={visit.patient.id} doctorId={visit.doctorId} />
+              )}
             />
           </>
         ) : (

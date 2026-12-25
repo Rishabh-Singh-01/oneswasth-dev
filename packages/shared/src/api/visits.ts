@@ -46,6 +46,8 @@ export const PatientVisit = z.object({
   status: VisitStatus,
   clinicDate: ClinicDate,
   registeredAt: Instant,
+  /** Tells a doctor's own visits apart: two doctors may share a name. */
+  doctorId: z.uuid().optional(),
   doctorName: z.string().optional(),
   doctorSpecialization: z.string().optional(),
   noteCount: z.number().int().min(0),

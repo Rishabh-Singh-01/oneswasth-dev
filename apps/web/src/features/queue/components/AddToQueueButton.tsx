@@ -13,12 +13,18 @@ export function AddToQueueButton({
   patient,
   usePatient = false,
   size = "sm",
+  secondary = false,
+  showStatus = true,
   onAdded,
 }: {
   patient: VisitFor;
   /** Says "Use this patient": the person was looking for who to add. */
   usePatient?: boolean;
   size?: "xs" | "sm";
+  /** The page has another main action. */
+  secondary?: boolean;
+  /** Off where the page already says that the patient is in a queue. */
+  showStatus?: boolean;
   onAdded?: (visit: QueueVisit) => void;
 }) {
   const { t } = useTranslation("queue");
@@ -27,9 +33,9 @@ export function AddToQueueButton({
   const board = useBoard().data;
   const inQueue = board ? visitsOfPatient(board, patient.id).inQueue : undefined;
   if (inQueue && !open) {
-    return <VisitStatusBadge status={inQueue.status} />;
+    return showStatus ? <VisitStatusBadge status={inQueue.status} /> : null;
   }
-  const strong = usePatient ? "secondary" : "primary";
+  const strong = usePatient || secondary ? "secondary" : "primary";
   const label = t(usePatient ? "add.usePatient" : "add.submit");
   return (
     <>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Button } from "../../../components/ui/button";
+import { Icon } from "../../../components/ui/icon";
 import { useLiveStatus } from "../../../lib/realtime";
 import { showToast } from "../../../lib/toast";
 import { useEndVisit } from "../api";
@@ -10,9 +11,12 @@ import { useEndVisit } from "../api";
 /** Mark completed outside the queue screens, where a click has no Undo: it asks first. */
 export function CompleteVisitButton({
   visit,
+  own,
   onSettled,
 }: {
   visit: QueueVisit;
+  /** The visit's doctor is asking, not reception. */
+  own: boolean;
   /** After the API answered, also when it refused: what the page shows may be out of date. */
   onSettled: () => void;
 }) {
@@ -37,13 +41,8 @@ export function CompleteVisitButton({
   };
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        leadingIcon="check_circle"
-        disabled={offline}
-        onClick={() => setOpen(true)}
-      >
+      <Button variant="secondary" size="sm" disabled={offline} onClick={() => setOpen(true)}>
+        <Icon name="check_circle" size="md" className="text-success" />
         {t("actions.complete")}
       </Button>
       <ConfirmDialog
@@ -51,12 +50,12 @@ export function CompleteVisitButton({
         onClose={close}
         title={t("complete.title")}
         icon="check_circle"
-        tone="info"
+        tone="success"
         confirmLabel={t("actions.complete")}
         action={end}
         onConfirm={complete}
       >
-        <p>{t("complete.body", { name })}</p>
+        <p>{t(own ? "complete.bodyOwn" : "complete.body", { name })}</p>
       </ConfirmDialog>
     </>
   );

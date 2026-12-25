@@ -73,7 +73,9 @@
     "openShort": "Open today's visit"
   },
   "previous": {
+    "glance": "At a glance",
     "title": "Last visit",
-    "none": "First completed visit at this clinic."
+    "you": "you",
+    "none": "No earlier visits at this clinic."
   }
 }

@@ -103,6 +103,18 @@ describe("today's visit on the profile", () => {
     const href = `/visits/${historyRow(9).id}`;
     expect(card.getByRole("link", { name: /Open visit detail/ })).toHaveAttribute("href", href);
     expect(screen.getByRole("link", { name: "Open today's visit" })).toHaveAttribute("href", href);
+    expect(screen.getAllByText("Consulting")).toHaveLength(2); // beside the name and on the card
+  });
+
+  it("a completed visit can be opened, but the patient is not marked as here", async () => {
+    pages[""] = {
+      clinicDate: TODAY,
+      items: [historyRow(9, { ...NOW, status: "completed" })],
+    };
+    openAs(PROFILE, RECEPTION);
+    expect(await screen.findByRole("link", { name: "Open today's visit" })).toBeInTheDocument();
+    expect(screen.getAllByText("Completed")).toHaveLength(1); // the card only
+    expect(screen.getByRole("button", { name: /^Add to queue/ })).toBeInTheDocument();
   });
 
   it("not for a cancelled visit or one of another day", async () => {
@@ -138,11 +150,21 @@ describe("the previous visit in My queue", () => {
       `/visits/${SUNITA.id}`,
     );
     expect(Object.fromEntries(asked[0] ?? [])).toEqual({ status: "completed", limit: "1" });
+    expect(now.getByText(/Dr\. Meera Deshmukh/)).toBeInTheDocument();
+  });
+
+  it('says "you" for the doctor\'s own visit', async () => {
+    const own = SUNITA.doctorId ? { doctorId: SUNITA.doctorId } : {};
+    pages[""] = { clinicDate: TODAY, items: [historyRow(1, own)] };
+    openAs("/my-queue", DOCTOR);
+    const now = within(await screen.findByRole("region", { name: "Sunita Deshmukh" }));
+    expect(await now.findByText(/^Last visit · .*you$/)).toBeInTheDocument();
+    expect(now.queryByText(/Meera Deshmukh/)).toBeNull();
   });
 
   it("a first visit says so", async () => {
     openAs("/my-queue", DOCTOR);
-    expect(await screen.findByText("First completed visit at this clinic.")).toBeInTheDocument();
+    expect(await screen.findByText("No earlier visits at this clinic.")).toBeInTheDocument();
   });
 
   it("failing to load does not touch the queue", async () => {

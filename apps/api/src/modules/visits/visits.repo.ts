@@ -130,6 +130,7 @@ export const selectPatientVisits = (tx: Tx, clinicId: string, filter: HistoryFil
       clinicDate: visits.clinicDate,
       registeredAt: visits.registeredAt,
       reason: visits.reason,
+      doctorId: visits.doctorId,
       doctorName: users.fullName,
       doctorSpecialization: doctorProfiles.specialization,
     })

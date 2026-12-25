@@ -58,6 +58,8 @@ describe("the visit's doctor", () => {
       `/patients/${VISIT.patient.id}?tab=visits`,
     );
 
+    expect(screen.getByText(/40 yrs · F · 25 Dec 2026, /)).toBeInTheDocument();
+
     const save = screen.getByRole("button", { name: "Save note" });
     expect(save).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Add amendment" })).toBeNull();
@@ -82,6 +84,13 @@ describe("the visit's doctor", () => {
     const [original, amendment] = screen.getAllByRole("article");
     expect(original).toHaveTextContent("Viral fever");
     expect(amendment).toHaveTextContent(/Amendment.*Blood test advised/);
+  });
+
+  it("may complete the visit, and is asked in their own words", async () => {
+    openAs(VISIT_PATH, DOCTOR);
+    await userEvent.click(await screen.findByRole("button", { name: "Mark completed" }));
+    const dialog = await screen.findByRole("dialog", { name: "Mark this visit completed?" });
+    expect(within(dialog).getByText(/You can still add notes afterwards/)).toBeInTheDocument();
   });
 
   it("a failed save keeps the text and says why; the same text is retried with the same id", async () => {
@@ -211,6 +220,7 @@ describe("everyone else", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Mark completed" }));
     const dialog = await screen.findByRole("dialog", { name: "Mark this visit completed?" });
+    expect(within(dialog).getByText(/when the doctor says they're done/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Mark completed" }));
     expect(await screen.findByText("Visit of Sunita Deshmukh completed")).toBeInTheDocument();
     await waitFor(() =>

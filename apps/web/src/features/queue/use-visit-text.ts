@@ -32,6 +32,7 @@ export function useVisitText() {
   const join = (...parts: string[]) => parts.filter(Boolean).join(" · ");
   return {
     number,
+    ageGender: (v: QueueVisit) => ageGender(v, "short"),
     facts: (v: QueueVisit) => join(ageGender(v, "short"), number(v)),
     patientFacts: (v: QueueVisit) =>
       join(ageGender(v, "full"), formatPatientNumber(v.patient.patientNumber)),

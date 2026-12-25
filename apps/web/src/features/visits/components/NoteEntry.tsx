@@ -9,8 +9,8 @@ export function NoteEntry({ note }: { note: ConsultationNote }) {
   const { dateTime } = useClinicTime();
   const isOriginal = note.entryNumber === 1;
   return (
-    <article className="rounded-lg border border-outline-variant px-gutter-xl py-gutter-lg">
-      <div className="flex flex-wrap items-center gap-gutter-sm text-body-sm text-on-surface-variant">
+    <article className="rounded-lg border border-outline-variant px-4.5 py-gutter-lg">
+      <div className="flex flex-wrap items-center gap-gutter-sm text-label-sm font-normal text-on-surface-variant">
         <Badge variant={isOriginal ? "neutral" : "info"}>
           {t(isOriginal ? "notes.original" : "notes.amendment")}
         </Badge>

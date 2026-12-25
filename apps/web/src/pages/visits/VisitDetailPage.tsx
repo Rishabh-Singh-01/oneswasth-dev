@@ -7,11 +7,12 @@ import { BackLink } from "../../components/BackLink";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
+import { SavedState, useSavedMessage } from "../../components/SavedState";
 import { Button } from "../../components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useMe } from "../../features/auth";
-import { CompleteVisitButton } from "../../features/queue";
+import { CompleteVisitButton, useVisitText } from "../../features/queue";
 import {
   NotesPanel,
   refreshVisits,
@@ -41,11 +42,14 @@ function Later() {
 
 function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: number }) {
   const { t } = useTranslation("visits");
-  const { date } = useClinicTime();
+  const { date, time } = useClinicTime();
+  const text = useVisitText();
   const qc = useQueryClient();
   const isReception = useMe().data?.roles.includes("receptionist") ?? false;
   const [amending, setAmending] = useState(false);
+  const [saved, showSaved] = useSavedMessage();
   const { patient, canAddNote } = visit;
+  const facts = [text.ageGender(visit), `${date(visit.clinicDate)}, ${time(visit.registeredAt)}`];
   // While consulting, `canAddNote` says that this is the visit's doctor.
   const canComplete = visit.status === "consulting" && (isReception || canAddNote);
   return (
@@ -57,17 +61,29 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
         status={<VisitStatusBadge status={visit.status} />}
         meta={
           <>
-            <Link to={`/patients/${patient.id}`} className="font-semibold text-primary">
+            <Link
+              to={`/patients/${patient.id}`}
+              className="font-medium text-primary hover:underline"
+            >
               {patient.fullName}
             </Link>
-            {` · ${date(visit.clinicDate)}`}
+            {["", ...facts.filter(Boolean)].join(" · ")}
           </>
         }
         actions={
           <>
+            <span role="status" className="inline-flex">
+              {saved ? <SavedState>{saved}</SavedState> : null}
+            </span>
+            {canComplete ? (
+              <CompleteVisitButton
+                visit={visit}
+                own={canAddNote}
+                onSettled={() => void refreshVisits(qc)}
+              />
+            ) : null}
             {canAddNote && visit.notes.length > 0 ? (
               <Button
-                variant="secondary"
                 size="sm"
                 leadingIcon="edit_note"
                 disabled={amending}
@@ -75,9 +91,6 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
               >
                 {t("notes.add")}
               </Button>
-            ) : null}
-            {canComplete ? (
-              <CompleteVisitButton visit={visit} onSettled={() => void refreshVisits(qc)} />
             ) : null}
           </>
         }
@@ -90,6 +103,7 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
             viewOnly={isReception}
             amending={amending}
             onAmendingChange={setAmending}
+            onSaved={showSaved}
           />
           <Later />
         </div>

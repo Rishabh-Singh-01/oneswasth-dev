@@ -12,7 +12,7 @@ export type ConfirmDialogProps = {
   title: string;
   /** A Material Symbols name. */
   icon: string;
-  tone: "info" | "warning" | "error";
+  tone: "info" | "success" | "warning" | "error";
   confirmLabel: string;
   /** Default: "Cancel". */
   cancelLabel?: string;

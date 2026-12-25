@@ -4988,6 +4988,8 @@ export interface paths {
                             clinicDate: string;
                             items: {
                                 clinicDate: string;
+                                /** Format: uuid */
+                                doctorId?: string;
                                 doctorName?: string;
                                 doctorSpecialization?: string;
                                 /** Format: uuid */

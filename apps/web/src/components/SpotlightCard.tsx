@@ -28,8 +28,9 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   const id = useId();
   return (
-    <Card>
-      <section aria-labelledby={id} className="border-t-4 border-primary xl:flex">
+    <Card className="border-primary-border">
+      <div className="h-1 bg-linear-to-r from-primary to-primary-bright" />
+      <section aria-labelledby={id} className="xl:flex">
         <div className="flex min-w-0 flex-1 flex-col gap-gutter-lg p-5 sm:flex-row md:p-panel">
           <Avatar name={name} size="xl" />
           <div className="min-w-0 flex-1">
