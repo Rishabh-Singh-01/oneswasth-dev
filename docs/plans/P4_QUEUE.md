@@ -1,6 +1,6 @@
 # OneSwasth: P4 queue and visits plan
 
-> **Phase:** P4 Queue & visits (core) · **Status:** 🟡 in progress (planned 25 Dec 2026)
+> **Phase:** P4 Queue & visits (core) · **Status:** ✅ built 25 Dec 2026, waiting for its PR
 > **Branch:** `feat/p4-queue`, cut from an up-to-date `main`. **All P4 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P4_QUEUE.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (1–9, 16, 17), §7 · ADR §2, §3, §5, §8, §9, §11 · `DATA_MODEL.md` §2, §5 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `receptionist_queue`, `doctor_my_queue`, `doctor_my_availability`, plus the queue parts of `receptionist_patient_list`, `receptionist_patient_registration`, `shared_patient_profile` and the close-day dialog in `receptionist_dashboard`.
@@ -221,4 +221,4 @@ Takeover of a consultation, doctor-requested priority, patient-facing tokens →
 
 With 20,000 past visits in one clinic (local, p95): add a patient 17.8 ms, board 6.9 ms, move 9.4 ms, start consulting 8.5 ms. The targets are 300 ms for reads and 500 ms for writes.
 
-**Verification (§8).** Items 1–3 pass locally; the CI run waits for the push. Item 4 is covered by the browser spec, except reassign and the visit left open from yesterday, which the integration and web tests cover. Item 5: audit rows and realtime messages in the local database were checked by key and hold no names or reasons. Not done: an empty-database run (`db:reset` wipes local data; CI does it), and item 6, the user's visual and Hindi check.
+**Verification (§8).** Items 1–3 pass locally; the CI run waits for the push. Item 4 is covered by the browser spec, except reassign and the visit left open from yesterday, which the integration and web tests cover. Item 5: realtime messages in the local database hold ids only, and every `recordAudit` call in the module was read: ids, statuses and counts, no names or reasons. Not done: an empty-database run (`db:reset` wipes local data; CI does it), and item 6, the user's visual and Hindi check.
