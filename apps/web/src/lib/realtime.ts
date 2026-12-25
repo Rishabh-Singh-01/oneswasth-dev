@@ -32,6 +32,10 @@ function setStatus(next: LiveStatus) {
 
 /** Set while live updates run. */
 let recheck: (() => void) | undefined;
+let join: (() => void) | undefined;
+
+/** Joins the live channel if an earlier attempt failed. A dropped channel rejoins by itself. */
+export const rejoin = () => join?.();
 
 /**
  * Looks at the network again: a computer that wakes up does not always announce it. Returns whether
@@ -48,6 +52,28 @@ const subscribe = (listener: () => void) => {
 };
 
 export const useLiveStatus = (): LiveStatus => useSyncExternalStore(subscribe, () => status);
+
+/**
+ * Runs `subscribe` once the client has the user's token (from the session), which a private channel
+ * is joined with. If that fails the screen turns stale, and calling the function tries again.
+ */
+function onceAuthorized(subscribe: () => void): () => void {
+  let started = false;
+  const attempt = async () => {
+    if (started) {
+      return;
+    }
+    started = true;
+    try {
+      await getSupabase().realtime.setAuth();
+    } catch {
+      started = false;
+      return;
+    }
+    subscribe();
+  };
+  return () => void attempt();
+}
 
 /**
  * Listens to the clinic's signals until the returned function is called. `onChange` runs after a
@@ -91,6 +117,7 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
     }, COALESCE_MS);
   };
   const backOnline = () => {
+    rejoin();
     update();
     changed();
   };
@@ -98,8 +125,7 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
   const channel = supabase
     .channel(`clinic:${clinicId}`, { config: { private: true } })
     .on("broadcast", { event: "changed" }, changed);
-  // A private channel is joined with the user's token, which the client reads from the session.
-  void supabase.realtime.setAuth().then(() => {
+  join = onceAuthorized(() => {
     if (stopped) {
       return;
     }
@@ -111,6 +137,7 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
       }
     });
   });
+  join();
   recheck = backOnline;
   window.addEventListener("online", backOnline);
   window.addEventListener("offline", update);
@@ -119,6 +146,7 @@ export function startLiveUpdates(clinicId: string, onChange: () => void): () => 
   return () => {
     stopped = true;
     recheck = undefined;
+    join = undefined;
     clearTimeout(staleTimer);
     clearTimeout(changeTimer);
     window.removeEventListener("online", backOnline);

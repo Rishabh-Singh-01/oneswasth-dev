@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  rejoin,
   retryConnection,
   STALE_AFTER_MS,
   startLiveUpdates,
@@ -77,6 +78,25 @@ describe("live updates", () => {
     onLine.mockReturnValue(true);
     act(() => expect(retryConnection()).toBe(true));
     expect(status.current).toBe("live");
+  });
+
+  it("a join that failed is tried again when the network returns or on Refresh", async () => {
+    supabase.fake.realtime.setAuth
+      .mockRejectedValueOnce(new Error("no session"))
+      .mockRejectedValueOnce(new Error("no session"));
+    const status = await start();
+    expect(status.current).toBe("reconnecting");
+    wait(STALE_AFTER_MS);
+    expect(status.current).toBe("stale");
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    expect(status.current).toBe("stale");
+    await act(async () => rejoin());
+    expect(status.current).toBe("live");
+    // Once joined, or while stopped, it does nothing.
+    rejoin();
+    stop();
+    rejoin();
+    expect(supabase.fake.realtime.setAuth).toHaveBeenCalledTimes(3);
   });
 
   it("joins with the user's token, and leaves the channel when stopped", async () => {

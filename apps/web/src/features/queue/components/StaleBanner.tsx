@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
-import { retryConnection, useLiveStatus } from "../../../lib/realtime";
+import { rejoin, retryConnection, useLiveStatus } from "../../../lib/realtime";
 import { showToast } from "../../../lib/toast";
 
 /** Says plainly that the queue may be old, or that nothing can be saved, and offers a refresh. */
@@ -50,7 +50,10 @@ export function StaleBanner({
           variant="secondary"
           leadingIcon="refresh"
           loading={query.isFetching}
-          onClick={() => void query.refetch()}
+          onClick={() => {
+            rejoin();
+            void query.refetch();
+          }}
         >
           {t("queue:live.refresh")}
         </Button>

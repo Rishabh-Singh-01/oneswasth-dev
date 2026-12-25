@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui/button";
-import { useLiveStatus } from "../../../lib/realtime";
+import { rejoin, useLiveStatus } from "../../../lib/realtime";
 
 /** Reads the queue again by hand. It spins only for its own click, not for every live update. */
 export function RefreshButton({ onRefresh }: { onRefresh: () => Promise<unknown> }) {
@@ -17,6 +17,7 @@ export function RefreshButton({ onRefresh }: { onRefresh: () => Promise<unknown>
       disabled={offline}
       onClick={() => {
         setBusy(true);
+        rejoin();
         void onRefresh().finally(() => setBusy(false));
       }}
     >
