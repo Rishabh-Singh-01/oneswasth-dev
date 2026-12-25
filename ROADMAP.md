@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred and must be done **before P4**. The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is built on `refactor/pre-p4-hardening`, waiting for its PR (plan: `docs/plans/PRE_P4_REFACTOR.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) 🟡 is in progress** (plan: `docs/plans/P4_QUEUE.md`)
 > **Next milestone:** M1 Walking skeleton
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -28,7 +28,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 |     | Milestone                   | Reached at end of | What it proves                                                                                                                                                        |
 | --- | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P4)._ |
+| 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P8)._ |
 | ⬜  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo and start internal shadow testing.                                                |
 | ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                                                                     |
 | ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                                                                            |
@@ -51,7 +51,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ pnpm monorepo: `apps/web`, `apps/api` (API + worker + CLI entrypoints), `packages/shared`, with Biome
 - ✅ Root `CLAUDE.md` with the module template and rules, `withClinicTx()`, and `dependency-cruiser` boundary rules (the patients reference module follows in P3)
 - ✅ GitHub Actions CI: typecheck, lint, unit and integration tests (local Supabase), OpenAPI drift check, migrations. Both jobs are green on GitHub. Dependabot is configured
-- 🟡 Cloud environments (deploy deadline moved to **before P4**): the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
+- 🟡 Cloud environments (deploy deadline moved to **before P8**): the Supabase staging project (Singapore, Free) with `app` schema, roles and grants lockdown is ✅ and verified (ping, migrations, worker). Railway configs, `.env.example` files and the environments runbook are ✅. Still ⬜: re-run `cli db:ping --as api` against staging on port 6543 (verified on 5432 only; user step), the Supabase prod project, the Railway project (API + worker services) and Cloudflare Pages for the SPA (deferred)
 - ✅ i18next scaffold (English and Hindi files, no hard-coded strings)
 - ✅ Design tokens from `oneswasth_design_system.md`, plus base components (button, badge, card, table, alert, input, dialog)
 - ✅ Post-P0 cleanup and maintenance (docs drift, dependencies and knip, refactors, CI tooling): `docs/plans/P0_CLEANUP.md`
@@ -75,7 +75,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 - ✅ Profile/Account screen: view your details, change your password, set your language
 
 - ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
-- ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P4**, at your call. M1 was shown locally and in CI.
+- ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P8**, at your call. M1 was shown locally and in CI.
 - ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
 - ✅ UI parity was rebuilt on the v2 design system (see the block below). ✅ The visual side-by-side check against `Designs/wireframe_mvp_v2_legacy/` (then v2) is done.
 
@@ -154,14 +154,16 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ Refactor and hardening (between P3 and P4)
 
-**Detailed plan:** `docs/plans/PRE_P4_REFACTOR.md`. Branch `refactor/pre-p4-hardening`, waiting for its PR. No change to normal use, the API contract or the schema.
+**Detailed plan:** `docs/plans/PRE_P4_REFACTOR.md`. Branch `refactor/pre-p4-hardening`, merged (#13). No change to normal use, the API contract or the schema.
 
 - ✅ Bad input (NUL, broken Unicode, forged cursors) is a 400; slow DB or GoTrue calls end in a 503; floods with bad tokens and on `/health` are limited
 - ✅ Shared helpers replace the copies; clinic, staff, patients and platform are split by topic
 - ✅ Web: one edit-form, confirm-dialog and load-more composite; one exported component per file
 - ✅ Shell tests on MSW; function length is now a lint error
 
-### ⬜ P4 — Queue & visits (core) · 3 wk
+### 🟡 P4 — Queue & visits (core) · 3 wk
+
+**Detailed plan:** `docs/plans/P4_QUEUE.md` (branch `feat/p4-queue`)
 
 **Goal:** run a full walk-in clinic day. This is the heart of the product.
 
@@ -178,7 +180,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ⬜ Screens: the receptionist **Queue** and the doctor **My Queue** (read-only plus Mark Consulting) and **My Availability**
 - ⬜ **Close Clinic Day**: lists unresolved items but never blocks. Previous-day unfinished visits stay visible for reconciliation.
 
-**Exit (M2):** a simulated clinic day with 2 doctors and about 40 walk-ins runs end to end on staging. Concurrent updates from two browsers stay consistent.
+**Exit (M2):** a simulated clinic day with 2 doctors and about 40 walk-ins runs end to end locally and in CI. Concurrent updates from two browsers stay consistent.
 
 ### ⬜ P5 — Visit detail & consultation notes · 1 wk
 
@@ -313,6 +315,7 @@ Not in this roadmap. Only reconsider these if pilot feedback demands them.
 
 - Invitations (WhatsApp and email), self-service password reset (email/SMS), self-service onboarding, platform admin UI, subscription UI
 - PITR, off-site backup dumps and restore drills. India data residency (move to Mumbai hosting) if pilots or legal review require it
+- Takeover of an ongoing consultation by another doctor (until then: correct it to Waiting, then reassign)
 - Multi-clinic users with a clinic switcher (the schema already supports it)
 - QR check-in, WhatsApp queue-status notifications
 - Doctor-requested queue priority changes (doctors can't reorder the queue in MVP)
