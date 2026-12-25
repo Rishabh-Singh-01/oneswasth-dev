@@ -41,7 +41,7 @@ Basic security, backups and data integrity are required from day one.
 5. Queue: one queue per doctor, FCFS by default, manual up/down reorder (no drag-and-drop). Walk-ins and appointments share the queue with no automatic priority. Reorder and reassign are audited.
 6. **The receptionist normally physically calls the patient and marks Consulting; the doctor can also do this, but it is the exception.** Doctors still cannot reorder, reassign or add patients to the queue. There is no "Called" status.
 7. Marking a new patient Consulting (by either role) **auto-completes** that doctor's previous Consulting visit. The final patient is normally completed by the receptionist after the doctor says they're done. Wrong-status corrections are allowed, with the original transition preserved.
-8. Reassigning Waiting patients is receptionist-only. Reassigning an ongoing consultation needs the receiving doctor's agreement. Consulting visits can't be cancelled through the normal queue action.
+8. Reassigning Waiting patients is receptionist-only. Taking over an ongoing consultation is post-MVP (changed 25 Dec 2026; until then it is corrected to Waiting, then reassigned). Consulting visits can't be cancelled through the normal queue action.
 9. Doctor availability: `Available, Delayed, Temporarily Unavailable, Absent`. The last two block new assignments. Delayed does not. Availability never auto-cancels, reassigns or completes anything. Both the doctor and the receptionist can update it.
 10. Schedule or availability changes flag affected appointments. They are never silently cancelled or reassigned.
 11. **Follow-up ≠ appointment.** It reserves no slot. It is active as soon as it is saved. Doctor and receptionist can both create, edit and cancel follow-ups. It is marked Completed when the resulting visit completes. Reminder scheduled ≠ delivered, and the UI must never imply delivery.
@@ -49,7 +49,7 @@ Basic security, backups and data integrity are required from day one.
 13. Documents (Prescription / Medical Report / Other): belong to a patient, optionally to a visit (never auto-linked to "today's" visit). They keep both **document date and upload date**, plus the original file. The receptionist and the doctor can both correct the visit association, with history kept. Nothing is hard-deleted. Document content is never edited: a replacement creates a new version, and the original is kept and audited.
 14. Consultation notes are doctor-only and optional. Amendments preserve the original, actor and timestamp. The receptionist is view-only.
 15. Doctors can view all of the clinic's historical visits.
-16. **Close Clinic Day** is a receptionist action. It lists unresolved items but is never blocked by them. Nothing is auto-completed, cancelled or deleted. Previous-day unfinished visits stay visible for reconciliation.
+16. **Close Clinic Day** is a receptionist action. It lists unresolved items but is never blocked by them. Nothing is auto-completed, cancelled or deleted. Previous-day unfinished visits stay visible for reconciliation. After closing, new patients are refused until the receptionist reopens the day; existing visits can still be finished.
 17. Nothing is silently destroyed: deactivation, corrections and closures all preserve history. Failed actions must be shown clearly and never as saved.
 
 ## 5. Platform pre-reqs (from MVP_Platform_PreReq)
@@ -95,7 +95,7 @@ Document rules: the receptionist and the doctor upload and view. Any doctor in t
 ## 8. Design (Designs/wireframe_mvp_v3_midnight)
 
 - **Brand:** the logo is two interlocking links. It is in `Designs/logos/`.
-- **Screens (static `index.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings, doctor detail). There are no wireframes yet for Close Clinic Day or onboarding.
+- **Screens (static `index.html` files):** auth (login, invitation activation, inactive clinic), receptionist (dashboard, queue, patient list, registration, appointments, follow-ups), doctor (dashboard, my queue, my appointments, patient search, my follow-ups, my availability, profile), shared (patient profile, visit detail), and owner (clinic settings, doctor detail). Close Clinic Day is a dialog in the receptionist dashboard; there are no wireframes for onboarding.
 - **Look:** a dark navy rail beside a bright, full-width workspace, light mode only. One indigo accent (`#4F46E5`), a blue-tint canvas (`#F1F4FB`), white panels with a hairline and a soft shadow. Status colours are semantic only.
 - **Type:** Geist for everything (tabular figures for times and numbers), Noto Sans Devanagari for Hindi.
 - **Layout:** desktop-first, 256px rail (a drawer on smaller screens), a sticky command bar with the page's save state and actions, a split brand panel for auth screens. 8px controls, 12px panels. Motion is 100–200ms and functional only.
@@ -119,6 +119,12 @@ Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and
 11. **Documents (19 Dec 2026):** the receptionist and the doctor upload and view. Any doctor in the clinic can view any patient's documents, view only. Both roles can correct the visit association, with history kept. Nothing is hard-deleted, and a replacement creates a new version.
 12. **Reminders (19 Dec 2026):** a clinic-level setting that the owner sets. Timing and templates are still open.
 13. **Sessions (19 Dec 2026):** a 2-hour idle timeout that counts only user activity. No absolute cap in the MVP, so a session runs as long as it stays active.
+14. **Queue and visits (25 Dec 2026):**
+    - A patient's open visit from an earlier day is marked Completed or Cancelled in the same step that adds today's.
+    - Wrong statuses are corrected from a fixed list (`DATA_MODEL.md` §5), by reception only.
+    - A doctor's availability starts as Available each clinic day.
+    - A walk-in is added to the queue in one step, or recorded as arrived with "Not yet".
+    - The cloud deploy waits until near the end of the MVP, before P8 at the latest.
 
 ## 10. Still open
 

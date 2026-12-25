@@ -1,7 +1,7 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) 🟡 is in progress** (plan: `docs/plans/P4_QUEUE.md`)
-> **Next milestone:** M1 Walking skeleton
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is built** on `feat/p4-queue`, waiting for its PR (plan: `docs/plans/P4_QUEUE.md`)
+> **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
 
@@ -29,7 +29,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 |     | Milestone                   | Reached at end of | What it proves                                                                                                                                                        |
 | --- | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P8)._ |
-| ⬜  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo and start internal shadow testing.                                                |
+| 🟡  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo. _Met locally; shadow testing outside this laptop needs the cloud deploy._        |
 | ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                                                                     |
 | ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                                                                            |
 | ⬜  | **M5 Pilot live**           | P10               | 3–5 paying clinics are using it daily.                                                                                                                                |
@@ -76,7 +76,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 
 - ✅ Post-P1 hardening (security review, refactor, cleanup): `docs/plans/P1_HARDENING.md`. Same branch, same PR as P1. **User steps before the first deploy:** re-run the bootstrap on staging and prod, turn on "Require current password when updating" in Supabase Auth, and confirm `TRUST_PROXY_HOPS` against a known client IP on Railway (see the runbook).
 - ⏭️ Cloud deploy of P1 (Railway, Cloudflare Pages, Supabase prod): deferred to **before P8**, at your call. M1 was shown locally and in CI.
-- ⏭️ Playwright E2E: deferred to the start of P4 (covered meanwhile by integration and web unit suites plus a manual M1 walk-through)
+- ✅ Playwright E2E: deferred here, built in P4
 - ✅ UI parity was rebuilt on the v2 design system (see the block below). ✅ The visual side-by-side check against `Designs/wireframe_mvp_v2_legacy/` (then v2) is done.
 
 **Exit (M1):** a clinic created with the CLI, staff who can log in and see their role's empty nav, and an inactive clinic that is blocked. A cross-clinic ID-tampering test fails as expected.
@@ -161,24 +161,26 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ✅ Web: one edit-form, confirm-dialog and load-more composite; one exported component per file
 - ✅ Shell tests on MSW; function length is now a lint error
 
-### 🟡 P4 — Queue & visits (core) · 3 wk
+### ✅ P4 — Queue & visits (core) · 3 wk
 
 **Detailed plan:** `docs/plans/P4_QUEUE.md` (branch `feat/p4-queue`)
 
 **Goal:** run a full walk-in clinic day. This is the heart of the product.
 
-- ⬜ Visit state machine: Registered → Waiting → Consulting → Completed / Cancelled, with no automatic transitions
-- ⬜ Walk-in flow: register or find a patient → create a visit (Registered) → add it to a doctor's queue (Waiting)
-- ⬜ One "Find or add patient" step starts the walk-in flow, and a search result or a duplicate match offers **Use this patient**, which goes straight to the visit (extends P3's search and duplicate panel)
-- ⬜ A queue per doctor: FCFS, manual up/down reorder, reassign Waiting patients (receptionist only, audited)
-- ⬜ Mark Consulting (receptionist primary, doctor secondary), which auto-completes that doctor's previous Consulting visit
-- ⬜ Complete, cancel, and correct a wrong status while keeping the original transition
-- ⬜ Only one active visit per patient per clinic
-- ⬜ Concurrency safety on queue and visit changes, so the queue state never corrupts
-- ⬜ Realtime change signal (no PHI), a live or reconnecting indicator, refetch on reconnect and on tab focus, and a stale-data banner with Refresh
-- ⬜ Live doctor availability (Available / Delayed / Temporarily Unavailable / Absent). The last two block new assignments.
-- ⬜ Screens: the receptionist **Queue** and the doctor **My Queue** (read-only plus Mark Consulting) and **My Availability**
-- ⬜ **Close Clinic Day**: lists unresolved items but never blocks. Previous-day unfinished visits stay visible for reconciliation.
+- ✅ Visit state machine: Registered → Waiting → Consulting → Completed / Cancelled, with no automatic transitions
+- ✅ Walk-in flow: register or find a patient → create a visit (Registered) → add it to a doctor's queue (Waiting)
+- ✅ One "Find or add patient" step starts the walk-in flow, and a search result or a duplicate match offers **Use this patient**, which goes straight to the visit (extends P3's search and duplicate panel)
+- ✅ A queue per doctor: FCFS, manual up/down reorder, reassign Waiting patients (receptionist only, audited)
+- ✅ Mark Consulting (receptionist primary, doctor secondary), which auto-completes that doctor's previous Consulting visit
+- ✅ Complete, cancel, and correct a wrong status while keeping the original transition
+- ✅ Only one active visit per patient per clinic
+- ✅ Concurrency safety on queue and visit changes, so the queue state never corrupts
+- ✅ Realtime change signal (no PHI), a live or reconnecting indicator, refetch on reconnect and on tab focus, and a stale-data banner with Refresh
+- ✅ Live doctor availability (Available / Delayed / Temporarily Unavailable / Absent). The last two block new assignments.
+- ✅ Screens: the receptionist **Queue** and the doctor **My Queue** (read-only plus Mark Consulting) and **My Availability**
+- ✅ **Close Clinic Day**: lists unresolved items but never blocks. Previous-day unfinished visits stay visible for reconciliation.
+- ✅ Playwright: a walk-in day in two browsers, first login, inactive clinic (locally and in CI)
+- ⬜ User steps: visual check and a Hindi read-through; recommended: run `bootstrap.sql` and the migrations on staging once to prove realtime there (runbook §5)
 
 **Exit (M2):** a simulated clinic day with 2 doctors and about 40 walk-ins runs end to end locally and in CI. Concurrent updates from two browsers stay consistent.
 

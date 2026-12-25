@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system, v3 Midnight (tokens, primitives, layout, screen map, deviations); wireframe reference is `Designs/wireframe_mvp_v3_midnight/` only (the `*_legacy/` folders are history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -22,7 +22,7 @@ Run pnpm through corepack (no global installs; tooling is project-local):
 
 - `corepack pnpm install`, `corepack pnpm dev` (api + web)
 - `corepack pnpm typecheck | lint | format | depcruise | knip`
-- `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB)
+- `corepack pnpm test` (unit) · `corepack pnpm test:int` (needs local DB) · `corepack pnpm e2e` (Playwright; needs local DB, and `--filter @oneswasth/web e2e:install` once)
 - `corepack pnpm db:start | db:stop | db:bootstrap | db:generate | db:migrate | db:reset | db:seed` (`db:seed` = local demo clinics and users, local only)
 - `corepack pnpm cli <command>` is the platform admin CLI (clinics, users, subscription, suspension; see the ENVIRONMENTS runbook)
 - `corepack pnpm gen` regenerates `apps/api/openapi.json` and `apps/web/src/lib/api/schema.d.ts`; `check:drift` fails if they are stale.
@@ -45,7 +45,7 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `audit`, `platform` (support services, no routes) and `system`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
+`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `queue` (visits, order, corrections, availability, clinic day; the example for a module with several topics), `audit`, `platform` (support services, no routes) and `system`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
 
 ## Hard rules
 
@@ -64,7 +64,7 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
 - Concurrent edits send `expectedVersion`; mismatch → 409 `stale_version`.
-- Queue mutations take `FOR UPDATE` on `doctor_queue_days`.
+- Queue mutations take `FOR UPDATE` on `doctor_queue_days` through `queue.locks.ts` (lock order: `visit_counters`, queue days by id, visits) and end with the realtime signal, which carries ids only.
 - Errors use only `ProblemCode`s from `@oneswasth/shared`. Throw `new AppError(code, { detail })`: the status comes from the `PROBLEMS` catalog in `lib/errors.ts` (a new code needs a status and a title there).
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.

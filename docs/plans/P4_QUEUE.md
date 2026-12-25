@@ -189,3 +189,36 @@ Takeover of a consultation, doctor-requested priority, patient-facing tokens →
 
 ## Implementation notes
 **WP0 (baseline, 25 Dec 2026).** 829 integration tests, depcruise 0 violations (447 modules), lint and knip clean, initial JS 275.96 kB of 278 kB.
+
+
+**Built 25 Dec 2026.** WP1–WP9 are done on `feat/p4-queue`.
+
+**Deviations and choices made while building**
+
+- API:
+  - There is no `GET /clinic-day`: the board carries the closure.
+  - `move` has a direction as well as the neighbour's id.
+  - `visits` also stores `cancelled_from` and `replaced_visit_id`, which the corrections need.
+  - `QueueVisit` has `doctorName`, and the board has a `finished` list instead of a completed count, so a finished visit can be corrected.
+  - A `registered` visit of an earlier day does not block a new one. `resolveEarlier` also works for "Not yet".
+  - Correcting back to Waiting is allowed while the doctor is absent: the patient was already theirs.
+- Realtime: any signal refetches all queue data (signals that arrive together cause one refetch). The web does not read the payload. `initDb` got an `onWarning` hook for failed signals.
+- Web:
+  - Changes fail at once when offline, and are never sent later.
+  - Doctors get no Undo, because corrections are reception's.
+  - A wait counts as long from 30 minutes.
+  - English stays in the bundle; Hindi is downloaded when used. The budget was **lowered** to 273 kB.
+- E2E: runs as steps of the CI integration job, not as a job of its own, because it needs the same database setup. The test data comes from a small API process (`apps/api/test/e2e/serve-data.ts`), since the web may not import API code.
+
+**Metrics**
+
+| | Before (`main`) | After |
+|---|---|---|
+| Unit and web tests | 531 (24 Dec) | 631 |
+| Integration tests | 829 | 1,064 |
+| Browser tests | none | 3 (about 12 s, with the build) |
+| Initial JS, gzip | 275.96 kB of 278 | 269.81 kB of 273 |
+
+With 20,000 past visits in one clinic (local, p95): add a patient 17.8 ms, board 6.9 ms, move 9.4 ms, start consulting 8.5 ms. The targets are 300 ms for reads and 500 ms for writes.
+
+**Verification (§8).** Items 1–3 pass locally; the CI run waits for the push. Item 4 is covered by the browser spec, except reassign and the visit left open from yesterday, which the integration and web tests cover. Item 5: audit rows and realtime messages in the local database were checked by key and hold no names or reasons. Not done: an empty-database run (`db:reset` wipes local data; CI does it), and item 6, the user's visual and Hindi check.
