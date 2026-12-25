@@ -3,6 +3,8 @@ import helmet from "@fastify/helmet";
 import fp from "fastify-plugin";
 import type { ApiEnv } from "../config/env";
 
+const PREFLIGHT_MAX_AGE_SECONDS = 2 * 60 * 60;
+
 export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
   await app.register(helmet);
 
@@ -25,6 +27,9 @@ export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
     // @fastify/cors answers a preflight with GET, HEAD, POST unless told otherwise, which makes the
     // browser block every PATCH before it is sent. The API uses exactly these.
     methods: ["GET", "HEAD", "POST", "PATCH"],
+    // Browsers ask before every call with a token. Without this they ask again after 5 seconds; two
+    // hours is the longest Chrome allows.
+    maxAge: PREFLIGHT_MAX_AGE_SECONDS,
     credentials: false, // bearer tokens only: the API never reads cookies
     exposedHeaders: ["x-request-id"],
   });

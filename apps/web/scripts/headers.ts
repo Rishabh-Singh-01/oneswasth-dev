@@ -8,6 +8,13 @@ export type HeaderEnv = {
   VITE_SUPABASE_URL?: string | undefined;
 };
 
+/**
+ * Built files have a content hash in their name, so a browser may keep them. A week, not a year:
+ * a file that is gone is answered with `index.html` (`_redirects`), and a browser that kept that
+ * answer would be stuck with it if a rollback brought the file back.
+ */
+const ASSET_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
 const origin = (u: string) => (u ? new URL(u).origin : "");
 const wss = (u: string) => (u ? `wss://${new URL(u).host}` : "");
 
@@ -47,5 +54,8 @@ export function buildHeaders(env: HeaderEnv, opts: { strict: boolean }): string 
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
+
+/assets/*
+  Cache-Control: public, max-age=${ASSET_MAX_AGE_SECONDS}
 `;
 }

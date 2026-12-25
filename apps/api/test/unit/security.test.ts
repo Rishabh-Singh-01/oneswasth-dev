@@ -107,6 +107,12 @@ describe("CORS", () => {
     expect(allowed).toEqual(expect.arrayContaining(["GET", "HEAD", "POST", "PATCH"]));
   });
 
+  it("lets the browser remember a preflight, so it does not ask before every call", async () => {
+    const app = await build({ CORS_ORIGINS: "https://a.example" });
+    const res = await preflight(app, "https://a.example");
+    expect(res.headers["access-control-max-age"]).toBe("7200");
+  });
+
   it("never sends Access-Control-Allow-Credentials", async () => {
     const app = await build({ CORS_ORIGINS: "https://a.example" });
     const res = await preflight(app, "https://a.example");

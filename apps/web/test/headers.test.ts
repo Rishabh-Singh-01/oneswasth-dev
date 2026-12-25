@@ -22,6 +22,12 @@ describe("buildHeaders", () => {
     expect(h).toContain("frame-ancestors 'none'");
   });
 
+  it("lets browsers keep the built files, and only those", () => {
+    const [everything, assets] = buildHeaders(env, { strict: true }).split("\n/assets/*\n");
+    expect(everything).not.toContain("Cache-Control");
+    expect(assets).toBe("  Cache-Control: public, max-age=604800\n");
+  });
+
   it("strict builds fail when an origin is missing", () => {
     expect(() => buildHeaders({ VITE_API_URL: "https://a.example" }, { strict: true })).toThrow(
       /VITE_SUPABASE_URL/,
