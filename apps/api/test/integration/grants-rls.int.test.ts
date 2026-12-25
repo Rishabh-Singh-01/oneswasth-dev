@@ -2,6 +2,7 @@ import { newId } from "@oneswasth/shared";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { URLS } from "./env";
+import { TENANT_TABLES } from "./helpers/raw-seed";
 
 // owner creates the probe; api connects as the runtime role; admin is used for SET ROLE checks.
 const owner = postgres(URLS.owner, { max: 1, onnotice: () => undefined });
@@ -112,16 +113,7 @@ describe("RLS is enabled and forced on every tenant table", () => {
         on col.table_schema = 'app' and col.table_name = c.relname and col.column_name = 'clinic_id'
       where c.relkind = 'r' and c.relname <> '_probe'`;
     const tables = rows.map((r) => r.table_name);
-    for (const t of [
-      "clinic_settings",
-      "clinic_hours",
-      "clinic_date_exceptions",
-      "doctor_profiles",
-      "doctor_schedule_blocks",
-      "patients",
-      "patient_counters",
-      "patient_correction_suggestions",
-    ]) {
+    for (const t of TENANT_TABLES) {
       expect(tables).toContain(t);
     }
     expect(rows.filter((r) => !(r.relrowsecurity && r.relforcerowsecurity))).toEqual([]);

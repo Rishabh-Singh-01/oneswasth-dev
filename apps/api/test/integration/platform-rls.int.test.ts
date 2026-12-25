@@ -23,9 +23,18 @@ const as = <T>(ctx: Ctx, fn: (tx: postgres.TransactionSql) => Promise<T>): Promi
 const run = Math.floor(Math.random() * 1e8)
   .toString()
   .padStart(8, "0");
-const A = { patient: newId(), clinic: newId(), u1: newId(), u2: newId(), m1: newId(), m2: newId() };
-const B = { patient: newId(), clinic: newId(), u1: newId(), m1: newId() };
+const A = {
+  visit: newId(),
+  patient: newId(),
+  clinic: newId(),
+  u1: newId(),
+  u2: newId(),
+  m1: newId(),
+  m2: newId(),
+};
+const B = { visit: newId(), patient: newId(), clinic: newId(), u1: newId(), m1: newId() };
 const mobile = (n: number) => `+919${run}${n}`;
+const queueDayA = newId();
 const auditA = newId();
 const auditB = newId();
 const auditPlatform = newId();
@@ -49,10 +58,23 @@ beforeAll(async () => {
       values (${c.patient}, ${c.clinic}, 1001, 'P One', 'p one', ${c.u1})`;
     await admin`insert into app.patient_correction_suggestions (id, clinic_id, patient_id, note, suggested_by)
       values (${newId()}, ${c.clinic}, ${c.patient}, 'Name is misspelt', ${c.u1})`;
+    await admin`insert into app.visit_counters (clinic_id, last_number) values (${c.clinic}, 1001)`;
+    await admin`insert into app.visits (id, clinic_id, visit_number, patient_id, visit_type, status, clinic_date, registered_at, created_by)
+      values (${c.visit}, ${c.clinic}, 1001, ${c.patient}, 'walk_in', 'registered', '2026-12-25', now(), ${c.u1})`;
+    await admin`insert into app.visit_status_events (id, clinic_id, visit_id, to_status, actor_id)
+      values (${newId()}, ${c.clinic}, ${c.visit}, 'registered', ${c.u1})`;
+    await admin`insert into app.visit_queue_events (id, clinic_id, visit_id, kind, from_doctor_id, to_doctor_id, from_position, to_position, actor_id)
+      values (${newId()}, ${c.clinic}, ${c.visit}, 'reorder', ${c.m1}, ${c.m1}, 1, 2, ${c.u1})`;
+    await admin`insert into app.clinic_day_closures (id, clinic_id, clinic_date, closed_by, unresolved_snapshot)
+      values (${newId()}, ${c.clinic}, '2026-12-25', ${c.u1}, '{}')`;
   }
   await admin`insert into app.doctor_profiles (id, clinic_id) values (${A.m2}, ${A.clinic})`;
   await admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
     values (${newId()}, ${A.clinic}, ${A.m2}, 2, '10:00', '12:00', ${A.u1})`;
+  await admin`insert into app.doctor_queue_days (id, clinic_id, doctor_id, clinic_date)
+    values (${queueDayA}, ${A.clinic}, ${A.m2}, '2026-12-25')`;
+  await admin`insert into app.doctor_availability (doctor_id, clinic_id, status, clinic_date, updated_by)
+    values (${A.m2}, ${A.clinic}, 'delayed', '2026-12-25', ${A.u1})`;
   await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id) values
     (${auditA}, ${A.clinic}, 'system', 't', 'clinic', ${A.clinic}),
     (${auditB}, ${B.clinic}, 'system', 't', 'clinic', ${B.clinic}),
@@ -71,6 +93,13 @@ afterAll(async () => {
   await Promise.all([api.end({ timeout: 2 }), admin.end({ timeout: 2 })]);
 });
 
+/** Seeded for clinic A only: clinic B has no doctor. */
+const DOCTOR_TABLES: readonly string[] = [
+  "doctor_profiles",
+  "doctor_schedule_blocks",
+  "doctor_queue_days",
+  "doctor_availability",
+];
 const tables = ["clinics", "users", "clinic_memberships", "audit_events"] as const;
 describe("no context", () => {
   it.each(tables)("%s returns 0 rows", async (t) => {
@@ -332,7 +361,7 @@ describe("tenant tables (P2 onwards)", () => {
     expect(await api.unsafe(`select * from app.${t}`)).toHaveLength(0);
   });
 
-  it.each(TENANT_TABLES.filter((t) => t !== "doctor_schedule_blocks" && t !== "doctor_profiles"))(
+  it.each(TENANT_TABLES.filter((t) => !DOCTOR_TABLES.includes(t)))(
     "%s: clinic A sees only its own rows",
     async (t) => {
       await as({ clinic: A.clinic }, async (tx) => {
@@ -344,14 +373,14 @@ describe("tenant tables (P2 onwards)", () => {
   );
 
   it("doctor tables are visible to their own clinic only", async () => {
-    await as({ clinic: A.clinic }, async (tx) => {
-      expect(await tx`select id from app.doctor_profiles`).toHaveLength(1);
-      expect(await tx`select id from app.doctor_schedule_blocks`).toHaveLength(1);
-    });
-    await as({ clinic: B.clinic }, async (tx) => {
-      expect(await tx`select id from app.doctor_profiles`).toHaveLength(0);
-      expect(await tx`select id from app.doctor_schedule_blocks`).toHaveLength(0);
-    });
+    for (const t of DOCTOR_TABLES) {
+      await as({ clinic: A.clinic }, async (tx) => {
+        expect(await tx.unsafe(`select 1 from app.${t}`)).toHaveLength(1);
+      });
+      await as({ clinic: B.clinic }, async (tx) => {
+        expect(await tx.unsafe(`select 1 from app.${t}`)).toHaveLength(0);
+      });
+    }
   });
 
   it("another clinic's rows cannot be updated, and a row cannot be moved to another clinic", async () => {
@@ -483,6 +512,55 @@ describe("tenant tables (P2 onwards)", () => {
       (tx) => tx`update app.patient_correction_suggestions set status = 'applied'`,
       /patient_correction_suggestions_resolved_check/,
     );
+  });
+
+  it("visits: patient, doctor and queue must belong together", async () => {
+    const insert = (over: { clinic?: string; patient?: string; doctor?: string; queue?: string }) =>
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.visits (id, clinic_id, visit_number, patient_id, doctor_id, queue_day_id,
+            visit_type, status, clinic_date, registered_at, created_by)
+          values (${newId()}, ${over.clinic ?? A.clinic}, 2000, ${over.patient ?? A.patient}, ${over.doctor ?? null},
+            ${over.queue ?? null}, 'walk_in', 'registered', '2026-12-25', now(), ${A.u1})`,
+      );
+    await expect(insert({ clinic: B.clinic })).rejects.toThrow(/row-level security/);
+    await expect(insert({ patient: B.patient })).rejects.toThrow(/visits_patient_fkey/);
+    await expect(insert({ doctor: A.m1 })).rejects.toThrow(/visits_doctor_fkey/); // not a doctor
+    await expect(insert({ doctor: A.m2, queue: newId() })).rejects.toThrow(/visits_queue_day_fkey/);
+  });
+
+  it("visits: a neighbour swap works in one UPDATE, a shared position does not", async () => {
+    const [p2, v2] = [newId(), newId()];
+    await admin`insert into app.patients (id, clinic_id, patient_number, full_name, name_search, created_by)
+      values (${p2}, ${A.clinic}, 1002, 'P Two', 'p two', ${A.u1})`;
+    await as({ clinic: A.clinic }, async (tx) => {
+      await tx`update app.visits set status = 'waiting', position = 1, doctor_id = ${A.m2}, queue_day_id = ${queueDayA}`;
+      await tx`insert into app.visits (id, clinic_id, visit_number, patient_id, doctor_id, queue_day_id, visit_type,
+          status, position, clinic_date, registered_at, created_by)
+        values (${v2}, ${A.clinic}, 1002, ${p2}, ${A.m2}, ${queueDayA}, 'walk_in', 'waiting', 2, '2026-12-25', now(), ${A.u1})`;
+      await tx`update app.visits set position = 3 - position`;
+      const rows = await tx`select id from app.visits order by position`;
+      expect(rows.map((r) => r.id)).toEqual([v2, A.visit]);
+    });
+    await expect(
+      as({ clinic: A.clinic }, (tx) => tx`update app.visits set position = 1`),
+    ).rejects.toThrow(/visits_waiting_position_excl/);
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (tx) => tx`update app.visits set status = 'consulting', position = null`,
+      ),
+    ).rejects.toThrow(/visits_one_consulting_per_queue_day/);
+  });
+
+  it("visit history is append-only", async () => {
+    for (const t of ["visit_status_events", "visit_queue_events"]) {
+      await expect(
+        as({ clinic: A.clinic }, (tx) => tx.unsafe(`update app.${t} set at = now()`)),
+      ).rejects.toThrow(/permission denied/);
+    }
   });
 
   it("DELETE and TRUNCATE are permission denied", async () => {

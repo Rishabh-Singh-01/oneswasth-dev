@@ -5,3 +5,4 @@ export * from "./clinic";
 export * from "./patients";
 export * from "./platform";
 export * from "./staff";
+export * from "./visits";

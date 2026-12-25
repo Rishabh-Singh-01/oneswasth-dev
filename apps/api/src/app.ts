@@ -47,7 +47,9 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   app.setSerializerCompiler(serializerCompiler);
 
   // DB pool is lazy (connects on first query), so building the app needs no live DB.
-  initDb(env.DATABASE_URL_API);
+  initDb(env.DATABASE_URL_API, {
+    onWarning: (warning) => app.log.error(warning, "database warning"),
+  });
   app.addHook("onClose", async () => closeDb());
 
   await app.register(requestIdPlugin);
