@@ -4,6 +4,7 @@ export { CorrectionsList } from "./components/CorrectionsList";
 export { EditPatientForm } from "./components/EditPatientForm";
 export { PatientFinder } from "./components/PatientFinder";
 export { PatientOverview } from "./components/PatientOverview";
+export { RecentlySeen } from "./components/RecentlySeen";
 export { RegisterPatientForm } from "./components/RegisterPatientForm";
 export { RegisterPatientLink } from "./components/RegisterPatientLink";
 export { SuggestCorrectionDialog } from "./components/SuggestCorrectionDialog";

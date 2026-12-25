@@ -38,6 +38,14 @@ export function usePatientSearch(query: string) {
   });
 }
 
+/** The patients the signed-in doctor saw last. */
+export function useRecentlySeen() {
+  return useQuery({
+    queryKey: patientKeys.recentlySeen(),
+    queryFn: ({ signal }) => unwrap(api.GET("/v1/patients/recently-seen", { signal })),
+  });
+}
+
 export function usePatientCount() {
   return useQuery({
     queryKey: patientKeys.count(),

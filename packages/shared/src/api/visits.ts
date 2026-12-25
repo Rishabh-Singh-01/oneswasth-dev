@@ -35,6 +35,9 @@ export const VisitDetail = QueueVisit.extend({
 });
 export type VisitDetail = z.infer<typeof VisitDetail>;
 
+/** How much of the original note a history row carries. */
+export const NOTE_PREVIEW_CHARS = 160;
+
 /** One visit in a patient's history. */
 export const PatientVisit = z.object({
   id: z.uuid(),
@@ -48,7 +51,7 @@ export const PatientVisit = z.object({
   noteCount: z.number().int().min(0),
   /** Sent to doctors only: reception reads it in the opened visit. */
   reason: z.string().optional(),
-  /** The start of the original note. Sent to doctors only. */
+  /** The first `NOTE_PREVIEW_CHARS` of the original note. Sent to doctors only. */
   notePreview: z.string().optional(),
 });
 export type PatientVisit = z.infer<typeof PatientVisit>;

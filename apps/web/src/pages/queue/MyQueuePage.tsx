@@ -11,6 +11,7 @@ import {
   useMyQueue,
   useVisitText,
 } from "../../features/queue";
+import { PreviousVisit } from "../../features/visits";
 
 /** The doctor's own queue today. */
 export function MyQueuePage() {
@@ -40,7 +41,11 @@ export function MyQueuePage() {
         {data ? (
           <>
             <StaleBanner query={mine} />
-            <MyQueueView data={data} receivedAt={mine.dataUpdatedAt} />
+            <MyQueueView
+              data={data}
+              receivedAt={mine.dataUpdatedAt}
+              aside={(visit) => <PreviousVisit patientId={visit.patient.id} />}
+            />
           </>
         ) : (
           <QueryState query={mine}>{() => null}</QueryState>

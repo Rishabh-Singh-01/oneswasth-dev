@@ -9,8 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
+import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
 import { VisitPatient } from "./VisitPatient";
-import { VisitStatusBadge } from "./VisitStatusBadge";
 
 type VisitsTableProps = {
   visits: readonly QueueVisit[];

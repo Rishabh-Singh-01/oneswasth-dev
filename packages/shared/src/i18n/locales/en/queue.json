@@ -271,5 +271,9 @@
     "other": "Other"
   },
   "show": "Show",
-  "hide": "Hide"
+  "hide": "Hide",
+  "complete": {
+    "title": "Mark this visit completed?",
+    "body": "Do this when the consultation with {{name}} is over. The doctor can still add notes afterwards."
+  }
 }

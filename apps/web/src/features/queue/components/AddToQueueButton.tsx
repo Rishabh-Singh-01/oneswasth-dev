@@ -2,11 +2,11 @@ import type { QueueVisit } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui/button";
+import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
 import { useLiveStatus } from "../../../lib/realtime";
 import { useBoard } from "../api";
 import { visitsOfPatient } from "../board";
 import { AddToQueueDialog, type VisitFor } from "./AddToQueueDialog";
-import { VisitStatusBadge } from "./VisitStatusBadge";
 
 /** Opens the Add to queue dialog for a patient; someone already in a queue shows where they are. */
 export function AddToQueueButton({

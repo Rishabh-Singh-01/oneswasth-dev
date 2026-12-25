@@ -163,6 +163,13 @@ export const routes = [
                       "PatientProfilePage",
                     ),
                   },
+                  {
+                    path: "/visits/:visitId",
+                    lazy: lazyPage(
+                      () => import("../pages/visits/VisitDetailPage"),
+                      "VisitDetailPage",
+                    ),
+                  },
                 ],
               },
               { path: "*", element: <ShellRoute /> },

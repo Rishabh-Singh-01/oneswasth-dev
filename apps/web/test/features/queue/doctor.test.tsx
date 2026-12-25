@@ -19,7 +19,10 @@ startInEnglish();
 beforeEach(() => {
   current = { ...myQueue({ consulting: SUNITA, waiting: [ANJALI, MOHAN], completedCount: 2 }) };
   sent = [];
-  server.use(mockApi.get("/v1/queues/mine", () => current));
+  server.use(
+    mockApi.get("/v1/queues/mine", () => current),
+    mockApi.get("/v1/patients/{patientId}/visits", () => ({ items: [], clinicDate: "2026-12-25" })),
+  );
 });
 
 describe("/my-queue", () => {

@@ -4,6 +4,7 @@ export { AvailabilityBadge } from "./components/AvailabilityBadge";
 export { AvailabilityPanel } from "./components/AvailabilityPanel";
 export { AvailabilitySelect } from "./components/AvailabilitySelect";
 export { CloseDayButton } from "./components/ClinicDay";
+export { CompleteVisitButton } from "./components/CompleteVisitButton";
 export { LiveIndicator } from "./components/LiveIndicator";
 export { MyQueueView } from "./components/MyQueueView";
 export { QueueBoardView } from "./components/QueueBoardView";

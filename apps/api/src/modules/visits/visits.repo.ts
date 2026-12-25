@@ -1,4 +1,4 @@
-import type { VisitStatus } from "@oneswasth/shared";
+import { NOTE_PREVIEW_CHARS, type VisitStatus } from "@oneswasth/shared";
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import {
   clinicMemberships,
@@ -13,8 +13,6 @@ import { firstRow } from "../../lib/rows";
 
 /** A doctor saw the patient. */
 const SEEN: VisitStatus[] = ["consulting", "completed"];
-/** Of the original note, in the visit history. */
-const PREVIEW_CHARS = 160;
 
 /** What decides who may write a note, and when. */
 const accessColumns = {
@@ -96,7 +94,7 @@ export const selectNoteSummaries = (tx: Tx, clinicId: string, visitIds: string[]
     .select({
       visitId: consultationNotes.visitId,
       count: sql<number>`count(*)::int`,
-      preview: sql<string | null>`max(left(${consultationNotes.body}, ${PREVIEW_CHARS}::int))
+      preview: sql<string | null>`max(left(${consultationNotes.body}, ${NOTE_PREVIEW_CHARS}::int))
         filter (where ${consultationNotes.entryNumber} = 1)`,
     })
     .from(consultationNotes)

@@ -26,6 +26,7 @@ beforeEach(() => {
     mockApi.get("/v1/patients/count", () => ({ count: 1 })),
     mockApi.get("/v1/patient-corrections", () => ({ items: [] })),
     mockApi.get("/v1/patients/{patientId}", () => DETAIL),
+    mockApi.get("/v1/patients/{patientId}/visits", () => ({ items: [], clinicDate: "2026-12-25" })),
     mockApi.post("/v1/patients/find-duplicates", ({ body }) => {
       probes.push(body as FindDuplicatesRequest);
       return { items: matches };
@@ -265,6 +266,8 @@ describe("/patients/:patientId", () => {
     await waitFor(() => expect(screen.queryByText("Age should be 45")).toBeNull());
 
     await userEvent.click(screen.getByRole("link", { name: "Visit history" }));
+    expect(await screen.findByText("No visits yet")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "Documents" }));
     expect(await screen.findByText("Coming soon")).toBeInTheDocument();
   });
 

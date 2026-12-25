@@ -25,7 +25,6 @@ export function AddWalkInPage() {
         <PatientFinder
           text={text}
           onTextChange={setText}
-          title={t("patients:list.recent")}
           noMatchBody={t("patients:list.noMatchReception")}
           register={register}
           action={(patient) => (

@@ -20,6 +20,7 @@ import {
   usePatientText,
 } from "../../features/patients";
 import { AddToQueueButton } from "../../features/queue";
+import { TodayVisitCard, useTodayVisitOf, VisitHistory } from "../../features/visits";
 
 const TABS = ["overview", "visits", "documents", "followUps"] as const;
 type Tab = (typeof TABS)[number];
@@ -40,7 +41,7 @@ function ProfileTabs({ tab }: { tab: Tab }) {
   );
 }
 
-/** Visit history (P5), documents and follow-ups (P7) keep their place until they exist. */
+/** Documents and follow-ups (P7) keep their place until they exist. */
 function NotYet() {
   const { t } = useTranslation("nav");
   return (
@@ -75,7 +76,21 @@ function SuggestButton({ patientId }: { patientId: string }) {
   );
 }
 
+function OpenTodayLink({ patientId }: { patientId: string }) {
+  const { t } = useTranslation("visits");
+  const visit = useTodayVisitOf(patientId);
+  return visit ? (
+    <Button asChild variant="secondary" size="sm">
+      <Link to={`/visits/${visit.id}`}>
+        <Icon name="clinical_notes" size="md" />
+        {t("today.openShort")}
+      </Link>
+    </Button>
+  ) : null;
+}
+
 function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boolean }) {
+  const today = useTodayVisitOf(patient.id);
   return (
     <>
       <CorrectionAlerts
@@ -83,9 +98,29 @@ function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boole
         canResolve={canEdit}
         action={<EditLink patientId={patient.id} size="xs" />}
       />
+      {today ? <TodayVisitCard visit={today} /> : null}
       <PatientOverview patient={patient} viewOnly={!canEdit} />
     </>
   );
+}
+
+function TabPanel({
+  tab,
+  patient,
+  canEdit,
+}: {
+  tab: Tab;
+  patient: PatientDetail;
+  canEdit: boolean;
+}) {
+  switch (tab) {
+    case "overview":
+      return <Overview patient={patient} canEdit={canEdit} />;
+    case "visits":
+      return <VisitHistory patientId={patient.id} />;
+    default:
+      return <NotYet />;
+  }
 }
 
 /** One patient, for reception (who edits) and doctors (who suggest corrections). */
@@ -101,11 +136,15 @@ export function PatientProfilePage() {
   const patient = query.data;
   const action: ReactNode = canEdit ? (
     <>
+      <OpenTodayLink patientId={patientId} />
       <EditLink patientId={patientId} size="sm" />
       {patient ? <AddToQueueButton patient={patient} /> : null}
     </>
   ) : (
-    <SuggestButton patientId={patientId} />
+    <>
+      <SuggestButton patientId={patientId} />
+      <OpenTodayLink patientId={patientId} />
+    </>
   );
   return (
     <>
@@ -119,7 +158,7 @@ export function PatientProfilePage() {
       />
       <PageBody>
         <QueryState query={query}>
-          {(p) => (tab === "overview" ? <Overview patient={p} canEdit={canEdit} /> : <NotYet />)}
+          {(p) => <TabPanel tab={tab} patient={p} canEdit={canEdit} />}
         </QueryState>
       </PageBody>
     </>

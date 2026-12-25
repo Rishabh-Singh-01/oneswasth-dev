@@ -76,7 +76,7 @@ export function LeftRail({
               icon={item.icon}
               {...(QUEUES.has(item.label) && waiting ? { count: waiting } : {})}
             >
-              {item.also && matchPath({ path: item.also, end: false }, pathname) ? (
+              {item.also?.some((path) => matchPath({ path, end: false }, pathname)) ? (
                 <Link to={item.path} aria-current="page" onClick={onNavigate}>
                   {t(`nav:items.${item.label}`)}
                 </Link>
