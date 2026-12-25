@@ -4,10 +4,10 @@ import { visitProgressRoutes, visitRoutes } from "./queue.visits.routes";
 
 // Used by the staff and visits modules, and by `db:seed`, so the demo day follows the real rules.
 export { getBoard, loadVisit } from "./queue.board";
-export { sendSignal } from "./queue.changes";
 export { countOpenVisits } from "./queue.counts";
+export { selectOwnDoctorId } from "./queue.doctors.repo";
 export { completeVisit, startConsulting } from "./queue.progress";
-export { selectOwnDoctorId } from "./queue.repo";
+export { sendSignal } from "./queue.signal";
 export { createVisit } from "./queue.visits";
 
 /** The queue module's public surface: `/v1/visits*`, `/v1/queues*`, availability and the clinic day. */

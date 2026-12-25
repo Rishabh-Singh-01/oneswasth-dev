@@ -5,15 +5,11 @@ import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
+import { assertToday } from "./queue.access";
 import { assertAssignable } from "./queue.availability";
 import { loadVisit } from "./queue.board";
-import {
-  assertToday,
-  fieldsFor,
-  lastPosition,
-  recordStatusEvents,
-  sendSignal,
-} from "./queue.changes";
+import { selectDoctors } from "./queue.doctors.repo";
+import { earlierVisitToResolve, resolveEarlier } from "./queue.earlier";
 import {
   assertDayOpen,
   ensureQueueDay,
@@ -24,64 +20,10 @@ import {
   setCounter,
   withQueueTx,
 } from "./queue.locks";
+import { lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
-
-/**
- * The visit left open on an earlier day that has to end before a new one starts, if any. A patient
- * who already has an open visit today cannot get a second one.
- */
-async function earlierVisitToResolve(
-  tx: Tx,
-  clinicId: string,
-  body: CreateVisitRequest,
-  today: string,
-): Promise<repo.VisitRow | undefined> {
-  const open = await repo.selectOpenVisitsOfPatient(tx, clinicId, body.patientId, body.id);
-  if (open.some((v) => v.clinicDate === today)) {
-    throw new AppError("duplicate_active_visit", { detail: "The patient has an open visit today" });
-  }
-  const chosen = open.find((v) => v.id === body.resolveEarlier?.visitId);
-  if (body.resolveEarlier && !chosen) {
-    throw new AppError("stale_version", { detail: "The earlier visit is no longer open" });
-  }
-  // `registered` is not active (PROJECT_SUMMARY §4.4): an old arrival does not block a new one.
-  if (open.some((v) => v.status !== "registered" && v.id !== chosen?.id)) {
-    throw new AppError("duplicate_active_visit", {
-      detail: "The patient has an open visit from an earlier day",
-    });
-  }
-  return chosen;
-}
-
-/** Ends an earlier day's visit the way reception says it ended. */
-async function resolveEarlier(
-  tx: Tx,
-  ctx: ClinicCtx,
-  visit: repo.VisitRow,
-  resolution: NonNullable<CreateVisitRequest["resolveEarlier"]>,
-): Promise<void> {
-  assertVersion(visit.version, resolution.expectedVersion);
-  const { to } = resolution;
-  if (visit.status === "registered" && to === "completed") {
-    throw new AppError("invalid_transition", { detail: "The patient was never in a queue" });
-  }
-  // Ending it is a correction unless it is a normal step that was only late.
-  const isNormal =
-    (visit.status === "consulting" && to === "completed") ||
-    (visit.status !== "consulting" && to === "cancelled");
-  const latest = await repo.selectLatestStatusEvent(tx, ctx.clinicId, visit.id);
-  await repo.updateVisit(tx, visit, actorOf(ctx), fieldsFor(visit, to, new Date()));
-  await recordStatusEvents(tx, ctx, [
-    { visit, to, ...(isNormal || !latest ? {} : { corrects: latest.id }) },
-  ]);
-  await recordAudit(tx, ctx, {
-    action: isNormal ? `visit.${to}` : "visit.corrected",
-    entityType: "visit",
-    entityId: visit.id,
-    before: { status: visit.status },
-    after: { status: to },
-  });
-}
+import { sendSignal } from "./queue.signal";
+import { fieldsFor, recordStatusEvents } from "./queue.status";
 
 /** Where a new visit goes: no doctor yet, a doctor's name only, or a place in their queue. */
 type Placement = { doctorId: string | null; queueDayId: string | null };
@@ -100,7 +42,7 @@ async function preparePlacement(
   const earlier = await earlierVisitToResolve(tx, clinicId, body, today);
   const doctorId = body.doctorId ?? null;
   if (doctorId) {
-    foundOr404((await repo.selectDoctors(tx, clinicId, today, doctorId))[0]);
+    foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]);
   }
   const queueDayId =
     doctorId && body.addToQueue ? await ensureQueueDay(tx, clinicId, doctorId, today) : null;
@@ -212,7 +154,7 @@ export function addToQueue(
     await lockCounter(tx, clinicId);
     const today = await clinicDateOf(tx, clinicId);
     foundOr404(await repo.selectVisit(tx, clinicId, visitId));
-    foundOr404((await repo.selectDoctors(tx, clinicId, today, doctorId))[0]);
+    foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]);
     await assertDayOpen(tx, clinicId, today);
     const queueDayId = await ensureQueueDay(tx, clinicId, doctorId, today);
     const visit = await lockVisit(tx, clinicId, visitId, queueDayId);

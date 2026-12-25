@@ -12,15 +12,12 @@ import { actorOf, assertVersion } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
 import { loadVisit } from "./queue.board";
-import {
-  fieldsFor,
-  firstPosition,
-  lastPosition,
-  recordStatusEvents,
-  sendSignal,
-} from "./queue.changes";
+import { selectLatestStatusEvent } from "./queue.events.repo";
 import { lockCounter, lockVisit, withQueueTx } from "./queue.locks";
+import { firstPosition, lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
+import { sendSignal } from "./queue.signal";
+import { fieldsFor, recordStatusEvents } from "./queue.status";
 
 /** Going back to an open status must not give the patient a second open visit. */
 async function assertNoOtherOpenVisit(tx: Tx, visit: repo.VisitRow, to: VisitStatus) {
@@ -51,7 +48,7 @@ async function applyCorrection(tx: Tx, ctx: ClinicCtx, visit: repo.VisitRow, to:
       throw new AppError("invalid_transition", { detail: "The doctor is with another patient" });
     }
   }
-  const latest = foundOr404(await repo.selectLatestStatusEvent(tx, visit.clinicId, visit.id));
+  const latest = foundOr404(await selectLatestStatusEvent(tx, visit.clinicId, visit.id));
   await repo.updateVisit(tx, visit, actorOf(ctx), {
     ...fieldsFor(visit, to, new Date()),
     position: await positionAfter(tx, visit, to),
@@ -73,7 +70,7 @@ async function lockReplaced(tx: Tx, visit: repo.VisitRow, reopenVisitId: string)
       ? await repo.lockVisitRow(tx, visit.clinicId, reopenVisitId)
       : undefined;
   const latest = replaced
-    ? await repo.selectLatestStatusEvent(tx, visit.clinicId, reopenVisitId)
+    ? await selectLatestStatusEvent(tx, visit.clinicId, reopenVisitId)
     : undefined;
   if (replaced?.status !== "completed" || !latest?.isAuto) {
     throw new AppError("stale_version", { detail: "The previous visit has changed" });

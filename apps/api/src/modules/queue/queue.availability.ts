@@ -10,18 +10,19 @@ import { foundOr404 } from "../../lib/rows";
 import { actorOf } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { clinicDateOf } from "../clinic";
-import { assertOwnVisit, sendSignal } from "./queue.changes";
+import { assertOwnVisit } from "./queue.access";
+import { selectDoctors, upsertAvailability } from "./queue.doctors.repo";
 import { ensureQueueDay, lockActiveDoctor, lockQueueDays, withQueueTx } from "./queue.locks";
 import { toAvailability } from "./queue.mapper";
-import * as repo from "./queue.repo";
+import { sendSignal } from "./queue.signal";
 
 const loadAvailability = async (tx: Tx, clinicId: string, today: string, doctorId: string) =>
-  toAvailability(foundOr404((await repo.selectDoctors(tx, clinicId, today, doctorId))[0]));
+  toAvailability(foundOr404((await selectDoctors(tx, clinicId, today, doctorId))[0]));
 
 export function listAvailability(ctx: ClinicCtx): Promise<DoctorAvailabilityListResponse> {
   return withClinicTx(ctx, async (tx) => {
     const today = await clinicDateOf(tx, ctx.clinicId);
-    const doctors = await repo.selectDoctors(tx, ctx.clinicId, today);
+    const doctors = await selectDoctors(tx, ctx.clinicId, today);
     return { items: doctors.filter((d) => d.isActive).map(toAvailability) };
   });
 }
@@ -46,7 +47,7 @@ export function setAvailability(
     if (before.status !== body.expectedStatus) {
       throw new AppError("stale_version");
     }
-    await repo.upsertAvailability(tx, {
+    await upsertAvailability(tx, {
       doctorId,
       clinicId,
       status: body.status,

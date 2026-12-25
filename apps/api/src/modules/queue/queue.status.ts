@@ -1,9 +1,8 @@
 import { newId, type VisitStatus } from "@oneswasth/shared";
-import { sql } from "drizzle-orm";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
-import { AppError } from "../../lib/errors";
 import { actorOf } from "../../lib/service-utils";
-import * as repo from "./queue.repo";
+import { insertStatusEvents } from "./queue.events.repo";
+import type * as repo from "./queue.repo";
 
 type Fields = Parameters<typeof repo.updateVisit>[3];
 
@@ -60,7 +59,7 @@ export async function recordStatusEvents(
   ctx: ClinicCtx,
   inputs: readonly EventInput[],
 ): Promise<void> {
-  await repo.insertStatusEvents(
+  await insertStatusEvents(
     tx,
     inputs.map((e) => ({
       id: e.id ?? newId(),
@@ -75,50 +74,4 @@ export async function recordStatusEvents(
       actorId: actorOf(ctx),
     })),
   );
-}
-
-/** The end of a queue: after everyone waiting. */
-export async function lastPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
-  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
-  return (waiting.at(-1)?.position ?? 0) + 1;
-}
-
-/** Before everyone waiting. */
-export async function firstPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {
-  const waiting = await repo.selectWaitingOrder(tx, clinicId, queueDayId);
-  return (waiting[0]?.position ?? 2) - 1;
-}
-
-/** An earlier day's visit can only end; it takes no part in today's queues. */
-export function assertToday(visit: repo.VisitRow, today: string): void {
-  if (visit.clinicDate !== today) {
-    throw new AppError("invalid_transition", { detail: "The visit is from an earlier day" });
-  }
-}
-
-/** A doctor works on their own visits only; reception on all. Another clinic's visit was a 404. */
-export async function assertOwnVisit(tx: Tx, ctx: ClinicCtx, doctorId: string | null) {
-  if (ctx.roles.includes("receptionist")) {
-    return;
-  }
-  const own = await repo.selectOwnDoctorId(tx, ctx.clinicId, actorOf(ctx));
-  if (!own || own.id !== doctorId) {
-    throw new AppError("forbidden", { detail: "Another doctor's queue" });
-  }
-}
-
-/** The parts of the queue a browser refetches when told. */
-type SignalEntity = "visit" | "availability" | "clinic_day";
-
-/**
- * Tells the clinic's open screens to refetch: ids only, sent when the transaction commits
- * (PERF-RT-1).
- */
-export async function sendSignal(
-  tx: Tx,
-  entity: SignalEntity,
-  id: string,
-  doctorId: string | null = null,
-): Promise<void> {
-  await tx.execute(sql`select live.signal(${entity}, ${id}::uuid, ${doctorId}::uuid)`);
 }

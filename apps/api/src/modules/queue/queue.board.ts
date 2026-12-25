@@ -3,7 +3,8 @@ import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf } from "../../lib/service-utils";
 import { clinicDateOf } from "../clinic";
-import { selectClosure } from "./queue.locks";
+import { selectClosure } from "./queue.day.repo";
+import { selectDoctors, selectOwnDoctorId } from "./queue.doctors.repo";
 import { toClosure, toDoctorQueue, toQueueVisit } from "./queue.mapper";
 import * as repo from "./queue.repo";
 
@@ -26,7 +27,7 @@ export function getBoard(ctx: ClinicCtx): Promise<QueueBoard> {
     const today = await clinicDateOf(tx, clinicId);
     const [day, doctors, ofToday, earlier] = await Promise.all([
       loadDay(tx, clinicId, today),
-      repo.selectDoctors(tx, clinicId, today),
+      selectDoctors(tx, clinicId, today),
       repo.selectVisitsOfDay(tx, clinicId, today),
       repo.selectOpenVisitsBefore(tx, clinicId, today),
     ]);
@@ -66,10 +67,10 @@ export function getMyQueue(ctx: ClinicCtx): Promise<MyQueueResponse> {
   return withClinicTx(ctx, async (tx) => {
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
-    const own = foundOr404(await repo.selectOwnDoctorId(tx, clinicId, actorOf(ctx)));
+    const own = foundOr404(await selectOwnDoctorId(tx, clinicId, actorOf(ctx)));
     const [day, doctors, visits] = await Promise.all([
       loadDay(tx, clinicId, today),
-      repo.selectDoctors(tx, clinicId, today, own.id),
+      selectDoctors(tx, clinicId, today, own.id),
       repo.selectVisitsOfDay(tx, clinicId, today, own.id),
     ]);
     const average = averageConsultMin(visits);

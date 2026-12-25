@@ -5,7 +5,8 @@ import {
   type DoctorQueue,
   type QueueVisit,
 } from "@oneswasth/shared";
-import type { DoctorRow, VisitView } from "./queue.repo";
+import type { DoctorRow } from "./queue.doctors.repo";
+import type { VisitView } from "./queue.repo";
 
 const instant = <K extends string>(key: K, at: Date | null) =>
   (at ? { [key]: at.toISOString() } : {}) as { [P in K]?: string };
