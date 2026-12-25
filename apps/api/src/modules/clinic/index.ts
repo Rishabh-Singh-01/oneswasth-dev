@@ -3,6 +3,7 @@ import { dateExceptionRoutes } from "./clinic.exceptions.routes";
 import { hoursRoutes } from "./clinic.hours.routes";
 import { clinicRoutes } from "./clinic.routes";
 
+export { getHours, updateHours } from "./clinic.hours"; // `db:seed`
 export { loadSetupFacts, lockClinicForSetup, refreshSetupStatus } from "./clinic.setup";
 export { clinicDateOf } from "./clinic.today";
 

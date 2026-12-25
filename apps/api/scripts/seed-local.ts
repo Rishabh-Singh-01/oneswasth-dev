@@ -7,6 +7,7 @@ import { findDuplicates, getPatientCount, registerPatient } from "../src/modules
 import { createPlatform, PlatformError } from "../src/modules/platform";
 import { completeVisit, createVisit, getBoard, startConsulting } from "../src/modules/queue";
 import { addNote } from "../src/modules/visits";
+import { seedAppointments } from "./lib/demo-appointments";
 import { demoPatients } from "./lib/demo-patients";
 import { assertLocal } from "./lib/local-db";
 
@@ -45,7 +46,10 @@ const clinics: {
 ];
 
 /** Someone of the demo clinic: the receptionist does most of what follows, doctors write notes. */
-async function demoMember(role: "receptionist" | "doctor", fullName?: string): Promise<ClinicCtx> {
+async function demoMember(
+  role: "receptionist" | "doctor" | "owner",
+  fullName?: string,
+): Promise<ClinicCtx> {
   const { clinic, members } = await platform.showClinic({ clinicCode: "demo" });
   const userId = members.find(
     (m) => m.roles.some((r) => r.role === role) && (!fullName || m.fullName === fullName),
@@ -74,9 +78,12 @@ const REASONS = ["Fever and cough", "Follow-up", "Back pain", undefined, "Blood 
 
 /** Each doctor has seen their first patient (with a note and an amendment) and is with the second. */
 async function seedConsultations(ctx: ClinicCtx) {
-  for (const { fullName, waiting } of (await getBoard(ctx)).doctors) {
+  const { doctors } = await getBoard(ctx);
+  for (const { fullName, waiting } of doctors) {
     const [first, second] = waiting;
-    if (!first || !second) {
+    // Doctors are found by name: of two with the same one, nobody knows whose visit it is.
+    const isNamesake = doctors.filter((d) => d.fullName === fullName).length > 1;
+    if (!first || !second || isNamesake) {
       continue;
     }
     const start = (visit: typeof first) =>
@@ -168,6 +175,7 @@ try {
   const reception = await demoMember("receptionist");
   await seedPatients(reception);
   await seedToday(reception);
+  await seedAppointments(reception, await demoMember("owner"));
   console.log(`\nAll demo users sign in with password: ${DEV_PASSWORD}`);
 } finally {
   await closeDb();
