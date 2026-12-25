@@ -5,6 +5,7 @@ import type { ClinicCtx } from "../src/db/with-clinic-tx";
 import { createAuthClient } from "../src/lib/supabase-auth";
 import { findDuplicates, getPatientCount, registerPatient } from "../src/modules/patients";
 import { createPlatform, PlatformError } from "../src/modules/platform";
+import { createVisit, getBoard, startConsulting } from "../src/modules/queue";
 import { demoPatients } from "./lib/demo-patients";
 import { assertLocal } from "./lib/local-db";
 
@@ -42,20 +43,24 @@ const clinics: {
   },
 ];
 
-/** Demo patients in the active clinic, registered by its receptionist. Skipped if any exist. */
-async function seedPatients() {
+/** The demo clinic's receptionist, who does everything below. */
+async function demoReception(): Promise<ClinicCtx> {
   const { clinic, members } = await platform.showClinic({ clinicCode: "demo" });
   const userId = members.find((m) => m.roles.some((r) => r.role === "receptionist"))?.userId;
   if (!userId) {
     throw new Error("the demo clinic has no receptionist");
   }
-  const ctx: ClinicCtx = {
+  return {
     clinicId: clinic.id,
     userId,
     roles: ["receptionist"],
     actorKind: "user",
     requestId: "seed",
   };
+}
+
+/** Demo patients in the active clinic. Skipped if any exist. */
+async function seedPatients(ctx: ClinicCtx) {
   if ((await getPatientCount(ctx)).count > 0) {
     console.log("exists  demo: patients");
     return;
@@ -66,6 +71,47 @@ async function seedPatients() {
     await registerPatient(ctx, { id: newId(), ...p, acknowledgedDuplicateIds });
   }
   console.log(`created demo: ${demoPatients.length} patients`);
+}
+
+const REASONS = ["Fever and cough", "Follow-up", "Back pain", undefined, "Blood pressure check"];
+
+/** A half-run day: one patient in each room, a few waiting, one just arrived. Skipped once today has visits. */
+async function seedToday(ctx: ClinicCtx) {
+  const { doctors, arrived, finished, earlier } = await getBoard(ctx);
+  if (arrived.length + finished.length > 0 || doctors.some((d) => d.consulting || d.waiting[0])) {
+    console.log("exists  demo: visits today");
+    return;
+  }
+  const people = demoPatients.slice(0, 4 * doctors.length + 1);
+  for (const [i, person] of people.entries()) {
+    const { items } = await findDuplicates(ctx, person);
+    const patientId = items.find((m) => m.fullName === person.fullName)?.id;
+    if (!patientId) {
+      continue; // renamed by hand since the first seed
+    }
+    const old = earlier.find((v) => v.patient.id === patientId);
+    const isLast = i === people.length - 1;
+    const doctorId = doctors[i % doctors.length]?.doctorId;
+    const reason = REASONS[i % REASONS.length];
+    await createVisit(ctx, {
+      id: newId(),
+      patientId,
+      addToQueue: !isLast,
+      ...(isLast ? {} : { doctorId }),
+      ...(reason ? { reason } : {}),
+      ...(old
+        ? { resolveEarlier: { visitId: old.id, expectedVersion: old.version, to: "cancelled" } }
+        : {}),
+    });
+  }
+  for (const { waiting } of (await getBoard(ctx)).doctors) {
+    const [first] = waiting;
+    if (first) {
+      const body = { expectedVersion: first.version, expectedConsultingVisitId: null };
+      await startConsulting(ctx, first.id, body);
+    }
+  }
+  console.log(`created demo: ${people.length} visits today`);
 }
 
 initDb(env.DATABASE_URL_API, { max: 2 });
@@ -101,7 +147,9 @@ try {
       }
     }
   }
-  await seedPatients();
+  const reception = await demoReception();
+  await seedPatients(reception);
+  await seedToday(reception);
   console.log(`\nAll demo users sign in with password: ${DEV_PASSWORD}`);
 } finally {
   await closeDb();
