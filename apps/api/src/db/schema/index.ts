@@ -1,5 +1,7 @@
 // One file per module: `schema/<module>.ts`, re-exported here.
 export * from "./app";
+export * from "./appointment-events";
+export * from "./appointments";
 export * from "./audit";
 export * from "./clinic";
 export * from "./notes";

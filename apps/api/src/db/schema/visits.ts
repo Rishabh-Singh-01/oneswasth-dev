@@ -16,6 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { app } from "./app";
+import { appointments } from "./appointments";
 import { patients } from "./patients";
 import { clinics, users } from "./platform";
 import { doctorProfiles } from "./staff";
@@ -78,6 +79,8 @@ export const visits = app.table(
     /** Null only while `registered`, or cancelled from there. */
     doctorId: uuid("doctor_id"),
     queueDayId: uuid("queue_day_id"),
+    /** The appointment the patient came for; set exactly for the visit type `appointment`. */
+    appointmentId: uuid("appointment_id"),
     visitType: visitType("visit_type").notNull(),
     status: visitStatus("status").notNull(),
     /** Order in the queue, set while `waiting`. Never shown: gaps and negatives are normal. */
@@ -103,6 +106,7 @@ export const visits = app.table(
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: GEN-FN-1 — declarative list of keys and checks
   (t) => [
     foreignKey({
       name: "visits_patient_fkey",
@@ -120,6 +124,11 @@ export const visits = app.table(
       foreignColumns: [doctorQueueDays.clinicId, doctorQueueDays.id, doctorQueueDays.doctorId],
     }),
     foreignKey({
+      name: "visits_appointment_fkey",
+      columns: [t.clinicId, t.appointmentId],
+      foreignColumns: [appointments.clinicId, appointments.id],
+    }),
+    foreignKey({
       name: "visits_replaced_visit_fkey",
       columns: [t.clinicId, t.replacedVisitId],
       foreignColumns: [t.clinicId, t.id],
@@ -131,6 +140,13 @@ export const visits = app.table(
     uniqueIndex("visits_one_active_per_patient")
       .on(t.clinicId, t.patientId)
       .where(sql`${t.status} in ('waiting', 'consulting')`),
+    // An appointment gives at most one live visit; an undone arrival can be confirmed again.
+    uniqueIndex("visits_one_live_per_appointment")
+      .on(t.appointmentId)
+      .where(sql`${t.status} <> 'cancelled'`),
+    index("visits_appointment_id_idx")
+      .on(t.clinicId, t.appointmentId)
+      .where(sql`${t.appointmentId} is not null`),
     // Per queue day: yesterday's unfinished consultation must not block or be completed by today's.
     uniqueIndex("visits_one_consulting_per_queue_day")
       .on(t.queueDayId)
@@ -144,6 +160,10 @@ export const visits = app.table(
     // A patient's history and last visit; the patients a doctor saw last. Newest first.
     index("visits_patient_id_visit_number_idx").on(t.clinicId, t.patientId, t.visitNumber),
     index("visits_doctor_id_visit_number_idx").on(t.clinicId, t.doctorId, t.visitNumber),
+    check(
+      "visits_appointment_check",
+      sql`(${t.visitType} = 'appointment') = (${t.appointmentId} is not null)`,
+    ),
     check("visits_position_check", sql`(${t.status} = 'waiting') = (${t.position} is not null)`),
     check(
       "visits_queue_day_check",
@@ -251,7 +271,7 @@ export const clinicDayClosures = app.table(
       .notNull()
       .references(() => users.id),
     closedAt: ts("closed_at").notNull().defaultNow(),
-    /** Visit ids by open status at closing time; nothing about the patients. */
+    /** Ids by open status at closing time; nothing about the patients. */
     unresolvedSnapshot: jsonb("unresolved_snapshot").$type<UnresolvedSnapshot>().notNull(),
     reopenedBy: uuid("reopened_by").references(() => users.id),
     reopenedAt: ts("reopened_at"),
@@ -267,4 +287,7 @@ export const clinicDayClosures = app.table(
   ],
 );
 
-export type UnresolvedSnapshot = Record<"registered" | "waiting" | "consulting", string[]>;
+export type UnresolvedSnapshot = Record<"registered" | "waiting" | "consulting", string[]> & {
+  /** Appointments still Scheduled; missing in closures from before P6. */
+  appointments?: string[];
+};
