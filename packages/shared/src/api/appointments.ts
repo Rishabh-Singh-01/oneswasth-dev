@@ -80,7 +80,7 @@ export const MyAppointmentsResponse = cursorPage(Appointment).extend({
   clinicDate: ClinicDate,
   todayCount: z.number().int().min(0),
   upcomingCount: z.number().int().min(0),
-  /** Flagged from today on. */
+  /** Flagged ones among the upcoming. */
   flaggedCount: z.number().int().min(0),
 });
 export type MyAppointmentsResponse = z.infer<typeof MyAppointmentsResponse>;

@@ -59,6 +59,7 @@
       "label": "Doctor facts",
       "weeklyHours": "Weekly hours",
       "days": "Days available",
+      "appointments": "Appointments, next 7 days",
       "complete": "Profile complete"
     }
   },

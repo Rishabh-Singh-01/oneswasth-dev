@@ -13556,6 +13556,11 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "appointmentsNext7Days": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "blocks": {
                       "items": {
                         "additionalProperties": false,
@@ -13643,6 +13648,7 @@
                     "slotMinutes",
                     "weeklyBlockCount",
                     "blocks",
+                    "appointmentsNext7Days",
                     "version"
                   ],
                   "type": "object"
@@ -14170,6 +14176,11 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "appointmentsNext7Days": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "blocks": {
                       "items": {
                         "additionalProperties": false,
@@ -14257,6 +14268,7 @@
                     "slotMinutes",
                     "weeklyBlockCount",
                     "blocks",
+                    "appointmentsNext7Days",
                     "version"
                   ],
                   "type": "object"
@@ -17212,6 +17224,11 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "appointmentsNext7Days": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "blocks": {
                       "items": {
                         "additionalProperties": false,
@@ -17299,6 +17316,7 @@
                     "slotMinutes",
                     "weeklyBlockCount",
                     "blocks",
+                    "appointmentsNext7Days",
                     "version"
                   ],
                   "type": "object"
@@ -18355,6 +18373,11 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "appointmentsNext7Days": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "blocks": {
                       "items": {
                         "additionalProperties": false,
@@ -18442,6 +18465,7 @@
                     "slotMinutes",
                     "weeklyBlockCount",
                     "blocks",
+                    "appointmentsNext7Days",
                     "version"
                   ],
                   "type": "object"
@@ -19043,6 +19067,11 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "appointmentsNext7Days": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "blocks": {
                       "items": {
                         "additionalProperties": false,
@@ -19130,6 +19159,7 @@
                     "slotMinutes",
                     "weeklyBlockCount",
                     "blocks",
+                    "appointmentsNext7Days",
                     "version"
                   ],
                   "type": "object"

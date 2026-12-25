@@ -1,5 +1,5 @@
 import type { AttentionReason } from "@oneswasth/shared";
-import { and, asc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lt, ne, sql } from "drizzle-orm";
 import {
   appointmentEvents,
   appointments,
@@ -151,7 +151,8 @@ export const selectNext = (tx: Tx, clinicId: string, doctorId: string, date: str
     .limit(1)
     .then(firstRow);
 
-export const countComing = (tx: Tx, clinicId: string, doctorId: string) =>
+/** A doctor's expected patients from now on, or only within the next `days`. */
+export const countComing = (tx: Tx, clinicId: string, doctorId: string, days?: number) =>
   tx
     .select({ n: sql<number>`count(*)::int` })
     .from(appointments)
@@ -161,6 +162,9 @@ export const countComing = (tx: Tx, clinicId: string, doctorId: string) =>
         eq(appointments.doctorId, doctorId),
         eq(appointments.status, "scheduled"),
         gt(appointments.startsAt, sql`now()`),
+        days === undefined
+          ? undefined
+          : lt(appointments.startsAt, sql`now() + make_interval(days => ${days})`),
       ),
     )
     .then((rows) => rows[0]?.n ?? 0);

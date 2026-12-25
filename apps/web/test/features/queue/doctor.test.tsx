@@ -96,6 +96,7 @@ describe("/my-availability", () => {
         slotMinutes: 15,
         weeklyBlockCount: 1,
         blocks: [{ weekday: 1, startsAt: "10:00", endsAt: "13:00" }],
+        appointmentsNext7Days: 0,
         version: 1,
       })),
       mockApi.get("/v1/doctors/{doctorId}/date-exceptions", () => ({

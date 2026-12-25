@@ -12,7 +12,7 @@ import { decodeCursor, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import { refreshFlags } from "../calendar";
+import { countComing, refreshFlags } from "../calendar";
 import { clinicDateOf, lockClinicForSetup, refreshSetupStatus } from "../clinic";
 import { toBlock, toSummary } from "./staff.mapper";
 import * as repo from "./staff.repo";
@@ -32,14 +32,16 @@ export async function loadDoctorDetail(
   doctorId: string,
 ): Promise<DoctorDetail> {
   const doctor = foundOr404(await repo.selectDoctor(tx, clinicId, doctorId));
-  const [roles, blocks] = await Promise.all([
+  const [roles, blocks, appointmentsNext7Days] = await Promise.all([
     rolesByUser(tx, clinicId, [doctor.userId]),
     repo.selectActiveBlocks(tx, clinicId, doctorId),
+    countComing(tx, clinicId, doctorId, 7),
   ]);
   return {
     ...toSummary(doctor, roles.get(doctor.userId) ?? []),
     ...(doctor.registrationNumber ? { registrationNumber: doctor.registrationNumber } : {}),
     blocks: blocks.map(toBlock),
+    appointmentsNext7Days,
     version: doctor.version,
   };
 }

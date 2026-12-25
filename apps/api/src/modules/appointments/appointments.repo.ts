@@ -133,7 +133,8 @@ export const countOfDoctor = (tx: Tx, clinicId: string, doctorId: string, today:
       todayCount: sql<number>`(count(*) filter (where ${appointments.clinicDate} = ${today}))::int`,
       upcomingCount: sql<number>`(count(*) filter (where ${appointments.clinicDate} > ${today}
         and ${appointments.status} = 'scheduled'))::int`,
-      flaggedCount: sql<number>`(count(*) filter (where ${appointments.attentionReason} is not null))::int`,
+      flaggedCount: sql<number>`(count(*) filter (where ${appointments.clinicDate} > ${today}
+        and ${appointments.attentionReason} is not null))::int`,
     })
     .from(appointments)
     .where(

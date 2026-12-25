@@ -409,6 +409,18 @@ describe("lists", () => {
 });
 
 describe("what the queue, the closing and the deactivation show", () => {
+  it("the doctor's appointments of the next 7 days, without earlier, later or cancelled ones", async () => {
+    await bookToday(c, 60);
+    await bookToday(c, -60);
+    await bookToday(c, 7 * 1440 - 60);
+    await bookToday(c, 7 * 1440 + 60);
+    await bookToday(c, 60, { doctorId: doctorId(c, "drB") });
+    await done(c, await book(c), "cancel");
+    const url = `/doctors/${doctorId(c, "drA")}`;
+    const detail = (await call(c, "GET", url, undefined, "owner")).json();
+    expect(detail.appointmentsNext7Days).toBe(2);
+  });
+
   it("expected patients on the board, the doctor's next one, and the ids in the closure", async () => {
     const next = await bookToday(c, 45);
     const later = await bookToday(c, 90);

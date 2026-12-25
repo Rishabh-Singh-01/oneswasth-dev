@@ -32,6 +32,8 @@ export type DoctorSummary = z.infer<typeof DoctorSummary>;
 export const DoctorDetail = DoctorSummary.extend({
   registrationNumber: z.string().optional(),
   blocks: z.array(DoctorScheduleBlock),
+  /** Still Scheduled within the next 7 days. */
+  appointmentsNext7Days: z.number().int().min(0),
   version: Version,
 });
 export type DoctorDetail = z.infer<typeof DoctorDetail>;

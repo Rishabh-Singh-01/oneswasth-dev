@@ -49,6 +49,14 @@ describe("a change flags who no longer fits, and nothing else changes", () => {
     expect(list.items).toMatchObject([{ id: late.id, attentionReason: "outside_schedule" }]);
     const mine = (await call(c, "GET", "/appointments/mine", undefined, "drA")).json();
     expect(mine.flaggedCount).toBe(1);
+    // The doctor's warning is on Upcoming: a flagged one of today does not count.
+    const today = await bookToday(c);
+    await suite.fx
+      .admin`update app.appointments set attention_reason = 'outside_schedule' where id = ${today.id}`;
+    const again = (await call(c, "GET", "/appointments/mine", undefined, "drA")).json();
+    expect([again.todayCount, again.flaggedCount]).toEqual([1, 1]);
+    await suite.fx
+      .admin`update app.appointments set attention_reason = null where id = ${today.id}`;
 
     const audits = await suite.fx.admin`select after from app.audit_events
       where clinic_id = ${c.id} and action = 'appointment.flagged'`;

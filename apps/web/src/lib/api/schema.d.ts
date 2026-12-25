@@ -4123,6 +4123,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            appointmentsNext7Days: number;
                             blocks: {
                                 endsAt: string;
                                 startsAt: string;
@@ -4289,6 +4290,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            appointmentsNext7Days: number;
                             blocks: {
                                 endsAt: string;
                                 startsAt: string;
@@ -5196,6 +5198,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            appointmentsNext7Days: number;
                             blocks: {
                                 endsAt: string;
                                 startsAt: string;
@@ -5540,6 +5543,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            appointmentsNext7Days: number;
                             blocks: {
                                 endsAt: string;
                                 startsAt: string;
@@ -5743,6 +5747,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            appointmentsNext7Days: number;
                             blocks: {
                                 endsAt: string;
                                 startsAt: string;
