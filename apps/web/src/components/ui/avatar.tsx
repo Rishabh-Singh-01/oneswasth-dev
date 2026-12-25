@@ -10,11 +10,14 @@ const avatarVariants = cva(
         sm: "size-7 text-eyebrow tracking-normal",
         md: "size-8 text-label-sm font-semibold",
         lg: "size-10 text-body-md font-semibold",
+        xl: "size-14 text-cmd-name font-semibold",
       },
       tone: {
         solid: "bg-monogram text-on-monogram",
         /** For a deactivated person, and for the many people of a list. */
         soft: "bg-surface-container text-on-surface-variant",
+        /** On a tinted band. */
+        outline: "bg-surface-container-lowest text-primary ring-2 ring-primary/25 ring-inset",
       },
     },
     defaultVariants: { size: "md", tone: "solid" },

@@ -111,7 +111,7 @@ describe("role navigation", () => {
   it("marks the current page with aria-current", async () => {
     signIn({ roles: ["receptionist"] });
     renderApp("/queue");
-    await screen.findByRole("heading", { name: "Queue" });
+    await screen.findByRole("heading", { name: "Live queue" });
     expect(within(rail()).getByRole("link", { name: "Queue" })).toHaveAttribute(
       "aria-current",
       "page",

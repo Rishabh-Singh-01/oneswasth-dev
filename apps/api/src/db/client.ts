@@ -10,11 +10,20 @@ import * as schema from "./schema";
 type Sql = ReturnType<typeof postgres>;
 type Db = ReturnType<typeof drizzle<typeof schema>>;
 
+/** A warning the database raised. The text is left out: it can hold row values. */
+type DbWarning = { event: "realtime.signal_failed" | "db.warning"; code: string | undefined };
+
+/** `realtime.send` never raises: a failed signal is only this warning. */
+const SIGNAL_FAILED = "ErrorSendingBroadcastMessage";
+
 let sql: Sql | undefined;
 let db: Db | undefined;
 
 /** Idempotent. `prepare: false` because the API sits behind Supavisor in transaction mode. */
-export function initDb(url: string, opts: { max?: number } = {}): void {
+export function initDb(
+  url: string,
+  opts: { max?: number; onWarning?: (warning: DbWarning) => void } = {},
+): void {
   if (sql) {
     return;
   }
@@ -23,6 +32,16 @@ export function initDb(url: string, opts: { max?: number } = {}): void {
     max: opts.max ?? 5,
     idle_timeout: 20,
     connect_timeout: 10,
+    onnotice: (notice) => {
+      if (notice.severity === "WARNING") {
+        opts.onWarning?.({
+          event: notice.message?.startsWith(SIGNAL_FAILED)
+            ? "realtime.signal_failed"
+            : "db.warning",
+          code: notice.code,
+        });
+      }
+    },
   });
   db = drizzle(sql, { schema });
 }

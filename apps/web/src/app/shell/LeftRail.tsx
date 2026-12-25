@@ -10,8 +10,12 @@ import { UserBlock } from "../../components/layout/UserBlock";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
-import { logout } from "../../features/auth";
+import { isSetupMode, logout } from "../../features/auth";
+import { useWaitingCount } from "../../features/queue";
 import { PROFILE_PATH, type Rail } from "./nav";
+
+/** The rail items that show how many patients wait. */
+const QUEUES = new Set(["queue", "myQueue"]);
 
 /**
  * The 256px navy rail: the clinic and current workspace, that workspace's navigation, then the user
@@ -29,6 +33,7 @@ export function LeftRail({
 }) {
   const { t } = useTranslation(["nav", "profile"]);
   const { pathname } = useLocation();
+  const waiting = useWaitingCount(me.roles, !isSetupMode(me));
   const role = t(`nav:workspaces.${rail.workspace}`);
   return (
     <SideNav
@@ -65,7 +70,12 @@ export function LeftRail({
             {t(`nav:sections.${section.key}`)}
           </p>
           {section.items.map((item) => (
-            <SideNavItem key={item.label} asChild icon={item.icon}>
+            <SideNavItem
+              key={item.label}
+              asChild
+              icon={item.icon}
+              {...(QUEUES.has(item.label) && waiting ? { count: waiting } : {})}
+            >
               {item.also && matchPath({ path: item.also, end: false }, pathname) ? (
                 <Link to={item.path} aria-current="page" onClick={onNavigate}>
                   {t(`nav:items.${item.label}`)}

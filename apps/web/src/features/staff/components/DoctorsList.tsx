@@ -1,4 +1,5 @@
 import type { DoctorSummary } from "@oneswasth/shared";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
@@ -29,7 +30,15 @@ function scheduleKey(d: DoctorSummary) {
   return d.status === "active" ? "scheduleSet" : "scheduleKept";
 }
 
-function DoctorRow({ doctor }: { doctor: DoctorSummary }) {
+type Availability = (doctorId: string) => ReactNode;
+
+function DoctorRow({
+  doctor,
+  availability,
+}: {
+  doctor: DoctorSummary;
+  availability: Availability;
+}) {
   const { t } = useTranslation("staff");
   const active = doctor.status === "active";
   const to = `/setup/doctors/${doctor.id}`;
@@ -60,9 +69,12 @@ function DoctorRow({ doctor }: { doctor: DoctorSummary }) {
         {t(`doctors.${scheduleKey(doctor)}`)}
       </TableCell>
       <TableCell>
-        <Badge variant={active ? "success" : "neutral"} dot>
-          {t(`status.${doctor.status}`)}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <Badge variant={active ? "success" : "neutral"} dot>
+            {t(`status.${doctor.status}`)}
+          </Badge>
+          {active ? availability(doctor.id) : null}
+        </div>
       </TableCell>
       <TableCell className="text-right">
         <Link to={to} tabIndex={-1} aria-hidden="true" className="text-on-surface-variant">
@@ -74,7 +86,14 @@ function DoctorRow({ doctor }: { doctor: DoctorSummary }) {
 }
 
 /** The clinic's doctors; a name opens that doctor's profile and weekly schedule. */
-export function DoctorsList({ doctors }: { doctors: DoctorSummary[] }) {
+export function DoctorsList({
+  doctors,
+  availability,
+}: {
+  doctors: DoctorSummary[];
+  /** Today's live availability of a doctor, next to their status. */
+  availability: Availability;
+}) {
   const { t } = useTranslation("staff");
   return (
     <Table>
@@ -91,7 +110,7 @@ export function DoctorsList({ doctors }: { doctors: DoctorSummary[] }) {
       </TableHeader>
       <TableBody>
         {doctors.map((d) => (
-          <DoctorRow key={d.id} doctor={d} />
+          <DoctorRow key={d.id} doctor={d} availability={availability} />
         ))}
       </TableBody>
     </Table>

@@ -12,6 +12,7 @@
   "invalid_transition": "That action isn't allowed in the current state.",
   "doctor_unavailable": "The doctor is not available.",
   "duplicate_active_visit": "This patient already has an active visit.",
+  "clinic_day_closed": "The clinic day is closed. Reopen it to add patients.",
   "possible_duplicate": "This may be an existing patient. Check the matches, then continue.",
   "receptionist_already_active": "This clinic already has an active receptionist. Deactivate them first.",
   "date_exception_exists": "A holiday or special-hours entry already exists for that date.",

@@ -13,6 +13,12 @@ function ImpactList({ doctorId }: { doctorId: string }) {
         <ul className="flex list-disc flex-col gap-gutter-sm pl-gutter-xl text-body-md">
           <li>{t("deactivate.blocked")}</li>
           <li>{t("deactivate.kept", { count: i.weeklyBlocksKept })}</li>
+          {i.waitingVisits > 0 ? (
+            <li className="font-label">{t("deactivate.waiting", { count: i.waitingVisits })}</li>
+          ) : null}
+          {i.consultingVisits > 0 ? (
+            <li className="font-label">{t("deactivate.consulting")}</li>
+          ) : null}
           {i.isSelf ? <li>{t("deactivate.self")}</li> : null}
           {i.setupBecomesIncomplete ? (
             <li className="font-label">{t("deactivate.lastDoctor")}</li>

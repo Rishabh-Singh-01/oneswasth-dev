@@ -86,3 +86,55 @@ ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   GRANT USAGE, SELECT ON SEQUENCES TO app_api, app_worker;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   GRANT EXECUTE ON FUNCTIONS TO app_api, app_worker;
+
+-- 6. Realtime signals (P4, ADR §5) ----------------------------------------------------------
+-- The browser gets a "something changed" signal with ids only, never data. Two narrow SECURITY
+-- DEFINER functions in a private schema (not exposed by the Data API) are the only exception to
+-- "no security-definer functions": app_api has no rights on `realtime`, and `authenticated` must
+-- not get any on `app`. Owned by postgres; bodies are resolved when called, so this file can run
+-- before the migrations.
+CREATE SCHEMA IF NOT EXISTS live;
+REVOKE ALL ON SCHEMA live FROM PUBLIC;
+GRANT USAGE ON SCHEMA live TO app_api, app_worker, authenticated;
+
+-- Sends to the caller's own clinic only: the topic comes from the transaction's clinic context.
+-- realtime.send never raises; it turns a failure into a WARNING, which the API logs.
+CREATE OR REPLACE FUNCTION live.signal(entity text, id uuid, doctor_id uuid DEFAULT NULL)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  clinic text := nullif(current_setting('app.clinic_id', true), '');
+BEGIN
+  IF clinic IS NULL THEN
+    RAISE EXCEPTION 'live.signal needs a clinic context';
+  END IF;
+  PERFORM realtime.send(
+    jsonb_build_object('entity', entity, 'entityId', id, 'doctorId', doctor_id),
+    'changed', 'clinic:' || clinic, true);
+END $$;
+
+-- May the signed-in user listen to this topic? Checked by Realtime when a browser subscribes.
+CREATE OR REPLACE FUNCTION live.can_join(topic text)
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT FROM app.clinic_memberships m
+    JOIN app.users u ON u.id = m.user_id
+    JOIN app.clinics c ON c.id = m.clinic_id
+    WHERE 'clinic:' || m.clinic_id = topic
+      AND m.user_id = auth.uid()
+      AND m.status = 'active'
+      AND u.status = 'active'
+      AND c.subscription_status = 'active'
+      AND c.suspended_at IS NULL
+  );
+END $$;
+
+REVOKE ALL ON FUNCTION live.signal(text, uuid, uuid), live.can_join(text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION live.signal(text, uuid, uuid) TO app_api, app_worker;
+GRANT EXECUTE ON FUNCTION live.can_join(text) TO authenticated;
+
+-- Listening only. There is no INSERT policy, so a browser cannot broadcast.
+DROP POLICY IF EXISTS clinic_members_listen ON realtime.messages;
+CREATE POLICY clinic_members_listen ON realtime.messages FOR SELECT TO authenticated
+  USING (extension = 'broadcast' AND (SELECT live.can_join((SELECT realtime.topic()))));

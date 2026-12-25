@@ -1,7 +1,7 @@
 type Pg = { code?: string; constraint_name?: string; constraint?: string; cause?: unknown };
 
-/** Postgres error classes mapped here: unique violation and foreign-key violation. */
-const MAPPED = new Set(["23505", "23503"]);
+/** Postgres error classes mapped here: unique, foreign-key and exclusion violation. */
+const MAPPED = new Set(["23505", "23503", "23P01"]);
 
 /** `query_canceled` (`statement_timeout`) and `lock_not_available` (`lock_timeout`). */
 const TIMEOUTS = new Set(["57014", "55P03"]);

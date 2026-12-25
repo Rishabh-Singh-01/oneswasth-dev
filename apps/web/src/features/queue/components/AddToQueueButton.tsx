@@ -1,0 +1,50 @@
+import type { QueueVisit } from "@oneswasth/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../../components/ui/button";
+import { useLiveStatus } from "../../../lib/realtime";
+import { useBoard } from "../api";
+import { visitsOfPatient } from "../board";
+import { AddToQueueDialog, type VisitFor } from "./AddToQueueDialog";
+import { VisitStatusBadge } from "./VisitStatusBadge";
+
+/** Opens the Add to queue dialog for a patient; someone already in a queue shows where they are. */
+export function AddToQueueButton({
+  patient,
+  usePatient = false,
+  size = "sm",
+  onAdded,
+}: {
+  patient: VisitFor;
+  /** Says "Use this patient": the person was looking for who to add. */
+  usePatient?: boolean;
+  size?: "xs" | "sm";
+  onAdded?: (visit: QueueVisit) => void;
+}) {
+  const { t } = useTranslation("queue");
+  const [open, setOpen] = useState(false);
+  const offline = useLiveStatus() === "offline";
+  const board = useBoard().data;
+  const inQueue = board ? visitsOfPatient(board, patient.id).inQueue : undefined;
+  if (inQueue && !open) {
+    return <VisitStatusBadge status={inQueue.status} />;
+  }
+  const strong = usePatient ? "secondary" : "primary";
+  const label = t(usePatient ? "add.usePatient" : "add.submit");
+  return (
+    <>
+      <Button
+        variant={size === "xs" ? "tonal" : strong}
+        size={size}
+        disabled={offline}
+        aria-label={`${label}: ${patient.fullName}`}
+        onClick={() => setOpen(true)}
+      >
+        {label}
+      </Button>
+      {open ? (
+        <AddToQueueDialog patient={patient} onClose={() => setOpen(false)} onAdded={onAdded} />
+      ) : null}
+    </>
+  );
+}

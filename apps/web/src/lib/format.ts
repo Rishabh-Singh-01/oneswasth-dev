@@ -48,6 +48,11 @@ export function formatClinicDateWithDay(
   return `${formatClinicDate(value, timeZone, lng)} (${formatClinicWeekday(value, timeZone, "short", lng)})`;
 }
 
+/** `Friday, 18 Dec 2026`: the day a screen is about, in its command bar. */
+export function formatClinicLongDate(value: string | Date, timeZone: string, lng?: string): string {
+  return `${formatClinicWeekday(value, timeZone, "long", lng)}, ${formatClinicDate(value, timeZone, lng)}`;
+}
+
 /** `3:45 pm` for an instant, in the clinic's timezone. */
 export function formatClinicTime(value: string | Date, timeZone: string, lng?: string): string {
   return new Intl.DateTimeFormat(localeOf(lng), {

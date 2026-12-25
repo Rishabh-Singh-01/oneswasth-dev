@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build && tsx scripts/write-headers.ts",
     "preview": "vite preview",
-    "check:bundle": "tsx scripts/check-bundle-size.ts"
+    "check:bundle": "tsx scripts/check-bundle-size.ts",
+    "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
+    "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium-headless-shell"
   },
   "dependencies": {
     "@fontsource/geist-sans": "5.3.1",
@@ -33,6 +35,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

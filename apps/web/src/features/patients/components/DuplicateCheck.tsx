@@ -3,18 +3,20 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "../../../components/ui/alert";
 import { Icon } from "../../../components/ui/icon";
 import type { DuplicateReview } from "../use-duplicate-review";
-import { DuplicatePanel } from "./DuplicatePanel";
+import { DuplicatePanel, type MatchAction } from "./DuplicatePanel";
 
 /** The live check's result: the matches, "none found", or that it could not run. */
 export function DuplicateCheck({
   review,
   typedName,
   focus,
+  matchAction,
 }: {
   review: DuplicateReview;
   typedName: string;
   /** The API refused the save because of a match: move to the matches once they are here. */
   focus: boolean;
+  matchAction?: MatchAction | undefined;
 }) {
   const { t } = useTranslation("patients");
   const { check, probe, panel } = review;
@@ -39,6 +41,7 @@ export function DuplicateCheck({
         mustAnswer={review.mustAnswer}
         asked={review.asked}
         onDifferent={review.answerDifferent}
+        matchAction={matchAction}
       />
     );
   }

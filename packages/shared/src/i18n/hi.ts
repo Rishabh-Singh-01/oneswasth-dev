@@ -1,0 +1,12 @@
+import auth from "./locales/hi/auth.json";
+import clinic from "./locales/hi/clinic.json";
+import common from "./locales/hi/common.json";
+import errors from "./locales/hi/errors.json";
+import nav from "./locales/hi/nav.json";
+import patients from "./locales/hi/patients.json";
+import profile from "./locales/hi/profile.json";
+import queue from "./locales/hi/queue.json";
+import staff from "./locales/hi/staff.json";
+
+/** Hindi texts: loaded only when Hindi is used. */
+export const hi = { auth, clinic, common, errors, nav, patients, profile, queue, staff } as const;

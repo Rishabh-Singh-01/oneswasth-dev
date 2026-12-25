@@ -6,7 +6,7 @@ import { SearchField } from "../../../components/SearchField";
 import { Card, CardHeader, CardTitle } from "../../../components/ui/card";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { usePatientSearch } from "../api";
-import { PatientsTable } from "./PatientsTable";
+import { type PatientAction, PatientsTable } from "./PatientsTable";
 
 /**
  * Search box and results, for reception's list and the doctor's search. The text stays in the
@@ -19,6 +19,7 @@ export function PatientFinder({
   total,
   noMatchBody,
   register,
+  action,
 }: {
   text: string;
   onTextChange: (text: string) => void;
@@ -29,6 +30,8 @@ export function PatientFinder({
   noMatchBody: string;
   /** The "Register patient" action, for a role that may register. */
   register?: ReactNode;
+  /** An extra action on each patient, e.g. Add to queue. */
+  action?: PatientAction;
 }) {
   const { t } = useTranslation("patients");
   const query = useDebouncedValue(text.trim());
@@ -71,7 +74,9 @@ export function PatientFinder({
             action: register,
           }}
         >
-          {() => <PatientsTable patients={similar.length > 0 ? similar : patients} />}
+          {() => (
+            <PatientsTable patients={similar.length > 0 ? similar : patients} action={action} />
+          )}
         </QueryState>
         {similar.length > 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md">

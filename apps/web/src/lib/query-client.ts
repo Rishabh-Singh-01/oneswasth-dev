@@ -20,6 +20,11 @@ export function createQueryClient(opts: {
       onError: (error, query) => opts.onProblem(error, { queryKey: query.queryKey }),
     }),
     mutationCache: new MutationCache({ onError: (error) => opts.onProblem(error, {}) }),
-    defaultOptions: { queries: { staleTime: 15_000, retry, refetchOnWindowFocus: true } },
+    defaultOptions: {
+      queries: { staleTime: 15_000, retry, refetchOnWindowFocus: true },
+      // Without a network a change fails at once. The default would hold it back and send it
+      // later, when the queue may look different (invariant 17).
+      mutations: { networkMode: "always" },
+    },
   });
 }

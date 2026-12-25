@@ -8,9 +8,10 @@ let client: SupabaseClient | undefined;
 export const isSupabaseConfigured = (): boolean => config.supabase.isConfigured;
 
 /**
- * The browser's Supabase client. It is used ONLY for sign-in, session refresh and sign-out; all
- * data goes through our API with the access token as a bearer. Created on first use so that
- * pages and tests that never sign in do not need the Supabase settings.
+ * The browser's Supabase client. It is used ONLY for sign-in, session refresh, sign-out and the
+ * live signals (`realtime.ts`), which carry no patient data; all data goes through our API with the
+ * access token as a bearer. Created on first use so that pages and tests that never sign in do not
+ * need the Supabase settings.
  */
 export function getSupabase(): SupabaseClient {
   if (client) {

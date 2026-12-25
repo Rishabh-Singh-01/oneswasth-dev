@@ -36,7 +36,7 @@
           <button type="button" class="btn btn-secondary sm" data-open="dlg-close-day" data-when="state:normal"><span class="ms">lock_clock</span>Close clinic day</button>
           <span class="vdivider"></span>
           <a href="../receptionist_appointments/index.html" class="btn btn-secondary sm"><span class="ms">event_available</span>Book appointment</a>
-          <a href="../receptionist_patient_registration/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Add walk-in</a>
+          <a href="../receptionist_add_walk_in/index.html" class="btn btn-primary sm"><span class="ms">person_add</span>Add walk-in</a>
         </div>
       </div>
     </header>
@@ -60,7 +60,9 @@
       <div class="alert info" data-when="state:closed">
         <span class="ms">lock_clock</span>
         <div class="grow"><p class="alert-title">Clinic day closed at 8:04 pm by Priya Nair</p><p class="body-sm mt-0.5">2 visits were still open. They stay visible tomorrow for reconciliation; nothing was changed.</p></div>
-        <a href="#" class="btn btn-secondary sm">View summary</a>
+        <a href="#" class="btn btn-ghost sm">View summary</a>
+        <!-- Added in P4: no new patients until the day is reopened -->
+        <button type="button" class="btn btn-secondary sm" data-set="state:normal">Reopen day</button>
       </div>
 
       <!-- Stat strip -->
@@ -97,7 +99,7 @@
         <div class="alert info" role="status">
           <span class="ms">history</span>
           <p class="grow"><strong class="font-semibold">1 unfinished visit from yesterday</strong> (17 Dec, Harish Kulkarni) is still open.</p>
-          <a href="../shared_visit_detail/index.html?role=reception" class="btn btn-secondary sm">Reconcile</a>
+          <a href="../receptionist_queue/index.html" class="btn btn-secondary sm">Reconcile</a>
         </div>
       </section>
 
@@ -148,7 +150,7 @@
           <div class="panel-head"><h2 id="qa-h" class="headline-md grow">Quick actions</h2></div>
           <div class="p-2 flex flex-col">
             <a href="../receptionist_patient_registration/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">how_to_reg</span></span><span class="label-lg flex-1">Register patient</span><kbd>R</kbd></a>
-            <a href="../receptionist_patient_registration/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">directions_walk</span></span><span class="label-lg flex-1">Add walk-in</span><kbd>W</kbd></a>
+            <a href="../receptionist_add_walk_in/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">directions_walk</span></span><span class="label-lg flex-1">Add walk-in</span><kbd>W</kbd></a>
             <a href="../receptionist_appointments/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">event_available</span></span><span class="label-lg flex-1">Book appointment</span><kbd>B</kbd></a>
             <a href="../receptionist_queue/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">format_list_numbered</span></span><span class="label-lg flex-1">Open queue</span><kbd>Q</kbd></a>
             <a href="../receptionist_follow_ups/index.html" class="qa"><span class="qa-tile"><span class="ms ico-18">add_alert</span></span><span class="label-lg flex-1">Add follow-up</span><kbd>F</kbd></a>
@@ -232,7 +234,7 @@
       <span class="dialog-tile"><span class="ms">lock_clock</span></span>
       <div>
         <h2 id="dlg-close-day-t" class="headline-md">Close the clinic day?</h2>
-        <p class="body-md muted mt-1">This records the end of today for Arogya Clinic.</p>
+        <p class="body-md muted mt-1">New patients can't be added until you reopen the day.</p>
         <p class="label-sm muted mt-4">Still open today</p>
         <ul class="mt-2 flex flex-col gap-2 body-sm">
           <li class="flex gap-2"><span class="ms ico-18 muted">groups</span>6 visits waiting in queues</li>

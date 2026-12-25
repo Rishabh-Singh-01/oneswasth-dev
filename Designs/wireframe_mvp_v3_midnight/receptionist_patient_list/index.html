@@ -8,6 +8,14 @@
 <script src="../_theme/tailwind.js"></script>
 <link rel="stylesheet" href="../_theme/midnight.css">
 <script src="../_theme/shell.js"></script>
+<style>
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surface-container-low); border: 1px solid var(--outline-variant); height: 40px; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: grid; place-items: center; height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); }
+  .seg input:checked + span { background: #fff; color: var(--on-surface); box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 0 0 1px var(--outline-variant); }
+  .seg input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+</style>
 </head>
 <body data-role="reception" data-active="patients" data-state="list">
 <div class="app">
@@ -163,7 +171,15 @@
         <h2 id="dlg-q-t" class="headline-md">Add <span data-picked>patient</span> to a queue</h2>
         <p class="body-md muted mt-1">Creates today's visit and puts them at the end of the doctor's queue.</p>
         <div class="flex flex-col gap-4 mt-5">
-          <label class="field"><span class="field-label">Doctor<span class="req">*</span></span>
+          <div class="field">
+            <!-- Changed in P4: "Not yet" records the arrival only. The earlier-visit question and the closed day are drawn in receptionist_add_walk_in -->
+            <div class="seg self-start" role="radiogroup" aria-label="Today's visit">
+              <label><input type="radio" name="visit" value="queue" checked onchange="setVisit(this.value)"><span>Add to queue</span></label>
+              <label><input type="radio" name="visit" value="arrived" onchange="setVisit(this.value)"><span>Not yet</span></label>
+            </div>
+            <span class="field-help" id="visit-help">They wait for the doctor from now on.</span>
+          </div>
+          <label class="field"><span class="field-label">Doctor<span class="req" id="doctor-req">*</span> <span class="opt" id="doctor-opt" hidden>(optional)</span></span>
             <select class="select"><option>Dr. Rajesh Kulkarni · Available · 4 waiting</option><option>Dr. Meera Deshmukh · Delayed · 2 waiting</option><option disabled>Dr. Anil Joshi · Absent</option></select></label>
           <label class="field"><span class="field-label">Reason for visit <span class="opt">(optional)</span></span><input class="input" placeholder="For example, follow-up review"></label>
         </div>
@@ -171,7 +187,7 @@
     </div>
     <div class="dialog-foot">
       <button type="button" class="btn btn-secondary" data-close>Cancel</button>
-      <button type="button" class="btn btn-primary" data-close onclick="toast(document.querySelector('[data-picked]').textContent + ' added to Dr. R. Kulkarni\'s queue at #5')">Add to queue</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast(document.querySelector('[data-picked]').textContent + ' added to Dr. R. Kulkarni\'s queue at #5')" id="visit-submit">Add to queue</button>
     </div>
   </div>
 </div>
@@ -185,6 +201,13 @@
   <button type="button" onclick="selectTab('corrections')">Corrections</button>
 </div>
 <script>
+  function setVisit(v) {
+    const queue = v === "queue";
+    document.getElementById("doctor-req").hidden = !queue;
+    document.getElementById("doctor-opt").hidden = queue;
+    document.getElementById("visit-help").textContent = queue ? "They wait for the doctor from now on." : "Only note that they are here. Add them to a queue later.";
+    document.getElementById("visit-submit").textContent = queue ? "Add to queue" : "Record arrival";
+  }
   let chip = "all";
   function resolve(b) {
     b.closest("tr").remove();

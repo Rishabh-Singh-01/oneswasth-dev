@@ -56,7 +56,7 @@
   </div>
 </div>
 <script>
-  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["error", "Absent"] };
+  const AV = { available: ["success", "Available"], delayed: ["warning", "Delayed"], temp: ["neutral", "Temporarily unavailable"], absent: ["neutral", "Absent"] };
   document.querySelectorAll('input[name=av]').forEach(i => i.addEventListener("change", () => {
     badge.className = "badge " + AV[i.value][0]; badge.innerHTML = `<span class="dot"></span>${AV[i.value][1]}`;
     saved.innerHTML = '<span class="ms ico-16" style="color:var(--success)">check_circle</span>Updated just now';

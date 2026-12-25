@@ -25,6 +25,7 @@ describe("ComponentsPage (design-system catalog)", () => {
       "Tabs",
       "Dialog",
       "Layout",
+      "Queue",
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
