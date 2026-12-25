@@ -3,10 +3,32 @@ type Pg = { code?: string; constraint_name?: string; constraint?: string; cause?
 /** Postgres error classes mapped here: unique, foreign-key and exclusion violation. */
 const MAPPED = new Set(["23505", "23503", "23P01"]);
 
-/** `query_canceled` (`statement_timeout`) and `lock_not_available` (`lock_timeout`). */
-const TIMEOUTS = new Set(["57014", "55P03"]);
+/** Nothing wrong with the request: trying again later may work. */
+const UNAVAILABLE = new Set([
+  // The time limits set in `db/tx-context.ts`: `statement_timeout` and `lock_timeout`.
+  "57014",
+  "55P03",
+  // The server is shutting down, was stopped, is starting, or has no connection left.
+  "57P01",
+  "57P02",
+  "57P03",
+  "53300",
+  // No connection, or it was lost (Node and the driver).
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "EPIPE",
+  "ETIMEDOUT",
+  "CONNECT_TIMEOUT",
+  "CONNECTION_CLOSED",
+  "CONNECTION_DESTROYED",
+  "CONNECTION_ENDED",
+]);
 
-/** The first error with one of these SQLSTATEs, looking through driver and ORM wrappers. */
+/** The first error with one of these codes, looking through driver and ORM wrappers. */
 function pgErrorOf(err: unknown, codes: ReadonlySet<string>): Pg | null {
   let e: unknown = err;
   for (let depth = 0; e && depth < 5; depth++) {
@@ -19,8 +41,8 @@ function pgErrorOf(err: unknown, codes: ReadonlySet<string>): Pg | null {
   return null;
 }
 
-/** A time limit set in `db/tx-context.ts` ended the statement. */
-export const isDbTimeout = (err: unknown): boolean => pgErrorOf(err, TIMEOUTS) !== null;
+/** The database could not be reached or did not answer in time. */
+export const isDbUnavailable = (err: unknown): boolean => pgErrorOf(err, UNAVAILABLE) !== null;
 
 /**
  * BE-ERR-2: turn a known constraint violation into its domain error. Use as

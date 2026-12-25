@@ -2,7 +2,7 @@ import type { Problem, ProblemCode } from "@oneswasth/shared";
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
-import { isDbTimeout } from "../lib/db-errors";
+import { isDbUnavailable } from "../lib/db-errors";
 import { AppError, PROBLEMS } from "../lib/errors";
 import { isAuthUnavailable } from "../lib/supabase-auth";
 
@@ -71,8 +71,8 @@ export const errorsPlugin = fp(async (app: FastifyInstance) => {
       return send(reply, problem(req, fromStatus(status), status));
     }
 
-    // The database or Supabase Auth did not answer in time: the client may try again.
-    if (isDbTimeout(err) || isAuthUnavailable(err)) {
+    // The database or Supabase Auth cannot be reached or was too slow: the client may try again.
+    if (isDbUnavailable(err) || isAuthUnavailable(err)) {
       req.log.error({ err }, "dependency unavailable");
       return send(reply, problem(req, "service_unavailable", 503));
     }

@@ -12,6 +12,7 @@ import { perUserLimit } from "../../src/plugins/rate-limit";
 /** Each user's id is also their token. */
 const USERS = Array.from({ length: 5 }, newId);
 const TYPING = "/v1/_t/typing";
+const DEFAULTED = "/v1/_t/defaulted";
 let app: App;
 const routes: RouteOptions[] = [];
 
@@ -64,6 +65,9 @@ beforeAll(async () => {
     { config: { access: anyRole, rateLimit: perUserLimit(AS_YOU_TYPE) } },
     async () => ({ ok: true }),
   );
+  for (const url of [DEFAULTED, `${DEFAULTED}-2`]) {
+    app.get(url, { config: { access: anyRole } }, async () => ({ ok: true }));
+  }
   await app.ready();
 });
 afterAll(async () => {
@@ -94,10 +98,42 @@ describe("a per-user limit", () => {
   });
 });
 
-describe("the per-address ceiling on per-user limits", () => {
-  it("stops a flood of bad tokens before they are verified, across those routes", async () => {
+/** Every registered route that needs a signed-in user, ready to call. */
+const signedIn = () =>
+  routes
+    .filter((r) => r.config?.access && r.config.access !== "public")
+    .map((r) => ({
+      method: String(r.method) as "GET" | "POST" | "PATCH" | "HEAD",
+      url: r.url.replaceAll(/:\w+/g, newId()),
+    }));
+const as = (ip: string, token: string) => ({
+  remoteAddress: ip,
+  headers: { authorization: `Bearer ${token}` },
+});
+
+describe("the default limit of signed-in routes", () => {
+  it("counts per user: a colleague at the same address is not held up", async () => {
+    const url = DEFAULTED;
     const statuses: number[] = [];
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 300; i++) {
+      statuses.push((await app.inject({ url, ...as("10.4.0.1", USERS[0] ?? "") })).statusCode);
+    }
+    expect(new Set(statuses)).toEqual(new Set([200]));
+    const blocked = await app.inject({ url, ...as("10.4.0.1", USERS[0] ?? "") });
+    expect(blocked.statusCode).toBe(429);
+    expect(Problem.parse(blocked.json()).code).toBe("rate_limited");
+    expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
+    expect((await app.inject({ url, ...as("10.4.0.1", USERS[1] ?? "") })).statusCode).toBe(200);
+    // One count for all of them: another route is used up too.
+    const other = await app.inject({ url: `${DEFAULTED}-2`, ...as("10.4.0.2", USERS[0] ?? "") });
+    expect(other.statusCode).toBe(429);
+  });
+});
+
+describe("the per-address ceiling on signed-in routes", () => {
+  it("stops a flood of bad tokens before they are verified, on every one of them", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 1200; i++) {
       const url = i % 2 ? "/v1/patients/search" : "/v1/me/password";
       statuses.push((await search("10.1.0.1", "bad", url)).statusCode);
     }
@@ -107,6 +143,12 @@ describe("the per-address ceiling on per-user limits", () => {
     expect(Problem.parse(blocked.json()).code).toBe("rate_limited");
     expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
     expect((await search("10.1.0.2")).statusCode).toBe(401);
+    const all = signedIn();
+    expect(all.length).toBeGreaterThan(40);
+    for (const { method, url } of all) {
+      const res = await app.inject({ method, url, ...as("10.1.0.1", "bad") });
+      expect(`${method} ${url} ${res.statusCode}`).toBe(`${method} ${url} 429`);
+    }
   });
 });
 

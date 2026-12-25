@@ -6,6 +6,9 @@ import { type App, buildApp } from "../../src/app";
 import { loadApiEnv } from "../../src/config/env";
 import { loggerOptions } from "../../src/lib/logger";
 
+/** The limit in `AddNoteRequest`. */
+const NOTE_CHARS = 5000;
+
 const apps: Array<{ close(): Promise<unknown> }> = [];
 afterEach(async () => {
   await Promise.all(apps.splice(0).map((a) => a.close()));
@@ -22,7 +25,6 @@ async function build(extra: Record<string, string> = {}): Promise<App> {
   });
   const app = await buildApp(env);
   app.get("/_t/ip", async (req) => ({ ip: req.ip }));
-  await app.ready();
   apps.push(app);
   return app;
 }
@@ -110,6 +112,32 @@ describe("CORS", () => {
     const res = await preflight(app, "https://a.example");
     expect(res.headers["access-control-allow-origin"]).toBe("https://a.example");
     expect(res.headers["access-control-allow-credentials"]).toBeUndefined();
+  });
+});
+
+describe("responses", () => {
+  it("are never kept by the browser, whatever the outcome (shared reception PCs)", async () => {
+    const app = await build();
+    for (const url of ["/_t/ip", "/v1/me", "/nowhere"]) {
+      expect((await app.inject(url)).headers["cache-control"]).toBe("no-store");
+    }
+  });
+});
+
+describe("request bodies", () => {
+  it("over 128 KiB are refused; the longest note fits however it is escaped", async () => {
+    const app = await build();
+    app.post("/_t/body", async () => ({ ok: true }));
+    const post = (payload: string) =>
+      app.inject({
+        method: "POST",
+        url: "/_t/body",
+        headers: { "content-type": "application/json" },
+        payload,
+      });
+    const note = JSON.stringify({ body: "\u0001".repeat(NOTE_CHARS) });
+    expect((await post(note)).statusCode).toBe(200);
+    expect((await post(JSON.stringify({ body: "x".repeat(129 * 1024) }))).statusCode).toBe(413);
   });
 });
 

@@ -25,6 +25,9 @@ import { securityPlugin } from "./plugins/security";
 import { swaggerPlugin } from "./plugins/swagger";
 
 /** Factory used by server.ts, integration tests and OpenAPI generation. Does not listen. */
+/** Requests are small JSON: the largest, a full note, stays under 32 KiB however it is escaped. */
+const BODY_LIMIT = 128 * 1024;
+
 type Overrides = Partial<AuthDeps> & {
   authClient?: AccountAuth;
   /** Test seam: sees every route as it is registered (the cross-tenant and role suites). */
@@ -36,6 +39,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
     logger: loggerOptions(env.LOG_LEVEL),
     requestIdHeader: false, // handled by genReqId (validates inbound ids)
     genReqId,
+    bodyLimit: BODY_LIMIT,
     // Trust only the last N proxy hops (hop 0 is the socket peer): `req.ip` is then the first
     // address the nearest trusted proxy saw, never a client-supplied left-most entry.
     trustProxy: (_address, hop) => hop < env.TRUST_PROXY_HOPS,

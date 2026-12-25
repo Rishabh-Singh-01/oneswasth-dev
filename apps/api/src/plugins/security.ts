@@ -6,6 +6,11 @@ import type { ApiEnv } from "../config/env";
 export const securityPlugin = fp<{ env: ApiEnv }>(async (app, { env }) => {
   await app.register(helmet);
 
+  // Patient data must not stay on a shared PC's disk after sign-out. Errors and 404s included.
+  app.addHook("onRequest", async (_req, reply) => {
+    reply.header("cache-control", "no-store");
+  });
+
   // Always anchored, so a pattern written without ^…$ cannot match a suffix such as
   // https://x.pages.dev.evil.com.
   const pattern = env.CORS_ORIGIN_PATTERN ? new RegExp(`^(?:${env.CORS_ORIGIN_PATTERN})$`) : null;
