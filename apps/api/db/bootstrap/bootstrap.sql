@@ -13,7 +13,7 @@ BEGIN
     CREATE ROLE app_api NOLOGIN NOBYPASSRLS;     -- API runtime: DML only, RLS enforced
   END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_worker') THEN
-    CREATE ROLE app_worker NOLOGIN NOBYPASSRLS;  -- worker runtime: DML + owns pgboss schema
+    CREATE ROLE app_worker NOLOGIN NOBYPASSRLS;  -- worker runtime: owns pgboss schema
   END IF;
 END $$;
 
@@ -72,18 +72,23 @@ BEGIN
   END LOOP;
 END $$;
 
--- Future tables are readable and writable by the runtime roles, but NOT deletable: "no hard
+-- Future tables are readable and writable by the API, but NOT deletable: "no hard
 -- deletes" must not depend on every migration remembering a REVOKE. A table that really needs
 -- DELETE grants it explicitly. Append-only tables also get UPDATE revoked per table in the
 -- migration that creates them (see CLAUDE.md).
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
-  GRANT SELECT, INSERT, UPDATE ON TABLES TO app_api, app_worker;
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO app_api;
 -- Environments bootstrapped before this change still carry DELETE in their defaults: remove it.
 -- (Idempotent. Tables that already exist keep their own grants; migrations revoke those.)
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   REVOKE DELETE ON TABLES FROM app_api, app_worker;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
-  GRANT USAGE, SELECT ON SEQUENCES TO app_api, app_worker;
+  GRANT USAGE, SELECT ON SEQUENCES TO app_api;
+-- The worker gets nothing by default: the migration that gives it a job grants what the job needs.
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
+  REVOKE ALL ON TABLES FROM app_worker;
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
+  REVOKE ALL ON SEQUENCES FROM app_worker;
 ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA app
   GRANT EXECUTE ON FUNCTIONS TO app_api, app_worker;
 
