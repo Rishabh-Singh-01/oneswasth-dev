@@ -11,12 +11,14 @@
 <style>
   .daynav { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; border: 1px solid var(--outline-variant); background: #fff; }
   .daynav .lbl { padding: 0 10px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  /* the row menu may reach below a short table */
+  main .panel, main .table-wrap { overflow: visible; }
   .menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 180px; padding: 4px; background: #fff; border: 1px solid var(--outline-variant); border-radius: 8px; box-shadow: var(--shadow-float); text-align: left; }
   .menu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
   .menu button:hover { background: var(--surface-container-low); }
 </style>
 </head>
-<body data-role="reception" data-active="appointments">
+<body data-role="reception" data-active="appointments" data-day="today" data-clinic="open" data-flagged="many">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -27,9 +29,11 @@
           <h1 class="cmd-name">Appointments</h1>
           <span class="daynav">
             <button type="button" class="icon-btn sm" aria-label="Previous day"><span class="ms">chevron_left</span></button>
-            <span class="lbl tnum">Today · Fri 18 Dec 2026</span>
-            <button type="button" class="icon-btn sm" aria-label="Next day"><span class="ms">chevron_right</span></button>
+            <!-- A click on the day opens the browser's calendar -->
+            <button type="button" class="lbl tnum" title="Choose a day"><span data-when="day:today">Today · Fri 18 Dec 2026</span><span data-when="day:other">Mon 21 Dec 2026</span></button>
+            <button type="button" class="icon-btn sm" aria-label="Next day" data-set="day:other"><span class="ms">chevron_right</span></button>
           </span>
+          <button type="button" class="btn btn-ghost sm" data-when="day:other" data-set="day:today">Today</button>
           <span class="body-sm muted">Confirming arrival doesn't add to the queue</span>
         </div>
         <div class="cmdbar-actions">
@@ -50,9 +54,16 @@
     </header>
 
     <main class="work">
+      <div class="alert info" role="status" data-when="clinic:closed">
+        <span class="ms">lock_clock</span>
+        <div class="grow"><p class="alert-title">Clinic day closed at 8:04 pm by Priya Nair</p><p class="body-sm mt-0.5">No patients can be added. Visits already in the list can still be finished.</p></div>
+        <button type="button" class="btn btn-secondary sm" data-set="clinic:open">Reopen day</button>
+      </div>
+
       <div class="alert warning" role="status">
         <span class="ms">event_busy</span>
-        <p class="grow"><strong class="font-semibold">2 appointments need attention.</strong> The doctor or the clinic is not available at that time, or its day has passed. Nothing was cancelled.</p>
+        <p class="grow" data-when="flagged:one"><strong class="font-semibold">1 appointment needs attention.</strong> Leela Pathak, Mon 4 Jan 2027 · 10:30 am with Dr. Meera Deshmukh: Doctor on leave. Nothing was cancelled.</p>
+        <p class="grow" data-when="flagged:many"><strong class="font-semibold">2 appointments need attention.</strong> The doctor or the clinic is not available at that time, or its day has passed. Nothing was cancelled.</p>
         <button type="button" class="btn btn-secondary xs" onclick="selectSt('attention')">Review</button>
       </div>
 
@@ -71,7 +82,7 @@
                 <td class="label-lg tnum">10:45 am</td>
                 <td><div class="person"><span class="monogram sm soft">DK</span><div><a href="../shared_patient_profile/index.html" class="person-name">Deepak Kulkarni</a><p class="body-sm muted tnum">+91 98231 77410</p></div></div></td>
                 <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Diabetes review</td>
-                <td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td>
+                <td><span class="badge info"><span class="dot"></span>Scheduled</span></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
                   <button type="button" class="btn btn-ghost xs">Reschedule</button>
@@ -82,7 +93,7 @@
                 <td class="label-lg tnum">11:15 am</td>
                 <td><div class="person"><span class="monogram sm soft">SJ</span><div><a href="../shared_patient_profile/index.html" class="person-name">Snehal Joshi</a><p class="body-sm muted tnum">+91 97650 88219</p></div></div></td>
                 <td>Dr. Meera Deshmukh</td><td class="body-sm">Migraine follow-up</td>
-                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Outside schedule</span></div></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge info"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Outside schedule</span></div></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
                   <button type="button" class="btn btn-secondary xs" onclick="keep(this)">Keep</button>
@@ -94,7 +105,7 @@
                 <td class="label-lg tnum">12:00 pm</td>
                 <td><div class="person"><span class="monogram sm soft">PG</span><div><a href="../shared_patient_profile/index.html" class="person-name">Prakash Gokhale</a><p class="body-sm muted tnum">+91 98220 33104</p></div></div></td>
                 <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Thyroid lab report review</td>
-                <td><span class="badge neutral"><span class="dot"></span>Scheduled</span></td>
+                <td><span class="badge info"><span class="dot"></span>Scheduled</span></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-tonal xs" onclick="arrive(this)">Confirm arrival</button>
                   <button type="button" class="btn btn-ghost xs">Reschedule</button>
@@ -103,20 +114,20 @@
               </tr>
               <!-- Needs attention: every flagged appointment, on any day, with its date -->
               <tr data-st="attention" data-doc="kulkarni">
-                <td class="label-lg tnum">17 Dec 2026, 5:15 pm</td>
+                <td class="label-lg tnum">Thu 17 Dec · 5:15 pm</td>
                 <td><div class="person"><span class="monogram sm soft">KS</span><div><a href="../shared_patient_profile/index.html" class="person-name">Kiran Shinde</a><p class="body-sm muted tnum">+91 98225 60417</p></div></div></td>
                 <td>Dr. Rajesh Kulkarni</td><td class="body-sm">Knee pain</td>
-                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Not closed on its day</span></div></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge info"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Not closed on its day</span></div></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-secondary xs" data-open="dlg-move">Reschedule</button>
                   <button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button>
                 </div></td>
               </tr>
               <tr data-st="attention" data-doc="deshmukh">
-                <td class="label-lg tnum">4 Jan 2027, 10:30 am</td>
+                <td class="label-lg tnum">Mon 4 Jan 2027 · 10:30 am</td>
                 <td><div class="person"><span class="monogram sm soft">LP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Leela Pathak</a><p class="body-sm muted tnum">+91 99220 41873</p></div></div></td>
                 <td>Dr. Meera Deshmukh</td><td class="body-sm">Follow-up review</td>
-                <td><div class="flex gap-1.5 flex-wrap"><span class="badge neutral"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Doctor on leave</span></div></td>
+                <td><div class="flex gap-1.5 flex-wrap"><span class="badge info"><span class="dot"></span>Scheduled</span><span class="badge warning"><span class="ms">flag</span>Doctor on leave</span></div></td>
                 <td class="text-right"><div class="flex justify-end items-center gap-1 relative">
                   <button type="button" class="btn btn-secondary xs" onclick="keep(this)">Keep</button>
                   <button type="button" class="btn btn-secondary xs" data-open="dlg-move">Reschedule</button>
@@ -128,7 +139,7 @@
                 <td><div class="person"><span class="monogram sm soft">AP</span><div><a href="../shared_patient_profile/index.html" class="person-name">Anjali Patwardhan</a><p class="body-sm muted tnum">+91 98904 11220</p></div></div></td>
                 <td>Dr. Rajesh Kulkarni</td><td class="body-sm">BP check</td>
                 <td><span class="badge success"><span class="dot"></span>Arrived · 10:09 am</span></td>
-                <td class="text-right"><button type="button" class="btn btn-primary xs" onclick="queued(this)"><span class="ms">format_list_numbered</span>Add to queue</button></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative"><button type="button" class="btn btn-primary xs" onclick="queued(this)"><span class="ms">format_list_numbered</span>Add to queue</button><button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button></div></td>
               </tr>
               <tr data-st="completed" data-doc="kulkarni">
                 <td class="label-lg tnum">9:30 am</td>
@@ -142,7 +153,7 @@
                 <td><div class="person"><span class="monogram sm soft">RN</span><div><a href="../shared_patient_profile/index.html" class="person-name">Rohit Nene</a><p class="body-sm muted tnum">+91 98812 30455</p></div></div></td>
                 <td>Dr. Meera Deshmukh</td><td class="body-sm">Skin allergy</td>
                 <td><span class="badge error"><span class="dot"></span>No-show</span></td>
-                <td class="text-right"><button type="button" class="btn btn-ghost xs">Rebook</button></td>
+                <td class="text-right"><div class="flex justify-end items-center gap-1 relative"><button type="button" class="btn btn-ghost xs">Rebook</button><button type="button" class="icon-btn sm" aria-label="More" onclick="menu(this)"><span class="ms">more_horiz</span></button></div></td>
               </tr>
             </tbody>
           </table>
@@ -187,13 +198,17 @@
 
 <div class="overlay" id="dlg-move" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-move-t">
   <div class="dialog wide">
-    <h2 id="dlg-move-t" class="headline-md">Reschedule Leela Pathak</h2>
-    <p class="body-md muted mt-1">Now: 4 Jan 2027, 10:30 am with Dr. Meera Deshmukh.</p>
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_repeat</span></span>
+      <div class="flex-1"><h2 id="dlg-move-t" class="headline-md">Reschedule Leela Pathak</h2><p class="body-md muted mt-1">Now: 4 Jan 2027, 10:30 am with Dr. Meera Deshmukh.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
     <div class="fields mt-5">
       <label class="field"><span class="field-label">Doctor<span class="req">*</span></span><select class="select"><option>Dr. Meera Deshmukh</option><option>Dr. Rajesh Kulkarni</option></select></label>
       <label class="field"><span class="field-label">Date<span class="req">*</span></span><input class="input tnum" type="date" value="2027-01-04"></label>
       <!-- A day without free slots says why: closed, day off, on leave, absent today, or full -->
       <div class="alert info span-2" role="status"><span class="ms">event_busy</span><p class="grow body-sm">The doctor doesn't work on this day.</p></div>
+      <label class="field span-2"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" value="Follow-up review"></label>
     </div>
     <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close>Save changes</button></div>
   </div>
@@ -207,6 +222,40 @@
         <label class="field mt-4"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, called to cancel"></label></div></div>
     <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Keep the appointment</button><button type="button" class="btn btn-danger" data-close onclick="toast('Appointment of Deepak Kulkarni cancelled')">Cancel appointment</button></div>
   </div>
+</div>
+
+<!-- Confirm arrival, when a visit of an earlier day is still open -->
+<div class="overlay" id="dlg-arrive" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-a-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">how_to_reg</span></span>
+      <div class="flex-1"><h2 id="dlg-a-t" class="headline-md">Confirm the arrival of Deepak Kulkarni</h2><p class="body-md muted mt-1">Their last visit has to be finished first.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="mt-5">
+      <p class="field-label">Their visit of 17 Dec 2026 is still open. How did it end?<span class="req">*</span></p>
+      <p class="field-help mt-1">VIS-1031, left as Waiting. A patient can have one open visit at a time.</p>
+      <div class="flex flex-col gap-2 mt-3" role="radiogroup" aria-label="How did the earlier visit end?">
+        <label class="radio-card"><input type="radio" name="end"><span><span class="block title-sm">Completed</span><span class="block body-sm muted mt-0.5">The doctor saw them.</span></span></label>
+        <label class="radio-card"><input type="radio" name="end"><span><span class="block title-sm">Cancelled</span><span class="block body-sm muted mt-0.5">They left without being seen.</span></span></label>
+      </div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close onclick="arrive(document.querySelector('#rows [data-st=upcoming] .btn-tonal'))">Confirm arrival</button></div>
+  </div>
+</div>
+
+<div class="preview" role="group" aria-label="Preview state (wireframe only)">
+  <span class="lbl">Day</span>
+  <button type="button" data-set="day:today">Today</button>
+  <button type="button" data-set="day:other">Another day</button>
+  <span class="sep"></span><span class="lbl">Clinic day</span>
+  <button type="button" data-set="clinic:open">Open</button>
+  <button type="button" data-set="clinic:closed">Closed</button>
+  <span class="sep"></span><span class="lbl">Flagged</span>
+  <button type="button" data-set="flagged:one">One</button>
+  <button type="button" data-set="flagged:many">Several</button>
+  <span class="sep"></span>
+  <button type="button" data-open="dlg-arrive">Earlier visit open</button>
 </div>
 
 <script>
@@ -226,11 +275,15 @@
     r.cells[5].innerHTML = '<button type="button" class="btn btn-primary xs" onclick="queued(this)"><span class="ms">format_list_numbered</span>Add to queue</button>';
     document.getElementById("arrival-name").textContent = name; arrival.hidden = false;
     count(); apply();
+    toast(name + " has arrived. Not in a queue yet");
   }
   function queued(b) { const r = b.closest("tr"); r.cells[5].innerHTML = '<span class="body-sm muted tnum">In queue · #5</span>'; toast(r.querySelector(".person-name").textContent + " added to the queue at #5"); }
   function keep(b) { const r = b.closest("tr"); r.querySelector(".badge.warning").remove(); b.remove(); toast("Appointment of " + r.querySelector(".person-name").textContent + " kept", { undo: false }); }
   function menu(b) {
     const open = b.parentElement.querySelector(".menu"); document.querySelectorAll(".menu").forEach(m => m.remove()); if (open) return;
+    const at = b.closest("tr").dataset.st;
+    const back = { arrived: "Undo arrival", cancelled: "Put back to scheduled" }[at];
+    if (back) { b.insertAdjacentHTML("afterend", `<div class="menu"><button type="button"><span class="ms ico-18 muted">history</span>${back}</button>${at === "arrived" ? '<button type="button" data-open="dlg-cancel" style="color:var(--error)"><span class="ms ico-18">event_busy</span>Cancel appointment</button>' : ""}</div>`); return; }
     b.insertAdjacentHTML("afterend", '<div class="menu"><button type="button"><span class="ms ico-18 muted">person_off</span>Mark no-show</button><button type="button" data-open="dlg-cancel" style="color:var(--error)"><span class="ms ico-18">event_busy</span>Cancel appointment</button></div>');
   }
   document.addEventListener("click", e => {

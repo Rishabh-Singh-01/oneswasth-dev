@@ -110,9 +110,9 @@
           <div class="table-wrap"><table class="table">
             <thead><tr><th>Date</th><th>Type / hours</th><th>Reason</th><th class="text-right">Action</th></tr></thead>
             <tbody>
-              <tr><td class="tnum">4 Jan 2027 (Mon)</td><td><span class="badge error">On leave</span></td><td class="body-sm muted">Conference</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 4 Jan 2027">Cancel day</button></td></tr>
-              <tr><td class="tnum">10 Jan 2027 (Sun)</td><td><div class="flex items-center gap-2"><span class="badge info">Additional working day</span><span class="tnum body-sm">9:00 am – 1:00 pm</span></div></td><td class="body-sm muted"></td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 10 Jan 2027">Cancel day</button></td></tr>
-              <tr><td class="tnum">13 Jan 2027 (Wed)</td><td><div class="flex items-center gap-2"><span class="badge info">Other hours</span><span class="tnum body-sm">5:00 pm – 7:00 pm</span></div></td><td class="body-sm muted">Evening clinic</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" aria-label="Cancel 13 Jan 2027">Cancel day</button></td></tr>
+              <tr><td class="tnum">4 Jan 2027 (Mon)</td><td><span class="badge error">On leave</span></td><td class="body-sm muted">Conference</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" data-open="dlg-day" aria-label="Cancel 4 Jan 2027">Cancel day</button></td></tr>
+              <tr><td class="tnum">10 Jan 2027 (Sun)</td><td><div class="flex items-center gap-2"><span class="badge info">Additional working day</span><span class="tnum body-sm">9:00 am – 1:00 pm</span></div></td><td class="body-sm muted"></td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" data-open="dlg-day" aria-label="Cancel 10 Jan 2027">Cancel day</button></td></tr>
+              <tr><td class="tnum">13 Jan 2027 (Wed)</td><td><div class="flex items-center gap-2"><span class="badge info">Other hours</span><span class="tnum body-sm">5:00 pm – 7:00 pm</span></div></td><td class="body-sm muted">Evening clinic</td><td class="text-right"><button type="button" class="btn btn-ghost xs" style="color:var(--error)" data-open="dlg-day" aria-label="Cancel 13 Jan 2027">Cancel day</button></td></tr>
             </tbody>
           </table></div>
         </section>
@@ -136,6 +136,14 @@
       <label class="field"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="e.g. conference, evening clinic"></label>
     </div>
     <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button type="button" class="btn btn-primary" data-close>Add day</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="dlg-day" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-day-t">
+  <div class="dialog">
+    <h2 id="dlg-day-t" class="headline-md">Cancel this day?</h2>
+    <p class="body-md muted mt-1">The weekly schedule applies again on 4 Jan 2027 (Mon).</p>
+    <div class="dialog-foot"><button type="button" class="btn btn-secondary" data-close>Keep day</button><button type="button" class="btn btn-danger" data-close>Yes, cancel day</button></div>
   </div>
 </div>
 

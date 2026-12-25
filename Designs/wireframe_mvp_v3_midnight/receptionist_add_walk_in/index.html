@@ -108,6 +108,15 @@
               <label class="radio-card"><input type="radio" name="end"><span><span class="block title-sm">Cancelled</span><span class="block body-sm muted mt-0.5">They left without being seen.</span></span></label>
             </div>
           </div>
+          <div data-when="visit:several">
+            <p class="field-label">Has 2 appointments today</p>
+            <p class="field-help mt-1">Did they come for it?</p>
+            <div class="flex flex-col gap-2 mt-3" role="radiogroup" aria-label="Did they come for an appointment?">
+              <label class="radio-card"><input type="radio" name="which" checked><span><span class="block title-sm">Yes, at 10:45 am with Dr. Rajesh Kulkarni</span><span class="block body-sm muted mt-0.5">The appointment is marked as arrived.</span></span></label>
+              <label class="radio-card"><input type="radio" name="which"><span><span class="block title-sm">Yes, at 5:15 pm with Dr. Meera Deshmukh</span><span class="block body-sm muted mt-0.5">The appointment is marked as arrived.</span></span></label>
+              <label class="radio-card"><input type="radio" name="which"><span><span class="block title-sm">No, something else</span><span class="block body-sm muted mt-0.5">A walk-in. The appointment stays scheduled.</span></span></label>
+            </div>
+          </div>
           <div data-when="visit:booked">
             <p class="field-label">Has an appointment at 10:45 am with Dr. Rajesh Kulkarni</p>
             <p class="field-help mt-1">Did they come for it?</p>
@@ -141,6 +150,7 @@
   <button type="button" data-set="visit:new" onclick="openDialog()">New visit</button>
   <button type="button" data-set="visit:earlier" onclick="openDialog()">Earlier visit open</button>
   <button type="button" data-set="visit:booked" onclick="openDialog()">Has an appointment</button>
+  <button type="button" data-set="visit:several" onclick="openDialog()">Has several</button>
   <button type="button" data-set="visit:closed" onclick="openDialog()">Day closed</button>
 </div>
 <script>

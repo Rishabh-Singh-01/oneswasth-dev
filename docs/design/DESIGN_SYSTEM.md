@@ -63,7 +63,7 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Menu`, `MenuItem` | More actions of a row, behind a `more_horiz` button (Radix dropdown menu) |
 | `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
 
-**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `DayNav` (one day at a time, or jump to a date), `SlotPicker` (free times as chips; native radios), `special-days/` (table, list and form of days off or with other hours: the clinic's holidays and a doctor's leave), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
+**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `DayNav` (one day at a time beside the page's title; the day itself opens the calendar, and Today appears on other days), `SlotPicker` (every free time as a round chip; native radios), `special-days/` (table, list and form of days off or with other hours: the clinic's holidays and a doctor's leave), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
 
 ## 4. Layout
 
@@ -133,7 +133,7 @@ Add new statuses here first.
 | Deviation | Why |
 |---|---|
 | Last sign-in, sign-in email and the doctor's mobile are left out | The API does not return them. |
-| Doctor stats show appointment length and room instead of the next 7 days' appointments and last sign-in | Same. The deactivate dialog shows the upcoming appointments. |
+| Doctor stats show the room instead of the last sign-in | Same. |
 | The doctors list says "Schedule set" / "No schedule yet", not weekly hours or an outside-hours count | The list endpoint returns only the block count. |
 | The doctor's name is read-only in the command bar | `UpdateDoctorRequest` has no name. |
 | The doctor profile keeps an appointment-length field | The API has it. |
@@ -174,10 +174,7 @@ Add new statuses here first.
 | Undo after a reassignment puts the patient at the end of the first doctor's queue, and says so | Their old place is not kept. |
 | The live state reads "Live · 10:42 am" everywhere, not "Synced" | One `LiveIndicator` for reception and doctors. |
 | The notice about unfinished visits says "from an earlier day" and gives the date, not "yesterday" | The clinic may have been closed yesterday. |
-| Appointments: Scheduled is `info`, not grey | Section 6 is the reference for tones. |
-| Appointments: the day arrows are the back and forward arrows, beside a date field; the day is written in the meta line | The date field jumps to any day; no new icons. |
-| Appointments: who has arrived shows in a notice and in a toast with Undo | The notice carries Add to queue, because the row has moved to another tab. |
-| My queue keeps Average consultation beside Next appointment | Both fit the strip. |
+| My appointments: the warning counts the affected appointments, without naming the change or its day | One warning can have several causes. |
 | Hindi copy is a draft | Native review is part of P9. |
 
 **Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
@@ -186,7 +183,13 @@ Add new statuses here first.
 
 **Added to the wireframes after P5 (25 Dec 2026).** Built first, then drawn in v3, so they are the reference and not deviations: in `shared_visit_detail` the open box for the first note (6 rows, as for an amendment), the visit that stopped taking notes, the waiting and the cancelled visit, "Leave without saving?", Mark completed for the visit's doctor with its own text, and Patients or Patient search marked in the rail; in `shared_patient_profile` reception's Notes column ("Has notes"), no reason for reception, "+1 amendment" and the empty history; in `doctor_my_queue` "+1 amendment" and a patient without an earlier visit; in `doctor_patient_search` the doctor under the date, "Not seen yet" and "Nobody seen yet"; in `receptionist_add_walk_in` Last visit instead of Registered.
 
-**Added to the wireframes after P6 (26 Dec 2026).** Built first, then drawn in v3, so they are the reference and not deviations: in `receptionist_appointments` the Needs attention tab with appointments of any day, Keep, Reschedule with a day that has no slots, and Cancel appointment; in `receptionist_add_walk_in` the question for someone who has an appointment; in `clinic_owner_doctor_detail` the Leave and special days card with its dialog, and the same list, view only, in `doctor_my_availability`.
+**Added to the wireframes after P6 (26 Dec 2026).** Built first, then drawn in v3 and approved by the user on 26 Dec 2026, so they are the reference and not deviations:
+- `receptionist_appointments`: the Needs attention tab with appointments of any day, and Keep; Reschedule with its Reason and a day that has no slots; Cancel appointment; the earlier-visit question on arrival; the arrival toast with Undo; Undo arrival and Put back to scheduled in the row menu; Today beside another day; the closed clinic day; the notice that names a single flagged appointment.
+- `receptionist_add_walk_in`: the question for someone who has an appointment, or several.
+- `receptionist_patient_registration`: opened from New appointment.
+- `clinic_owner_doctor_detail`: the Leave and special days card with its dialog, and the question before a day is cancelled. `doctor_my_availability`: the same days as a simple list, view only.
+- `doctor_my_appointments`: age, gender and patient ID under the name.
+- Scheduled is indigo (`info`, section 6) in both appointment screens.
 
 ## 10. How to build a new screen
 

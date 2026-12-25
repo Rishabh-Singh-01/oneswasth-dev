@@ -137,9 +137,9 @@ One generated migration, `0012_appointments.sql`, with RLS and grants appended a
 ## 6. Screens
 
 **Appointments** (`/appointments`, receptionist)
-- Command bar as drawn: day navigation (previous, next, and a date field to jump), doctor filter, New appointment. Date, doctor and tab live in the URL.
+- Command bar as drawn: day navigation (previous, next, and the day itself, which opens the calendar), doctor filter, New appointment. Date, doctor and tab live in the URL.
 - Tabs with counts: Scheduled, Arrived, Completed, Cancelled and no-show. Added: **Needs attention**, across all days, because a flagged appointment next week is otherwise invisible.
-- Row actions: Confirm arrival (today only), Reschedule, and a menu with Mark no-show and Cancel appointment. A flagged row also offers **Keep**. Arrived: Add to queue, or where the patient is now ("Waiting", "Cancelled visit"). No-show and cancelled: Rebook.
+- Row actions: Confirm arrival (today only), Reschedule, and a menu with Mark no-show and Cancel appointment. A flagged row also offers **Keep**. Arrived: Add to queue, or where the patient is now ("In queue · #5", "Consulting", "Cancelled visit"). No-show and cancelled: Rebook.
 - Confirm arrival, no-show and keep are one click; the first two have Undo in the toast. Cancel asks first. A visit still open from an earlier day asks how it ended, as in P4.
 
 **New appointment and Reschedule** (dialogs)
@@ -249,14 +249,16 @@ Reminders and consent → P8. Follow-ups that lead to an appointment → P7. Das
 
 | | Before | After |
 |---|---|---|
-| Unit tests | 733 | 852 |
-| Integration tests | 1,134 | 1,373 |
+| Unit tests | 733 | 857 |
+| Integration tests | 1,134 | 1,374 |
 | Browser tests | 4 | 5 |
-| First load, JS (budget 241 kB) | 239.24 kB | 232.77 kB |
-| All built files (budget 2,410 kB) | about 2,195 kB | 2,308 kB |
+| First load, JS (budget 241 kB) | 239.24 kB | 232.85 kB |
+| All built files (budget 2,410 kB) | about 2,195 kB | 2,312 kB |
 
 Local, with 20,000 appointments of which 2,000 upcoming (p95): day list 8 ms, attention 5 ms, mine 7 to 8 ms, slots 6 ms, queue board 8 ms, booking 18 ms, a clinic-wide refresh that changes 2,000 flags 72 ms, one that changes none 25 ms. Every query uses the index made for it.
 
 **Checked in the browser** (reception on two computers, doctor and owner): all of §8.4. The API log, 154 realtime messages and 54 audit rows held no name and no reason.
 
-**Left for the user:** the side-by-side with the wireframes and the Hindi read-through (§8.6). CI runs with the PR.
+**After the design review (26 Dec 2026).** The user compared the screens with v3. What differed without a reason now follows the drawing: the day control beside the title, one booking form with the patient as its first field, round slot chips without a scroll box, the solid Add to queue and "In queue · #5" on arrived rows, dates with their weekday, "Nothing was cancelled" in the notices (a single flagged appointment is named), the doctor's warning on Upcoming only, and the next 7 days' appointments on the doctor's page (`DoctorDetail.appointmentsNext7Days`). `flaggedCount` of My appointments therefore counts only what Upcoming lists. What had been added without a drawing is approved and drawn (DESIGN_SYSTEM §9).
+
+**Left for the user:** the Hindi read-through (§8.6). CI runs with the PR.
