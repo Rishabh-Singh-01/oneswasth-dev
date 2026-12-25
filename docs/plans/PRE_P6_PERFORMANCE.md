@@ -1,5 +1,7 @@
 # OneSwasth: speed pass and guardrails before P6
 
+> **Status:** ✅ built 25 Dec 2026, waiting for its PR. Branch: `perf/pre-p6-speed`. Results and differences are in the implementation notes at the end
+
 ## Context
 
 You asked whether an extra refactor (smaller, faster, stricter standards, same product) is worth it. Measured on `718f9af`:
@@ -88,3 +90,29 @@ Today a tab from before a deploy asks for a page file that is gone, and nothing 
 - Caching the membership check: a deactivated user must be blocked on every request.
 - Replacing Zod, the router or React to reach the 200 kB target. Expect about 237–254 kB.
 - Splitting files by length, new dependencies for speed, or optional extras such as response compression before it can be measured on staging.
+
+## Implementation notes (25 Dec 2026)
+
+| Metric | Before | After |
+|---|---|---|
+| First load of the sign-in page (gzip) | 4,515 kB | 468 kB |
+| Sign-in form usable, 1.6 Mbit/s and 150 ms latency | 1.97 s | 1.99 s |
+| Icons visible, same connection | 23.3 s | 2.0 s |
+| Icon font | 4,033 kB | 18 kB (76 icons) |
+| Initial JS (gzip) | 271.83 kB, budget 273 | 239.24 kB, budget 241 |
+| All built files | about 6.2 MB | 2.19 MB, budget 2.41 |
+| Unit and web tests | 718 | 733 |
+| Integration tests | 1,134 | 1,134 |
+
+One measurement each, on a local server that compresses like Cloudflare.
+
+**Gate of WP3:** passed, 33 kB saved.
+
+**Differences from the plan**
+- WP4 and WP5 are one commit: the final budgets depend on both.
+- `/dev/components` uses `lazyPage` too.
+- The reload waits a minute before it may happen by itself again.
+
+**Checked in a real browser on the local stack:** every icon at 16, 18, 20, 22 and 32px against the old font (at most 2 pixels differ in a whole sheet); login and `/dev/components` in English and Hindi against the old build (at most 22 pixels differ); a session from the old build is still signed in on the new one; an old tab recovers with one reload, and a file that stays missing shows the message without a loop; live updates work after a token refresh; signing out reaches the other tab; the browser tests. Each guardrail was broken once and failed as it should.
+
+**Not checked:** queue, setup and visit detail were not compared side by side with the old build (their icons and components were). Nothing on Cloudflare or Railway: see the runbook, §4.

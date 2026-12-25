@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system, v3 Midnight (tokens, primitives, layout, screen map, deviations); wireframe reference is `Designs/wireframe_mvp_v3_midnight/` only (the `*_legacy/` folders are history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`; the refactor before P6 is `PRE_P6_REFACTOR.md`)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`; the refactor before P6 is `PRE_P6_REFACTOR.md`, the speed pass `PRE_P6_PERFORMANCE.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -59,6 +59,7 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - `withClinicTx` is the only DB entry for routes. Only `*.repo.ts` files query the tables (depcruise `module-queries-in-repos`). Modules/plugins never import `db/client.ts` (enforced by depcruise). `setTxContext` in `db/tx-context.ts` is the only place that calls `set_config` or names the `app.lookup_*` settings (a unit test enforces it).
 - One `packages/shared/src/api/<module>.ts` per API module (the module's request/response contracts); domain enums and helpers live in `shared/src/domain` and `shared/src/auth`.
 - New integration suites use `useApiSuite` / `useDb` from `test/integration/helpers/suite.ts` instead of repeating the DB, app and fixture setup.
+- Icons: only names in `components/ui/icon-names.ts` (`IconName`); after a change run `corepack pnpm --filter @oneswasth/web icons:update` and commit the font (`FE-DS-3`). Pages are routed with `lazyPage` (`app/lazy-page.ts`). `check:bundle` holds the first JS, the largest font and the total size to a budget. Supabase in the web is `lib/supabase.ts` only (`PERF-WEB-7`).
 - Web layering is enforced by depcruise (rules and reasons: `FE-LAYOUT-1`, `FE-LAYOUT-2`). In short: code lives in `src/features/<name>/`; outside a feature, import only its `index.ts`; features use each other only through `index.ts` (and only `auth` may be depended on); `lib/` is a leaf; only `app/router.tsx` imports `pages/`. Read `import.meta.env` only in `src/config.ts`.
 - Write the audit event in the same transaction as the change.
 - A foreign clinic's ID returns 404, never 403.
