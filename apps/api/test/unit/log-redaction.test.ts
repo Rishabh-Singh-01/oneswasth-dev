@@ -12,11 +12,13 @@ const SAFE = new Set([
   // A doctor's work details.
   ...["specialization", "doctorSpecialization", "room", "registrationNumber"],
   // Dates and times of day.
-  ...["date", "clinicDate", "opensAt", "closesAt", "startsAt", "endsAt"],
+  ...["date", "clinicDate", "dueDate", "documentDate", "opensAt", "closesAt", "startsAt", "endsAt"],
   // A number, a date or an id, encoded.
   ...["cursor", "nextCursor"],
+  // A fixed header value.
+  "cache-control",
   // Parts of an error, which never repeat what was typed.
-  ...["path", "message", "type", "title", "detail", "requestId"],
+  ...["path", "message", "type", "detail", "requestId"],
 ]);
 
 /** Formats that are ids, times or fixed values, never something a person typed. */

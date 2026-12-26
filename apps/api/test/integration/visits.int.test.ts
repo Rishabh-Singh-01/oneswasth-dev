@@ -200,6 +200,7 @@ describe("a patient's history", () => {
       doctorId: doctorId(c, "drA"),
       doctorName: "User drA",
       noteCount: 2,
+      documents: { prescriptions: 0, medicalReports: 0, others: 0 },
     };
     const forDoctor = await history(c, patientId, "", "drB");
     expect(forDoctor.clinicDate).toBe(visit.clinicDate);

@@ -24,6 +24,8 @@ const run = Math.floor(Math.random() * 1e8)
   .toString()
   .padStart(8, "0");
 const A = {
+  followUp: newId(),
+  document: newId(),
   visit: newId(),
   patient: newId(),
   clinic: newId(),
@@ -32,7 +34,15 @@ const A = {
   m1: newId(),
   m2: newId(),
 };
-const B = { visit: newId(), patient: newId(), clinic: newId(), u1: newId(), m1: newId() };
+const B = {
+  followUp: newId(),
+  document: newId(),
+  visit: newId(),
+  patient: newId(),
+  clinic: newId(),
+  u1: newId(),
+  m1: newId(),
+};
 const mobile = (n: number) => `+919${run}${n}`;
 const queueDayA = newId();
 const appointmentA = newId();
@@ -68,6 +78,16 @@ beforeAll(async () => {
       values (${newId()}, ${c.clinic}, ${c.visit}, 'reorder', ${c.m1}, ${c.m1}, 1, 2, ${c.u1})`;
     await admin`insert into app.clinic_day_closures (id, clinic_id, clinic_date, closed_by, unresolved_snapshot)
       values (${newId()}, ${c.clinic}, '2026-12-25', ${c.u1}, '{}')`;
+    await admin`insert into app.follow_ups (id, clinic_id, patient_id, due_date, reminder_channel, created_by)
+      values (${c.followUp}, ${c.clinic}, ${c.patient}, '2027-01-05', 'none', ${c.u1})`;
+    await admin`insert into app.follow_up_events (id, clinic_id, follow_up_id, kind, to_status, actor_id)
+      values (${newId()}, ${c.clinic}, ${c.followUp}, 'status', 'active', ${c.u1})`;
+    await admin`insert into app.documents (id, clinic_id, patient_id, type, sort_date, created_by)
+      values (${c.document}, ${c.clinic}, ${c.patient}, 'other', '2026-12-25', ${c.u1})`;
+    await admin`insert into app.document_files (id, clinic_id, document_id, version_number, storage_path, mime_type, size_bytes, uploaded_by)
+      values (${newId()}, ${c.clinic}, ${c.document}, 1, ${`rls/${c.document}`}, 'image/jpeg', 100, ${c.u1})`;
+    await admin`insert into app.document_events (id, clinic_id, document_id, kind, actor_id)
+      values (${newId()}, ${c.clinic}, ${c.document}, 'replaced', ${c.u1})`;
   }
   await admin`insert into app.doctor_profiles (id, clinic_id) values (${A.m2}, ${A.clinic})`;
   await admin`insert into app.doctor_schedule_blocks (id, clinic_id, doctor_id, weekday, starts_at, ends_at, created_by)
@@ -636,10 +656,66 @@ describe("tenant tables (P2 onwards)", () => {
     ).rejects.toThrow(/doctor_date_exceptions_doctor_id_date_key/);
   });
 
+  it("follow-ups and documents stay with one patient of one clinic", async () => {
+    const [other, visitOfOther] = [newId(), newId()];
+    await admin`insert into app.patients (id, clinic_id, patient_number, full_name, name_search, created_by)
+      values (${other}, ${A.clinic}, 9001, 'Other', 'other', ${A.u1})`;
+    await admin`insert into app.visits (id, clinic_id, visit_number, patient_id, visit_type, status, clinic_date, registered_at, created_by)
+      values (${visitOfOther}, ${A.clinic}, 9001, ${other}, 'walk_in', 'registered', '2026-12-25', now(), ${A.u1})`;
+    const set = (assignment: string, table: string, id: string) =>
+      as({ clinic: A.clinic }, (tx) =>
+        tx.unsafe(`update app.${table} set ${assignment} = $1`, [id]),
+      );
+    for (const visit of [B.visit, visitOfOther]) {
+      await expect(set("source_visit_id", "follow_ups", visit)).rejects.toThrow(
+        /follow_ups_source_visit_fkey/,
+      );
+      await expect(set("resulting_visit_id", "follow_ups", visit)).rejects.toThrow(
+        /follow_ups_resulting_visit_fkey/,
+      );
+      await expect(set("visit_id", "documents", visit)).rejects.toThrow(/documents_visit_fkey/);
+    }
+    await expect(set("patient_id", "follow_ups", B.patient)).rejects.toThrow(
+      /follow_ups_patient_fkey/,
+    );
+    await expect(set("patient_id", "documents", B.patient)).rejects.toThrow(
+      /documents_patient_fkey/,
+    );
+    await expect(set("assigned_doctor_id", "follow_ups", A.m1)).rejects.toThrow(
+      /follow_ups_assigned_doctor_fkey/, // not a doctor
+    );
+    // The appointment is this patient's: allowed, until it is the other patient's.
+    await set("appointment_id", "follow_ups", appointmentA);
+    await expect(set("patient_id", "follow_ups", other)).rejects.toThrow(
+      /follow_ups_appointment_fkey/,
+    );
+    await admin`delete from app.visits where id = ${visitOfOther}`;
+    await admin`delete from app.patients where id = ${other}`;
+  });
+
+  it("a follow-up's status goes with its times, and an error with who and why", async () => {
+    const bad = (statement: string, name: RegExp) =>
+      expect(as({ clinic: A.clinic }, (tx) => tx.unsafe(statement))).rejects.toThrow(name);
+    await bad("update app.follow_ups set status = 'completed'", /follow_ups_status_check/);
+    await bad("update app.follow_ups set cancel_reason = 'x'", /follow_ups_status_check/);
+    await bad(
+      "update app.follow_ups set status = 'completed', completed_at = now(), completed_by_visit = true",
+      /follow_ups_completed_by_visit_check/,
+    );
+    await bad("update app.documents set error_at = now()", /documents_error_check/);
+  });
+
   it("visit and appointment history is append-only", async () => {
-    for (const t of ["visit_status_events", "visit_queue_events", "appointment_events"]) {
+    for (const t of [
+      "visit_status_events",
+      "visit_queue_events",
+      "appointment_events",
+      "follow_up_events",
+      "document_events",
+      "document_files",
+    ]) {
       await expect(
-        as({ clinic: A.clinic }, (tx) => tx.unsafe(`update app.${t} set at = now()`)),
+        as({ clinic: A.clinic }, (tx) => tx.unsafe(`update app.${t} set clinic_id = clinic_id`)),
       ).rejects.toThrow(/permission denied/);
     }
   });

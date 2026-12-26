@@ -21,6 +21,7 @@ import {
   takeSlot,
 } from "../calendar";
 import { clinicDateOf } from "../clinic";
+import { linkFollowUpToAppointment } from "../follow-up-links";
 import { assertPatientExists } from "../queue";
 import * as repo from "./appointments.repo";
 import { loadAppointment } from "./appointments.view";
@@ -87,6 +88,12 @@ async function insertBooking(
     entityId: id,
     after: { patientId, doctorId, startsAt: startsAt.toISOString() },
   });
+  if (body.followUp) {
+    await linkFollowUpToAppointment(tx, ctx, {
+      appointment: { id, patientId },
+      ref: body.followUp,
+    });
+  }
   await sendSignal(tx, "appointment", id, doctorId);
 }
 

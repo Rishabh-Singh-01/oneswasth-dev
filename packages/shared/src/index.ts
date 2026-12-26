@@ -1,6 +1,8 @@
 export * from "./api/account";
 export * from "./api/appointments";
 export * from "./api/clinic";
+export * from "./api/documents";
+export * from "./api/follow-ups";
 export * from "./api/patients";
 export * from "./api/queue";
 export * from "./api/staff";
@@ -10,6 +12,8 @@ export * from "./auth/roles";
 export * from "./domain/appointment";
 export * from "./domain/availability";
 export * from "./domain/correction";
+export * from "./domain/document";
+export * from "./domain/follow-up";
 export * from "./domain/membership";
 export * from "./domain/name";
 export * from "./domain/patient";

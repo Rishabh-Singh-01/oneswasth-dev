@@ -6,6 +6,7 @@ import { ClinicDate } from "../domain/schedule";
 import { VisitStatus } from "../domain/visit";
 import { REASON_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
+import { FollowUpRef } from "./follow-ups";
 import { ResolveEarlierVisit } from "./queue";
 
 /** Reason for the appointment, or for cancelling it. Health data: never in audit rows or logs. */
@@ -104,6 +105,8 @@ export const CreateAppointmentRequest = z.strictObject({
   /** One of the doctor's free slots. */
   startsAt: Instant,
   reason: Reason.optional(),
+  /** The follow-up it is booked for: its arrival then links the visit too. */
+  followUp: FollowUpRef.optional(),
 });
 export type CreateAppointmentRequest = z.infer<typeof CreateAppointmentRequest>;
 

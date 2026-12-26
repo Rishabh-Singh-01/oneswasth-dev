@@ -4,6 +4,8 @@ import { ClinicDate } from "../domain/schedule";
 import { VisitStatus, VisitType } from "../domain/visit";
 import { CONSULTATION_NOTE_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
+import { DocumentCounts } from "./documents";
+import { NextFollowUp } from "./follow-ups";
 import { QueueVisit } from "./queue";
 
 /** One entry of a visit's notes. Entries are never changed: a correction is a new entry. */
@@ -50,6 +52,9 @@ export const PatientVisit = z.object({
   doctorName: z.string().optional(),
   doctorSpecialization: z.string().optional(),
   noteCount: z.number().int().min(0),
+  documents: DocumentCounts,
+  /** The active follow-up created in it that is due first. */
+  followUp: NextFollowUp.optional(),
   /** Sent to doctors only: reception reads it in the opened visit. */
   reason: z.string().optional(),
   /** The first `NOTE_PREVIEW_CHARS` of the original note. Sent to doctors only. */

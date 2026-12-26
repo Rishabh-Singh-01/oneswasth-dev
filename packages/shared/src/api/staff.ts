@@ -72,6 +72,8 @@ export const DeactivationImpact = z.object({
   consultingVisits: z.number().int().min(0),
   /** Still Scheduled from now on: kept, and flagged for reception. */
   upcomingAppointments: z.number().int().min(0),
+  /** Kept with this doctor; reception can assign them to someone else. */
+  activeFollowUps: z.number().int().min(0),
 });
 export type DeactivationImpact = z.infer<typeof DeactivationImpact>;
 

@@ -12,6 +12,7 @@ import { createAuthClient } from "./lib/supabase-auth";
 import { type AccountAuth, accountModule } from "./modules/account";
 import { appointmentsModule } from "./modules/appointments";
 import { clinicModule } from "./modules/clinic";
+import { followUpsModule } from "./modules/follow-ups";
 import { patientsModule } from "./modules/patients";
 import { queueModule } from "./modules/queue";
 import { staffModule } from "./modules/staff";
@@ -80,6 +81,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(queueModule);
   await app.register(visitsModule);
   await app.register(appointmentsModule);
+  await app.register(followUpsModule);
   await app.register(
     accountModule({
       auth:

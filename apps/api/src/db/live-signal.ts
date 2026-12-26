@@ -2,7 +2,8 @@ import { sql } from "drizzle-orm";
 import type { Tx } from "./with-clinic-tx";
 
 /** What changed. A browser reads again whatever it shows of it. */
-type SignalEntity = "visit" | "availability" | "clinic_day" | "appointment";
+type SignalEntity =
+  "visit" | "availability" | "clinic_day" | "appointment" | "follow_up" | "document";
 
 /**
  * Tells the clinic's open screens to refetch: ids only, sent when the transaction commits

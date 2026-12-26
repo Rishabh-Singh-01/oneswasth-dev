@@ -54,11 +54,16 @@ export function searchPatients(
   const before = body.cursor ? decodeCursor(body.cursor, NumberKey).sortKey : undefined;
   return withClinicTx(ctx, async (tx) => {
     const today = await clinicDateOf(tx, ctx.clinicId);
-    const rows = await repo.selectPatients(tx, ctx.clinicId, terms, before, body.limit + 1);
+    const rows = await repo.selectPatients(tx, ctx.clinicId, {
+      terms,
+      followUpDueBy: body.followUpDue ? today : undefined,
+      beforeNumber: before,
+      limit: body.limit + 1,
+    });
     const page = pageOf(rows, body.limit, (p) => String(p.patientNumber));
     const words = similarWords(terms);
     const similar =
-      rows.length === 0 && before === undefined && words.length > 0
+      rows.length === 0 && before === undefined && !body.followUpDue && words.length > 0
         ? await repo.selectSimilarNames(
             tx,
             ctx.clinicId,

@@ -102,6 +102,34 @@ const CROSS_TENANT_FIXTURES: Record<
     params: { appointmentId: appointmentOfB },
     body: { expectedVersion: 1, reason: "Hijacked" },
   }),
+  "GET /v1/follow-ups/:followUpId": () => ({
+    as: "reception",
+    params: { followUpId: followUpOfB },
+  }),
+  "GET /v1/patients/:patientId/follow-ups": () => ({
+    as: "other",
+    params: { patientId: patientOfB },
+  }),
+  "PATCH /v1/follow-ups/:followUpId": () => ({
+    as: "other",
+    params: { followUpId: followUpOfB },
+    body: { expectedVersion: 1, instructions: "Hijacked" },
+  }),
+  "POST /v1/follow-ups/:followUpId/calls": () => ({
+    as: "reception",
+    params: { followUpId: followUpOfB },
+    body: { id: newId(), outcome: "reached" },
+  }),
+  ...Object.fromEntries(
+    ["complete", "cancel", "reopen"].map((name) => [
+      `POST /v1/follow-ups/:followUpId/${name}`,
+      () => ({
+        as: "reception" as const,
+        params: { followUpId: followUpOfB },
+        body: { expectedVersion: 1 },
+      }),
+    ]),
+  ),
   ...Object.fromEntries(
     Object.entries({
       arrive: () => ({ visitId: newId() }),
@@ -151,6 +179,8 @@ let visitOfB = "";
 /** Clinic B's booked appointment and its doctor's day of leave, seeded in `beforeAll`. */
 let appointmentOfB = "";
 let leaveOfB = "";
+/** Clinic B's follow-up, seeded in `beforeAll`. */
+let followUpOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -159,6 +189,8 @@ let a: Clinic;
 let b: Clinic;
 
 const suite = useApiSuite();
+
+const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
 const problemOf = (res: { json(): unknown }) => Problem.parse(res.json());
 
@@ -195,6 +227,10 @@ beforeAll(async () => {
   await suite.fx.admin`
     insert into app.doctor_date_exceptions (id, clinic_id, doctor_id, date, kind, created_by)
     values (${leaveOfB}, ${b.id}, ${doctorOf(b)}, '2099-01-01', 'unavailable', ${b.users.owner.id})`;
+  followUpOfB = newId();
+  await suite.fx.admin`
+    insert into app.follow_ups (id, clinic_id, patient_id, due_date, reminder_channel, created_by)
+    values (${followUpOfB}, ${b.id}, ${patientOfB}, '2026-12-25', 'phone', ${b.users.reception.id})`;
 });
 
 const get = (url: string, token: string, headers: Record<string, string> = {}) =>
@@ -384,6 +420,45 @@ describe("another clinic's IDs", () => {
     for (const url of ["/v1/appointments", "/v1/appointments/attention", "/v1/queues/today"]) {
       expect((await get(url, token)).body).not.toContain(appointmentOfB);
     }
+  });
+
+  it("clinic B's follow-up is untouched, and its ids are refused in bodies", async () => {
+    const token = a.users.reception.token;
+    const post = (url: string, payload: object) =>
+      suite.app.inject({
+        method: "POST",
+        url,
+        headers: { authorization: `Bearer ${token}` },
+        payload,
+      });
+    const patientOfA = newId();
+    await post("/v1/patients", { id: patientOfA, fullName: "Kiran Desai" });
+    const followUp = { patientId: patientOfA, dueDate: tomorrow(), reminderChannel: "none" };
+    for (const foreign of [
+      { patientId: patientOfB },
+      { sourceVisitId: visitOfB },
+      { assignedDoctorId: doctorOf(b) },
+    ]) {
+      const res = await post("/v1/follow-ups", { id: newId(), ...followUp, ...foreign });
+      expect([res.statusCode, problemOf(res).code]).toEqual([404, "not_found"]);
+    }
+    const visit = await post("/v1/visits", {
+      id: newId(),
+      patientId: patientOfA,
+      addToQueue: false,
+      followUps: [{ id: followUpOfB, expectedVersion: 1 }],
+    });
+    expect([visit.statusCode, problemOf(visit).code]).toEqual([404, "not_found"]);
+    const taken = await post("/v1/follow-ups", { id: followUpOfB, ...followUp });
+    expect([taken.statusCode, problemOf(taken).code]).toEqual([400, "validation_failed"]);
+
+    const [row] = await suite.fx
+      .admin`select status, instructions, version from app.follow_ups where id = ${followUpOfB}`;
+    expect(row).toEqual({ status: "active", instructions: null, version: 1 });
+    for (const url of ["/v1/follow-ups", `/v1/follow-ups?doctorId=${doctorOf(b)}`]) {
+      expect((await get(url, token)).body).not.toContain(followUpOfB);
+    }
+    expect((await get("/v1/follow-ups/count", token)).json()).toEqual({ due: 0 });
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {

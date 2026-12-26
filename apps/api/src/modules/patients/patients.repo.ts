@@ -1,5 +1,5 @@
-import { and, desc, eq, inArray, lt, or, type SQL, sql } from "drizzle-orm";
-import { patientCounters, patients, users } from "../../db/schema";
+import { and, desc, eq, exists, inArray, lt, lte, or, type SQL, sql } from "drizzle-orm";
+import { followUps, patientCounters, patients, users } from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
 import { containsPattern, type SearchTerm } from "./patients.search";
@@ -36,13 +36,35 @@ function matches(term: SearchTerm): SQL | undefined {
   return any.length > 0 ? or(...any) : sql`false`;
 }
 
+/** Has an active follow-up that is due by `date`. */
+const hasFollowUpDueBy = (tx: Tx, date: string) =>
+  exists(
+    tx
+      .select({ one: sql`1` })
+      .from(followUps)
+      .where(
+        and(
+          eq(followUps.clinicId, patients.clinicId),
+          eq(followUps.patientId, patients.id),
+          eq(followUps.status, "active"),
+          lte(followUps.dueDate, date),
+        ),
+      ),
+  );
+
+type PatientFilter = {
+  terms: SearchTerm[];
+  /** Only patients with a follow-up due by this day. */
+  followUpDueBy: string | undefined;
+  beforeNumber: number | undefined;
+  limit: number;
+};
+
 /** Newest first, keyset on the patient number (unique in a clinic). Every term must match. */
 export const selectPatients = (
   tx: Tx,
   clinicId: string,
-  terms: SearchTerm[],
-  beforeNumber: number | undefined,
-  limit: number,
+  { terms, followUpDueBy, beforeNumber, limit }: PatientFilter,
 ) =>
   tx
     .select(summaryColumns)
@@ -51,6 +73,7 @@ export const selectPatients = (
       and(
         eq(patients.clinicId, clinicId),
         beforeNumber === undefined ? undefined : lt(patients.patientNumber, beforeNumber),
+        followUpDueBy === undefined ? undefined : hasFollowUpDueBy(tx, followUpDueBy),
         ...terms.map(matches),
       ),
     )

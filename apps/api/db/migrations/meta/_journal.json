@@ -92,6 +92,13 @@
       "when": 1798225088524,
       "tag": "0012_appointments",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798271072785,
+      "tag": "0013_follow_ups_documents",
+      "breakpoints": true
     }
   ]
 }

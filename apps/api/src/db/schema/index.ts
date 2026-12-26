@@ -4,6 +4,8 @@ export * from "./appointment-events";
 export * from "./appointments";
 export * from "./audit";
 export * from "./clinic";
+export * from "./documents";
+export * from "./follow-ups";
 export * from "./notes";
 export * from "./patients";
 export * from "./platform";

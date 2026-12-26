@@ -10,6 +10,10 @@ export const ADDITIONAL_CONTACT_MAX = 300;
 export const CORRECTION_NOTE_MAX = 500;
 /** Why a patient came, or why a visit was cancelled. */
 export const REASON_MAX = 200;
+/** What the patient should do or bring for a follow-up. */
+export const FOLLOW_UP_INSTRUCTIONS_MAX = 500;
+/** The name given to a document. */
+export const DOCUMENT_TITLE_MAX = 120;
 /** One entry of the consultation notes. */
 export const CONSULTATION_NOTE_MAX = 5000;
 /** The note on a holiday or a day with other hours. */
