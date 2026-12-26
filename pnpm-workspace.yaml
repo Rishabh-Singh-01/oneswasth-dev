@@ -4,7 +4,7 @@ packages:
 
 # Versions shared by more than one package live here; packages reference them as "catalog:".
 catalog:
-  "@types/node": 24.19.5
+  "@types/node": 26.6.12
   tsx: 4.23.16
   vitest: 5.1.2
   zod: 4.6.7
