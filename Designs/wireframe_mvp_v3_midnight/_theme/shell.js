@@ -172,6 +172,17 @@
   document.addEventListener("click", e => {
     const tab = e.target.closest("[data-tab]");
     if (tab) selectTab(tab.dataset.tab);
+    // Added in P7: a row's menu, from the <template> that `data-menu` names
+    const trigger = e.target.closest("[data-menu]");
+    const wasOpen = trigger?.parentElement.querySelector(".menu");
+    if (trigger || !e.target.closest(".menu") || e.target.closest(".menu button")) document.querySelectorAll(".menu[data-row]").forEach(m => m.remove());
+    if (trigger && !wasOpen) {
+      const m = document.createElement("div");
+      m.className = "menu"; m.dataset.row = "";
+      m.innerHTML = document.getElementById(trigger.dataset.menu).innerHTML;
+      trigger.after(m);
+      applyStates();
+    }
     const open = e.target.closest("[data-open]");
     if (open) { const d = document.getElementById(open.dataset.open); if (d) { d.hidden = false; d.querySelector("input,select,textarea,button:not([data-close])")?.focus(); } }
     const close = e.target.closest("[data-close]");

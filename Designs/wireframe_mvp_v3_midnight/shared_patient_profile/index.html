@@ -23,9 +23,10 @@
   .today-visit { border-color: #DCE0FF; }
   .today-visit .panel-head { background: var(--primary-container); border-bottom-color: #DCE0FF; border-radius: 12px 12px 0 0; }
   .rx-paper { background: #FFFDF6; border: 1px solid #EFE6CC; border-radius: 8px; padding: 28px; font-family: "Segoe Script", "Bradley Hand", cursive; color: #1E3A8A; }
+  [data-panel="documents"], [data-panel="followups"] { overflow: visible; }
 </style>
 </head>
-<body data-role="reception" data-active="patients" data-state="normal" data-correction="none" data-history="some">
+<body data-role="reception" data-active="patients" data-state="normal" data-correction="none" data-history="some" data-upload="empty" data-errors="hidden">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -112,7 +113,7 @@
             </div>
             <div class="p-6 flex flex-col gap-4">
               <div><p class="title-md">BP and fasting sugar review</p><p class="body-sm muted mt-0.5">Due 18 Dec 2026 · Dr. Rajesh Kulkarni · from VIS-1988</p></div>
-              <p class="body-sm muted flex items-center gap-1.5"><span class="ms ico-16">schedule_send</span>WhatsApp reminder scheduled for 9:00 am · delivery not confirmed</p>
+              <p class="body-sm muted flex items-center gap-1.5"><span class="ms ico-16">chat</span>WhatsApp</p>
               <div><button type="button" class="btn btn-ghost sm" style="margin-left:-12px" onclick="selectTab('followups')">View all follow-ups<span class="ms">arrow_forward</span></button></div>
             </div>
           </section>
@@ -205,7 +206,7 @@
             </div>
             <div class="flex gap-1">
               <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
-              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+              <span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-doc"><span class="ms">more_horiz</span></button></span>
             </div>
           </div>
           <div class="doc-row">
@@ -216,7 +217,7 @@
             </div>
             <div class="flex gap-1">
               <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
-              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+              <span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-doc"><span class="ms">more_horiz</span></button></span>
             </div>
           </div>
           <div class="doc-row">
@@ -227,9 +228,20 @@
             </div>
             <div class="flex gap-1">
               <button type="button" class="btn btn-ghost sm" data-open="dlg-preview"><span class="ms">visibility</span>Preview</button>
-              <button type="button" class="icon-btn sm" aria-label="More actions"><span class="ms">more_horiz</span></button>
+              <span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-doc"><span class="ms">more_horiz</span></button></span>
             </div>
           </div>
+        </div>
+        <!-- Added in P7: entries made in error are out of the way, but never gone -->
+        <div class="panel-foot"><button type="button" class="btn btn-ghost sm" data-when="errors:hidden" data-set="errors:shown"><span class="ms">visibility</span>Show 1 entry made in error</button><button type="button" class="btn btn-ghost sm" data-when="errors:shown" data-set="errors:hidden"><span class="ms">visibility_off</span>Hide entries made in error</button></div>
+        <div class="doc-row" data-when="errors:shown">
+          <span class="doc-tile"><span class="ms">lab_profile</span></span>
+          <div class="min-w-0">
+            <p class="flex items-center gap-2 flex-wrap"><span class="title-sm">X-ray report</span><span class="badge success">Medical report</span><span class="badge outline">Not linked to a visit</span></p>
+            <p class="body-sm muted mt-1 tnum">Date unknown · uploaded 12 Nov 2026 by Priya Nair</p>
+            <p class="body-sm mt-1" style="color:var(--error)">Entered in error by Priya Nair, 12 Nov 2026: Belongs to another patient</p>
+          </div>
+          <button type="button" class="btn btn-secondary xs" onclick="toast('X-ray report restored', {undo:false})"><span class="ms">history</span>Restore</button>
         </div>
       </section>
 
@@ -244,20 +256,31 @@
             <div><span class="badge warning"><span class="dot"></span>Due today</span><p class="body-sm muted tnum mt-1.5">18 Dec 2026</p></div>
             <div class="min-w-0">
               <p class="title-sm">BP and fasting sugar review</p>
-              <p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-1988 · reminder scheduled (not yet confirmed delivered)</p>
+              <p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-1988</p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">chat</span>WhatsApp</p>
             </div>
-            <div class="flex gap-1"><button type="button" class="btn btn-ghost sm">Edit</button><button type="button" class="btn btn-ghost sm" style="color:var(--error)">Cancel</button></div>
+            <div class="flex items-center gap-1"><button type="button" class="btn btn-ghost xs" data-open="dlg-edit">Edit</button><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-fu"><span class="ms">more_horiz</span></button></span></div>
           </div>
           <div class="fu-row">
             <div><span class="badge info"><span class="dot"></span>Upcoming</span><p class="body-sm muted tnum mt-1.5">25 Dec 2026</p></div>
             <div class="min-w-0">
               <p class="title-sm">Review fever recovery after 7 days</p>
-              <p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-2041 · no reminder yet</p>
+              <p class="body-sm muted mt-0.5">Unassigned · from VIS-2041</p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">notifications_off</span>No reminder</p>
             </div>
-            <div class="flex gap-1"><button type="button" class="btn btn-ghost sm">Edit</button><button type="button" class="btn btn-ghost sm" style="color:var(--error)">Cancel</button></div>
+            <div class="flex items-center gap-1"><button type="button" class="btn btn-ghost xs" data-open="dlg-edit">Edit</button><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-fu-free"><span class="ms">more_horiz</span></button></span></div>
+          </div>
+          <!-- Added in P7: closed ones stay in the list and say how they ended -->
+          <div class="fu-row">
+            <div><span class="badge success"><span class="dot"></span>Completed</span><p class="body-sm muted tnum mt-1.5">12 Nov 2026</p></div>
+            <div class="min-w-0"><p class="title-sm">BP check after new dose</p><p class="body-sm muted mt-0.5">Dr. Rajesh Kulkarni · from VIS-1820 · completed by <a href="../shared_visit_detail/index.html" class="link">VIS-1988</a></p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">sms</span>SMS</p></div>
+            <div></div>
+          </div>
+          <div class="fu-row">
+            <div><span class="badge error"><span class="dot"></span>Cancelled</span><p class="body-sm muted tnum mt-1.5">02 Oct 2026</p></div>
+            <div class="min-w-0"><p class="title-sm">Ankle review</p><p class="body-sm muted mt-0.5">Dr. Meera Deshmukh · from VIS-1820</p><p class="body-sm muted">Reason: Healed, called to say so</p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">call</span>Phone call</p></div>
+            <div class="flex"><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-closed"><span class="ms">more_horiz</span></button></span></div>
           </div>
         </div>
-        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up is marked completed when the visit it leads to completes.</div>
+        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up completes on its own when the visit it leads to completes.</div>
       </section>
     </main>
   </div>
@@ -265,41 +288,128 @@
 
 <!-- Upload -->
 <div class="overlay" id="dlg-upload" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-upload-t">
-  <div class="dialog wide">
+  <div class="dialog wide" style="max-height:calc(100dvh - 32px);overflow-y:auto">
     <div class="flex items-start gap-4">
       <span class="dialog-tile"><span class="ms">upload_file</span></span>
-      <div class="flex-1"><h2 id="dlg-upload-t" class="headline-md">Upload document</h2><p class="body-md muted mt-1">For Ramesh Patil (PAT-1042).</p></div>
+      <div class="flex-1"><h2 id="dlg-upload-t" class="headline-md">Upload document</h2><p class="body-md muted mt-1">For Ramesh Patil (PAT-1042). Each file becomes its own document.</p></div>
       <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
     </div>
+    <!-- Added in P7: several files at once, each with its own state; one that failed is sent again -->
+    <div class="alert error mt-5" role="alert" data-when="upload:partly"><span class="ms">error</span><div class="grow"><p class="alert-title">1 file was not saved</p><p>2 files are saved.</p></div></div>
     <div class="mt-5 rounded-lg border border-dashed p-6 text-center" style="border-color:#C7CCFF;background:#F8F9FF">
       <span class="ms" style="font-size:28px;color:var(--primary)">cloud_upload</span>
-      <p class="label-lg mt-2">Drop a photo or PDF here, or <span class="link">choose a file</span></p>
-      <p class="body-sm muted mt-0.5">JPG, PNG or PDF · up to 10 MB</p>
+      <p class="label-lg mt-2">Drop photos or PDFs here, or <span class="link">choose files</span></p>
+      <p class="body-sm muted mt-0.5">JPG, PNG, WebP or PDF · up to 10 MB each</p>
     </div>
+    <ul class="flex flex-col gap-2 mt-4" data-when="upload:one"><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--on-surface-variant)">description</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">rx.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Ready</p></div><button type="button" class="icon-btn sm" aria-label="Remove"><span class="ms">close</span></button></li></ul>
+    <ul class="flex flex-col gap-2 mt-4" data-when="upload:several"><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--on-surface-variant)">description</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-1.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Ready</p></div><button type="button" class="icon-btn sm" aria-label="Remove"><span class="ms">close</span></button></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--on-surface-variant)">description</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-2.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Ready</p></div><button type="button" class="icon-btn sm" aria-label="Remove"><span class="ms">close</span></button></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--on-surface-variant)">description</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">cbc.pdf</p><p class="body-sm" style="color:var(--on-surface-variant)">Ready</p></div><button type="button" class="icon-btn sm" aria-label="Remove"><span class="ms">close</span></button></li></ul>
+    <ul class="flex flex-col gap-2 mt-4" data-when="upload:sending"><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--success)">check_circle</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-1.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Saved</p></div></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--primary)">progress_activity</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-2.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Uploading…</p></div></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--on-surface-variant)">schedule</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">cbc.pdf</p><p class="body-sm" style="color:var(--on-surface-variant)">Waiting</p></div></li></ul>
+    <ul class="flex flex-col gap-2 mt-4" data-when="upload:partly"><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--success)">check_circle</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-1.jpg</p><p class="body-sm" style="color:var(--on-surface-variant)">Saved</p></div></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--error)">error</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">page-2.jpg</p><p class="body-sm" style="color:var(--error)">The file didn't arrive. Upload it again.</p></div><button type="button" class="icon-btn sm" aria-label="Remove"><span class="ms">close</span></button></li><li class="flex items-center gap-3 rounded-lg px-3 py-2" style="border:1px solid var(--outline-variant)"><span class="ms" style="color:var(--success)">check_circle</span><div class="flex-1 min-w-0"><p class="body-sm font-medium">cbc.pdf</p><p class="body-sm" style="color:var(--on-surface-variant)">Saved</p></div></li></ul>
     <div class="fields mt-5">
-      <label class="field"><span class="field-label">Type<span class="req">*</span></span><select class="select"><option>Prescription</option><option>Medical report</option><option>Other</option></select></label>
-      <label class="field"><span class="field-label">Document date <span class="opt">(optional)</span></span><input class="input tnum" type="date" value="2026-12-18"></label>
+      <label class="field"><span class="field-label">Type<span class="req">*</span></span><select class="select"><option selected>Choose a type</option><option>Prescription</option><option>Medical report</option><option>Other</option></select></label>
+      <label class="field"><span class="field-label">Document date <span class="opt">(optional)</span></span><input class="input tnum" type="date"><span class="field-help">The date on the paper, not today's.</span></label>
+      <label class="field span-2" data-when="upload:one"><span class="field-label">Name <span class="opt">(optional)</span></span><input class="input" placeholder="For example, lipid panel"></label>
       <label class="field span-2"><span class="field-label">Visit <span class="opt">(optional)</span></span>
         <select class="select"><option>Not linked to a visit</option><option>VIS-2041 · 18 Dec 2026 · Dr. Rajesh Kulkarni</option><option>VIS-1988 · 12 Nov 2026 · Dr. Rajesh Kulkarni</option></select>
         <span class="field-help">Pick the visit yourself; documents are never linked to today's visit automatically.</span></label>
     </div>
     <div class="dialog-foot">
-      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
-      <button type="button" class="btn btn-primary" data-close onclick="toast('Document uploaded', {undo:false})">Upload</button>
+      <button type="button" class="btn btn-secondary" data-when="upload:empty,one,several" data-close>Cancel</button>
+      <button type="button" class="btn btn-secondary" data-when="upload:sending" data-open="dlg-stop">Cancel</button>
+      <button type="button" class="btn btn-secondary" data-when="upload:partly" data-close>Close</button>
+      <button type="button" class="btn btn-primary" data-when="upload:empty,one" data-close onclick="toast('Document saved', {undo:false})">Upload</button>
+      <button type="button" class="btn btn-primary" data-when="upload:several" data-set="upload:sending">Upload 3 files</button>
+      <button type="button" class="btn btn-primary" data-when="upload:sending" disabled>Upload 2 files</button>
+      <button type="button" class="btn btn-primary" data-when="upload:partly" data-close onclick="toast('3 documents saved', {undo:false})">Try 1 file again</button>
     </div>
   </div>
 </div>
 
+<div class="overlay" id="dlg-stop" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-stop-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile" style="background:var(--warning-container);color:var(--warning)"><span class="ms">upload_file</span></span>
+      <div class="flex-1"><h2 id="dlg-stop-t" class="headline-md">Stop uploading?</h2><p class="body-md muted mt-1">Files that are already saved stay. The others are not uploaded.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep uploading</button>
+      <button type="button" class="btn btn-danger" data-close onclick="document.getElementById('dlg-upload').hidden = true">Stop</button>
+    </div>
+  </div>
+</div>
+
+<!-- Added in P7: correcting, replacing and marking a document. Nothing is ever deleted -->
+<div class="overlay" id="dlg-details" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-details-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">edit</span></span>
+      <div class="flex-1"><h2 id="dlg-details-t" class="headline-md">Correct details</h2><p class="body-md muted mt-1">The file and the upload date stay as they are. The old details are kept in the history.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="fields mt-5">
+      <label class="field"><span class="field-label">Type<span class="req">*</span></span><select class="select"><option>Prescription</option><option>Medical report</option><option>Other</option></select></label>
+      <label class="field"><span class="field-label">Document date <span class="opt">(optional)</span></span><input class="input tnum" type="date" value="2026-12-18"><span class="field-help">The date on the paper, not today's.</span></label>
+      <label class="field span-2"><span class="field-label">Name <span class="opt">(optional)</span></span><input class="input" value="Handwritten Rx"></label>
+      <label class="field span-2"><span class="field-label">Visit <span class="opt">(optional)</span></span><select class="select"><option>VIS-2041 · 18 Dec 2026 · Dr. Rajesh Kulkarni</option><option>VIS-1988 · 12 Nov 2026 · Dr. Rajesh Kulkarni</option><option>Not linked to a visit</option></select></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Handwritten Rx saved', {undo:false})">Save details</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="dlg-replace" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-replace-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">swap_horiz</span></span>
+      <div class="flex-1"><h2 id="dlg-replace-t" class="headline-md">Replace the file of Handwritten Rx?</h2><p class="body-md muted mt-1">Use this for a better photo of the same paper. The earlier file is kept.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="mt-5 rounded-lg border border-dashed p-6 text-center" style="border-color:#C7CCFF;background:#F8F9FF">
+      <span class="ms" style="font-size:28px;color:var(--primary)">cloud_upload</span>
+      <p class="label-lg mt-2">Drop a photo or PDF here, or <span class="link">choose a file</span></p>
+      <p class="body-sm muted mt-0.5">JPG, PNG, WebP or PDF · up to 10 MB each</p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('File of Handwritten Rx replaced', {undo:false})">Replace file</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="dlg-error" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-error-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile error"><span class="ms">block</span></span>
+      <div class="flex-1"><h2 id="dlg-error-t" class="headline-md">Mark Handwritten Rx as entered in error?</h2><p class="body-md muted mt-1">It leaves the normal list and its file cannot be opened. Nothing is deleted, and it can be restored.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <label class="field mt-5"><span class="field-label">Reason<span class="req">*</span></span><input class="input" placeholder="For example, belongs to another patient"></label>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-danger" data-close onclick="toast('Handwritten Rx marked as entered in error')">Mark as error</button>
+    </div>
+  </div>
+</div>
+<template id="m-doc"><button type="button" ><span class="ms ico-18 muted">download</span>Download</button><button type="button" data-open="dlg-details"><span class="ms ico-18 muted">edit</span>Correct details</button><button type="button" data-open="dlg-replace"><span class="ms ico-18 muted">swap_horiz</span>Replace file</button><button type="button" style="color:var(--error)" data-open="dlg-error"><span class="ms ico-18">block</span>Entered in error</button></template>
+
 <!-- Follow-up -->
-<div class="overlay" id="dlg-followup" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-fu-t">
+<div class="overlay" id="dlg-followup" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-followup-t">
   <div class="dialog">
     <div class="flex items-start gap-4">
       <span class="dialog-tile"><span class="ms">event_repeat</span></span>
-      <div class="flex-1"><h2 id="dlg-fu-t" class="headline-md">Create follow-up</h2><p class="body-md muted mt-1">A reminder for the clinic. It doesn't book a slot.</p></div>
+      <div class="flex-1"><h2 id="dlg-followup-t" class="headline-md">Create follow-up</h2><p class="body-md muted mt-1">A reminder for the clinic. It doesn't book a slot.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
     </div>
     <div class="flex flex-col gap-4 mt-5">
-      <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
-      <label class="field"><span class="field-label">Instructions</span><textarea class="textarea" rows="3" placeholder="For example, repeat fasting blood sugar and bring the report"></textarea></label>
+      <div class="flex items-center gap-3 rounded-lg px-3 py-2" style="background:var(--surface-container-low);border:1px solid var(--outline-variant)"><span class="monogram sm soft">RP</span><p><span class="block body-sm muted">Patient</span><span class="block font-semibold">Ramesh Patil</span></p></div>
+      <div class="fields">
+        <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+        <label class="field"><span class="field-label">Reminder</span><select class="select"><option>WhatsApp</option><option>SMS</option><option>Phone call (manual)</option><option>No reminder</option></select></label>
+      </div>
+      <label class="field"><span class="field-label">Doctor</span><select class="select"><option>Nobody yet</option><option>Dr. Rajesh Kulkarni</option><option>Dr. Meera Deshmukh</option></select></label>
+      <label class="field"><span class="field-label">Instructions <span class="opt">(optional)</span></span><textarea class="textarea" rows="2" placeholder="For example, repeat fasting sugar and review"></textarea></label>
     </div>
     <div class="dialog-foot">
       <button type="button" class="btn btn-secondary" data-close>Cancel</button>
@@ -307,6 +417,45 @@
     </div>
   </div>
 </div>
+<div class="overlay" id="dlg-edit" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-edit-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_repeat</span></span>
+      <div class="flex-1"><h2 id="dlg-edit-t" class="headline-md">Edit follow-up</h2><p class="body-md muted mt-1">For Ramesh Patil.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="flex flex-col gap-4 mt-5">
+      <div class="fields">
+        <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+        <label class="field"><span class="field-label">Reminder</span><select class="select"><option>WhatsApp</option><option>SMS</option><option>Phone call (manual)</option><option>No reminder</option></select></label>
+      </div>
+      <label class="field"><span class="field-label">Doctor</span><select class="select"><option>Nobody yet</option><option>Dr. Rajesh Kulkarni</option><option>Dr. Meera Deshmukh</option></select></label>
+      <label class="field"><span class="field-label">Instructions <span class="opt">(optional)</span></span><textarea class="textarea" rows="2" placeholder="For example, repeat fasting sugar and review"></textarea></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Follow-up of Ramesh Patil saved', {undo:false})">Save follow-up</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="dlg-cancel-fu" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-cancel-fu-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile error"><span class="ms">event_busy</span></span>
+      <div class="flex-1"><h2 id="dlg-cancel-fu-t" class="headline-md">Cancel the follow-up of Ramesh Patil?</h2><p class="body-md muted mt-1">Due 18 Dec 2026. It stays in the history as cancelled.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <label class="field mt-5"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, moved to another city"></label>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep the follow-up</button>
+      <button type="button" class="btn btn-danger" data-close onclick="toast('Follow-up of Ramesh Patil cancelled')">Cancel follow-up</button>
+    </div>
+  </div>
+</div>
+<!-- Added in P7: Assign to me is for a doctor, on a follow-up that nobody has -->
+<template id="m-fu"><button type="button" onclick="toast('Follow-up of Ramesh Patil completed')"><span class="ms ico-18 muted">check_circle</span>Mark completed</button><button type="button" style="color:var(--error)" data-open="dlg-cancel-fu"><span class="ms ico-18">event_busy</span>Cancel follow-up</button></template>
+<template id="m-fu-free"><button type="button" data-when="role:doctor" onclick="toast('Follow-up of Ramesh Patil is now yours', {undo:false})"><span class="ms ico-18 muted">how_to_reg</span>Assign to me</button><button type="button" onclick="toast('Follow-up of Ramesh Patil completed')"><span class="ms ico-18 muted">check_circle</span>Mark completed</button><button type="button" style="color:var(--error)" data-open="dlg-cancel-fu"><span class="ms ico-18">event_busy</span>Cancel follow-up</button></template>
+<template id="m-closed"><button type="button" onclick="toast('The follow-up is active again', {undo:false})"><span class="ms ico-18 muted">history</span>Make active again</button></template>
 
 <!-- Suggest correction (doctor) -->
 <div class="overlay" id="dlg-correct" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-c-t">
@@ -325,9 +474,9 @@
 
 <!-- Preview -->
 <div class="overlay" id="dlg-preview" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-p-t">
-  <div class="dialog wide" style="max-width:720px">
+  <div class="dialog wide" style="max-width:720px;max-height:calc(100dvh - 32px);overflow-y:auto">
     <div class="flex items-start gap-4">
-      <div class="flex-1"><h2 id="dlg-p-t" class="headline-md">Handwritten Rx</h2><p class="body-sm muted mt-0.5">Prescription · VIS-2041 · original file</p></div>
+      <div class="flex-1"><h2 id="dlg-p-t" class="headline-md">Handwritten Rx</h2><p class="body-sm muted mt-0.5">Prescription · VIS-2041 · Document date 18 Dec 2026</p></div>
       <button type="button" class="btn btn-ghost sm"><span class="ms">download</span>Download</button>
       <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
     </div>
@@ -335,6 +484,17 @@
       <div class="flex justify-between" style="font-family:var(--font);color:var(--on-surface-variant);font-size:12px"><span>Arogya Clinic · Dr. Rajesh Kulkarni</span><span>18 Dec 2026</span></div>
       <p class="mt-6" style="font-size:20px;line-height:34px">Rx<br>Tab Paracetamol 500 mg SOS<br>Tab Cetirizine 10 mg HS × 5 days<br>Steam inhalation BD · warm fluids</p>
       <p class="mt-6 body-sm" style="font-family:var(--font);color:var(--outline)">[Scanned image placeholder]</p>
+    </div>
+    <!-- Added in P7: the files it replaced, and what was changed. Each shows only when there is something -->
+    <h3 class="title-sm mt-6">Files</h3>
+    <div class="flex flex-col gap-2 mt-2 body-sm">
+      <div class="flex items-center gap-2 flex-wrap"><span class="font-medium">Version 2</span><span class="badge">Current file</span><span class="grow muted tnum">uploaded 18 Dec 2026 by Priya Nair</span><button type="button" class="btn btn-ghost xs">View</button></div>
+      <div class="flex items-center gap-2 flex-wrap"><span class="font-medium">Version 1</span><span class="grow muted tnum">uploaded 18 Dec 2026 by Dr. Rajesh Kulkarni</span><button type="button" class="btn btn-ghost xs">View</button></div>
+    </div>
+    <h3 class="title-sm mt-6">History</h3>
+    <div class="flex flex-col gap-2 mt-2 body-sm">
+      <p>Priya Nair replaced the file<span class="muted tnum"> · 18 Dec 2026, 10:40 am</span></p>
+      <div><p>Dr. Rajesh Kulkarni corrected the details<span class="muted tnum"> · 18 Dec 2026, 10:32 am</span></p><p class="muted">Visit: none → VIS-2041</p></div>
     </div>
   </div>
 </div>
@@ -351,5 +511,12 @@
   <span class="lbl">History</span>
   <button type="button" data-set="history:some" onclick="selectTab('visits')">Visits</button>
   <button type="button" data-set="history:none" onclick="selectTab('visits')">None</button>
+  <span class="sep"></span>
+  <span class="lbl">Upload</span>
+  <button type="button" data-set="upload:empty" onclick="document.getElementById('dlg-upload').hidden=false">Empty</button>
+  <button type="button" data-set="upload:one" onclick="document.getElementById('dlg-upload').hidden=false">One file</button>
+  <button type="button" data-set="upload:several" onclick="document.getElementById('dlg-upload').hidden=false">Several</button>
+  <button type="button" data-set="upload:sending" onclick="document.getElementById('dlg-upload').hidden=false">Sending</button>
+  <button type="button" data-set="upload:partly" onclick="document.getElementById('dlg-upload').hidden=false">Partly failed</button>
 </div>
 </body></html>

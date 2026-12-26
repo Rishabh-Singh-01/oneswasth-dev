@@ -271,6 +271,7 @@ Built 26 Dec 2026, WP1 to WP9, on `feat/p7-follow-ups-documents`.
 - **`GET /follow-ups/{id}`** returns the history, but no screen shows it yet.
 - **UI texts** came with WP7 and WP8, their first users.
 - **Patient filter:** a `SegmentedControl` instead of chips.
+- **Compared with v3 after the build (26 Dec 2026):** the plan calls the four tabs "as drawn", but v3 drew only three for My follow-ups; Cancelled was added. Brought in line with v3: Upload document in the top bar of the profile and the visit, the upload dialog (width, patient ID, doctor of each visit, help text), "1 due" on the tab, "In consultation now", age and gender in My follow-ups, a red Cancelled badge, Download at the top of the preview, and the visit cards. The Follow-up column was taken out of Patient search and Add walk-in. The reminder channel in My follow-ups is new in v3 as well.
 - **Add to queue:** the queue feature reads the follow-ups itself, and waits for them before it shows the form. If they cannot be read, the form opens without the question.
 - **Uploads show a state per file,** not a percentage: `fetch` cannot report progress. If only the confirmation failed, a retry does not send the file again.
 - **PDFs open from memory** in a new tab, not from the signed link. Checked in Chrome with the production CSP; Safari and Firefox are not checked.
@@ -295,5 +296,5 @@ Local, with 20,000 follow-ups, 50,000 documents, 2,000 patients and 8,000 visits
 **Not done yet**
 
 - The parts of §9.4 that need a person: a photo from a real phone (iPhone included), and cutting the network by hand. A failed upload is covered by tests.
-- Drawing in v3 what was built without a drawing (list in DESIGN_SYSTEM §9), after the user has compared the screens. The Hindi read-through.
+- The user's approval of what was drawn in v3 after the build (list in DESIGN_SYSTEM §9). The Hindi read-through.
 - Staging: re-run `bootstrap.sql`, run `storage:setup`, set `SUPABASE_STORAGE_PASSWORD` (runbook §3d). Hosted Storage is unproven until then.

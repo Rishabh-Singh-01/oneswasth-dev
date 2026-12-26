@@ -28,6 +28,8 @@
         <button type="button" class="tab" role="tab" aria-selected="true" data-f="due">Due and overdue <span class="count warn">2</span></button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-f="upcoming">Upcoming <span class="count">1</span></button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-f="completed">Completed</button>
+        <!-- Added in P7: otherwise a doctor could not find a cancelled one -->
+        <button type="button" class="tab" role="tab" aria-selected="false" data-f="cancelled">Cancelled</button>
       </nav>
     </header>
 
@@ -36,28 +38,34 @@
         <div class="list-row" data-f="due" style="grid-template-columns:auto 130px minmax(0,1fr) auto">
           <span class="monogram soft">SB</span>
           <div><span class="badge error"><span class="dot"></span>Overdue</span><p class="body-sm muted tnum mt-1">15 Dec 2026</p></div>
-          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a> <span class="body-sm muted">47 M</span></p><p class="body-sm mt-0.5">Review lipid profile and medication tolerance · <a href="../shared_visit_detail/index.html" class="link">VIS-1970</a></p></div>
-          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Suresh Bhosale</a> <span class="body-sm muted">47 M</span></p><p class="body-sm mt-0.5">Review lipid profile and medication tolerance · <a href="../shared_visit_detail/index.html" class="link">VIS-1970</a></p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">call</span>Phone call · No answer, 16 Dec 2026</p></div>
+          <div class="flex items-center gap-1"><button type="button" class="btn btn-ghost xs" data-open="dlg-edit">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-active"><span class="ms">more_horiz</span></button></span></div>
         </div>
         <div class="list-row" data-f="due" style="grid-template-columns:auto 130px minmax(0,1fr) auto">
           <span class="monogram soft">RP</span>
           <div><span class="badge warning"><span class="dot"></span>Due today</span><p class="body-sm muted tnum mt-1">18 Dec 2026</p></div>
-          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span> <span class="badge info ml-1"><span class="dot"></span>In consultation now</span></p><p class="body-sm mt-0.5">BP and fasting sugar review · <a href="../shared_visit_detail/index.html" class="link">VIS-1988</a></p></div>
-          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span> <span class="badge info ml-1"><span class="dot"></span>In consultation now</span></p><p class="body-sm mt-0.5">BP and fasting sugar review · <a href="../shared_visit_detail/index.html" class="link">VIS-1988</a></p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">chat</span>WhatsApp</p></div>
+          <div class="flex items-center gap-1"><button type="button" class="btn btn-ghost xs" data-open="dlg-edit">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-active"><span class="ms">more_horiz</span></button></span></div>
         </div>
         <div class="list-row" data-f="upcoming" hidden style="grid-template-columns:auto 130px minmax(0,1fr) auto">
           <span class="monogram soft">RP</span>
           <div><span class="badge info"><span class="dot"></span>Upcoming</span><p class="body-sm muted tnum mt-1">25 Dec 2026</p></div>
-          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span></p><p class="body-sm mt-0.5">Review fever recovery after 7 days · <a href="../shared_visit_detail/index.html" class="link">VIS-2041</a></p></div>
-          <div class="flex gap-1"><button type="button" class="btn btn-ghost xs">Edit</button><button type="button" class="btn btn-ghost xs" style="color:var(--error)">Cancel</button></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Ramesh Patil</a> <span class="body-sm muted">54 M</span></p><p class="body-sm mt-0.5">Review fever recovery after 7 days · <a href="../shared_visit_detail/index.html" class="link">VIS-2041</a></p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">chat</span>WhatsApp</p></div>
+          <div class="flex items-center gap-1"><button type="button" class="btn btn-ghost xs" data-open="dlg-edit">Edit</button><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-active"><span class="ms">more_horiz</span></button></span></div>
         </div>
         <div class="list-row" data-f="completed" hidden style="grid-template-columns:auto 130px minmax(0,1fr) auto">
           <span class="monogram soft">LI</span>
           <div><span class="badge success"><span class="dot"></span>Completed</span><p class="body-sm muted tnum mt-1">17 Dec 2026</p></div>
-          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Lata Iyer</a> <span class="body-sm muted">61 F</span></p><p class="body-sm mt-0.5">Thyroid dosage and TSH report · completed by <a href="../shared_visit_detail/index.html" class="link">VIS-2033</a></p></div>
-          <div class="flex gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-ghost xs">Open profile</a></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Lata Iyer</a> <span class="body-sm muted">61 F</span></p><p class="body-sm mt-0.5">Thyroid dosage and TSH report · completed by <a href="../shared_visit_detail/index.html" class="link">VIS-2033</a></p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">sms</span>SMS</p></div>
+          <div class="flex gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a></div>
         </div>
-        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up completes on its own when the visit it leads to completes. It never reserves a slot.</div>
+        <div class="list-row" data-f="cancelled" hidden style="grid-template-columns:auto 130px minmax(0,1fr) auto">
+          <span class="monogram soft">KJ</span>
+          <div><span class="badge error"><span class="dot"></span>Cancelled</span><p class="body-sm muted tnum mt-1">15 Dec 2026</p></div>
+          <div class="min-w-0"><p><a href="../shared_patient_profile/index.html" class="person-name">Kavita Joshi</a> <span class="body-sm muted">44 F</span></p><p class="body-sm mt-0.5">Come fasting for the sugar test</p><p class="body-sm muted">Reason: Moved to another city</p><p class="body-sm muted mt-0.5 flex items-center gap-1.5"><span class="ms ico-16">chat</span>WhatsApp</p></div>
+          <div class="flex items-center gap-1"><a href="../shared_patient_profile/index.html" class="btn btn-secondary xs">Open profile</a><span class="relative"><button type="button" class="icon-btn sm" aria-label="More actions" data-menu="m-closed"><span class="ms">more_horiz</span></button></span></div>
+        </div>
+        <div class="panel-foot body-sm muted"><span class="ms ico-16">info</span>A follow-up completes on its own when the visit it leads to completes.</div>
       </section>
     </main>
   </div>
@@ -68,11 +76,16 @@
     <div class="flex items-start gap-4">
       <span class="dialog-tile"><span class="ms">event_repeat</span></span>
       <div class="flex-1"><h2 id="dlg-fu-t" class="headline-md">Create follow-up</h2><p class="body-md muted mt-1">A reminder for the clinic. It doesn't book a slot.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
     </div>
     <div class="flex flex-col gap-4 mt-5">
       <label class="field"><span class="field-label">Patient<span class="req">*</span></span><span class="input-icon"><span class="ms ico-18">search</span><input class="input" placeholder="Search name or mobile"></span></label>
-      <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
-      <label class="field"><span class="field-label">Instructions</span><textarea class="textarea" rows="2" placeholder="For example, bring the HbA1c report"></textarea></label>
+      <div class="fields">
+        <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+        <label class="field"><span class="field-label">Reminder</span><select class="select"><option>WhatsApp</option><option>SMS</option><option>Phone call (manual)</option><option>No reminder</option></select></label>
+      </div>
+      <label class="field"><span class="field-label">Doctor</span><select class="select"><option>Nobody yet</option><option selected>Dr. Rajesh Kulkarni</option></select></label>
+      <label class="field"><span class="field-label">Instructions <span class="opt">(optional)</span></span><textarea class="textarea" rows="2" placeholder="For example, repeat fasting sugar and review"></textarea></label>
     </div>
     <div class="dialog-foot">
       <button type="button" class="btn btn-secondary" data-close>Cancel</button>
@@ -80,6 +93,45 @@
     </div>
   </div>
 </div>
+
+<!-- Added in P7: edit, cancel and the row menus. A doctor gets Undo here too -->
+<div class="overlay" id="dlg-edit" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-edit-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile"><span class="ms">event_repeat</span></span>
+      <div class="flex-1"><h2 id="dlg-edit-t" class="headline-md">Edit follow-up</h2><p class="body-md muted mt-1">For Suresh Bhosale.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="flex flex-col gap-4 mt-5">
+      <div class="fields">
+        <label class="field"><span class="field-label">Due date<span class="req">*</span></span><input class="input tnum" type="date" value="2026-12-25"></label>
+        <label class="field"><span class="field-label">Reminder</span><select class="select"><option>WhatsApp</option><option>SMS</option><option>Phone call (manual)</option><option>No reminder</option></select></label>
+      </div>
+      <label class="field"><span class="field-label">Doctor</span><select class="select"><option>Nobody yet</option><option selected>Dr. Rajesh Kulkarni</option></select></label>
+      <label class="field"><span class="field-label">Instructions <span class="opt">(optional)</span></span><textarea class="textarea" rows="2" placeholder="For example, repeat fasting sugar and review"></textarea></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" data-close onclick="toast('Follow-up of Suresh Bhosale saved', {undo:false})">Save follow-up</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="dlg-cancel-fu" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-cancel-fu-t">
+  <div class="dialog">
+    <div class="flex items-start gap-4">
+      <span class="dialog-tile error"><span class="ms">event_busy</span></span>
+      <div class="flex-1"><h2 id="dlg-cancel-fu-t" class="headline-md">Cancel the follow-up of Suresh Bhosale?</h2><p class="body-md muted mt-1">Due 15 Dec 2026. It stays in the history as cancelled.</p></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <label class="field mt-5"><span class="field-label">Reason <span class="opt">(optional)</span></span><input class="input" placeholder="For example, moved to another city"></label>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-close>Keep the follow-up</button>
+      <button type="button" class="btn btn-danger" data-close onclick="toast('Follow-up of Suresh Bhosale cancelled')">Cancel follow-up</button>
+    </div>
+  </div>
+</div>
+<template id="m-active"><button type="button" onclick="toast('Follow-up of Suresh Bhosale completed')"><span class="ms ico-18 muted">check_circle</span>Mark completed</button><button type="button" style="color:var(--error)" data-open="dlg-cancel-fu"><span class="ms ico-18">event_busy</span>Cancel follow-up</button></template>
+<template id="m-closed"><button type="button" onclick="toast('The follow-up is active again', {undo:false})"><span class="ms ico-18 muted">history</span>Make active again</button></template>
 <script>
   document.addEventListener("click", e => {
     const t = e.target.closest(".tab[data-f]"); if (!t) return;
