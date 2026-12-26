@@ -3,12 +3,14 @@ import { loadCliEnv } from "../src/config/env";
 import { closeDb, initDb } from "../src/db/client";
 import type { ClinicCtx } from "../src/db/with-clinic-tx";
 import { createAuthClient } from "../src/lib/supabase-auth";
+import { createStorageClient } from "../src/lib/supabase-storage";
 import { findDuplicates, getPatientCount, registerPatient } from "../src/modules/patients";
 import { createPlatform, PlatformError } from "../src/modules/platform";
 import { completeVisit, createVisit, getBoard, startConsulting } from "../src/modules/queue";
 import { addNote } from "../src/modules/visits";
-import { seedAppointments } from "./lib/demo-appointments";
+import { findPatients, seedAppointments } from "./lib/demo-appointments";
 import { demoPatients } from "./lib/demo-patients";
+import { seedDocuments, seedFollowUps } from "./lib/demo-records";
 import { assertLocal } from "./lib/local-db";
 
 /**
@@ -139,6 +141,21 @@ async function seedToday(ctx: ClinicCtx) {
   console.log(`created demo: ${people.length} visits today`);
 }
 
+/** Follow-ups and documents for today's walk-ins. */
+async function seedRecords(ctx: ClinicCtx) {
+  const patientIds = await findPatients(ctx, demoPatients.slice(0, 8));
+  await seedFollowUps(ctx, patientIds);
+  const { SUPABASE_PUBLISHABLE_KEY: publishableKey } = process.env;
+  const password = env.SUPABASE_STORAGE_PASSWORD;
+  if (!password || !publishableKey) {
+    console.log("skipped demo: documents (SUPABASE_STORAGE_PASSWORD is not set)");
+    return;
+  }
+  const api = { url: env.SUPABASE_URL, publishableKey };
+  const storage = createStorageClient({ ...api, password, auth: createAuthClient(api) });
+  await seedDocuments(ctx, storage, patientIds);
+}
+
 initDb(env.DATABASE_URL_API, { max: 2 });
 const auth = createAuthClient({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
 const platform = createPlatform({ auth: auth.admin, requestId: `seed-${newId()}` });
@@ -176,6 +193,7 @@ try {
   await seedPatients(reception);
   await seedToday(reception);
   await seedAppointments(reception, await demoMember("owner"));
+  await seedRecords(reception);
   console.log(`\nAll demo users sign in with password: ${DEV_PASSWORD}`);
 } finally {
   await closeDb();

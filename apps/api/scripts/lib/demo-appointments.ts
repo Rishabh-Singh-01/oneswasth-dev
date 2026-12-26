@@ -76,10 +76,10 @@ async function bookDay(ctx: ClinicCtx, day: Day | undefined, patientIds: readonl
   return booked;
 }
 
-/** From the end of the list: the ones at the start are today's walk-ins. */
-async function findPatients(ctx: ClinicCtx): Promise<string[]> {
+/** Their ids. By default those at the end of the list: the ones at the start are today's walk-ins. */
+export async function findPatients(ctx: ClinicCtx, people = demoPatients.slice(-8)) {
   const ids: string[] = [];
-  for (const person of demoPatients.slice(-8)) {
+  for (const person of people) {
     const { items } = await findDuplicates(ctx, person);
     const match = items.find((m) => m.fullName === person.fullName);
     ids.push(...(match ? [match.id] : []));
