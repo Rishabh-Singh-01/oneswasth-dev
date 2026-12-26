@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
+import { DocumentsGlance } from "../../features/documents";
+import { DueFollowUpGlance } from "../../features/follow-ups";
 import {
   AvailabilityBadge,
   AvailabilitySelect,
@@ -46,7 +48,13 @@ export function MyQueuePage() {
                 data={data}
                 receivedAt={mine.dataUpdatedAt}
                 aside={(visit) => (
-                  <PreviousVisit patientId={visit.patient.id} doctorId={visit.doctorId} />
+                  <div className="flex flex-col gap-gutter-lg">
+                    <div>
+                      <PreviousVisit patientId={visit.patient.id} doctorId={visit.doctorId} />
+                    </div>
+                    <DueFollowUpGlance patientId={visit.patient.id} />
+                    <DocumentsGlance patientId={visit.patient.id} />
+                  </div>
                 )}
               />
             </>

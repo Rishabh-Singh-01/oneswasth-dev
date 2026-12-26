@@ -76,7 +76,9 @@
     "waiting_other": "{{count}} patients are waiting in their queue today. Reception has to reassign them.",
     "consulting": "A patient is in consultation with them now.",
     "appointments_one": "Their {{count}} upcoming appointment is kept and flagged for reception.",
-    "appointments_other": "Their {{count}} upcoming appointments are kept and flagged for reception."
+    "appointments_other": "Their {{count}} upcoming appointments are kept and flagged for reception.",
+    "followUps_one": "{{count}} active follow-up stays assigned to them. Reception can reassign it.",
+    "followUps_other": "{{count}} active follow-ups stay assigned to them. Reception can reassign them."
   },
   "reactivate": {
     "button": "Reactivate",

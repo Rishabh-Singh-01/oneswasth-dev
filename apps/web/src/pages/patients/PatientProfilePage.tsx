@@ -3,16 +3,29 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { BackLink } from "../../components/BackLink";
+import { DueStateBadge } from "../../components/DueStateBadge";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
+import { StatStrip } from "../../components/StatStrip";
 import { Button } from "../../components/ui/button";
-import { Card } from "../../components/ui/card";
-import { EmptyState } from "../../components/ui/empty-state";
 import { Icon } from "../../components/ui/icon";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
-import { useHasRole } from "../../features/auth";
+import { useClinicTime, useHasRole } from "../../features/auth";
+import { useReminderChannel } from "../../features/clinic";
+import {
+  PatientDocuments,
+  UploadDocumentButton,
+  usePatientDocuments,
+} from "../../features/documents";
+import {
+  followUpOptions,
+  isDue,
+  NextFollowUpCard,
+  PatientFollowUps,
+  usePatientFollowUps,
+} from "../../features/follow-ups";
 import {
   CorrectionAlerts,
   PatientOverview,
@@ -20,35 +33,51 @@ import {
   usePatient,
   usePatientText,
 } from "../../features/patients";
-import { AddToQueueButton } from "../../features/queue";
-import { TodayVisitCard, useTodayVisitOf, VisitHistory } from "../../features/visits";
+import { AddToQueueButton, useDoctorChoices } from "../../features/queue";
+import {
+  TodayVisitCard,
+  useTodayVisitOf,
+  useVisitChoices,
+  useVisitSummary,
+  VisitHistory,
+} from "../../features/visits";
+import { cn } from "../../lib/utils";
 
 const TABS = ["overview", "visits", "documents", "followUps"] as const;
 type Tab = (typeof TABS)[number];
 const isTab = (v: string | null): v is Tab => TABS.some((t) => t === v);
 
-function ProfileTabs({ tab }: { tab: Tab }) {
+/** `documents`: undefined while it loads. */
+function ProfileTabs({
+  tab,
+  due,
+  documents,
+}: {
+  tab: Tab;
+  due: number;
+  documents: number | undefined;
+}) {
   const { t } = useTranslation("patients");
+  const counts: Partial<Record<Tab, number | string>> = {
+    ...(documents ? { documents } : {}),
+    ...(due ? { followUps: t("profile.due", { count: due }) } : {}),
+  };
   return (
     <Tabs aria-label={t("profile.tabsLabel")}>
       {TABS.map((id) => (
-        <TabItem key={id} asChild active={id === tab}>
+        <TabItem
+          key={id}
+          asChild
+          active={id === tab}
+          countTone={id === "followUps" ? "warning" : "default"}
+          {...(counts[id] === undefined ? {} : { count: counts[id] })}
+        >
           <Link to={`?tab=${id}`} replace>
             {t(`profile.tabs.${id}`)}
           </Link>
         </TabItem>
       ))}
     </Tabs>
-  );
-}
-
-/** Documents and follow-ups (P7) keep their place until they exist. */
-function NotYet() {
-  const { t } = useTranslation("nav");
-  return (
-    <Card>
-      <EmptyState icon="construction" title={t("comingSoon.title")} body={t("comingSoon.body")} />
-    </Card>
   );
 }
 
@@ -89,8 +118,55 @@ function OpenTodayLink({ visitId }: { visitId: string }) {
   );
 }
 
+/** Their active follow-ups, by due date. */
+const useActiveFollowUps = (patientId: string) =>
+  usePatientFollowUps(patientId, { status: "active" }).data?.pages[0]?.items ?? [];
+
+function FollowUps({ patient }: { patient: PatientDetail }) {
+  const options = followUpOptions(useDoctorChoices(), useReminderChannel());
+  const { id, fullName, mobileE164 } = patient;
+  return (
+    <PatientFollowUps
+      patient={{ id, fullName, hasMobile: Boolean(mobileE164) }}
+      options={options}
+    />
+  );
+}
+
+function Documents({ patient }: { patient: PatientDetail }) {
+  return <PatientDocuments patient={patient} options={useVisitChoices(patient.id)} />;
+}
+
+const NONE = "—";
+
+/** What there is about the patient, before the registration details. */
+function Summary({ patient }: { patient: PatientDetail }) {
+  const { t } = useTranslation("patients");
+  const { date } = useClinicTime();
+  const visits = useVisitSummary(patient.id);
+  const documents = usePatientDocuments(patient.id).data?.pages[0]?.count;
+  const next = useActiveFollowUps(patient.id)[0];
+  const last = visits?.lastCompleted;
+  return (
+    <StatStrip
+      label={t("profile.stats.label")}
+      stats={[
+        { label: t("profile.stats.visits"), value: visits?.count ?? NONE },
+        { label: t("profile.stats.lastVisit"), value: last ? date(last) : NONE },
+        { label: t("profile.stats.documents"), value: String(documents ?? NONE) },
+        {
+          label: t("profile.stats.nextFollowUp"),
+          value: next ? date(next.dueDate) : NONE,
+          sub: next?.dueState ? <DueStateBadge state={next.dueState} /> : undefined,
+        },
+      ]}
+    />
+  );
+}
+
 function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boolean }) {
   const today = useTodayVisitOf(patient.id);
+  const next = useActiveFollowUps(patient.id)[0];
   return (
     <>
       <CorrectionAlerts
@@ -98,7 +174,13 @@ function Overview({ patient, canEdit }: { patient: PatientDetail; canEdit: boole
         canResolve={canEdit}
         action={<EditLink patientId={patient.id} size="xs" />}
       />
-      {today ? <TodayVisitCard visit={today} /> : null}
+      <Summary patient={patient} />
+      {today || next ? (
+        <div className={cn("grid items-start gap-gutter-lg", today && next && "xl:grid-cols-2")}>
+          {today ? <TodayVisitCard visit={today} /> : null}
+          {next ? <NextFollowUpCard followUp={next} /> : null}
+        </div>
+      ) : null}
       <PatientOverview patient={patient} viewOnly={!canEdit} />
     </>
   );
@@ -118,8 +200,10 @@ function TabPanel({
       return <Overview patient={patient} canEdit={canEdit} />;
     case "visits":
       return <VisitHistory patientId={patient.id} />;
+    case "documents":
+      return <Documents patient={patient} />;
     default:
-      return <NotYet />;
+      return <FollowUps patient={patient} />;
   }
 }
 
@@ -135,11 +219,18 @@ export function PatientProfilePage() {
   const text = usePatientText();
   const patient = query.data;
   const today = useTodayVisitOf(patientId);
+  const due = useActiveFollowUps(patientId).filter(isDue).length;
+  const documents = usePatientDocuments(patientId).data?.pages[0]?.count;
   const isHere = today !== undefined && today.status !== "completed";
+  const visits = useVisitChoices(patientId);
+  const upload = patient ? (
+    <UploadDocumentButton variant="secondary" patient={patient} options={visits} />
+  ) : null;
   const openToday = today ? <OpenTodayLink visitId={today.id} /> : null;
   const action: ReactNode = canEdit ? (
     <>
       <EditLink patientId={patientId} size="sm" />
+      {upload}
       {patient ? (
         <AddToQueueButton patient={patient} secondary={Boolean(today)} showStatus={!isHere} />
       ) : null}
@@ -148,6 +239,7 @@ export function PatientProfilePage() {
   ) : (
     <>
       <SuggestButton patientId={patientId} />
+      {upload}
       {openToday}
     </>
   );
@@ -164,7 +256,7 @@ export function PatientProfilePage() {
             : undefined
         }
         actions={patient ? action : undefined}
-        tabs={patient ? <ProfileTabs tab={tab} /> : undefined}
+        tabs={patient ? <ProfileTabs tab={tab} due={due} documents={documents} /> : undefined}
       />
       <PageBody>
         <QueryState query={query}>

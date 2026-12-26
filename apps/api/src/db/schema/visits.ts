@@ -135,6 +135,8 @@ export const visits = app.table(
     }),
     // Target for later composite FKs (events, documents, follow-ups).
     unique("visits_clinic_id_id_key").on(t.clinicId, t.id),
+    // Target of the FKs that must stay with one patient (documents, follow-ups).
+    unique("visits_clinic_id_id_patient_id_key").on(t.clinicId, t.id, t.patientId),
     unique("visits_clinic_id_visit_number_key").on(t.clinicId, t.visitNumber),
     // One active visit per patient per clinic (PROJECT_SUMMARY §4.4).
     uniqueIndex("visits_one_active_per_patient")

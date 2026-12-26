@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { ChoiceCard, type ChoiceCardProps } from "./choice-card";
 
-/** A group of `RadioCard`s under a legend: a native `fieldset`, so the legend names the group. */
+/** A group of `RadioCard`s or `CheckboxCard`s under a legend: a native `fieldset`, so the legend names the group. */
 export function RadioCardGroup({
   legend,
   description,
@@ -31,30 +32,10 @@ export function RadioCardGroup({
   );
 }
 
-type RadioCardProps = Omit<ComponentProps<"input">, "type" | "title"> & {
-  title: ReactNode;
-  description?: ReactNode;
-};
-
 /**
- * One choice as a bordered card with a native radio: the checked card gets the primary border and a
- * tinted fill. Works with `register(...)` of react-hook-form (the ref is a normal prop).
+ * One choice as a bordered card with a native radio. Works with `register(...)` of react-hook-form
+ * (the ref is a normal prop).
  */
-export function RadioCard({ title, description, className, ...props }: RadioCardProps) {
-  return (
-    <label
-      className={cn(
-        "flex cursor-pointer items-center gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-md transition-colors duration-state-change hover:border-surface-container-highest has-[:checked]:border-primary has-[:checked]:bg-primary-container/30 has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/20",
-        className,
-      )}
-    >
-      <input type="radio" className="size-4 shrink-0 accent-primary" {...props} />
-      <span className="min-w-0">
-        <span className="block font-title text-title-sm text-on-surface">{title}</span>
-        {description ? (
-          <span className="block text-body-sm text-on-surface-variant">{description}</span>
-        ) : null}
-      </span>
-    </label>
-  );
+export function RadioCard(props: ChoiceCardProps) {
+  return <ChoiceCard type="radio" {...props} />;
 }

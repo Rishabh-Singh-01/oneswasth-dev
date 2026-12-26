@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FileDrop } from "../../../components/FileDrop";
 import { PasswordField } from "../../../components/PasswordField";
 import { SearchField } from "../../../components/SearchField";
+import { CheckboxCard } from "../../../components/ui/checkbox-card";
 import { Field, FieldShell } from "../../../components/ui/field";
 import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
 import { Select } from "../../../components/ui/select";
@@ -65,6 +67,20 @@ export function FormsSection() {
               description={t("forms.whatsappHelp")}
             />
             <RadioCard name="catalog-channel" title={t("forms.sms")} />
+          </RadioCardGroup>
+        </Sample>
+        <Sample label={t("forms.fileDrop")}>
+          <FileDrop
+            accept="image/*"
+            onFiles={() => undefined}
+            title={t("forms.fileDropTitle")}
+            help={t("forms.fileDropHelp")}
+          />
+        </Sample>
+        <Sample label={t("forms.checkboxCards")}>
+          <RadioCardGroup stacked legend={t("forms.channel")} description={t("forms.severalHelp")}>
+            <CheckboxCard defaultChecked title={t("forms.whatsapp")} />
+            <CheckboxCard title={t("forms.sms")} />
           </RadioCardGroup>
         </Sample>
       </div>

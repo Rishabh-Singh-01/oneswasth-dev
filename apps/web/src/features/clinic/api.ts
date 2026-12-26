@@ -1,5 +1,6 @@
 import type {
   CreateDateExceptionRequest,
+  ReminderChannel,
   UpdateClinicHoursRequest,
   UpdateClinicRequest,
   UpdateClinicSettingsRequest,
@@ -24,6 +25,12 @@ export function useClinic() {
     queryKey: clinicKeys.detail(),
     queryFn: () => unwrap(api.GET("/v1/clinic")),
   });
+}
+
+/** The reminder a new follow-up starts with. Undefined while it loads; none when it cannot be read. */
+export function useReminderChannel(): ReminderChannel | undefined {
+  const clinic = useClinic();
+  return clinic.isError ? "none" : clinic.data?.settings.defaultReminderChannel;
 }
 
 /** After any setup change the checklist (and the banner) must be re-read. */

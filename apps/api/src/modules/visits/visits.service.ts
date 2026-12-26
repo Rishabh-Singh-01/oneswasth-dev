@@ -8,6 +8,8 @@ import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { decodeCursor, NumberKey, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
 import { clinicDateOf } from "../clinic";
+import { documentCountsOf } from "../documents";
+import { nextFollowUpsFrom } from "../follow-up-links";
 import { assertPatientExists, loadVisit, ownDoctorIdOf } from "../queue";
 import { toNote, toPatientVisit } from "./visits.mapper";
 import * as repo from "./visits.repo";
@@ -49,19 +51,28 @@ export function listPatientVisits(
       limit: query.limit + 1,
     });
     const page = pageOf(rows, query.limit, (v) => String(v.visitNumber));
-    const summaries =
-      page.items.length > 0
-        ? await repo.selectNoteSummaries(
-            tx,
-            clinicId,
-            page.items.map((v) => v.id),
-          )
-        : [];
+    const today = await clinicDateOf(tx, clinicId);
+    const ids = page.items.map((v) => v.id);
+    const [summaries, documentsOf, followUps] = await Promise.all([
+      ids.length > 0 ? repo.selectNoteSummaries(tx, clinicId, ids) : [],
+      documentCountsOf(tx, clinicId, ids),
+      nextFollowUpsFrom(tx, clinicId, ids, today),
+    ]);
     const notesByVisit = new Map(summaries.map((s) => [s.visitId, s]));
     return {
       ...page,
-      items: page.items.map((v) => toPatientVisit(v, notesByVisit.get(v.id), { showsClinical })),
-      clinicDate: await clinicDateOf(tx, clinicId),
+      items: page.items.map((v) =>
+        toPatientVisit(
+          v,
+          {
+            notes: notesByVisit.get(v.id),
+            documents: documentsOf(v.id),
+            followUp: followUps.get(v.id),
+          },
+          { showsClinical },
+        ),
+      ),
+      clinicDate: today,
     };
   });
 }

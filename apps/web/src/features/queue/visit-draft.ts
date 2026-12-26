@@ -18,7 +18,7 @@ export function onlyDoctorId(board: QueueBoard | undefined): string {
 export function toCreateVisit(
   draft: VisitDraft,
   ids: { id: string; patientId: string },
-  links: Pick<CreateVisitRequest, "resolveEarlier" | "appointment"> = {},
+  links: Pick<CreateVisitRequest, "resolveEarlier" | "appointment" | "followUps"> = {},
 ): CreateVisitRequest {
   const reason = draft.reason.trim();
   return {

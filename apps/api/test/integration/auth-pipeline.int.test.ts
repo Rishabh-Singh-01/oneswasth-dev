@@ -20,6 +20,7 @@ beforeAll(async () => {
       DATABASE_URL_API: URLS.api,
       SUPABASE_URL: URLS.supabaseUrl,
       SUPABASE_PUBLISHABLE_KEY: URLS.publishableKey,
+      SUPABASE_STORAGE_PASSWORD: URLS.storagePassword,
     }),
   );
   // Test-only routes: registered on this instance only, never in the shipped app.

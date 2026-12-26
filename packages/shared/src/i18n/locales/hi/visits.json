@@ -43,11 +43,6 @@
     "stay": "लिखना जारी रखें",
     "leave": "जाएँ"
   },
-  "later": {
-    "prescriptions": "पर्चे",
-    "reports": "मेडिकल रिपोर्ट",
-    "followUp": "फ़ॉलो-अप"
-  },
   "history": {
     "title": "विज़िट का इतिहास",
     "help": "इस क्लिनिक में सभी डॉक्टरों के साथ हुई हर विज़िट, नई सबसे पहले।",
@@ -63,7 +58,15 @@
     "open": "खोलें",
     "openFor": "विज़िट {{number}} खोलें",
     "emptyTitle": "अभी कोई विज़िट नहीं",
-    "emptyBody": "मरीज़ के क्लिनिक आने के बाद विज़िट यहाँ दिखेंगी।"
+    "emptyBody": "मरीज़ के क्लिनिक आने के बाद विज़िट यहाँ दिखेंगी।",
+    "records": "रिकॉर्ड",
+    "prescriptions_one": "{{count}} पर्चा",
+    "prescriptions_other": "{{count}} पर्चे",
+    "medicalReports_one": "{{count}} रिपोर्ट",
+    "medicalReports_other": "{{count}} रिपोर्ट",
+    "others_one": "{{count}} अन्य",
+    "others_other": "{{count}} अन्य",
+    "followUp": "फ़ॉलो-अप"
   },
   "today": {
     "title": "आज की विज़िट",

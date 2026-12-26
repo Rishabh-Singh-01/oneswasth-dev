@@ -2,6 +2,7 @@ import type { PatientListItem, RecentlySeenResponse } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
 import { clinicDateOf } from "../clinic";
+import { nextFollowUpsOf } from "../follow-up-links";
 import { ownDoctorIdOf } from "../queue";
 import { lastVisitsOf, recentlySeenBy } from "../visits";
 import { toPatientSummary } from "./patients.mapper";
@@ -10,21 +11,26 @@ import { type SummaryRow, selectPatientsById } from "./patients.repo";
 /** One screen of a doctor's search; anyone else is found by typing. */
 const RECENTLY_SEEN = 20;
 
-/** Patient rows as a list shows them, with when each was last seen (one query for all of them). */
+/** Patient rows as a list shows them, with when each was last seen and is due next. */
 export async function toListItems(
   tx: Tx,
   clinicId: string,
   rows: SummaryRow[],
   today: string,
 ): Promise<PatientListItem[]> {
-  const lastVisits = await lastVisitsOf(
-    tx,
-    clinicId,
-    rows.map((p) => p.id),
-  );
+  const ids = rows.map((p) => p.id);
+  const [lastVisits, followUps] = await Promise.all([
+    lastVisitsOf(tx, clinicId, ids),
+    nextFollowUpsOf(tx, clinicId, ids, today),
+  ]);
   return rows.map((p) => {
     const lastVisit = lastVisits.get(p.id);
-    return { ...toPatientSummary(p, today), ...(lastVisit ? { lastVisit } : {}) };
+    const followUp = followUps.get(p.id);
+    return {
+      ...toPatientSummary(p, today),
+      ...(lastVisit ? { lastVisit } : {}),
+      ...(followUp ? { followUp } : {}),
+    };
   });
 }
 

@@ -15,7 +15,8 @@ type TabItemProps = ComponentProps<"a"> & {
   asChild?: boolean;
   /** Marks the current tab (`aria-current="page"`). A `NavLink` sets this itself. */
   active?: boolean;
-  count?: number;
+  /** A number, or a number with its word ("1 due"). */
+  count?: number | string;
   /** `warning` when the number counts problems. */
   countTone?: "default" | "warning";
   /** Set while the tab holds unsaved edits: an amber dot, read out as this text. */

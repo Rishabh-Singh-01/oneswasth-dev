@@ -74,6 +74,8 @@ export const appointments = app.table(
     }),
     // Target of the composite FKs of visits and events.
     unique("appointments_clinic_id_id_key").on(t.clinicId, t.id),
+    // Target of the FK of follow-ups, which must stay with one patient.
+    unique("appointments_clinic_id_id_patient_id_key").on(t.clinicId, t.id, t.patientId),
     // The backstop of the overlap check, which the API makes under the doctor's row lock.
     uniqueIndex("appointments_doctor_id_starts_at_key")
       .on(t.doctorId, t.startsAt)

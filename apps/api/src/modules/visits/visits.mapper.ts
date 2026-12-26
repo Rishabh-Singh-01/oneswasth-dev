@@ -1,4 +1,10 @@
-import type { ConsultationNote, LastVisit, PatientVisit } from "@oneswasth/shared";
+import type {
+  ConsultationNote,
+  DocumentCounts,
+  LastVisit,
+  NextFollowUp,
+  PatientVisit,
+} from "@oneswasth/shared";
 import type { HistoryRow, LastVisitRow, NoteRow, NoteSummaryRow } from "./visits.repo";
 
 export const toNote = (n: NoteRow): ConsultationNote => ({
@@ -12,9 +18,14 @@ export const toNote = (n: NoteRow): ConsultationNote => ({
 /** `showsClinical`: the reason and the note's text are for doctors; reception opens the visit. */
 export function toPatientVisit(
   v: HistoryRow,
-  notes: NoteSummaryRow | undefined,
+  records: {
+    notes: NoteSummaryRow | undefined;
+    documents: DocumentCounts;
+    followUp: NextFollowUp | undefined;
+  },
   { showsClinical }: { showsClinical: boolean },
 ): PatientVisit {
+  const { notes, documents, followUp } = records;
   const clinical = {
     ...(v.reason ? { reason: v.reason } : {}),
     ...(notes?.preview ? { notePreview: notes.preview } : {}),
@@ -30,6 +41,8 @@ export function toPatientVisit(
     ...(v.doctorName ? { doctorName: v.doctorName } : {}),
     ...(v.doctorSpecialization ? { doctorSpecialization: v.doctorSpecialization } : {}),
     noteCount: notes?.count ?? 0,
+    documents,
+    ...(followUp ? { followUp } : {}),
     ...(showsClinical ? clinical : {}),
   };
 }

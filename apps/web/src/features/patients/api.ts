@@ -6,6 +6,7 @@ import {
 } from "@oneswasth/shared";
 import {
   keepPreviousData,
+  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -14,19 +15,25 @@ import {
 import { api, unwrap } from "../../lib/api/client";
 import { patientKeys } from "./query-keys";
 
+/** The rows say what is due, which others change: read them again the next time they are shown. */
+export const outdatePatientLists = (qc: QueryClient): Promise<void> =>
+  qc.invalidateQueries({ queryKey: patientKeys.searches(), refetchType: "none" });
+
 /**
  * Patients matching `query` (all of them when it is empty), newest first. The last results stay
- * while the next ones load, so the table does not flicker as someone types.
+ * while the next ones load, so the table does not flicker as someone types. `followUpDue`: only
+ * those with a due or overdue follow-up.
  */
-export function usePatientSearch(query: string) {
+export function usePatientSearch(query: string, followUpDue = false) {
   return useInfiniteQuery({
-    queryKey: patientKeys.search(query),
+    queryKey: patientKeys.search(query, followUpDue),
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         api.POST("/v1/patients/search", {
           body: {
             limit: 25,
             ...(query ? { query } : {}),
+            ...(followUpDue ? { followUpDue } : {}),
             ...(pageParam ? { cursor: pageParam } : {}),
           },
           signal,

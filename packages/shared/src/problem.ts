@@ -19,6 +19,8 @@ export const ProblemCode = z.enum([
   "receptionist_already_active",
   "date_exception_exists",
   "slot_unavailable",
+  "upload_missing",
+  "file_invalid",
   "rate_limited",
   "service_unavailable",
   "internal_error",

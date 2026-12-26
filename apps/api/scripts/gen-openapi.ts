@@ -11,6 +11,7 @@ const env = loadApiEnv({
   DATABASE_URL_API: "postgres://unused:unused@127.0.0.1:1/unused",
   SUPABASE_URL: "http://127.0.0.1:1",
   SUPABASE_PUBLISHABLE_KEY: "unused",
+  SUPABASE_STORAGE_PASSWORD: "unused",
 });
 
 const sortKeys = (v: unknown): unknown => {

@@ -125,6 +125,13 @@ export const routes = [
                     ),
                   },
                   {
+                    path: "/follow-ups",
+                    lazy: lazyPage(
+                      () => import("../pages/follow-ups/FollowUpsPage"),
+                      "FollowUpsPage",
+                    ),
+                  },
+                  {
                     path: "/patients",
                     lazy: lazyPage(
                       () => import("../pages/patients/PatientListPage"),
@@ -159,6 +166,13 @@ export const routes = [
                     lazy: lazyPage(
                       () => import("../pages/appointments/MyAppointmentsPage"),
                       "MyAppointmentsPage",
+                    ),
+                  },
+                  {
+                    path: "/my-follow-ups",
+                    lazy: lazyPage(
+                      () => import("../pages/follow-ups/MyFollowUpsPage"),
+                      "MyFollowUpsPage",
                     ),
                   },
                   {

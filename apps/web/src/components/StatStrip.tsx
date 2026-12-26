@@ -1,13 +1,20 @@
 import type { ReactNode } from "react";
+import { cn } from "../lib/utils";
 import { Card } from "./ui/card";
 
-type Stat = { label: string; value: ReactNode; sub?: ReactNode };
+type Stat = {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  /** The number counts something that is late or wrong. */
+  tone?: "error" | undefined;
+};
 
 type StatStripProps = {
   /** Names the group for assistive tech. */
   label: string;
   stats: readonly Stat[];
-  /** The last cell: how far something is. Without it the strip holds facts in words, set smaller. */
+  /** The last cell: how far something is. Without it, and unless every value is a number, the strip holds facts in words, set smaller. */
   progress?: { label: string; done: number; total: number };
 };
 
@@ -38,7 +45,8 @@ function Progress({ label, done, total }: NonNullable<StatStripProps["progress"]
 
 /** Key facts in one panel, split by hairlines: a row from `lg`, two columns below it. */
 export function StatStrip({ label, stats, progress }: StatStripProps) {
-  const valueClass = progress
+  const isNumbers = progress || stats.every((s) => typeof s.value === "number");
+  const valueClass = isNumbers
     ? "text-stat tabular"
     : "min-w-0 wrap-break-word font-title text-title-md tabular";
   return (
@@ -51,7 +59,9 @@ export function StatStrip({ label, stats, progress }: StatStripProps) {
           <dl key={stat.label} className={CELL}>
             <dt className="text-body-sm text-on-surface-variant">{stat.label}</dt>
             <dd className="mt-gutter-xs flex flex-wrap items-baseline gap-x-gutter-sm">
-              <span className={valueClass}>{stat.value}</span>
+              <span className={cn(valueClass, stat.tone === "error" && "text-on-error-container")}>
+                {stat.value}
+              </span>
               {stat.sub ? (
                 <span className="min-w-0 wrap-break-word text-label-sm text-on-surface-variant">
                   {stat.sub}

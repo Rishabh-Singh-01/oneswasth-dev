@@ -8,6 +8,7 @@ import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
 import { countComing, refreshFlags } from "../calendar";
 import { clinicDateOf, loadSetupFacts } from "../clinic";
+import { countActiveFollowUps } from "../follow-up-links";
 import { countOpenVisits } from "../queue";
 import { loadDoctorDetail } from "./staff.doctors";
 import { changeMembership } from "./staff.membership";
@@ -20,13 +21,16 @@ export function getDeactivationImpact(
 ): Promise<DeactivationImpact> {
   return withClinicTx(ctx, async (tx) => {
     const target = foundOr404(await repo.selectMembership(tx, ctx.clinicId, doctorId, "doctor"));
-    const [facts, activeDoctors, blocks, openVisits, upcomingAppointments] = await Promise.all([
-      loadSetupFacts(tx, ctx.clinicId),
-      repo.countActiveDoctors(tx, ctx.clinicId),
-      repo.selectActiveBlocks(tx, ctx.clinicId, doctorId),
-      countOpenVisits(tx, ctx.clinicId, doctorId),
-      countComing(tx, ctx.clinicId, doctorId),
-    ]);
+    const { clinicId } = ctx;
+    const [facts, activeDoctors, blocks, openVisits, upcomingAppointments, activeFollowUps] =
+      await Promise.all([
+        loadSetupFacts(tx, clinicId),
+        repo.countActiveDoctors(tx, ctx.clinicId),
+        repo.selectActiveBlocks(tx, ctx.clinicId, doctorId),
+        countOpenVisits(tx, ctx.clinicId, doctorId),
+        countComing(tx, clinicId, doctorId),
+        countActiveFollowUps(tx, clinicId, doctorId),
+      ]);
     const counts = target.status === "active" && target.userStatus === "active";
     const after = {
       ...facts,
@@ -39,6 +43,7 @@ export function getDeactivationImpact(
       weeklyBlocksKept: blocks.length,
       ...openVisits,
       upcomingAppointments,
+      activeFollowUps,
     };
   });
 }

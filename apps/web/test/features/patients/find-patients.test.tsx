@@ -54,6 +54,27 @@ describe("/patients (receptionist)", () => {
     expect(searches.at(-1)?.cursor).toBe("next");
   });
 
+  it("shows only who is due for a follow-up, and says so in the row", async () => {
+    const due = { id: patient(9).id, dueDate: "2026-12-23", dueState: "overdue" as const };
+    server.use(
+      mockApi.post("/v1/patients/search", ({ body }) => {
+        const asked = body as SearchPatientsRequest;
+        searches.push(asked);
+        return { items: asked.followUpDue ? [{ ...RAMESH, followUp: due }] : [patient(3)] };
+      }),
+    );
+    const { router } = openAs("/patients", RECEPTION);
+    await screen.findByRole("link", { name: "Patient 3" });
+    await userEvent.click(screen.getByRole("button", { name: "Follow-up due" }));
+    const row = (await screen.findByRole("link", { name: "Ramesh Patil" })).closest("tr");
+    expect(within(row as HTMLElement).getByText("Overdue")).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText("23 Dec 2026")).toBeInTheDocument();
+    expect(screen.queryByText(/of 148/)).toBeNull(); // the total counts everybody
+    expect(router.state.location.search).toBe("?followUp=due");
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(await screen.findByRole("link", { name: "Patient 3" })).toBeInTheDocument();
+  });
+
   it("searches once typing stops, and keeps the text out of the URL", async () => {
     const { router } = openAs("/patients", RECEPTION);
     await screen.findByRole("link", { name: "Patient 3" });
@@ -179,6 +200,7 @@ describe("/patient-search (doctor)", () => {
     const seen = (await screen.findByRole("link", { name: "Patient 7" })).closest("tr");
     expect(seen).toHaveTextContent(/12 Nov 2026.*Dr Asha Rao/);
     expect(searches).toEqual([]);
+    expect(screen.queryByRole("columnheader", { name: "Follow-up" })).toBeNull();
     await userEvent.type(await box(), "zzz");
     expect(await screen.findByText(/Reception registers new patients/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Register patient/ })).toBeNull();

@@ -5,6 +5,7 @@ import { Gender } from "../domain/patient";
 import { ClinicDate } from "../domain/schedule";
 import { VisitStatus, VisitType } from "../domain/visit";
 import { REASON_MAX } from "../limits";
+import { FollowUpRefs } from "./follow-ups";
 
 /** Reason for the visit, or for cancelling it. Health data: never in audit rows or logs. */
 const Reason = text(REASON_MAX);
@@ -150,6 +151,8 @@ export const CreateVisitRequest = z
     resolveEarlier: ResolveEarlierVisit.optional(),
     /** The patient came for this appointment of today: it becomes Arrived in the same step. */
     appointment: z.strictObject({ id: z.uuid(), expectedVersion: Version }).optional(),
+    /** The follow-ups the patient came for. They complete when this visit does. */
+    followUps: FollowUpRefs.optional(),
   })
   .refine((v) => !v.addToQueue || v.doctorId !== undefined, {
     path: ["doctorId"],
@@ -160,6 +163,8 @@ export type CreateVisitRequest = z.infer<typeof CreateVisitRequest>;
 export const AddToQueueRequest = z.strictObject({
   expectedVersion: Version,
   doctorId: z.uuid(),
+  /** The follow-ups the patient came for, if they were not named on arrival. */
+  followUps: FollowUpRefs.optional(),
 });
 export type AddToQueueRequest = z.infer<typeof AddToQueueRequest>;
 

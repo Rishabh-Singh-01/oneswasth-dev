@@ -43,11 +43,6 @@
     "stay": "Keep writing",
     "leave": "Leave"
   },
-  "later": {
-    "prescriptions": "Prescriptions",
-    "reports": "Medical reports",
-    "followUp": "Follow-up"
-  },
   "history": {
     "title": "Visit history",
     "help": "Every visit at this clinic across doctors, newest first.",
@@ -63,7 +58,15 @@
     "open": "Open",
     "openFor": "Open visit {{number}}",
     "emptyTitle": "No visits yet",
-    "emptyBody": "Visits appear here once the patient has come to the clinic."
+    "emptyBody": "Visits appear here once the patient has come to the clinic.",
+    "records": "Records",
+    "prescriptions_one": "{{count}} Rx",
+    "prescriptions_other": "{{count}} Rx",
+    "medicalReports_one": "{{count}} report",
+    "medicalReports_other": "{{count}} reports",
+    "others_one": "{{count}} other",
+    "others_other": "{{count}} other",
+    "followUp": "follow-up"
   },
   "today": {
     "title": "Today's visit",

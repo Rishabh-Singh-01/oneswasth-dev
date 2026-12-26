@@ -6,6 +6,7 @@ import { MobileE164 } from "../domain/phone";
 import { ClinicDate } from "../domain/schedule";
 import { ADDITIONAL_CONTACT_MAX, CORRECTION_NOTE_MAX, SEARCH_MAX } from "../limits";
 import { CursorQuery, cursorPage } from "../pagination";
+import { NextFollowUp } from "./follow-ups";
 
 const AgeYears = z.number().int().min(0).max(120);
 const AdditionalContact = text(ADDITIONAL_CONTACT_MAX);
@@ -33,13 +34,19 @@ export const LastVisit = z.object({
 export type LastVisit = z.infer<typeof LastVisit>;
 
 /** A row of a patient list. Without `lastVisit`, no doctor has seen the patient yet. */
-export const PatientListItem = PatientSummary.extend({ lastVisit: LastVisit.optional() });
+export const PatientListItem = PatientSummary.extend({
+  lastVisit: LastVisit.optional(),
+  /** The active follow-up that is due first. */
+  followUp: NextFollowUp.optional(),
+});
 export type PatientListItem = z.infer<typeof PatientListItem>;
 
 /** A search carries names and mobiles, so it is a POST body, never a query string (API-PHI-1). */
 export const SearchPatientsRequest = z.strictObject({
   ...CursorQuery.shape,
   query: z.string().trim().max(SEARCH_MAX).optional(),
+  /** Only patients with a follow-up that is due or overdue. */
+  followUpDue: z.literal(true).optional(),
 });
 export type SearchPatientsRequest = z.infer<typeof SearchPatientsRequest>;
 

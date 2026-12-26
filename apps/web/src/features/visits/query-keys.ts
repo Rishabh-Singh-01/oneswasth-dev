@@ -1,5 +1,7 @@
+import { dayKeys } from "../../lib/query-keys";
+
 export const visitKeys = {
-  all: ["visits"] as const,
+  all: dayKeys.visits,
   detail: (visitId: string) => [...visitKeys.all, "detail", visitId] as const,
   history: (patientId: string) => [...visitKeys.all, "history", patientId] as const,
   /** The patient's last completed visit. */

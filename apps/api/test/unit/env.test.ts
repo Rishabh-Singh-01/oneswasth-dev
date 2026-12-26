@@ -6,6 +6,7 @@ const ok = {
   DATABASE_URL_API: "x",
   SUPABASE_URL: "http://127.0.0.1:54321",
   SUPABASE_PUBLISHABLE_KEY: "pk",
+  SUPABASE_STORAGE_PASSWORD: "unit-test-password",
 };
 
 describe("env", () => {
@@ -23,6 +24,7 @@ describe("env", () => {
       DATABASE_URL_API: "x",
       SUPABASE_URL: "https://p.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "pk",
+      SUPABASE_STORAGE_PASSWORD: "unit-test-password",
       CORS_ORIGINS: "https://a.example, https://b.example",
       RAILWAY_GIT_COMMIT_SHA: "sha1",
     });
@@ -43,7 +45,7 @@ describe("env empty values", () => {
 describe("env: supabase settings", () => {
   it("the API requires the Supabase URL and publishable key", () => {
     expect(() => loadApiEnv({ APP_ENV: "local", DATABASE_URL_API: "x" })).toThrow(
-      /SUPABASE_URL[\s\S]*SUPABASE_PUBLISHABLE_KEY/,
+      /SUPABASE_URL[\s\S]*SUPABASE_PUBLISHABLE_KEY[\s\S]*SUPABASE_STORAGE_PASSWORD/,
     );
     expect(() => loadApiEnv({ ...ok, SUPABASE_URL: "not a url" })).toThrow(/SUPABASE_URL/);
   });

@@ -16,6 +16,9 @@ function ImpactList({ doctorId }: { doctorId: string }) {
           {i.upcomingAppointments > 0 ? (
             <li>{t("deactivate.appointments", { count: i.upcomingAppointments })}</li>
           ) : null}
+          {i.activeFollowUps > 0 ? (
+            <li>{t("deactivate.followUps", { count: i.activeFollowUps })}</li>
+          ) : null}
           {i.waitingVisits > 0 ? (
             <li className="font-label">{t("deactivate.waiting", { count: i.waitingVisits })}</li>
           ) : null}

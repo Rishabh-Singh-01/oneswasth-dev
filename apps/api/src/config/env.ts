@@ -51,12 +51,16 @@ const apiSchema = base.extend({
   DATABASE_URL_API: dbUrl,
   SUPABASE_URL: z.url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  /** Of the account that may only add and read document files (`cli storage:setup`). */
+  SUPABASE_STORAGE_PASSWORD: z.string().min(1),
 });
 // The admin CLI runs from a laptop: app_api DB access plus the secret key for GoTrue admin calls.
 const cliSchema = base.extend({
   DATABASE_URL_API: dbUrl,
   SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().min(1),
+  /** Only `storage:setup` needs it: the password it gives the API's Storage account. */
+  SUPABASE_STORAGE_PASSWORD: z.string().min(1).optional(),
 });
 /** `db:ping` needs only the API's DB URL, not the Supabase settings the other loaders require. */
 const apiDbSchema = z.object({ DATABASE_URL_API: dbUrl });

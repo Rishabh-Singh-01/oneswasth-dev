@@ -79,8 +79,17 @@ describe("the Visit history tab", () => {
     pages[""] = { clinicDate: TODAY, items: [historyRow(2, { noteCount: 2 }), historyRow(1)] };
     openAs(`${PROFILE}?tab=visits`, RECEPTION);
     expect((await rowOf("VIS-1002")).getByText("Has notes")).toBeInTheDocument();
-    expect((await rowOf("VIS-1001")).getByText("—")).toBeInTheDocument();
+    // Neither notes nor records.
+    expect((await rowOf("VIS-1001")).getAllByText("—")).toHaveLength(2);
     expect(screen.queryByText(/amendment|No notes recorded/)).toBeNull();
+  });
+
+  it("says what each visit left behind", async () => {
+    const followUp = { id: historyRow(9).id, dueDate: "2026-12-30", dueState: "upcoming" as const };
+    const documents = { prescriptions: 1, medicalReports: 2, others: 0 };
+    pages[""] = { clinicDate: TODAY, items: [historyRow(2, { documents, followUp })] };
+    openAs(`${PROFILE}?tab=visits`, RECEPTION);
+    expect((await rowOf("VIS-1002")).getByText("1 Rx · 2 reports · follow-up")).toBeVisible();
   });
 
   it("a patient who never came", async () => {

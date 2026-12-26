@@ -28,6 +28,7 @@ beforeAll(async () => {
       DATABASE_URL_API: URLS.api,
       SUPABASE_URL: URLS.supabaseUrl,
       SUPABASE_PUBLISHABLE_KEY: URLS.publishableKey,
+      SUPABASE_STORAGE_PASSWORD: URLS.storagePassword,
     }),
   );
   app.get("/v1/_t/any", { config: { access: anyRole } }, async (req) => ({

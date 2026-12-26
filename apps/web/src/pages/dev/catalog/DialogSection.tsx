@@ -30,6 +30,11 @@ export function DialogSection() {
             <DialogHeader
               title={t("dialog.heading")}
               description={t("dialog.description")}
+              actions={
+                <Button variant="ghost" size="sm">
+                  {t("dialog.openForm")}
+                </Button>
+              }
               closeLabel={t("dialog.close")}
             />
             <DialogBody>{t("dialog.body")}</DialogBody>

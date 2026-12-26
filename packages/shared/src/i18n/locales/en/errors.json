@@ -17,6 +17,8 @@
   "receptionist_already_active": "This clinic already has an active receptionist. Deactivate them first.",
   "date_exception_exists": "A holiday or special-hours entry already exists for that date.",
   "slot_unavailable": "That time is no longer free. Choose another one.",
+  "upload_missing": "The file didn't arrive. Upload it again.",
+  "file_invalid": "This file can't be used. Choose a JPEG, PNG, WebP or PDF up to 10 MB.",
   "rate_limited": "Too many requests. Please wait a moment and try again.",
   "service_unavailable": "The service is temporarily unavailable. Please try again in a moment.",
   "internal_error": "Something went wrong on our side. Please try again."

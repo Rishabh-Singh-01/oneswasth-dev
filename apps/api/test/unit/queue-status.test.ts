@@ -1,7 +1,8 @@
 import { canTransitionVisit, correctionsOf, newId, VisitStatus } from "@oneswasth/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClinicCtx, Tx } from "../../src/db/with-clinic-tx";
 import { insertAuditEvent } from "../../src/modules/audit/audit.repo";
+import { lockOfVisits } from "../../src/modules/follow-up-links/follow-up-links.repo";
 import { insertStatusEvents } from "../../src/modules/queue/queue.events.repo";
 import { updateVisit, type VisitRow } from "../../src/modules/queue/queue.repo";
 import { applyStatus, fieldsFor } from "../../src/modules/queue/queue.status";
@@ -9,6 +10,7 @@ import { applyStatus, fieldsFor } from "../../src/modules/queue/queue.status";
 vi.mock("../../src/modules/queue/queue.events.repo");
 vi.mock("../../src/modules/queue/queue.repo");
 vi.mock("../../src/modules/audit/audit.repo");
+vi.mock("../../src/modules/follow-up-links/follow-up-links.repo");
 
 const tx = {} as Tx;
 const ctx: ClinicCtx = {
@@ -50,6 +52,9 @@ const visit = (over: Partial<VisitRow> = {}): VisitRow => ({
   ...over,
 });
 
+beforeEach(() => {
+  vi.mocked(lockOfVisits).mockResolvedValue([]);
+});
 afterEach(() => vi.clearAllMocks());
 
 describe("fieldsFor", () => {

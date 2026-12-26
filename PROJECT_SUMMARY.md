@@ -77,18 +77,18 @@ Basic security, backups and data integrity are required from day one.
 
 ## 7. Permissions at a glance
 
-|                                                | Owner | Receptionist | Doctor                  |
-| ---------------------------------------------- | ----- | ------------ | ----------------------- |
-| Clinic profile, hours, staff, doctor schedules | ✔     | view         | view                    |
-| Register/edit patients, appointments           | –     | ✔            | – (suggest corrections) |
-| Queue, reorder, reassign                       | –     | ✔            | view own only           |
-| Mark Consulting / visit status                 | –     | ✔ (primary)  | ✔ (secondary option)    |
-| Live availability                              | view  | any doctor   | own                     |
-| Consultation notes                             | –     | view         | create/edit             |
-| Upload and view documents                      | –     | ✔            | ✔                       |
-| Correct document→visit association             | –     | ✔            | ✔                       |
-| Follow-ups                                     | –     | ✔            | ✔                       |
-| Close clinic day                               | –     | ✔            | –                       |
+|                                                 | Owner | Receptionist | Doctor                  |
+| ----------------------------------------------- | ----- | ------------ | ----------------------- |
+| Clinic profile, hours, staff, doctor schedules  | ✔     | view         | view                    |
+| Register/edit patients, appointments            | –     | ✔            | – (suggest corrections) |
+| Queue, reorder, reassign                        | –     | ✔            | view own only           |
+| Mark Consulting / visit status                  | –     | ✔ (primary)  | ✔ (secondary option)    |
+| Live availability                               | view  | any doctor   | own                     |
+| Consultation notes                              | –     | view         | create/edit             |
+| Upload and view documents                       | –     | ✔            | ✔                       |
+| Correct, replace or mark a document as an error | –     | ✔            | ✔                       |
+| Follow-ups                                      | –     | ✔            | ✔                       |
+| Close clinic day                                | –     | ✔            | –                       |
 
 Document rules: the receptionist and the doctor upload and view. Any doctor in the clinic can view any patient's documents. Both roles can correct the visit association, with history kept. Content is never edited, and a replacement creates a new version.
 
@@ -136,6 +136,12 @@ Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and
     - Of the live availabilities only Absent flags appointments, those of today. A flagged one is rescheduled, kept or cancelled by reception.
     - Adding a patient who has an appointment today asks whether they came for it.
     - The owner enters a doctor's leave, one day at a time. Reception and the doctor see its effect.
+17. **Follow-ups and documents (26 Dec 2026):**
+    - When a patient with an active follow-up is added to the queue, reception is asked whether they came for it. It is preselected when due or overdue. Only a linked visit completes a follow-up.
+    - Reception can book an appointment from a follow-up and note the outcome of a phone call. A doctor can take a follow-up that nobody has.
+    - The document date is optional. Type, name, document date and visit can be corrected, by reception and every doctor, with history kept.
+    - A wrong upload is **replaced** (the earlier file is kept) or marked as **entered in error** (hidden from the normal list, with a reason; can be restored).
+    - Several files can be uploaded at once; each becomes its own document.
 
 ## 10. Still open
 

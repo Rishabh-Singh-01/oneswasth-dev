@@ -1,9 +1,8 @@
-import { type Appointment, newId, REASON_MAX } from "@oneswasth/shared";
+import { type Appointment, type FollowUpRef, newId, REASON_MAX } from "@oneswasth/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChosenPatient } from "../../../components/ChosenPatient";
 import { DialogForm } from "../../../components/DialogForm";
-import { Avatar } from "../../../components/ui/avatar";
-import { Button } from "../../../components/ui/button";
 import { Field } from "../../../components/ui/field";
 import { whenSaved } from "../../../lib/when-saved";
 import { useBook } from "../api";
@@ -17,23 +16,6 @@ export type FindPatient = (props: {
   error: string | undefined;
 }) => ReactNode;
 
-/** Who the appointment is for, once chosen. */
-function ChosenPatient({ patient, onChange }: { patient: BookingPatient; onChange: () => void }) {
-  const { t } = useTranslation("appointments");
-  return (
-    <div className="flex items-center gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm">
-      <Avatar name={patient.fullName} size="sm" tone="soft" />
-      <p className="min-w-0 flex-1">
-        <span className="block text-body-sm text-on-surface-variant">{t("book.patient")}</span>
-        <span className="block font-semibold wrap-break-word">{patient.fullName}</span>
-      </p>
-      <Button variant="ghost" size="xs" onClick={onChange}>
-        {t("book.change")}
-      </Button>
-    </div>
-  );
-}
-
 /** Books a free slot for a patient. */
 export function BookingForm({
   start,
@@ -43,10 +25,17 @@ export function BookingForm({
   onBooked,
   onCancel,
 }: {
-  start: { patient?: BookingPatient | undefined; doctorId: string; date: string; reason: string };
+  start: {
+    patient?: BookingPatient | undefined;
+    doctorId: string;
+    date: string;
+    reason: string;
+    /** Booked from this follow-up: the patient is fixed. */
+    followUp?: FollowUpRef | undefined;
+  };
   doctors: readonly BookableDoctor[];
   today: string;
-  findPatient: FindPatient;
+  findPatient?: FindPatient | undefined;
   onBooked: (appointment: Appointment) => void;
   onCancel: () => void;
 }) {
@@ -65,7 +54,14 @@ export function BookingForm({
       return;
     }
     const why = reason.trim();
-    const body = { id, patientId: patient.id, doctorId, startsAt, ...(why ? { reason: why } : {}) };
+    const body = {
+      id,
+      patientId: patient.id,
+      doctorId,
+      startsAt,
+      ...(why ? { reason: why } : {}),
+      ...(start.followUp ? { followUp: start.followUp } : {}),
+    };
     whenSaved(book.mutateAsync(body), onBooked);
   };
   return (
@@ -76,9 +72,18 @@ export function BookingForm({
       submitLabel={t("appointments:book.submit")}
     >
       {patient ? (
-        <ChosenPatient patient={patient} onChange={() => setPatient(undefined)} />
+        <ChosenPatient
+          name={patient.fullName}
+          label={t("appointments:book.patient")}
+          change={
+            findPatient && {
+              label: t("appointments:book.change"),
+              onClick: () => setPatient(undefined),
+            }
+          }
+        />
       ) : (
-        findPatient({
+        findPatient?.({
           onPick: setPatient,
           error: tried ? t("appointments:book.patientRequired") : undefined,
         })

@@ -1,4 +1,4 @@
-export { useOpenCorrections, usePatient, usePatientCount } from "./api";
+export { outdatePatientLists, useOpenCorrections, usePatient, usePatientCount } from "./api";
 export { CorrectionAlerts } from "./components/CorrectionAlerts";
 export { CorrectionsList } from "./components/CorrectionsList";
 export { EditPatientForm } from "./components/EditPatientForm";

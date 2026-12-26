@@ -67,6 +67,25 @@
   );
 }
 
+/* A sheet of paper: its top right corner is folded. */
+@utility paper-fold {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 0 var(--radius-md) 0 0;
+    background: linear-gradient(
+      225deg,
+      var(--color-surface-container-lowest) 50%,
+      var(--color-outline-variant) 50%
+    );
+  }
+}
+
 /* The auth screens' navy side: two soft indigo glows and a faint grid. */
 @utility brand-plane {
   position: relative;

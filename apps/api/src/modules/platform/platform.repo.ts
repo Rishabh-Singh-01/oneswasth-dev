@@ -1,6 +1,13 @@
 import { type MembershipStatus, newId, type Role } from "@oneswasth/shared";
-import { and, eq, sql } from "drizzle-orm";
-import { clinicMemberships, clinicSettings, clinics, doctorProfiles, users } from "../../db/schema";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import {
+  clinicMemberships,
+  clinicSettings,
+  clinics,
+  doctorProfiles,
+  documentFiles,
+  users,
+} from "../../db/schema";
 import type { Tx } from "../../db/with-clinic-tx";
 import { firstRow } from "../../lib/rows";
 
@@ -39,6 +46,16 @@ export const updateClinic = (tx: Tx, clinicId: string, set: Partial<ClinicInsert
     .update(clinics)
     .set({ ...set, version: sql`${clinics.version} + 1`, updatedAt: new Date() })
     .where(eq(clinics.id, clinicId));
+
+// ---- document files ------------------------------------------------------------------------------
+
+/** Those of `paths` that a document of the clinic has, as its current or an earlier file. */
+export const selectKnownPaths = (tx: Tx, clinicId: string, paths: string[]) =>
+  tx
+    .select({ path: documentFiles.storagePath })
+    .from(documentFiles)
+    .where(and(eq(documentFiles.clinicId, clinicId), inArray(documentFiles.storagePath, paths)))
+    .then((rows) => rows.map((r) => r.path));
 
 // ---- users (keyed by id or mobile) ---------------------------------------------------------------
 

@@ -27,5 +27,6 @@ export const historyRow = (n: number, over: Partial<PatientVisit> = {}): Patient
   doctorName: "Dr. Meera Deshmukh",
   doctorSpecialization: "General Physician",
   noteCount: 0,
+  documents: { prescriptions: 0, medicalReports: 0, others: 0 },
   ...over,
 });

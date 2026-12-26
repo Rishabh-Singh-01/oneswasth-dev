@@ -51,19 +51,19 @@ A **dark navy rail** beside a **bright, calm, full-width workspace**. Every page
 | `Field`, `FieldShell` | Label, control, helper or error, `required` or `optionalLabel`, `labelAction` |
 | `Switch` | Native checkbox with the switch role |
 | `Badge` | `neutral`, `info`, `success`, `warning`, `error`, `secondary`, `outline`; `dot` or `icon` |
-| `CountBadge` | Number only; `label` or `decorative` |
+| `CountBadge` | A number, or a number with its word ("1 due"); `label` or `decorative` |
 | `IdChip` | A record's number (`PAT-1042`) beside a name |
 | `Alert` | `info`, `success`, `warning`, `error`; `title`, `icon`, `action` |
 | `Card` family | Hairline plus soft shadow; `CardHeader` (+`actions`), `CardTitle`, `CardDescription`, `CardBody`, `CardFooter`, `CardRow` |
 | `Table` family | Sentence-case muted heads on a subtle fill, hairline rows |
 | `Tabs`, `TabItem` | Underline tabs; `count`, `countTone="warning"`, `dirtyLabel` (amber dot, read out) |
-| `Dialog` family | `shadow-float`, 16px corners, round tone icon (`info`, `success`, `warning`, `error`) |
+| `Dialog` family | `shadow-float`, 16px corners, round tone icon (`info`, `success`, `warning`, `error`); `actions` puts quiet buttons beside Close |
 | `Avatar` | Initials (honorifics stripped); `sm`/`md`/`lg`, `solid`/`soft` |
 | `ToastBar` | `inverse-surface` bar, bottom centre, one optional text action such as Undo; 6 s; `role=status` (`alert` for errors) |
 | `Menu`, `MenuItem` | More actions of a row, behind a `more_horiz` button (Radix dropdown menu) |
-| `RadioCardGroup`, `RadioCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named |
+| `RadioCardGroup`, `RadioCard`, `CheckboxCard`, `SegmentedControl`, `EmptyState`, `Spinner`, `Skeleton`, `Icon` | As named. `EmptyState` without a title is for a small card |
 
-**Shared pieces** (`components/`): `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `DayNav` (one day at a time beside the page's title; the day itself opens the calendar, and Today appears on other days), `SlotPicker` (every free time as a round chip; native radios), `special-days/` (table, list and form of days off or with other hours: the clinic's holidays and a doctor's leave), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
+**Shared pieces** (`components/`): `FileDrop` (drop or choose files), `DueStateBadge` (overdue, due today, upcoming), `ChosenPatient`, `SaveActions`, `SavedState` (what was just saved, in the command bar for 2.5 s), `StatStrip`, `schedule/ScheduleTimeline`, `FormProblem`, `QueryState`, `TimeSelect`, `SupportDialog`, `EditFormLayout` (a page that edits one record; its state comes from `useRequestForm`), `ConfirmDialog` (ask, run, show the reason if it fails), `DialogForm` (the fields and buttons of a dialog that sends one command), `LoadMore` (the footer of a paged table), `SearchField` (focus with `/`, clear with Escape), `DayNav` (one day at a time beside the page's title; the day itself opens the calendar, and Today appears on other days), `SlotPicker` (every free time as a round chip; native radios), `special-days/` (table, list and form of days off or with other hours: the clinic's holidays and a doctor's leave), `BackLink` (the bordered arrow in a command bar), `SpotlightCard` (the patient being consulted: name, facts, primary action), `Toaster` (shows `showToast(...)` from `lib/toast.ts`).
 
 ## 4. Layout
 
@@ -103,7 +103,7 @@ Add new statuses here first.
 
 | Pattern | Spec | Built in |
 |---|---|---|
-| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField`, P4 nothing, P6 only `DayNav` and one select | P7, if follow-ups need it |
+| `FilterBar` | One row: search, result count, selects; state in the URL (`FE-STATE-1`). P3 needed only `SearchField`, P4 nothing, P6 only `DayNav` and one select, P7 one select | When a screen needs it |
 | `QuickActionTile` | Card-like link: icon square, title, body, chevron | P9 |
 
 ## 8. Screen to component map
@@ -123,10 +123,10 @@ Add new statuses here first.
 | `receptionist_edit_registration` | `CommandBar`, `SaveActions`, `SettingsPanel`, `Alert`. Drawn after it was built in P3 | ✅ |
 | `receptionist_patient_registration` | `CommandBar`, `SettingsPanel`, `DuplicatePanel` (`features/patients`: one row per match with the reason and Open profile in a new tab. The header is `warning` with a "different person" button for a likely same person, neutral for a weaker match) | ✅ |
 | `receptionist_appointments`, `doctor_my_appointments` | `CommandBar` with tabs, `DayNav`, `Table`, `Menu`, `SlotPicker`, `DialogForm`, `Alert`, `ToastBar` (`features/appointments`) | ✅ |
-| `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `Table`, `Dialog` | P7 |
+| `receptionist_follow_ups`, `doctor_my_follow_ups` | `CommandBar` with tabs and counts, `StatStrip`, `Table`, `Menu`, `DueStateBadge`, `DialogForm` (`features/follow-ups`) | ✅ |
 | `doctor_my_availability` | `CommandBar`, `SettingsPanel`, `RadioCard`, `ScheduleTimeline` (read-only) | ✅ |
-| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; `Table` for the visit history (`features/visits`); Documents and Follow-ups fill in P7 | ✅ |
-| `shared_visit_detail` | `CommandBar`, `StatStrip` (facts, without progress), `Card`, `Badge`, `Textarea`, `ConfirmDialog` (`features/visits`); documents and follow-up fill in P7 | ✅ |
+| `shared_patient_profile` | `CommandBar` with monogram and tabs, `SettingsPanel`, `Alert`, `Dialog`; `Table` for the visit history (`features/visits`); `StatStrip`; documents with `FileDrop`, `Menu` and a preview (`features/documents`); follow-ups (`features/follow-ups`) | ✅ |
+| `shared_visit_detail` | `CommandBar`, `StatStrip` (facts, without progress), `Card`, `Badge`, `Textarea`, `ConfirmDialog` (`features/visits`); the cards of `features/documents` and `features/follow-ups` | ✅ |
 
 ## 9. Deviations from the wireframes (deliberate)
 
@@ -139,11 +139,10 @@ Add new statuses here first.
 | The doctor profile keeps an appointment-length field | The API has it. |
 | `/profile` shows no specialty or consultation room | `/v1/me` does not return them. |
 | No "Summary" tab on the receptionist's clinic settings | The setup endpoint is owner-only. |
-| Only Queue and My queue have a count in the rail | Follow-ups get theirs in P7. Appointments show their counts on the tabs. |
 | The doctor rail has a Switch link for owner-doctors, and a Clinic settings link for other doctors | The wireframe shows only one of these cases. |
 | Out-of-hours blocks only badge the Weekly schedule tab; it does not open by itself | The owner chooses where to look; saving is allowed. |
-| Toasts only confirm queue actions; elsewhere the updated page is the feedback | A queue row disappears when it is handled, and reception needs Undo. |
-| Doctors get no Undo | Corrections are the receptionist's. |
+| Toasts confirm what makes a row leave its list (queue, appointments, follow-ups, documents); elsewhere the updated page is the feedback | The row is gone, so the page cannot show what happened. |
+| Doctors get no Undo in the queue, but do for follow-ups and documents | Queue corrections are the receptionist's. A doctor may reopen a follow-up and restore a document, so may undo it too. |
 | Visit numbers are `VIS-1001` everywhere | The wireframes mix `V-` and `VIS-`. |
 | Closing the clinic day is on the Queue screen | Dashboards are P9. |
 | Login takes a mobile number only, with no activation link or activation screen | Accounts are provisioned by OneSwasth and sign in by mobile. |
@@ -157,24 +156,26 @@ Add new statuses here first.
 | Hours allow 3 blocks a day, doctor schedules 6; time pickers step by 15 minutes | API limits; 288 options per select is unusable. |
 | Language applies at once, not on Save | It is an instant, account-wide action. |
 | No logo upload, doctor photo or dark mode | Out of scope. |
-| Patients: no today column, no filter chips | A patient in a queue shows their status in place of Add to queue; the chips need follow-ups (P7). |
 | Patients: "Load more" instead of page numbers | Lists are cursor-paged (API-LIST-1). |
-| The profile has no stat strip | Its numbers come from visits, documents and follow-ups. |
 | Every dialog has a close button, also where the wireframe has none | One `DialogHeader` for all of them. |
-| Documents and Follow-ups on the profile, and Prescriptions, Medical reports and Follow-up on the visit, say "Coming soon" without buttons | They fill in with P7. |
-| The visit history has no Records column | Documents and follow-ups arrive in P7. |
-| The Visit history tab has no count | Tab counts arrive together in P7. |
-| Today's visit on the profile is full width | Next follow-up takes the other half in P7. |
 | The profile's status badge uses the queue's words ("Consulting", not "In consultation"), and is there only while the visit is open | One `VisitStatusBadge` everywhere. |
 | With a visit today, Add to queue is a secondary button | Open today's visit is the page's main action. |
 | After registering, the fields are disabled | The wireframe leaves them editable, but nothing would be saved. |
 | Patients: the search count is only what is shown, never a total; the search hint has no example, and is the same for doctors | The API returns no search total. One text for both roles. |
 | Registration: the gender control is as wide as its options | `SegmentedControl` looks the same everywhere. |
-| Beside the patient, My queue shows only the last visit | Follow-ups and documents arrive in P7. |
 | Undo after a reassignment puts the patient at the end of the first doctor's queue, and says so | Their old place is not kept. |
 | The live state reads "Live · 10:42 am" everywhere, not "Synced" | One `LiveIndicator` for reception and doctors. |
 | The notice about unfinished visits says "from an earlier day" and gives the date, not "yesterday" | The clinic may have been closed yesterday. |
 | My appointments: the warning counts the affected appointments, without naming the change or its day | One warning can have several causes. |
+| Queue, My queue and the follow-ups have a count in the rail; appointments show theirs on the tabs | A count in the rail is work that waits. |
+| Patients: a Follow-up column in place of Today, on the Patients list only (not in Patient search or Add walk-in); All / Follow-up due is a `SegmentedControl`, not chips | A patient in a queue shows their status in place of Add to queue. Two exclusive choices are what the control is for. |
+| Visit history: the tab has no count | The API returns no total of visits. The profile's strip says `25+` when there are more. |
+| The profile's strip has no "since", "not linked" or Registered | Registered is in the details below; the others are not in the API. |
+| Follow-ups: no "Reminders not confirmed" and no "Completed this week" (Calls to make instead), and a reminder shows only its channel | Nothing is sent before P8, and the UI never implies delivery (invariant 11). Weekly numbers belong on the P9 dashboard. |
+| A document's visit is changed in Correct details, not with a link button | One form corrects type, name, date and visit. |
+| An "Other" document of a visit is listed under Medical reports, with its type | Nobody would see it there otherwise. |
+| A PDF opens in a new tab | The CSP allows no embedded viewer. |
+| An upload shows a state per file, not a percentage | Photos are about 0.5 MB after resizing. |
 | Hindi copy is a draft | Native review is part of P9. |
 
 **Added to the wireframes after P3 (24 Dec 2026).** These were built first and are now drawn in v3, so they are the reference and not deviations: the `receptionist_edit_registration` screen; the Corrections tab and "Did you mean…" in `receptionist_patient_list` (the latter also in `doctor_patient_search`); the open correction in `shared_patient_profile`; and the two levels of match in `receptionist_patient_registration` (grey for a weaker match, so that amber keeps its meaning for a likely same person, with a badge for each reason).
@@ -190,6 +191,14 @@ Add new statuses here first.
 - `clinic_owner_doctor_detail`: the Leave and special days card with its dialog, and the question before a day is cancelled. `doctor_my_availability`: the same days as a simple list, view only.
 - `doctor_my_appointments`: age, gender and patient ID under the name.
 - Scheduled is indigo (`info`, section 6) in both appointment screens.
+
+**Added to the wireframes after P7 (26 Dec 2026), awaiting the user's approval.** Built first, then drawn in v3. Until they are approved they are a proposal, not the reference:
+- `receptionist_follow_ups`: the row menu (Edit, Mark completed, Open profile, Cancel follow-up, Make active again), also on upcoming rows; the outcomes of Log call; the Book appointment dialog; Cancel follow-up with its reason; the Doctor field and the Unassigned filter; completed and cancelled rows with how they ended; Calls to make.
+- `doctor_my_follow_ups`: the Cancelled tab, the same row menu, and the reminder channel in each row.
+- `shared_patient_profile`: Assign to me (doctors); closed follow-ups in the list; Correct details, Replace file, Entered in error, Restore and "Show entries made in error"; earlier files and history in the preview; the upload of several files with a state per file, the partly failed upload, "Stop uploading?" and Name for a single file.
+- `shared_visit_detail`: Add on the Follow-up card, the "Other" document under Medical reports, "Preview" instead of "View", and no Upload or Add on a cancelled visit.
+- `receptionist_add_walk_in`: "Did they come for a follow-up?" in Add to queue.
+- One note under every list: "A follow-up completes on its own when the visit it leads to completes."
 
 ## 10. How to build a new screen
 

@@ -7,6 +7,7 @@ import { actorOf, assertVersion, idInUse } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
 import { type AppointmentRow, applyAppointmentStatus, lockForArrival } from "../calendar";
 import { clinicDateOf } from "../clinic";
+import { linkFollowUpsToVisit } from "../follow-up-links";
 import { assertPatientExists, assertToday } from "./queue.access";
 import { assertAssignable } from "./queue.availability";
 import { loadVisit } from "./queue.board";
@@ -123,6 +124,11 @@ async function insertNewVisit(
       action: "appointment.arrived",
     });
   }
+  await linkFollowUpsToVisit(tx, ctx, {
+    visit,
+    refs: body.followUps,
+    appointmentId: visit.appointmentId,
+  });
 }
 
 /** A retry of the same create: the id, the patient and the appointment they came for. */
@@ -192,6 +198,7 @@ export function addToQueue(
       action: "visit.queued",
       after: { doctorId },
     });
+    await linkFollowUpsToVisit(tx, ctx, { visit, refs: body.followUps });
     await sendSignal(tx, "visit", visitId, doctorId);
     return loadVisit(tx, clinicId, visitId, today);
   });

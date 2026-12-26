@@ -15,7 +15,8 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
      - **Require the current password when updating a password** ("Require current password when updating" under the Email provider; `require_current_password` locally). The API sends the current password to GoTrue on every change, and with this on a stolen access token alone cannot change a password by calling GoTrue directly. **Turn it on for staging and prod** (the local stack and CI already have it). It does not affect the admin CLI's password reset.
      - Leave the rate limits at their defaults (the local config raises sign-in limits only for tests).
    - Data API: confirm schema `app` is **not** exposed.
-   - SQL editor: run `apps/api/db/bootstrap/bootstrap.sql`, then the role logins (section 3).
+   - SQL editor: run `apps/api/db/bootstrap/bootstrap.sql`, then the role logins (section 3). It also creates the private `documents` bucket and its policies. **A project that was bootstrapped before P7 needs the file run once more** (it is safe to repeat).
+   - From your laptop: `corepack pnpm cli storage:setup` creates the Storage account of the API (section 3d).
    - Note down: project ref, project URL, **publishable key** and **secret key** (Project Settings → API keys; the secret key is for your laptop's CLI only), and the pooler host. Note **both** poolers (Project → Connect): the **transaction pooler** (port 6543, used by the API) and the **session pooler** (port 5432, used by the worker and migrations).
 3. **Railway:** project in region **Singapore**, source = the GitHub repo, environment `staging`.
    - Service `api`: config path `apps/api/railway.api.json`. Generate a public domain.
@@ -38,6 +39,7 @@ Never paste secrets into chat, issues or commits. Put them straight into the Rai
 | `SUPABASE_URL` | `http://127.0.0.1:54321` | project URL | project URL | api |
 | `SUPABASE_PUBLISHABLE_KEY` | `supabase status -o env` → `PUBLISHABLE_KEY` | publishable key | publishable key | api (required) |
 | `SUPABASE_SECRET_KEY` | `supabase status -o env` → `SECRET_KEY` | **laptop only** (CLI) | **laptop only** | **never on Railway**; admin CLI, seed and tests only |
+| `SUPABASE_STORAGE_PASSWORD` | any 16+ characters (`.env.example`) | long random | long random | api (**required: the API does not start without it**) and your laptop's CLI |
 | `CORS_ORIGINS` | `http://localhost:5173` | Pages URL | app domain | api |
 | `CORS_ORIGIN_PATTERN` | empty | `https://[a-z0-9-]+\.oneswasth-web\.pages\.dev` (always matched whole, `^…$` is added for you) | empty | api |
 | `TRUST_PROXY_HOPS` | `0` | `1` (Railway edge; confirm at the first deploy) | `1` | api (reverse-proxy hops trusted for `X-Forwarded-For`; default `1`) |
@@ -81,6 +83,14 @@ ALTER ROLE app_worker LOGIN PASSWORD '<new>';
 3. `corepack pnpm dev`, then sign in at `http://localhost:5173` (demo users and password are listed in `apps/api/.env.example`).
    - Browser tests: `corepack pnpm --filter @oneswasth/web e2e:install` once (the browser stays inside `node_modules`), then `corepack pnpm e2e`. They need the local stack, not `dev`; they use ports 3100 and 5174.
 4. In CI the integration job exports `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `supabase status -o env` (masked); the signing key comes from `db:start`.
+
+## 3d. Documents in Storage
+
+The API uses a Storage account that can only add and read files in the `documents` bucket. It never has the secret key.
+
+- **Create it, or change its password:** put the new `SUPABASE_STORAGE_PASSWORD` in `apps/api/.env` (with that project's `SUPABASE_URL` and `SUPABASE_SECRET_KEY`), run `corepack pnpm cli storage:setup`, then set the same value on Railway `api` and redeploy. Between the two steps uploads and previews fail with 503; everything else works.
+- **Files that were uploaded but never confirmed:** `corepack pnpm cli documents:sweep` lists those older than 24 hours, `--delete` removes them. It refuses to touch files of a clinic it does not know. Run it now and then until the worker does it (P8).
+- **Free plan:** 1 GB of files, about 2,000 photos.
 
 ## 3c. Provisioning a clinic with the CLI
 

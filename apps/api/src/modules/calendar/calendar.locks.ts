@@ -5,7 +5,7 @@ import * as repo from "./calendar.repo";
 /**
  * One lock order for everything that touches the day (BE-TX-3): clinic, doctor profiles,
  * `visit_counters`, queue days in id order, visits, the doctor's membership, appointments in id
- * order. Owner changes lock the clinic row `FOR UPDATE` (`lockClinicForSetup`).
+ * order, follow-ups in id order (`follow-up-links`). Owner changes lock the clinic row `FOR UPDATE` (`lockClinicForSetup`).
  */
 
 /**

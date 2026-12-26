@@ -11,8 +11,8 @@ import * as repo from "./queue.repo";
 /**
  * Lock order of the module (BE-TX-3), a part of the calendar module's: the clinic row, the doctor's
  * profile (only when their availability changes), the clinic's visit counter, queue days in id
- * order, visits, the doctor's membership, appointments. Every command follows it, so two of them
- * cannot deadlock.
+ * order, visits, the doctor's membership, appointments, follow-ups. Every command follows it, so two
+ * of them cannot deadlock.
  */
 
 /** The first visit of a clinic is VIS-1001. */

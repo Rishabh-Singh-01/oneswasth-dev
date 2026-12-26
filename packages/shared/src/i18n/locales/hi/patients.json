@@ -21,7 +21,8 @@
   },
   "picker": {
     "label": "मरीज़",
-    "placeholder": "नाम या मोबाइल खोजें, या नया पंजीकरण करें"
+    "placeholder": "नाम या मोबाइल खोजें, या नया पंजीकरण करें",
+    "placeholderKnown": "नाम या मोबाइल खोजें"
   },
   "list": {
     "title": "पंजीकृत मरीज़",
@@ -41,7 +42,12 @@
     "seen": "हाल में देखे गए",
     "seenEmptyTitle": "अभी तक कोई मरीज़ नहीं देखा",
     "seenEmptyBody": "आपके देखे मरीज़ यहाँ दिखेंगे। क्लिनिक के किसी भी मरीज़ को खोजें।",
-    "notSeen": "अभी नहीं देखा गया"
+    "notSeen": "अभी नहीं देखा गया",
+    "filter": "दिखाएँ",
+    "all": "सभी",
+    "followUpDue": "फ़ॉलो-अप बाकी",
+    "nobodyDue": "किसी का फ़ॉलो-अप बाकी नहीं",
+    "nobodyDueBody": "जिन मरीज़ों का फ़ॉलो-अप आज है या बाकी है, वे यहाँ दिखते हैं।"
   },
   "columns": {
     "patient": "मरीज़",
@@ -49,7 +55,8 @@
     "mobile": "मोबाइल",
     "registered": "पंजीकरण",
     "actions": "कार्रवाई",
-    "lastVisit": "पिछली विज़िट"
+    "lastVisit": "पिछली विज़िट",
+    "followUp": "फ़ॉलो-अप"
   },
   "age_one": "{{count}} वर्ष",
   "age_other": "{{count}} वर्ष",
@@ -134,7 +141,16 @@
     "ageDob": "उम्र / जन्म तिथि",
     "ageWithDob": "{{age}} ({{dob}})",
     "registeredBy": "{{date}}, {{name}} द्वारा",
-    "notGiven": "नहीं बताया"
+    "notGiven": "नहीं बताया",
+    "stats": {
+      "label": "मरीज़ का सारांश",
+      "visits": "विज़िट",
+      "lastVisit": "पिछली पूरी हुई विज़िट",
+      "documents": "दस्तावेज़",
+      "nextFollowUp": "अगला फ़ॉलो-अप"
+    },
+    "due_one": "{{count}} बाकी",
+    "due_other": "{{count}} बाकी"
   },
   "corrections": {
     "alertTitle": "सुधार का सुझाव",

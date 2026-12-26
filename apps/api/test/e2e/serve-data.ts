@@ -1,5 +1,6 @@
 import { closeDb, initDb } from "../../src/db/client";
 import { URLS } from "../integration/env";
+import { removeFilesOf } from "../integration/helpers/document-kit";
 import { createFixtures } from "../integration/helpers/fixtures";
 import { seedWorkingWeek } from "../integration/helpers/working-week";
 
@@ -17,6 +18,7 @@ function noonTimezone(): string {
 
 initDb(URLS.api, { max: 2 });
 const fx = createFixtures();
+let clinicWithFiles: string | undefined;
 try {
   const clinic = await fx.seedClinic({
     users: {
@@ -44,6 +46,25 @@ try {
     { id: booked.id, ownerId: booked.users.owner.id, doctorIds: booked.users.doctor.membershipIds },
     { from: "08:00", to: "20:00" },
   );
+  // For `follow-up-documents.spec.ts`.
+  const returning = await fx.seedClinic({
+    timezone: noonTimezone(),
+    users: {
+      owner: { roles: ["owner"] },
+      reception: { roles: ["receptionist"] },
+      doctor: { roles: ["doctor"] },
+    },
+  });
+  clinicWithFiles = returning.id;
+  await seedWorkingWeek(
+    fx.admin,
+    {
+      id: returning.id,
+      ownerId: returning.users.owner.id,
+      doctorIds: returning.users.doctor.membershipIds,
+    },
+    { from: "08:00", to: "20:00" },
+  );
   const inactive = await fx.seedClinic({
     subscription: "inactive",
     users: { reception: { roles: ["receptionist"] } },
@@ -61,6 +82,8 @@ try {
     bookedOwner: login(booked.users.owner),
     bookedReception: login(booked.users.reception),
     bookedDoctor: login(booked.users.doctor),
+    returningReception: login(returning.users.reception),
+    returningDoctor: login(returning.users.doctor),
     inactive: login(inactive.users.reception),
   };
   process.stdout.write(`${JSON.stringify(data)}\n`);
@@ -68,6 +91,9 @@ try {
     process.stdin.on("end", resolve).on("close", resolve).resume();
   });
 } finally {
+  if (clinicWithFiles) {
+    await removeFilesOf(clinicWithFiles);
+  }
   await fx.cleanup();
   await closeDb();
 }

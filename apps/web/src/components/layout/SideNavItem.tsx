@@ -9,7 +9,7 @@ type SideNavItemProps = ComponentProps<"a"> & {
   /** Render the single child (e.g. a router `NavLink`) as the item; it receives the styling, icon and count. */
   asChild?: boolean;
   icon: IconName;
-  count?: number;
+  count?: number | undefined;
   countVariant?: "rail" | "warning";
 };
 

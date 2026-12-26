@@ -18,6 +18,7 @@ export { RegistrationVisitResult } from "./components/RegistrationVisitResult";
 export { RegistrationVisitSection } from "./components/RegistrationVisitSection";
 export { StaleBanner } from "./components/StaleBanner";
 export { ViewQueueLink } from "./components/ViewQueueLink";
+export { useDoctorChoices } from "./use-doctor-choices";
 export { useRegistrationVisit } from "./use-registration-visit";
 export { useVisitText } from "./use-visit-text";
 export { useWaitingCount } from "./use-waiting-count";

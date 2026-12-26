@@ -32,4 +32,6 @@ export const URLS = {
   // The local stack's keys: from apps/api/.env or the environment (`supabase status -o env`).
   publishableKey: requireEnv("SUPABASE_PUBLISHABLE_KEY"),
   secretKey: requireEnv("SUPABASE_SECRET_KEY"),
+  // The global setup gives the local storage account this password (the one in .env.example).
+  storagePassword: process.env.SUPABASE_STORAGE_PASSWORD || "dev_storage_account_pw1",
 };

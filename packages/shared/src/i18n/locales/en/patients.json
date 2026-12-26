@@ -21,7 +21,8 @@
   },
   "picker": {
     "label": "Patient",
-    "placeholder": "Search name or mobile, or register someone new"
+    "placeholder": "Search name or mobile, or register someone new",
+    "placeholderKnown": "Search name or mobile"
   },
   "list": {
     "title": "Registered patients",
@@ -41,7 +42,12 @@
     "seen": "Recently seen",
     "seenEmptyTitle": "Nobody seen yet",
     "seenEmptyBody": "Patients you see appear here. Search to find anyone at the clinic.",
-    "notSeen": "Not seen yet"
+    "notSeen": "Not seen yet",
+    "filter": "Show",
+    "all": "All",
+    "followUpDue": "Follow-up due",
+    "nobodyDue": "Nobody is due for a follow-up",
+    "nobodyDueBody": "Patients with a due or overdue follow-up appear here."
   },
   "columns": {
     "patient": "Patient",
@@ -49,7 +55,8 @@
     "mobile": "Mobile",
     "registered": "Registered",
     "actions": "Actions",
-    "lastVisit": "Last visit"
+    "lastVisit": "Last visit",
+    "followUp": "Follow-up"
   },
   "age_one": "{{count}} yr",
   "age_other": "{{count}} yrs",
@@ -134,7 +141,16 @@
     "ageDob": "Age / date of birth",
     "ageWithDob": "{{age}} ({{dob}})",
     "registeredBy": "{{date}} by {{name}}",
-    "notGiven": "Not given"
+    "notGiven": "Not given",
+    "stats": {
+      "label": "Patient summary",
+      "visits": "Visits",
+      "lastVisit": "Last completed visit",
+      "documents": "Documents",
+      "nextFollowUp": "Next follow-up"
+    },
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due"
   },
   "corrections": {
     "alertTitle": "Correction suggested",

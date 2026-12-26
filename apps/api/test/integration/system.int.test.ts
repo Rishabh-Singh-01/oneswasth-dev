@@ -15,6 +15,7 @@ beforeAll(async () => {
       DATABASE_URL_API: URLS.api,
       SUPABASE_URL: URLS.supabaseUrl,
       SUPABASE_PUBLISHABLE_KEY: "int-test-key",
+      SUPABASE_STORAGE_PASSWORD: URLS.storagePassword,
       GIT_SHA: "int-test",
     }),
   );

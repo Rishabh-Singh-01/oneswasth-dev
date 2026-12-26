@@ -268,7 +268,7 @@ describe("/patients/:patientId", () => {
     await userEvent.click(screen.getByRole("link", { name: "Visit history" }));
     expect(await screen.findByText("No visits yet")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Documents" }));
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText("No documents yet")).toBeInTheDocument();
   });
 
   it("doctor: view only, and can suggest a correction", async () => {
