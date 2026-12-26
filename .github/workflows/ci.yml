@@ -46,11 +46,13 @@ jobs:
           owner=$(openssl rand -hex 24)
           api=$(openssl rand -hex 24)
           worker=$(openssl rand -hex 24)
-          for pw in "$owner" "$api" "$worker"; do echo "::add-mask::$pw"; done
+          storage="a1$(openssl rand -hex 24)"
+          for pw in "$owner" "$api" "$worker" "$storage"; do echo "::add-mask::$pw"; done
           {
             echo "PW_APP_OWNER=$owner"
             echo "PW_APP_API=$api"
             echo "PW_APP_WORKER=$worker"
+            echo "SUPABASE_STORAGE_PASSWORD=$storage"
             echo "DATABASE_URL_MIGRATE=postgres://app_owner:$owner@127.0.0.1:54322/postgres"
             echo "DATABASE_URL_API=postgres://app_api:$api@127.0.0.1:54322/postgres"
             echo "DATABASE_URL_WORKER=postgres://app_worker:$worker@127.0.0.1:54322/postgres"
@@ -80,6 +82,7 @@ jobs:
         run: |
           pnpm db:bootstrap
           pnpm db:migrate
+      - run: pnpm cli storage:setup
       - run: pnpm test:int
       # Browser tests on the same stack: the real API and the production web build.
       - run: pnpm --filter @oneswasth/web e2e:install --with-deps

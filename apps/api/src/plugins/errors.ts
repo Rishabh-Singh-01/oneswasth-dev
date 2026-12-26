@@ -5,6 +5,7 @@ import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
 import { isDbUnavailable } from "../lib/db-errors";
 import { AppError, PROBLEMS } from "../lib/errors";
 import { isAuthUnavailable } from "../lib/supabase-auth";
+import { isStorageUnavailable } from "../lib/supabase-storage";
 
 function problem(
   req: FastifyRequest,
@@ -71,8 +72,8 @@ export const errorsPlugin = fp(async (app: FastifyInstance) => {
       return send(reply, problem(req, fromStatus(status), status));
     }
 
-    // The database or Supabase Auth cannot be reached or was too slow: the client may try again.
-    if (isDbUnavailable(err) || isAuthUnavailable(err)) {
+    // The database, Supabase Auth or Storage cannot be reached or was too slow: the client may try again.
+    if (isDbUnavailable(err) || isAuthUnavailable(err) || isStorageUnavailable(err)) {
       req.log.error({ err }, "dependency unavailable");
       return send(reply, problem(req, "service_unavailable", 503));
     }

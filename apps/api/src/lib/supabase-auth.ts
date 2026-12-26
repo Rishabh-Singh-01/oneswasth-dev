@@ -153,16 +153,34 @@ const userApi = (request: Request, user: { key: string | undefined }) => ({
 });
 
 const adminApi = (request: Request, admin: { key: string | undefined }) => ({
-  async createUser(input: { email: string; password: string }): Promise<{ id: string }> {
+  /** `id` and `appMetadata` are for a service account; a staff user gets a random id. */
+  async createUser(input: {
+    email: string;
+    password: string;
+    id?: string;
+    appMetadata?: Record<string, string>;
+  }): Promise<{ id: string }> {
+    const { appMetadata, ...user } = input;
     const r = await request(
       "/admin/users",
-      { method: "POST", ...admin, body: { ...input, email_confirm: true } },
+      {
+        method: "POST",
+        ...admin,
+        body: {
+          ...user,
+          email_confirm: true,
+          ...(appMetadata === undefined ? {} : { app_metadata: appMetadata }),
+        },
+      },
       UserBody,
     );
     return { id: r.id };
   },
   /** `banDuration`: a Go duration such as "876000h", or "none" to lift a ban. */
-  async updateUser(id: string, patch: { password?: string; banDuration?: string }): Promise<void> {
+  async updateUser(
+    id: string,
+    patch: { password?: string; banDuration?: string; appMetadata?: Record<string, string> },
+  ): Promise<void> {
     await request(
       adminPath(id),
       {
@@ -171,6 +189,7 @@ const adminApi = (request: Request, admin: { key: string | undefined }) => ({
         body: {
           ...(patch.password === undefined ? {} : { password: patch.password }),
           ...(patch.banDuration === undefined ? {} : { ban_duration: patch.banDuration }),
+          ...(patch.appMetadata === undefined ? {} : { app_metadata: patch.appMetadata }),
         },
       },
       null,

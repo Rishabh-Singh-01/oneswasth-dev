@@ -1,4 +1,6 @@
 import postgres from "postgres";
+import { createAuthClient } from "../../src/lib/supabase-auth";
+import { setUpStorageAccount } from "../../src/lib/supabase-storage";
 import { URLS } from "./env";
 
 export async function setup() {
@@ -16,4 +18,6 @@ export async function setup() {
   } finally {
     await sql.end({ timeout: 2 });
   }
+  const auth = createAuthClient({ url: URLS.supabaseUrl, secretKey: URLS.secretKey });
+  await setUpStorageAccount(auth.admin, URLS.storagePassword);
 }
