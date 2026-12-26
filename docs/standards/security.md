@@ -44,8 +44,8 @@ These add to the tenancy and pipeline rules in `CLAUDE.md` and ADR §2, §12.
 **Do / Don't.** Prefer the platform or an existing dependency.
 **Exceptions.** none.
 
-### SEC-UPLOAD-1 · Uploads are checked on the server  `[review]` (P7)
-**Rule.** File type and size are checked on the server, and files are never served from the API origin (ADR §7).
+### SEC-UPLOAD-1 · Uploads are checked on the server  `[test: documents.int.test.ts, storage.int.test.ts]`
+**Rule.** File type and size are checked on the server after the upload, by the stored first bytes and not only the declared type (`documents.storage.ts`), and files are never served from the API origin (ADR §7). The path in Storage is always built from ids by the API. Signed links are never logged or stored; the web reads files with `cache: "no-store"` and keeps them in memory only.
 **Why.** Uploaded content can carry scripts.
 **Do / Don't.** Signed storage URLs on a separate origin.
 **Exceptions.** none.

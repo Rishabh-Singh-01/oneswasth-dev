@@ -1,6 +1,6 @@
 # OneSwasth: P7 follow-ups and documents plan
 
-> **Phase:** P7 Follow-ups & documents · **Status:** 📝 planned 26 Dec 2026, not started
+> **Phase:** P7 Follow-ups & documents · **Status:** ✅ built 26 Dec 2026, not merged yet
 > **Branch:** `feat/p7-follow-ups-documents`, cut from an up-to-date `main` (after #21). **All P7 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (1, 11, 13, 15, 17), §5, §7, §9 · IA §4.5, §5.5, §7.4, §7.5, §8, §9 · Workflow (unified) §10, §11 · ADR §2, §3, §5, §7, §9 · `DATA_MODEL.md` §7, §8 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `receptionist_follow_ups`, `doctor_my_follow_ups`, `shared_patient_profile`, `shared_visit_detail`, plus parts of `doctor_my_queue` and `receptionist_patient_list`.
@@ -256,4 +256,44 @@ Sending reminders, consent and the patient's own channel, nightly sweep → P8. 
 
 ## Implementation notes
 
-_Filled in while building._
+Built 26 Dec 2026, WP1 to WP9, on `feat/p7-follow-ups-documents`.
+
+**What WP1 found (storage-api v1.112.4, local)**
+
+- The service account works with SELECT and INSERT only. It cannot delete, move or overwrite; users can neither list, read nor add files.
+- An upload URL lives for 2 hours. A path that has a file refuses a second one, also with a valid URL and `x-upsert`. So each attempt uses a new file id, and the old file is left for the sweep.
+- A signed download sends **no `Cache-Control`**, even if the file was stored with `no-store`. The web therefore fetches files with `cache: "no-store"` and shows them from memory.
+
+**Differences from the plan**
+
+- **API:** `unassigned=` became `doctorId=unassigned`. The links are called `signedUrl`, which the log redaction covers. A link to a cancelled visit or a cancelled or missed appointment is left out when reading. The sweep refuses files of clinics it does not know.
+- **Two requests confirming one upload at the same time** both succeed: one creates, the other gets 200.
+- **`GET /follow-ups/{id}`** returns the history, but no screen shows it yet.
+- **UI texts** came with WP7 and WP8, their first users.
+- **Patient filter:** a `SegmentedControl` instead of chips.
+- **Add to queue:** the queue feature reads the follow-ups itself, and waits for them before it shows the form. If they cannot be read, the form opens without the question.
+- **Uploads show a state per file,** not a percentage: `fetch` cannot report progress. If only the confirmation failed, a retry does not send the file again.
+- **PDFs open from memory** in a new tab, not from the signed link. Checked in Chrome with the production CSP; Safari and Firefox are not checked.
+- **The profile's strip** has no Registered cell and no "not linked" count; visits read `25+` when there are more.
+- **`LiveUpdates`** also marks patient lists as old, because their rows show the due state.
+- **All built files:** the budget went from 2,410 to 2,520 kB. The growth is the code and texts of the two features; no font or image was added.
+
+**Before and after**
+
+| | Before | After |
+|---|---|---|
+| Unit tests | 857 | 946 |
+| Integration tests | 1,374 | 1,709 |
+| Browser tests | 5 | 6 |
+| First load, JS (budget 241 kB) | 232.85 kB | 235.00 kB |
+| All built files | 2,312 kB | 2,420 kB (budget 2,520) |
+
+Local, with 20,000 follow-ups, 50,000 documents, 2,000 patients and 8,000 visits (p95): due list 13 ms, upcoming 8 ms, completed 25 ms, one doctor's 11 ms, count 4 ms, a patient's follow-ups 6 ms, a patient's documents 6 ms, a patient's visits 7 ms, patients with a follow-up due 8 ms, creating a follow-up 12 ms. `EXPLAIN` shows the indexes made for them (`follow_ups_active_due_idx`, `follow_ups_active_doctor_idx`, `follow_ups_closed_idx`, `follow_ups_patient_idx`, `documents_patient_idx`).
+
+**Checked:** 489 lines of API log from the browser test, 14,795 realtime messages and the audit rows of the demo data hold no instruction, title, reason, name of the test patient or signed link. `db:bootstrap` and `db:migrate` run twice in a row.
+
+**Not done yet**
+
+- The parts of §9.4 that need a person: a photo from a real phone (iPhone included), and cutting the network by hand. A failed upload is covered by tests.
+- Drawing in v3 what was built without a drawing (list in DESIGN_SYSTEM §9), after the user has compared the screens. The Hindi read-through.
+- Staging: re-run `bootstrap.sql`, run `storage:setup`, set `SUPABASE_STORAGE_PASSWORD` (runbook §3d). Hosted Storage is unproven until then.

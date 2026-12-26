@@ -63,7 +63,7 @@ async (req) => { const row = await db.select()...; if (!row) ...; }           //
 **Exceptions.** `resetPassword` (CLI) calls GoTrue inside its transaction on purpose, so that a failed call rolls the forced password change and its audit row back.
 
 ### BE-TX-3 · Lock in a documented order  `[review]`
-**Rule.** Queue mutations take `FOR UPDATE` on `doctor_queue_days` first, then on rows below it. Each aggregate documents its order next to its service.
+**Rule.** Queue mutations take `FOR UPDATE` on `doctor_queue_days` first, then on rows below it. The full order is in `CLAUDE.md` and ADR §3; follow-ups come last. Each aggregate documents its order next to its service.
 **Why.** A fixed order prevents deadlocks (ADR §3).
 **Do / Don't.** Lock the queue day, then the visit / lock the visit and then the queue day.
 **Exceptions.** none.

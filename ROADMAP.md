@@ -1,7 +1,7 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is merged (#17). **P6 (appointments) ✅ is merged** (#21). **P7 (follow-ups and documents) 🟡 is planned** on `feat/p7-follow-ups-documents` (26 Dec 2026; plan: `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md`)
-> **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is merged (#17). **P6 (appointments) ✅ is merged** (#21). **P7 (follow-ups and documents) ✅ is built** on `feat/p7-follow-ups-documents` (26 Dec 2026, not merged yet; plan: `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md`)
+> **Next milestone:** M4 Pilot-ready (M1, M2 and M3 are met locally; all three wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
 
@@ -30,7 +30,7 @@ Product context is in `PROJECT_SUMMARY.md`. Tech decisions are in `ARCHITECTURE_
 | --- | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🟡  | **M1 Walking skeleton**     | P1                | A real user logs into a clinic-scoped, deployed app. Tenancy and auth gating work. _Met locally and in CI; the deployed part waits for the cloud deploy (before P8)._ |
 | 🟡  | **M2 A walk-in clinic day** | P4                | Register → queue → consult → complete → Close Clinic Day, end to end. Ready to demo. _Met locally; shadow testing outside this laptop needs the cloud deploy._        |
-| ⬜  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub).                                                                                                     |
+| 🟡  | **M3 Feature-complete MVP** | P7                | Every in-scope workflow exists (WhatsApp may still use the stub). _Met locally; waits for the cloud deploy._                                                          |
 | ⬜  | **M4 Pilot-ready**          | P9                | Hindi, dashboards, hardening, backups, monitoring and a provisioning runbook are in place.                                                                            |
 | ⬜  | **M5 Pilot live**           | P10               | 3–5 paying clinics are using it daily.                                                                                                                                |
 
@@ -234,31 +234,32 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 **Exit:** a mixed day of appointments and walk-ins works, with no automatic priority given to either.
 
-### 🟡 P7 — Follow-ups & documents · 2 wk
+### ✅ P7 — Follow-ups & documents · 2 wk
 
 **Detailed plan:** `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md` (branch `feat/p7-follow-ups-documents`)
 
 **Goal:** close the loop after a visit, and attach paper records.
 
-- ⬜ Follow-ups: create, edit and cancel (doctor and receptionist), active on save, no slot reserved
-- ⬜ A follow-up is marked Completed when its resulting visit completes
-- ⬜ Reminder-channel preference: WhatsApp / SMS (preference only) / Phone (manual) / None
-- ⬜ Screens: receptionist **Follow-ups**, doctor **My Follow-ups**, and the Follow-ups tab on the Profile and on Visit Detail
-- ⬜ Documents: photo or file upload (phone camera through the browser) to a private bucket, with type and size validation and no DB record if the upload fails
-- ⬜ Types: Prescription / Medical Report / Other, with a document date and an upload date and the original file kept
-- ⬜ Short-lived signed URLs issued by the API after authorization
-- ⬜ Optional visit link (never auto-linked to today's visit), and correction of that link by reception or a doctor, with history kept
-- ⬜ Replace a file (a new version, the old one kept) and mark a document as entered in error; nothing is deleted (decided 26 Dec 2026)
-- ⬜ Add to queue asks whether the patient came for their follow-up; an appointment can be booked from one; phone calls are logged
-- ⬜ Documents tab on the Patient Profile, plus the Prescriptions and Medical Reports sections on Visit Detail
+- ✅ Follow-ups: create, edit and cancel (doctor and receptionist), active on save, no slot reserved
+- ✅ A follow-up is marked Completed when its resulting visit completes
+- ✅ Reminder-channel preference: WhatsApp / SMS (preference only) / Phone (manual) / None
+- ✅ Screens: receptionist **Follow-ups**, doctor **My Follow-ups**, and the Follow-ups tab on the Profile and on Visit Detail
+- ✅ Documents: photo or file upload (phone camera through the browser) to a private bucket, with type and size validation and no DB record if the upload fails
+- ✅ Types: Prescription / Medical Report / Other, with a document date and an upload date and the original file kept
+- ✅ Short-lived signed URLs issued by the API after authorization
+- ✅ Optional visit link (never auto-linked to today's visit), and correction of that link by reception or a doctor, with history kept
+- ✅ Replace a file (a new version, the old one kept) and mark a document as entered in error; nothing is deleted (decided 26 Dec 2026)
+- ✅ Add to queue asks whether the patient came for their follow-up; an appointment can be booked from one; phone calls are logged
+- ✅ Documents tab on the Patient Profile, plus the Prescriptions and Medical Reports sections on Visit Detail
 
-**Exit (M3):** every in-scope workflow is usable end to end on staging.
+**Exit (M3):** every in-scope workflow is usable end to end on staging. _Met locally and in the browser tests; staging waits for the deploy (before P8)._
 
 ### ⬜ P8 — Notifications (WhatsApp) · 1–1.5 wk
 
 **Goal:** asynchronous reminders that can never break a workflow.
 
 - ⬜ Worker process and a pg-boss job queue, with a migration that grants `app_worker` only what the reminders need (it has no rights on clinic tables since `0011`)
+- ⬜ Nightly sweep of unconfirmed uploads by the worker (until then: `documents:sweep`)
 - ⬜ Provider interface, with a stub or log provider for dev and staging
 - ⬜ Patient WhatsApp consent and preferred reminder channel (moved from P3), and consent and opt-out checks before sending
 - ⬜ Appointment reminder and follow-up reminder jobs

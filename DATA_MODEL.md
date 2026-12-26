@@ -12,7 +12,7 @@
 - **Enums:** Postgres enums, mirrored as Zod enums in `packages/shared`.
 - **Time:** stored as `timestamptz` (UTC). `clinic_date date` is the calendar day in the clinic's timezone.
 - **No hard deletes** of clinical or operational data. Rows change status instead, and history tables keep the changes. The bootstrap's default privileges give `app_api` and `app_worker` `SELECT, INSERT, UPDATE` only on new `app` tables, so a table has no DELETE unless a migration grants it on purpose.
-- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `visit_status_events`, `appointment_events`, `consultation_notes`, `document_visit_link_history`, `visit_queue_events`, `communication_events`.
+- **Append-only tables** (UPDATE and DELETE revoked): `audit_events`, `visit_status_events`, `appointment_events`, `consultation_notes`, `follow_up_events`, `document_files`, `document_events`, `visit_queue_events`, `communication_events`.
 - **Context helpers:** `app.current_clinic_id()` and `app.current_user_id()` (migration `0000_app_helpers.sql`) read the `app.clinic_id` and `app.user_id` settings that `withClinicTx` sets for each transaction. An unset or empty value gives `NULL`, so a policy matches no rows. Write policies with these helpers, e.g. `clinic_id = app.current_clinic_id()`, rather than calling `current_setting` directly. `app_api` and `app_worker` have `EXECUTE` on them.
 - **RLS** is enabled on every table: `using/with check (clinic_id = current_setting('app.clinic_id', true)::uuid)`. `users` has no `clinic_id`. Its SELECT policy allows the row whose ID equals `app.user_id`, the users who hold a membership in `app.clinic_id`, and (support tooling only) the one row named by `app.lookup_mobile`. The `app` schema has **no security-definer function** (realtime's two live in the schema `live`, ADR §5): the auth pipeline reads the user's own rows under a user-scoped transaction. Roles `app_owner`, `app_api` and `app_worker` are all NOBYPASSRLS and RLS is FORCE-enabled; the platform tables (`clinics`, `users`, `clinic_memberships`, `audit_events`) have their policies in `0002_platform_rls.sql`, and the directory lookup terms (`app.lookup_clinic_code()`, `app.lookup_mobile()`) are in `0003_platform_lookup.sql`.
 
@@ -197,11 +197,18 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### follow_ups
 
-`id`, `clinic_id`, `patient_id`, `source_visit_id?`, `assigned_doctor_id?`, `due_date date`, `instructions?`, `reminder_channel` enum `whatsapp | sms | phone | none` (defaults from the patient, then the clinic), `status` enum **`active | completed | cancelled`**, `resulting_visit_id?`, `completed_at?`, `cancelled_at?`, `created_by`, `version`.
+`id`, `clinic_id`, `patient_id`, `source_visit_id?`, `assigned_doctor_id?` (null: nobody has taken it), `due_date date`, `instructions?` (up to 500 characters; health data, never in audit rows or logs), `reminder_channel` enum `whatsapp | sms | phone | none` (prefilled from the clinic's default), `status` enum **`active | completed | cancelled`**, `appointment_id?` (booked from it), `resulting_visit_id?` (the visit they came back with), `completed_at?`, `completed_by_visit bool`, `cancelled_at?`, `cancel_reason?`, `version`, `created_by`, `updated_by?`, timestamps.
 
 - `Due/Overdue/Upcoming` is **derived** from `due_date` versus the clinic's today and is not stored.
-- A follow-up is `active` on save. It is `completed` manually or when `resulting_visit_id`'s visit completes, in the same transaction. It reserves no slot.
-- **Reminder status** is derived from `communication_events` (scheduled, submitted or failed, and never "delivered" unless the provider confirms it).
+- A follow-up is `active` on save and reserves no slot. It is `completed` by hand, or in the same transaction as its resulting visit. If that visit is corrected away from Completed, the follow-ups it completed (`completed_by_visit`) become active again.
+- Only a visit that somebody linked touches a follow-up. A link to a cancelled visit, or to a cancelled or missed appointment, no longer counts: reads leave it out and it may be replaced.
+- The foreign keys to visits and appointments include `patient_id`, so a link to another patient's visit is impossible.
+- Indexes: `(clinic_id, due_date, id)` and `(clinic_id, assigned_doctor_id, due_date, id)` where active, `(clinic_id, status, updated_at, id)` where closed, `(clinic_id, patient_id, due_date)`, and partial ones on the three links.
+- **Reminder status** (P8) is derived from `communication_events` (scheduled, submitted or failed, and never "delivered" unless the provider confirms it).
+
+### follow_up_events (append-only)
+
+`id`, `clinic_id`, `follow_up_id`, `kind` enum `status | edited | linked | call`, `from_status?`, `to_status?`, `due_date?`, `assigned_doctor_id?`, `visit_id?`, `appointment_id?`, `call_outcome?` (`reached | no_answer | wrong_number`), `is_correction`, `actor_id`, `at`. Never the instructions.
 
 ---
 
@@ -209,14 +216,20 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 
 ### documents
 
-`id`, `clinic_id`, `patient_id`, `visit_id?`, `type` enum **`prescription | medical_report | other`**, `document_date date`, `uploaded_at timestamptz`, `uploaded_by`, `storage_path` (unique), `mime_type`, `size_bytes`, `original_filename?`, `status` enum `active` (reserved for future correction/deletion rules, still open).
+`id`, `clinic_id`, `patient_id`, `visit_id?`, `type` enum **`prescription | medical_report | other`**, `title?` (up to 120 characters; health data), `document_date?` (null: not known), `sort_date` (the document date, else the clinic day of the upload), `error_at?`, `error_by?`, `error_reason?` (set while it is marked as entered in error), `version`, `created_by`, `updated_by?`, timestamps. `created_at` is the upload date and never changes.
 
-- The row is inserted **only at confirm**, after the object is verified in Storage.
-- `visit_id` is never set automatically.
+- The row is inserted **only at confirm**, after the file was checked in Storage. The device's file name is not stored.
+- `visit_id` is never set automatically. The foreign key includes `patient_id`.
+- Type, title, document date and visit can be corrected; each correction is an event.
+- Indexes: `(clinic_id, patient_id, sort_date, id)` and a partial `(clinic_id, visit_id)`.
 
-### document_visit_link_history (append-only)
+### document_files (append-only)
 
-`id`, `clinic_id`, `document_id`, `from_visit_id?`, `to_visit_id?`, `actor_id`, `at`, `reason?`.
+`id`, `clinic_id`, `document_id`, `version_number` (unique per document; the highest is the current file), `storage_path` (unique), `mime_type`, `size_bytes`, `uploaded_by`, `uploaded_at`. Replacing a file adds a row.
+
+### document_events (append-only)
+
+`id`, `clinic_id`, `document_id`, `kind` enum `corrected | replaced | marked_error | restored`, type, title, date and visit before and after a correction, `reason?`, `actor_id`, `at`.
 
 ---
 
@@ -249,9 +262,9 @@ Not built: see the P2 note above. (A profile table can be added if a receptionis
 | Mark Consulting auto-completes the previous one | Same transaction, plus a partial unique index on Consulting per queue day                                                                |
 | Unavailable/Absent block assignment             | API check against `doctor_availability` inside the locked transaction                                                                    |
 | Schedule changes flag, never cancel             | `appointments.attention_reason`, refreshed in the transaction of the change                                                              |
-| Follow-up ≠ appointment                         | Separate table with no slot. Completion via `resulting_visit_id`                                                                         |
+| Follow-up ≠ appointment                         | Separate table with no slot. Completion via `resulting_visit_id`; `appointment_id` only says what was booked from it                     |
 | Duplicates never auto-merged, mobile not unique | No unique index on mobile. A suggestion flow only                                                                                        |
-| Documents keep both dates and the original file | `document_date`, `uploaded_at`, an immutable object, link history                                                                        |
+| Documents keep both dates and the original file | `document_date`, `created_at`, files that can never be overwritten (`document_files`), `document_events`                                 |
 | Notes are amended, never overwritten            | `consultation_notes` is append-only: an amendment is a new row (UPDATE and DELETE revoked)                                               |
 | Close Clinic Day never blocks or mutates        | `clinic_day_closures` with a snapshot only                                                                                               |
 | Nothing silently destroyed                      | No hard deletes. Status plus history tables, and audit                                                                                   |
