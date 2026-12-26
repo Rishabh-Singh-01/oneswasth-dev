@@ -9,9 +9,11 @@ import { closeDb, initDb } from "./db/client";
 import { createVerifier, supabaseAuthUrls } from "./lib/jwt";
 import { loggerOptions } from "./lib/logger";
 import { createAuthClient } from "./lib/supabase-auth";
+import { createStorageClient } from "./lib/supabase-storage";
 import { type AccountAuth, accountModule } from "./modules/account";
 import { appointmentsModule } from "./modules/appointments";
 import { clinicModule } from "./modules/clinic";
+import { type DocumentStorage, documentsModule } from "./modules/documents";
 import { followUpsModule } from "./modules/follow-ups";
 import { patientsModule } from "./modules/patients";
 import { queueModule } from "./modules/queue";
@@ -32,6 +34,7 @@ const BODY_LIMIT = 128 * 1024;
 
 type Overrides = Partial<AuthDeps> & {
   authClient?: AccountAuth;
+  storage?: DocumentStorage;
   /** Test seam: sees every route as it is registered (the cross-tenant and role suites). */
   onRoute?: (route: RouteOptions) => void;
 };
@@ -67,7 +70,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(inputGuardPlugin);
   await app.register(swaggerPlugin, { env });
   // After `errors`, before any module: its onRoute hook must see every module's routes.
-  const { authClient, onRoute: _onRoute, ...authOverrides } = overrides;
+  const { authClient, storage, onRoute: _onRoute, ...authOverrides } = overrides;
   await app.register(authPlugin, {
     verifier: createVerifier(supabaseAuthUrls(env.SUPABASE_URL)),
     ...authOverrides,
@@ -82,13 +85,16 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(visitsModule);
   await app.register(appointmentsModule);
   await app.register(followUpsModule);
+  const supabase = { url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY };
+  const auth = createAuthClient(supabase);
   await app.register(
-    accountModule({
-      auth:
-        authClient ??
-        createAuthClient({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }),
+    documentsModule({
+      storage:
+        storage ??
+        createStorageClient({ ...supabase, password: env.SUPABASE_STORAGE_PASSWORD, auth }),
     }),
   );
+  await app.register(accountModule({ auth: authClient ?? auth }));
 
   return app;
 }

@@ -25,6 +25,7 @@ beforeAll(async () => {
       DATABASE_URL_API: "postgres://x:x@127.0.0.1:1/x",
       SUPABASE_URL: "http://127.0.0.1:1",
       SUPABASE_PUBLISHABLE_KEY: "unit-test-key",
+      SUPABASE_STORAGE_PASSWORD: "unit-test-password",
       TRUST_PROXY_HOPS: "0",
     }),
     {
@@ -172,6 +173,7 @@ describe("guardrail", () => {
       .map((r) => r.url);
     expect(own.sort()).toEqual([
       "/health",
+      "/v1/documents/upload-url",
       "/v1/me/password",
       "/v1/patients/find-duplicates",
       "/v1/patients/search",

@@ -92,6 +92,7 @@ const build = async (extra?: (app: App) => void) => {
       DATABASE_URL_API: "postgres://x:x@127.0.0.1:1/x",
       SUPABASE_URL: "http://127.0.0.1:1",
       SUPABASE_PUBLISHABLE_KEY: "k",
+      SUPABASE_STORAGE_PASSWORD: "unit-test-password",
     }),
     { verifier: { verify }, loadAuth },
   );

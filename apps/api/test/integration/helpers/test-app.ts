@@ -17,6 +17,7 @@ export async function makeTestApp(extend?: (app: Awaited<ReturnType<typeof build
       DATABASE_URL_API: URLS.api,
       SUPABASE_URL: URLS.supabaseUrl,
       SUPABASE_PUBLISHABLE_KEY: URLS.publishableKey,
+      SUPABASE_STORAGE_PASSWORD: URLS.storagePassword,
     }),
     {
       onRoute: (r) =>

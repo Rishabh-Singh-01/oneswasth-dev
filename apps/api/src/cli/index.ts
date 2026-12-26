@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { registerClinicCommands } from "./commands/clinic";
 import { registerDbCommands } from "./commands/db";
+import { registerDocumentCommands } from "./commands/documents";
 import { registerStorageCommands } from "./commands/storage";
 import { registerUserCommands } from "./commands/user";
 
@@ -12,5 +13,6 @@ registerDbCommands(program);
 registerClinicCommands(program);
 registerUserCommands(program);
 registerStorageCommands(program);
+registerDocumentCommands(program);
 
 await program.parseAsync();

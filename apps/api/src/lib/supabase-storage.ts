@@ -16,7 +16,7 @@ export const STORAGE_ACCOUNT = {
   appMetadata: { service: "documents" },
 } as const;
 
-class StorageApiError extends Error {
+export class StorageApiError extends Error {
   constructor(
     readonly code: string,
     readonly status: number,
@@ -30,6 +30,10 @@ class StorageApiError extends Error {
 /** Supabase Storage could not be reached, did not answer in time, or failed itself. */
 export const isStorageUnavailable = (err: unknown): boolean =>
   err instanceof StorageApiError && (err.code === "network_error" || err.status >= 500);
+
+/** There is a file at this path already, and it cannot be replaced. */
+export const isAlreadyStored = (err: unknown): boolean =>
+  err instanceof StorageApiError && err.status === 409;
 
 /**
  * Creates the service account, or sets its password again. Needs the secret key, so it is called
@@ -180,6 +184,8 @@ function requester(cfg: StorageConfig) {
     }
   };
 }
+
+export type StorageClient = ReturnType<typeof createStorageClient>;
 
 export function createStorageClient(cfg: StorageConfig) {
   const base = baseOf(cfg);

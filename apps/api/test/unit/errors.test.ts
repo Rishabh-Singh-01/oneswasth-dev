@@ -28,6 +28,7 @@ describe("an unreachable database", () => {
         DATABASE_URL_API: "postgres://x:x@127.0.0.1:1/x", // nothing listens there
         SUPABASE_URL: "http://127.0.0.1:1",
         SUPABASE_PUBLISHABLE_KEY: "unit-test-key",
+        SUPABASE_STORAGE_PASSWORD: "unit-test-password",
       }),
       {
         verifier: {

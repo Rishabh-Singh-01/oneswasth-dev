@@ -261,6 +261,50 @@ const MATRIX: Row[] = [
     payload: { id: MISSING, outcome: "reached" },
     expect: receptionOnly(404),
   },
+  // P7 documents. Commands address a document that does not exist.
+  {
+    method: "GET",
+    url: "/v1/patients/:patientId/documents",
+    path: { patientId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  {
+    method: "GET",
+    url: "/v1/documents/:documentId",
+    path: { documentId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  {
+    method: "GET",
+    url: "/v1/documents/:documentId/url",
+    path: { documentId: MISSING },
+    expect: receptionAndDoctor(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/documents/upload-url",
+    payload: {},
+    expect: receptionAndDoctor(400),
+  },
+  { method: "POST", url: "/v1/documents", payload: {}, expect: receptionAndDoctor(400) },
+  {
+    method: "PATCH",
+    url: "/v1/documents/:documentId",
+    path: { documentId: MISSING },
+    payload: { expectedVersion: 1, type: "other" },
+    expect: receptionAndDoctor(404),
+  },
+  ...Object.entries({
+    files: { fileId: MISSING },
+    "mark-error": { reason: "Wrong patient" },
+    restore: {},
+  }).map(([name, body]) => ({
+    method: "POST" as const,
+    url: `/v1/documents/:documentId/${name}`,
+    path: { documentId: MISSING },
+    payload: { expectedVersion: 1, ...body },
+    expect: receptionAndDoctor(404),
+  })),
   // P6 appointments. Commands address an appointment that does not exist.
   { method: "GET", url: "/v1/appointments", expect: receptionOnly(200) },
   { method: "GET", url: "/v1/appointments/attention", expect: receptionOnly(200) },

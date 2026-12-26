@@ -102,6 +102,34 @@ const CROSS_TENANT_FIXTURES: Record<
     params: { appointmentId: appointmentOfB },
     body: { expectedVersion: 1, reason: "Hijacked" },
   }),
+  "GET /v1/patients/:patientId/documents": () => ({
+    as: "reception",
+    params: { patientId: patientOfB },
+  }),
+  "GET /v1/documents/:documentId": () => ({ as: "other", params: { documentId: documentOfB } }),
+  "GET /v1/documents/:documentId/url": () => ({
+    as: "reception",
+    params: { documentId: documentOfB },
+  }),
+  "PATCH /v1/documents/:documentId": () => ({
+    as: "other",
+    params: { documentId: documentOfB },
+    body: { expectedVersion: 1, title: "Hijacked" },
+  }),
+  ...Object.fromEntries(
+    Object.entries({
+      files: () => ({ fileId: newId() }),
+      "mark-error": () => ({ reason: "Hijacked" }),
+      restore: () => ({}),
+    }).map(([name, body]) => [
+      `POST /v1/documents/:documentId/${name}`,
+      () => ({
+        as: "reception" as const,
+        params: { documentId: documentOfB },
+        body: { expectedVersion: 1, ...body() },
+      }),
+    ]),
+  ),
   "GET /v1/follow-ups/:followUpId": () => ({
     as: "reception",
     params: { followUpId: followUpOfB },
@@ -181,6 +209,9 @@ let appointmentOfB = "";
 let leaveOfB = "";
 /** Clinic B's follow-up, seeded in `beforeAll`. */
 let followUpOfB = "";
+/** Clinic B's document and its file, seeded in `beforeAll`. */
+let documentOfB = "";
+let fileOfB = "";
 
 /** Routes with a path parameter that do not address a clinic-owned resource. */
 const NO_TENANT_RESOURCE: Record<string, string> = {};
@@ -227,6 +258,17 @@ beforeAll(async () => {
   await suite.fx.admin`
     insert into app.doctor_date_exceptions (id, clinic_id, doctor_id, date, kind, created_by)
     values (${leaveOfB}, ${b.id}, ${doctorOf(b)}, '2099-01-01', 'unavailable', ${b.users.owner.id})`;
+  documentOfB = newId();
+  fileOfB = newId();
+  await suite.fx.admin`
+    insert into app.documents (id, clinic_id, patient_id, type, sort_date, created_by)
+    values (${documentOfB}, ${b.id}, ${patientOfB}, 'prescription', '2026-12-25',
+            ${b.users.reception.id})`;
+  await suite.fx.admin`
+    insert into app.document_files
+      (id, clinic_id, document_id, version_number, storage_path, mime_type, size_bytes, uploaded_by)
+    values (${fileOfB}, ${b.id}, ${documentOfB}, 1, ${`clinic/${b.id}/x/${fileOfB}`}, 'image/jpeg',
+            12, ${b.users.reception.id})`;
   followUpOfB = newId();
   await suite.fx.admin`
     insert into app.follow_ups (id, clinic_id, patient_id, due_date, reminder_channel, created_by)
@@ -459,6 +501,39 @@ describe("another clinic's IDs", () => {
       expect((await get(url, token)).body).not.toContain(followUpOfB);
     }
     expect((await get("/v1/follow-ups/count", token)).json()).toEqual({ due: 0 });
+  });
+
+  it("clinic B's document is untouched, and its ids are refused in bodies", async () => {
+    const post = (url: string, payload: object) =>
+      suite.app.inject({
+        method: "POST",
+        url,
+        headers: { authorization: `Bearer ${a.users.reception.token}` },
+        payload,
+      });
+    const patientOfA = newId();
+    await post("/v1/patients", { id: patientOfA, fullName: "Farah Khan" });
+    const upload = { documentId: newId(), fileId: newId(), mimeType: "image/jpeg", sizeBytes: 12 };
+    const create = { id: newId(), fileId: newId(), type: "other" };
+    for (const [url, payload] of [
+      ["/v1/documents/upload-url", { ...upload, patientId: patientOfB }],
+      ["/v1/documents", { ...create, patientId: patientOfB }],
+      ["/v1/documents", { ...create, patientId: patientOfA, visitId: visitOfB }],
+    ] as const) {
+      const res = await post(url, payload);
+      expect([res.statusCode, problemOf(res).code]).toEqual([404, "not_found"]);
+    }
+    // B's ids with A's patient lead to a path in A's own folder, where there is nothing.
+    const taken = await post("/v1/documents", {
+      ...create,
+      id: documentOfB,
+      fileId: fileOfB,
+      patientId: patientOfA,
+    });
+    expect([taken.statusCode, problemOf(taken).code]).toEqual([409, "upload_missing"]);
+    const [row] = await suite.fx
+      .admin`select title, error_at, version from app.documents where id = ${documentOfB}`;
+    expect(row).toEqual({ title: null, error_at: null, version: 1 });
   });
 
   it("a foreign ID looks the same as an ID that does not exist", async () => {
