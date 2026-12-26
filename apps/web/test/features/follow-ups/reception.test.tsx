@@ -106,12 +106,20 @@ describe("/follow-ups", () => {
     expect(done.getByText("24 Dec 2026")).toBeInTheDocument();
     expect(done.getByRole("link", { name: "VIS-2033" })).toBeInTheDocument();
     expect(done.queryByRole("button")).toBeNull();
+    expect(done.getByRole("link", { name: "Open profile: Ramesh Patil" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: /^Cancelled/ }));
     expect(await screen.findByText("Reason: Moved away")).toBeInTheDocument();
     await more("Ramesh Patil");
     await pick("Make active again");
     expect(await screen.findByText("Follow-up of Ramesh Patil is active again")).toBeVisible();
     expect(reopened).toHaveBeenCalledWith({ expectedVersion: CANCELLED.version });
+  });
+
+  it("opens the profile from the menu of an active one", async () => {
+    const { router } = openAs("/follow-ups", RECEPTION);
+    await more("Ramesh Patil");
+    await pick("Open profile");
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/patients/${RAMESH.id}`));
   });
 
   it("notes what came of a call", async () => {
@@ -231,6 +239,8 @@ describe("/follow-ups", () => {
     await userEvent.click(save);
     expect(dialog.getByText("Choose a patient.")).toBeInTheDocument();
     expect(dialog.getByText("Choose a day from today up to 24 Dec 2028.")).toBeInTheDocument();
+    // Only someone registered can have a follow-up.
+    expect(dialog.getByRole("searchbox")).toHaveAttribute("placeholder", "Search name or mobile");
     await userEvent.type(dialog.getByRole("searchbox"), "Ram");
     await userEvent.click(await dialog.findByRole("button", { name: /Ramesh Patil/ }));
     expect(dialog.getByLabelText("Reminder")).toHaveValue("sms");

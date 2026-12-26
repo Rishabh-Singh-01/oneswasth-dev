@@ -4,19 +4,15 @@ import { LoadMore } from "../../../components/LoadMore";
 import { QueryState } from "../../../components/QueryState";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
+import { EmptyState } from "../../../components/ui/empty-state";
 import { usePatientDocuments } from "../api";
 import type { DocumentOptions } from "../document-form";
 import { useDocumentText } from "../use-document-text";
 import { DocumentMenu } from "./DocumentMenu";
 import { DocumentTile } from "./DocumentTile";
 import { UploadDocumentButton } from "./UploadDocumentButton";
+import type { UploadPatient } from "./UploadDocumentDialog";
 import { type OpenDocumentDialog, WithDocumentDialogs } from "./WithDocumentDialogs";
 
 const TEXTS = {
@@ -24,8 +20,14 @@ const TEXTS = {
     title: "visit.prescriptions",
     help: "visit.prescriptionsHelp",
     none: "visit.noPrescriptions",
+    icon: "prescriptions",
   },
-  medical_report: { title: "visit.reports", help: "visit.reportsHelp", none: "visit.noReports" },
+  medical_report: {
+    title: "visit.reports",
+    help: "visit.reportsHelp",
+    none: "visit.noReports",
+    icon: "lab_profile",
+  },
 } as const;
 type Kind = keyof typeof TEXTS;
 
@@ -38,10 +40,10 @@ function Facts({ document, open }: { document: Document; open: OpenDocumentDialo
   const text = useDocumentText();
   return (
     <>
-      <DocumentTile type={document.type} />
+      <DocumentTile type={document.type} small />
       <div className="min-w-0 flex-1">
         <p className="wrap-break-word font-title text-title-sm">{text.title(document)}</p>
-        <p className="text-body-sm text-on-surface-variant tabular">{text.dated(document)}</p>
+        <p className="text-body-sm text-on-surface-variant tabular">{`${text.dated(document)} · ${document.file.uploadedBy}`}</p>
         {document.type === "other" ? <Badge>{t("type.other")}</Badge> : null}
       </div>
       <Button
@@ -65,7 +67,7 @@ export function VisitDocumentsCard({
   options,
 }: {
   kind: Kind;
-  patient: { id: string; fullName: string };
+  patient: UploadPatient;
   visitId: string;
   canAdd: boolean;
   options: DocumentOptions | undefined;
@@ -78,8 +80,7 @@ export function VisitDocumentsCard({
   const texts = TEXTS[kind];
   const add = (
     <UploadDocumentButton
-      variant="secondary"
-      size="xs"
+      variant="ghost"
       leadingIcon="add"
       aria-label={t(`addFor.${kind}`)}
       patient={patient}
@@ -98,7 +99,7 @@ export function VisitDocumentsCard({
       <QueryState query={query} keepData>
         {() =>
           documents.length === 0 ? (
-            <CardBody className="text-body-sm text-on-surface-variant">{t(texts.none)}</CardBody>
+            <EmptyState icon={texts.icon} body={t(texts.none)} />
           ) : (
             <WithDocumentDialogs documents={documents} options={options}>
               {(open, actions) => (

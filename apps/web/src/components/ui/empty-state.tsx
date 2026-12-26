@@ -11,7 +11,8 @@ export function EmptyState({
   className,
 }: {
   icon: IconName;
-  title: ReactNode;
+  /** Left out in a small card, where the body says it all. */
+  title?: ReactNode;
   body?: ReactNode;
   action?: ReactNode;
   className?: string;
@@ -26,7 +27,7 @@ export function EmptyState({
       <span className="flex size-12 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant">
         <Icon name={icon} size="xl" />
       </span>
-      <p className="font-title text-title-md text-on-surface">{title}</p>
+      {title ? <p className="font-title text-title-md text-on-surface">{title}</p> : null}
       {body ? <p className="max-w-md text-body-sm text-on-surface-variant">{body}</p> : null}
       {action ? <div className="mt-gutter-sm">{action}</div> : null}
     </div>

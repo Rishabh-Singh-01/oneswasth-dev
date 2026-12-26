@@ -21,7 +21,8 @@
   },
   "picker": {
     "label": "मरीज़",
-    "placeholder": "नाम या मोबाइल खोजें, या नया पंजीकरण करें"
+    "placeholder": "नाम या मोबाइल खोजें, या नया पंजीकरण करें",
+    "placeholderKnown": "नाम या मोबाइल खोजें"
   },
   "list": {
     "title": "पंजीकृत मरीज़",
@@ -147,7 +148,9 @@
       "lastVisit": "पिछली पूरी हुई विज़िट",
       "documents": "दस्तावेज़",
       "nextFollowUp": "अगला फ़ॉलो-अप"
-    }
+    },
+    "due_one": "{{count}} बाकी",
+    "due_other": "{{count}} बाकी"
   },
   "corrections": {
     "alertTitle": "सुधार का सुझाव",

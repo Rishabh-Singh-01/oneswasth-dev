@@ -14,7 +14,11 @@ import { TabItem, Tabs } from "../../components/ui/tabs";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useClinicTime, useHasRole } from "../../features/auth";
 import { useReminderChannel } from "../../features/clinic";
-import { PatientDocuments, usePatientDocuments } from "../../features/documents";
+import {
+  PatientDocuments,
+  UploadDocumentButton,
+  usePatientDocuments,
+} from "../../features/documents";
 import {
   followUpOptions,
   isDue,
@@ -54,8 +58,10 @@ function ProfileTabs({
   documents: number | undefined;
 }) {
   const { t } = useTranslation("patients");
-  const counts = { followUps: due, documents: documents ?? 0 };
-  const countOf = (id: Tab) => (id === "followUps" || id === "documents" ? counts[id] : 0);
+  const counts: Partial<Record<Tab, number | string>> = {
+    ...(documents ? { documents } : {}),
+    ...(due ? { followUps: t("profile.due", { count: due }) } : {}),
+  };
   return (
     <Tabs aria-label={t("profile.tabsLabel")}>
       {TABS.map((id) => (
@@ -64,7 +70,7 @@ function ProfileTabs({
           asChild
           active={id === tab}
           countTone={id === "followUps" ? "warning" : "default"}
-          {...(countOf(id) > 0 ? { count: countOf(id) } : {})}
+          {...(counts[id] === undefined ? {} : { count: counts[id] })}
         >
           <Link to={`?tab=${id}`} replace>
             {t(`profile.tabs.${id}`)}
@@ -216,10 +222,15 @@ export function PatientProfilePage() {
   const due = useActiveFollowUps(patientId).filter(isDue).length;
   const documents = usePatientDocuments(patientId).data?.pages[0]?.count;
   const isHere = today !== undefined && today.status !== "completed";
+  const visits = useVisitChoices(patientId);
+  const upload = patient ? (
+    <UploadDocumentButton variant="secondary" patient={patient} options={visits} />
+  ) : null;
   const openToday = today ? <OpenTodayLink visitId={today.id} /> : null;
   const action: ReactNode = canEdit ? (
     <>
       <EditLink patientId={patientId} size="sm" />
+      {upload}
       {patient ? (
         <AddToQueueButton patient={patient} secondary={Boolean(today)} showStatus={!isHere} />
       ) : null}
@@ -228,6 +239,7 @@ export function PatientProfilePage() {
   ) : (
     <>
       <SuggestButton patientId={patientId} />
+      {upload}
       {openToday}
     </>
   );

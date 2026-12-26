@@ -7,6 +7,7 @@ import type { DocumentOptions } from "../document-form";
 import { DocumentErrors } from "./DocumentErrors";
 import { DocumentRow } from "./DocumentRow";
 import { UploadDocumentButton } from "./UploadDocumentButton";
+import type { UploadPatient } from "./UploadDocumentDialog";
 import { WithDocumentDialogs } from "./WithDocumentDialogs";
 
 /** The Documents tab of a patient's profile. */
@@ -14,7 +15,7 @@ export function PatientDocuments({
   patient,
   options,
 }: {
-  patient: { id: string; fullName: string };
+  patient: UploadPatient;
   options: DocumentOptions | undefined;
 }) {
   const { t } = useTranslation("documents");
@@ -22,7 +23,9 @@ export function PatientDocuments({
   const documents = query.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <Card>
-      <CardHeader actions={<UploadDocumentButton patient={patient} options={options} />}>
+      <CardHeader
+        actions={<UploadDocumentButton variant="secondary" patient={patient} options={options} />}
+      >
         <CardTitle>{t("patient.title")}</CardTitle>
         <CardDescription>{t("patient.help")}</CardDescription>
       </CardHeader>

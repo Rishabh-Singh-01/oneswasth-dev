@@ -79,7 +79,7 @@ export function DocumentRow({
           <>
             <Button
               variant="ghost"
-              size="xs"
+              size="sm"
               leadingIcon="visibility"
               aria-label={text.named(t("actions.preview"), document)}
               onClick={() => open("preview", document)}

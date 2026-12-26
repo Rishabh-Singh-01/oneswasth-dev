@@ -1,6 +1,6 @@
 {
   "title": "Follow-ups",
-  "meta": "Reminders only: a follow-up doesn't book a slot",
+  "meta": "Reminders for the whole clinic · they don't reserve appointment slots",
   "stale": "Refresh before you change a follow-up.",
   "tabs": {
     "label": "Follow-ups by status",
@@ -59,7 +59,8 @@
     "here": "In clinic today",
     "booked": "Booked · {{when}}",
     "from": "from <visit/>",
-    "completedBy": "completed by <visit/>"
+    "completedBy": "completed by <visit/>",
+    "consulting": "In consultation now"
   },
   "actions": {
     "create": "Create follow-up",
@@ -121,7 +122,7 @@
   },
   "mine": {
     "title": "My follow-ups",
-    "meta": "Only the ones assigned to you",
+    "meta": "Follow-ups assigned to {{name}}",
     "stale": "Refresh to see the latest follow-ups."
   },
   "patient": {

@@ -20,7 +20,8 @@ const countBadgeVariants = cva(
 
 type CountBadgeProps = Omit<ComponentProps<"span">, "children"> &
   VariantProps<typeof countBadgeVariants> & {
-    count: number;
+    /** A number, or a number with its word ("1 due"). */
+    count: number | string;
     /** Accessible name when the number alone is unclear, e.g. "3 waiting". */
     label?: string;
     /** Hide from assistive tech when a sibling already announces the count. */

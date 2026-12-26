@@ -22,7 +22,9 @@ export function PatientFollowUps({
   const followUps = query.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <Card>
-      <CardHeader actions={<CreateFollowUpButton start={{ patient }} options={options} />}>
+      <CardHeader
+        actions={<CreateFollowUpButton variant="secondary" start={{ patient }} options={options} />}
+      >
         <CardTitle>{t("patient.title")}</CardTitle>
         <CardDescription>{t("patient.help")}</CardDescription>
       </CardHeader>

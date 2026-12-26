@@ -1,16 +1,15 @@
-import { type Document, type DocumentDetail, formatVisitNumber } from "@oneswasth/shared";
+import {
+  type Document,
+  type DocumentDetail,
+  type DocumentFile,
+  formatVisitNumber,
+} from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-} from "../../../components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogHeader } from "../../../components/ui/dialog";
 import { useDocument } from "../api";
 import type { DocumentActions } from "../use-document-actions";
 import { useDocumentText } from "../use-document-text";
@@ -18,13 +17,18 @@ import { DocumentFileView } from "./DocumentFileView";
 import { DocumentHistory } from "./DocumentHistory";
 import { DocumentVersions } from "./DocumentVersions";
 
-function Preview({ document, actions }: { document: DocumentDetail; actions: DocumentActions }) {
+function Preview({
+  document,
+  shown,
+  onShow,
+}: {
+  document: DocumentDetail;
+  shown: DocumentFile;
+  onShow: (fileId: string) => void;
+}) {
   const { t } = useTranslation("documents");
   const text = useDocumentText();
-  // Until someone picks an earlier one, the current file: also when it is replaced meanwhile.
-  const [picked, setPicked] = useState<string>();
   const { files, events } = document;
-  const shown = files.find((f) => f.id === picked) ?? document.file;
   if (document.error) {
     return (
       <DialogBody className="pb-gutter-xl">
@@ -33,30 +37,18 @@ function Preview({ document, actions }: { document: DocumentDetail; actions: Doc
     );
   }
   return (
-    <>
-      <DialogBody className="flex flex-col gap-gutter-xl">
-        <DocumentFileView
-          key={shown.id}
-          documentId={document.id}
-          file={shown}
-          title={text.title(document)}
-        />
-        {files.length > 1 ? (
-          <DocumentVersions files={files} shownId={shown.id} onShow={setPicked} />
-        ) : null}
-        {events.length > 0 ? <DocumentHistory events={events} /> : null}
-      </DialogBody>
-      <DialogFooter>
-        <Button
-          variant="secondary"
-          leadingIcon="download"
-          disabled={actions.offline}
-          onClick={() => actions.download(document, shown.id)}
-        >
-          {t("actions.download")}
-        </Button>
-      </DialogFooter>
-    </>
+    <DialogBody className="flex flex-col gap-gutter-xl pb-gutter-xl">
+      <DocumentFileView
+        key={shown.id}
+        documentId={document.id}
+        file={shown}
+        title={text.title(document)}
+      />
+      {files.length > 1 ? (
+        <DocumentVersions files={files} shownId={shown.id} onShow={onShow} />
+      ) : null}
+      {events.length > 0 ? <DocumentHistory events={events} /> : null}
+    </DialogBody>
   );
 }
 
@@ -73,22 +65,37 @@ export function PreviewDocumentDialog({
   const { t } = useTranslation(["documents", "common"]);
   const text = useDocumentText();
   const query = useDocument(document.id);
-  const shown = query.data ?? document;
+  // Until someone picks an earlier one, the current file: also when it is replaced meanwhile.
+  const [picked, setPicked] = useState<string>();
+  const current = query.data ?? document;
+  const file = query.data?.files.find((f) => f.id === picked) ?? current.file;
   const facts = [
-    t(`documents:type.${shown.type}`),
-    shown.visit ? formatVisitNumber(shown.visit.visitNumber) : t("documents:row.notLinked"),
-    text.dated(shown),
+    t(`documents:type.${current.type}`),
+    current.visit ? formatVisitNumber(current.visit.visitNumber) : t("documents:row.notLinked"),
+    text.dated(current),
   ];
+  const download = (
+    <Button
+      variant="ghost"
+      size="sm"
+      leadingIcon="download"
+      disabled={actions.offline}
+      onClick={() => actions.download(current, file.id)}
+    >
+      {t("documents:actions.download")}
+    </Button>
+  );
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-w-180">
         <DialogHeader
-          title={text.title(shown)}
+          title={text.title(current)}
           description={facts.join(" · ")}
+          actions={current.error ? null : download}
           closeLabel={t("common:close")}
         />
         <QueryState query={query} keepData>
-          {(detail) => <Preview document={detail} actions={actions} />}
+          {(detail) => <Preview document={detail} shown={file} onShow={setPicked} />}
         </QueryState>
       </DialogContent>
     </Dialog>

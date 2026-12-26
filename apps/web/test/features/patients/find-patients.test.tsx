@@ -200,6 +200,7 @@ describe("/patient-search (doctor)", () => {
     const seen = (await screen.findByRole("link", { name: "Patient 7" })).closest("tr");
     expect(seen).toHaveTextContent(/12 Nov 2026.*Dr Asha Rao/);
     expect(searches).toEqual([]);
+    expect(screen.queryByRole("columnheader", { name: "Follow-up" })).toBeNull();
     await userEvent.type(await box(), "zzz");
     expect(await screen.findByText(/Reception registers new patients/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Register patient/ })).toBeNull();

@@ -10,6 +10,7 @@ export function FollowUpMenu({
   actions,
   ownDoctorId,
   onEdit,
+  onOpenProfile,
   onCancel,
 }: {
   followUp: FollowUp;
@@ -18,6 +19,8 @@ export function FollowUpMenu({
   ownDoctorId?: string | undefined;
   /** Left out where Edit is a button of its own. */
   onEdit?: (() => void) | undefined;
+  /** Left out where Open profile is a button, or the profile is already open. */
+  onOpenProfile?: (() => void) | undefined;
   onCancel: () => void;
 }) {
   const { t } = useTranslation("followUps");
@@ -55,6 +58,11 @@ export function FollowUpMenu({
           <MenuItem icon="check_circle" onSelect={() => actions.complete(followUp)}>
             {t("actions.complete")}
           </MenuItem>
+          {onOpenProfile ? (
+            <MenuItem icon="folder_shared" onSelect={onOpenProfile}>
+              {t("actions.openProfile")}
+            </MenuItem>
+          ) : null}
           <MenuItem icon="event_busy" danger onSelect={onCancel}>
             {t("actions.cancel")}
           </MenuItem>

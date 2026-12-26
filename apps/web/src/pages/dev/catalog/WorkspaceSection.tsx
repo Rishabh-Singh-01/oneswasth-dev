@@ -27,7 +27,7 @@ export function WorkspaceSection() {
           label={t("workspace.stats")}
           stats={[
             { label: t("workspace.doctors"), value: 2 },
-            { label: t("workspace.room"), value: 1 },
+            { label: t("workspace.room"), value: 1, tone: "error" },
           ]}
           progress={{ label: t("workspace.steps"), done: 4, total: 5 }}
         />

@@ -1,7 +1,7 @@
 import { type FollowUp, formatIndianMobile, formatPatientNumber } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import {
@@ -56,6 +56,7 @@ function PatientCell({ patient }: Pick<FollowUp, "patient">) {
 export function FollowUpsTable({ followUps, options, onBook, addToQueue }: FollowUpsTableProps) {
   const { t } = useTranslation("followUps");
   const actions = useFollowUpActions();
+  const navigate = useNavigate();
   const isWaiting = (f: FollowUp) => f.status === "active" && !openVisitOf(f) && !bookingOf(f);
   return (
     <WithFollowUpDialogs followUps={followUps} options={options} actions={actions}>
@@ -108,10 +109,24 @@ export function FollowUpsTable({ followUps, options, onBook, addToQueue }: Follo
                         {f.dueState === "upcoming" ? null : addToQueue(f)}
                       </>
                     ) : null}
+                    {f.status === "active" ? null : (
+                      <Button asChild variant="ghost" size="xs">
+                        <Link
+                          to={`/patients/${f.patient.id}`}
+                          aria-label={t("actions.named", {
+                            action: t("actions.openProfile"),
+                            name: f.patient.fullName,
+                          })}
+                        >
+                          {t("actions.openProfile")}
+                        </Link>
+                      </Button>
+                    )}
                     <FollowUpMenu
                       followUp={f}
                       actions={actions}
                       onEdit={options && (() => open("edit", f))}
+                      onOpenProfile={() => void navigate(`/patients/${f.patient.id}`)}
                       onCancel={() => open("cancel", f)}
                     />
                   </div>

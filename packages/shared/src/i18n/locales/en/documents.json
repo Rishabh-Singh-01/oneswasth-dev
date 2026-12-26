@@ -58,7 +58,7 @@
   },
   "form": {
     "title": "Upload document",
-    "help": "For {{name}}. Each file becomes its own document.",
+    "help": "For {{name}} ({{number}}). Each file becomes its own document.",
     "files": "Files",
     "type": "Type",
     "choose": "Choose a type",
@@ -70,12 +70,12 @@
     "namePlaceholder": "For example, lipid panel",
     "visit": "Visit",
     "noVisit": "Not linked to a visit",
-    "visitOption": "{{number}} · {{date}}",
     "submit_one": "Upload",
     "submit_other": "Upload {{count}} files",
     "retry_one": "Try {{count}} file again",
     "retry_other": "Try {{count}} files again",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "visitHelp": "Pick the visit yourself; documents are never linked to today's visit automatically."
   },
   "state": {
     "ready": "Ready",

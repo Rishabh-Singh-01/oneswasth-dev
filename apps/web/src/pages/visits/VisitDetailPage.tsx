@@ -12,7 +12,7 @@ import { Button } from "../../components/ui/button";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useClinicTime, useHasRole } from "../../features/auth";
 import { useReminderChannel } from "../../features/clinic";
-import { VisitDocumentsCard } from "../../features/documents";
+import { UploadDocumentButton, VisitDocumentsCard } from "../../features/documents";
 import { followUpOptions, VisitFollowUpCard } from "../../features/follow-ups";
 import { CompleteVisitButton, useDoctorChoices, useVisitText } from "../../features/queue";
 import {
@@ -63,6 +63,7 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
   const { patient, canAddNote } = visit;
   const facts = [text.ageGender(visit), `${date(visit.clinicDate)}, ${time(visit.registeredAt)}`];
   // While consulting, `canAddNote` says that this is the visit's doctor.
+  const choices = useVisitChoices(patient.id);
   const canComplete = visit.status === "consulting" && (isReception || canAddNote);
   return (
     <>
@@ -87,6 +88,14 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
             <span role="status" className="inline-flex">
               {saved ? <SavedState>{saved}</SavedState> : null}
             </span>
+            {visit.status === "cancelled" ? null : (
+              <UploadDocumentButton
+                variant="secondary"
+                patient={patient}
+                start={{ visitId: visit.id }}
+                options={choices}
+              />
+            )}
             {canComplete ? (
               <CompleteVisitButton
                 visit={visit}

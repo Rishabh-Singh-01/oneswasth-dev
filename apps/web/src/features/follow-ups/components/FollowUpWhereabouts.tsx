@@ -6,7 +6,14 @@ import { useClinicTime } from "../../auth";
 import { bookingOf, openVisitOf } from "../follow-up";
 
 /** The patient is already here for it, or is expected at a time; otherwise nothing. */
-export function FollowUpWhereabouts({ followUp }: { followUp: FollowUp }) {
+export function FollowUpWhereabouts({
+  followUp,
+  sayConsulting = false,
+}: {
+  followUp: FollowUp;
+  /** For a doctor: tells the patient in the room from one who waits. */
+  sayConsulting?: boolean;
+}) {
   const { t } = useTranslation("followUps");
   const { dateTime } = useClinicTime();
   if (followUp.status !== "active") {
@@ -17,7 +24,7 @@ export function FollowUpWhereabouts({ followUp }: { followUp: FollowUp }) {
     return (
       <Link to={`/visits/${visit.id}`}>
         <Badge variant="info" dot>
-          {t("row.here")}
+          {t(sayConsulting && visit.status === "consulting" ? "row.consulting" : "row.here")}
         </Badge>
       </Link>
     );

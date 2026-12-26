@@ -48,7 +48,7 @@ export function FileDrop({
           }
         }}
         className={cn(
-          "flex cursor-pointer flex-col items-center rounded-lg border border-primary-border border-dashed bg-primary-container/30 p-gutter-xl text-center transition-colors duration-state-change hover:bg-primary-container/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/20",
+          "flex cursor-pointer flex-col items-center rounded-lg border border-primary-line border-dashed bg-primary-container/30 p-gutter-xl text-center transition-colors duration-state-change hover:bg-primary-container/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/20",
           isOver && "border-primary bg-primary-container",
           error && "border-error",
           disabled && "cursor-not-allowed opacity-50",
@@ -59,7 +59,7 @@ export function FileDrop({
           accept={accept}
           multiple={multiple}
           disabled={disabled}
-          aria-describedby={`${id}-help`}
+          aria-describedby={error ? `${id}-help ${id}-error` : `${id}-help`}
           aria-invalid={error ? true : undefined}
           className="sr-only"
           onChange={(e) => {
@@ -69,13 +69,15 @@ export function FileDrop({
         />
         <Icon name="cloud_upload" size="2xl" className="text-primary" />
         <span className="mt-gutter-sm font-label text-label-lg">{title}</span>
+        <span id={`${id}-help`} className="mt-0.5 text-body-sm text-on-surface-variant">
+          {help}
+        </span>
       </label>
-      <p
-        id={`${id}-help`}
-        className={cn("mt-1.5 text-label-sm", error ? "text-error" : "text-on-surface-variant")}
-      >
-        {error ?? help}
-      </p>
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-label-sm text-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

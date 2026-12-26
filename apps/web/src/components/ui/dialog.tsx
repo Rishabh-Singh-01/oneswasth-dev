@@ -61,6 +61,7 @@ export function DialogHeader({
   closeLabel,
   icon,
   tone = "info",
+  actions,
   className,
 }: {
   title: ReactNode;
@@ -69,6 +70,8 @@ export function DialogHeader({
   /** A Material Symbols name shown in a round tile before the title (support, a warning, a removal). */
   icon?: IconName;
   tone?: keyof typeof iconTones;
+  /** Quiet buttons beside Close, e.g. Download. */
+  actions?: ReactNode;
   className?: string;
 }) {
   return (
@@ -98,6 +101,7 @@ export function DialogHeader({
           </DialogPrimitive.Description>
         ) : null}
       </div>
+      {actions}
       <DialogPrimitive.Close asChild>
         <IconButton icon="close" label={closeLabel} size="sm" />
       </DialogPrimitive.Close>

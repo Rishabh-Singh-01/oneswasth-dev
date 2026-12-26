@@ -137,7 +137,7 @@ export function PatientPicker({ onPick, register, error }: PatientPickerProps) {
             autoComplete="off"
             autoFocus
             maxLength={SEARCH_MAX}
-            placeholder={t("picker.placeholder")}
+            placeholder={t(register ? "picker.placeholder" : "picker.placeholderKnown")}
             leading={<Icon name="search" size="md" />}
             value={typed}
             onClick={() => setIsOpen(true)}

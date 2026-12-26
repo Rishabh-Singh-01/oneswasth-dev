@@ -11,6 +11,7 @@ export function DocumentFields({
   onChange,
   options: { today, visits },
   withTitle = true,
+  explainVisit = false,
   tried,
   disabled = false,
 }: {
@@ -19,6 +20,8 @@ export function DocumentFields({
   options: DocumentOptions;
   /** Several files at once cannot share one name. */
   withTitle?: boolean;
+  /** Says that the user picks the visit: none was filled in. */
+  explainVisit?: boolean;
   /** Someone tried to save: say what is missing. */
   tried: boolean;
   disabled?: boolean;
@@ -63,6 +66,7 @@ export function DocumentFields({
       />
       {withTitle ? (
         <Field
+          className="sm:col-span-2"
           label={t("documents:form.name")}
           optionalLabel={t("common:optional")}
           placeholder={t("documents:form.namePlaceholder")}
@@ -72,7 +76,12 @@ export function DocumentFields({
           onChange={(e) => onChange({ title: e.target.value })}
         />
       ) : null}
-      <FieldShell label={t("documents:form.visit")}>
+      <FieldShell
+        className="sm:col-span-2"
+        label={t("documents:form.visit")}
+        optionalLabel={t("common:optional")}
+        helper={explainVisit ? t("documents:form.visitHelp") : undefined}
+      >
         {(a11y) => (
           <Select
             {...a11y}
@@ -82,10 +91,9 @@ export function DocumentFields({
             <option value="">{t("documents:form.noVisit")}</option>
             {visits.map((v) => (
               <option key={v.id} value={v.id}>
-                {t("documents:form.visitOption", {
-                  number: formatVisitNumber(v.visitNumber),
-                  date: date(v.clinicDate),
-                })}
+                {[formatVisitNumber(v.visitNumber), date(v.clinicDate), v.doctorName]
+                  .filter(Boolean)
+                  .join(" · ")}
               </option>
             ))}
           </Select>

@@ -4,6 +4,7 @@ import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
 import { Card } from "../../components/ui/card";
+import { useMe } from "../../features/auth";
 import { useReminderChannel } from "../../features/clinic";
 import {
   CreateFollowUpButton,
@@ -22,13 +23,14 @@ export function MyFollowUpsPage() {
   const { t } = useTranslation("followUps");
   const { view, hrefOf } = useFollowUpFilters();
   const query = useMyFollowUps(view);
+  const name = useMe().data?.user.fullName;
   const options = followUpOptions(useDoctorChoices(), useReminderChannel());
   const followUps = query.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <>
       <CommandBar
         title={t("mine.title")}
-        meta={t("mine.meta")}
+        meta={name ? t("mine.meta", { name }) : undefined}
         actions={<CreateFollowUpButton options={options} findPatient={findFollowUpPatient} />}
         tabs={<FollowUpTabs view={view} counts={query.data?.pages[0]?.counts} hrefOf={hrefOf} />}
       />

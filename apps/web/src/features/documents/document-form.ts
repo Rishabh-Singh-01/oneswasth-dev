@@ -1,6 +1,11 @@
 import type { CorrectDocumentRequest, Document, DocumentType } from "@oneswasth/shared";
 
-type VisitChoice = { id: string; visitNumber: number; clinicDate: string };
+type VisitChoice = {
+  id: string;
+  visitNumber: number;
+  clinicDate: string;
+  doctorName?: string | undefined;
+};
 /** What the forms need to know; undefined while it loads. */
 export type DocumentOptions = { today: string; visits: readonly VisitChoice[] };
 

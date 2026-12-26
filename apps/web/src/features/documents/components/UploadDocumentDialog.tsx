@@ -1,4 +1,8 @@
-import { DOCUMENTS_PER_UPLOAD_MAX, type DocumentType } from "@oneswasth/shared";
+import {
+  DOCUMENTS_PER_UPLOAD_MAX,
+  type DocumentType,
+  formatPatientNumber,
+} from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DialogForm } from "../../../components/DialogForm";
@@ -13,6 +17,7 @@ import { DocumentFields } from "./DocumentFields";
 import { StopUploadDialog } from "./StopUploadDialog";
 import { UploadList } from "./UploadList";
 
+export type UploadPatient = { id: string; fullName: string; patientNumber: number };
 /** What is filled in when the dialog opens: nothing, unless it was opened from a visit. */
 export type UploadStart = { visitId?: string; type?: DocumentType };
 
@@ -40,6 +45,19 @@ function useUploadForm(uploads: Uploads, start: UploadStart, today: string, onCl
   return { draft, setDraft, tried, isOne, submit };
 }
 
+function UploadHeader({ patient }: { patient: UploadPatient }) {
+  const { t } = useTranslation(["documents", "common"]);
+  const { fullName: name, patientNumber } = patient;
+  return (
+    <DialogHeader
+      icon="upload_file"
+      title={t("documents:form.title")}
+      description={t("documents:form.help", { name, number: formatPatientNumber(patientNumber) })}
+      closeLabel={t("common:close")}
+    />
+  );
+}
+
 /** Uploads one or more files with the same type, date and visit; each becomes its own document. */
 export function UploadDocumentDialog({
   patient,
@@ -47,7 +65,7 @@ export function UploadDocumentDialog({
   options,
   onClose,
 }: {
-  patient: { id: string; fullName: string };
+  patient: UploadPatient;
   start: UploadStart;
   options: DocumentOptions;
   onClose: () => void;
@@ -72,13 +90,8 @@ export function UploadDocumentDialog({
   };
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : close())}>
-      <DialogContent>
-        <DialogHeader
-          icon="upload_file"
-          title={t("documents:form.title")}
-          description={t("documents:form.help", { name: patient.fullName })}
-          closeLabel={t("common:close")}
-        />
+      <DialogContent className="max-w-160">
+        <UploadHeader patient={patient} />
         <DialogForm
           action={{ isPending: isRunning, error: null }}
           onSubmit={() => void form.submit()}
@@ -117,6 +130,7 @@ export function UploadDocumentDialog({
             onChange={(next) => form.setDraft((d) => ({ ...d, ...next }))}
             options={options}
             withTitle={form.isOne}
+            explainVisit={!start.visitId}
             tried={form.tried}
             disabled={isRunning}
           />

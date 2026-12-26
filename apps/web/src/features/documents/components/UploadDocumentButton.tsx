@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui/button";
 import { useOffline } from "../../../lib/realtime";
 import type { DocumentOptions } from "../document-form";
-import { UploadDocumentDialog, type UploadStart } from "./UploadDocumentDialog";
+import { UploadDocumentDialog, type UploadPatient, type UploadStart } from "./UploadDocumentDialog";
 
 /** Opens the form for new documents of one patient. */
 export function UploadDocumentButton({
@@ -13,7 +13,7 @@ export function UploadDocumentButton({
   children,
   ...button
 }: Omit<ComponentProps<typeof Button>, "onClick" | "disabled"> & {
-  patient: { id: string; fullName: string };
+  patient: UploadPatient;
   start?: UploadStart;
   options: DocumentOptions | undefined;
 }) {

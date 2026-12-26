@@ -15,7 +15,7 @@ export function FollowUpDue({ followUp }: { followUp: FollowUp }) {
       {status === "active" && dueState ? (
         <DueStateBadge state={dueState} />
       ) : (
-        <Badge variant={status === "completed" ? "success" : "neutral"} dot>
+        <Badge variant={status === "completed" ? "success" : "error"} dot>
           {t(`status.${status}`)}
         </Badge>
       )}

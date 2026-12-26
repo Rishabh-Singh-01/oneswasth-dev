@@ -22,6 +22,8 @@ type ResultsProps = {
   action?: PatientAction;
   /** Only patients with a due or overdue follow-up. */
   followUpDue?: boolean;
+  /** Adds the next follow-up of each patient. */
+  withFollowUp?: boolean;
 };
 
 /** What to say when the list is empty: nobody found, nobody due, or nobody registered. */
@@ -36,7 +38,16 @@ function useEmpty({ query, noMatchBody, register, followUpDue }: ResultsProps) {
 }
 
 function Results(props: ResultsProps) {
-  const { query, title, total, noMatchBody, register, action, followUpDue = false } = props;
+  const {
+    query,
+    title,
+    total,
+    noMatchBody,
+    register,
+    action,
+    followUpDue = false,
+    withFollowUp = false,
+  } = props;
   const { t } = useTranslation("patients");
   const search = usePatientSearch(query, followUpDue);
   const empty = useEmpty(props);
@@ -65,7 +76,13 @@ function Results(props: ResultsProps) {
         isEmpty={() => patients.length === 0 && similar.length === 0}
         empty={{ icon: "person_search", ...empty }}
       >
-        {() => <PatientsTable patients={similar.length > 0 ? similar : patients} action={action} />}
+        {() => (
+          <PatientsTable
+            patients={similar.length > 0 ? similar : patients}
+            action={action}
+            withFollowUp={withFollowUp}
+          />
+        )}
       </QueryState>
       {similar.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant px-gutter-xl py-gutter-md">

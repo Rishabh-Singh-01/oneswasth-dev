@@ -131,8 +131,10 @@ const choose = (dialog: InDialog, ...files: File[]) =>
   userEvent.upload(dialog.getByLabelText(/choose/i), files);
 
 async function openUpload() {
-  await waitFor(async () => expect(await button("Upload document")).toBeEnabled());
-  await click("Upload document");
+  // The page's own; the tab has a second one.
+  const top = async () => (await screen.findAllByRole("button", { name: "Upload document" }))[0];
+  await waitFor(async () => expect(await top()).toBeEnabled());
+  await userEvent.click((await top()) as HTMLElement);
   return inDialog();
 }
 async function pick(title: string, action: string) {
@@ -146,9 +148,17 @@ describe("uploading", () => {
     openAs(TAB, RECEPTION);
     expect(await screen.findByText("No documents yet")).toBeInTheDocument();
     const dialog = await openUpload();
-    expect(dialog.getByLabelText("Visit")).toHaveDisplayValue("Not linked to a visit");
+    expect(dialog.getByLabelText(/^Visit/)).toHaveDisplayValue("Not linked to a visit");
+    expect(dialog.getByText(/^For Ramesh Patil \(PAT-1042\)/)).toBeInTheDocument();
+    expect(dialog.getByText(/never linked to today's visit automatically/)).toBeInTheDocument();
+    // Two visits of one day are told apart by the doctor.
+    expect(
+      within(dialog.getByLabelText(/^Visit/)).getByRole("option", {
+        name: "VIS-1008 · 12 Nov 2026 · Dr. Meera Deshmukh",
+      }),
+    ).toBeInTheDocument();
     // The cancelled visit is not offered.
-    expect(within(dialog.getByLabelText("Visit")).getAllByRole("option")).toHaveLength(2);
+    expect(within(dialog.getByLabelText(/^Visit/)).getAllByRole("option")).toHaveLength(2);
     await userEvent.click(dialog.getByRole("button", { name: "Upload" }));
     expect(dialog.getByText("Choose a file.")).toBeInTheDocument();
     expect(dialog.getByText("Choose a type.")).toBeInTheDocument();
@@ -166,7 +176,7 @@ describe("uploading", () => {
     await choose(dialog, photo("Ramesh Patil.png"));
     await userEvent.type(dialog.getByLabelText(/^Name/), " Lipid panel ");
     await userEvent.selectOptions(dialog.getByLabelText(/^Type/), "Medical report");
-    await userEvent.selectOptions(dialog.getByLabelText("Visit"), historyRow(8).id);
+    await userEvent.selectOptions(dialog.getByLabelText(/^Visit/), historyRow(8).id);
     await userEvent.click(dialog.getByRole("button", { name: "Upload" }));
     expect(await screen.findByText("Document saved")).toBeInTheDocument();
     expect(await screen.findByText("Lipid panel")).toBeInTheDocument();
@@ -379,7 +389,7 @@ describe("the Documents tab", () => {
     );
     openAs(TAB, RECEPTION);
     const dialog = await pick("Lipid panel", "Correct details");
-    await userEvent.selectOptions(dialog.getByLabelText("Visit"), "Not linked to a visit");
+    await userEvent.selectOptions(dialog.getByLabelText(/^Visit/), "Not linked to a visit");
     fireEvent.change(dialog.getByLabelText(/^Document date/), { target: { value: "2026-11-09" } });
     documents = [{ ...LIPID, version: 9 }];
     const save = dialog.getByRole("button", { name: "Save details" });
@@ -481,7 +491,35 @@ describe("where else documents show", () => {
     await click("Add medical report");
     const dialog = await inDialog();
     expect(dialog.getByLabelText(/^Type/)).toHaveValue("medical_report");
-    expect(dialog.getByLabelText("Visit")).toHaveValue(VISIT.id);
+    expect(dialog.getByLabelText(/^Visit/)).toHaveValue(VISIT.id);
+    expect(dialog.queryByText(/never linked to today's visit/)).toBeNull();
+  });
+
+  it("the top of a visit adds any type to it", async () => {
+    server.use(
+      mockApi.get("/v1/visits/{visitId}", () => ({ ...VISIT, canAddNote: false })),
+      mockApi.get("/v1/patients/{patientId}/visits", {
+        items: [historyRow(8, { id: VISIT.id, visitNumber: VISIT.visitNumber })],
+        clinicDate: TODAY,
+      }),
+    );
+    openAs(VISIT_PATH, DOCTOR);
+    const dialog = await openUpload();
+    expect(dialog.getByLabelText(/^Type/)).toHaveDisplayValue("Choose a type");
+    expect(dialog.getByLabelText(/^Visit/)).toHaveValue(VISIT.id);
+  });
+
+  it("a cancelled visit takes no documents", async () => {
+    server.use(
+      mockApi.get("/v1/visits/{visitId}", () => ({
+        ...VISIT,
+        status: "cancelled" as const,
+        canAddNote: false,
+      })),
+    );
+    openAs(VISIT_PATH, DOCTOR);
+    expect(await screen.findByText("No prescription in this visit yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Upload document" })).toBeNull();
   });
 
   it("My queue says what is on file and what is due", async () => {

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { QueryState } from "../../../components/QueryState";
+import { Button } from "../../../components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Icon } from "../../../components/ui/icon";
 import { usePatientFollowUps } from "../api";
@@ -8,6 +9,7 @@ import type { DoctorChoice, FollowUpOptions } from "../follow-up-form";
 import { CreateFollowUpButton } from "./CreateFollowUpButton";
 import type { FollowUpPatient } from "./CreateFollowUpDialog";
 import { FollowUpDue } from "./FollowUpDue";
+import { FollowUpReminder } from "./FollowUpReminder";
 import { FollowUpText } from "./FollowUpText";
 
 /** What was planned in one visit. It is changed on the patient's profile. */
@@ -34,8 +36,7 @@ export function VisitFollowUpCard({
         actions={
           canAdd ? (
             <CreateFollowUpButton
-              variant="secondary"
-              size="xs"
+              variant="ghost"
               label={t("visit.add")}
               start={{ patient, visitId, doctor }}
               options={options}
@@ -56,6 +57,7 @@ export function VisitFollowUpCard({
                   <li key={f.id} className="flex flex-col gap-gutter-sm">
                     <FollowUpDue followUp={f} />
                     <FollowUpText followUp={f} />
+                    <FollowUpReminder followUp={f} />
                   </li>
                 ))}
               </ul>
@@ -64,12 +66,12 @@ export function VisitFollowUpCard({
               <Icon name="info" size="sm" />
               {t("visit.note")}
             </p>
-            <Link
-              to={`/patients/${patient.id}?tab=followUps`}
-              className="font-label text-label-lg text-primary hover:underline"
-            >
-              {t("visit.manage")}
-            </Link>
+            <Button asChild variant="ghost" size="sm" className="-ml-gutter-md self-start">
+              <Link to={`/patients/${patient.id}?tab=followUps`}>
+                {t("visit.manage")}
+                <Icon name="arrow_forward" size="md" />
+              </Link>
+            </Button>
           </CardBody>
         )}
       </QueryState>

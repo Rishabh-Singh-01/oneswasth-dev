@@ -62,6 +62,26 @@ describe("/my-follow-ups", () => {
   });
 });
 
+describe("a row of /my-follow-ups", () => {
+  it("says who it is, how they are reminded, and that they are in the room", async () => {
+    const consulting = followUp(3, {
+      patient: { ...REVIEW.patient, ageYears: 54, gender: "male" },
+      resultingVisit: {
+        id: VISIT.id,
+        visitNumber: 2050,
+        status: "consulting",
+        clinicDate: TODAY,
+      },
+    });
+    server.use(mockApi.get("/v1/follow-ups/mine", () => list([consulting])));
+    openAs("/my-follow-ups", DOCTOR);
+    expect(await screen.findByText("In consultation now")).toBeInTheDocument();
+    expect(screen.getByText("54 yrs · M")).toBeInTheDocument();
+    expect(screen.getByText("WhatsApp")).toBeInTheDocument();
+    expect(screen.getByText(/^Follow-ups assigned to /)).toBeInTheDocument();
+  });
+});
+
 describe("the Follow-ups tab of a profile", () => {
   it("creates one with the signed-in doctor", async () => {
     openAs(`${PROFILE}?tab=followUps`, DOCTOR);
@@ -100,7 +120,7 @@ describe("the Follow-ups tab of a profile", () => {
     openAs(PROFILE, DOCTOR);
     expect(await screen.findByRole("heading", { name: /Next follow-up/ })).toBeInTheDocument();
     expect(screen.getByText("BP and fasting sugar review")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Follow-ups/ })).toHaveTextContent("1");
+    expect(screen.getByRole("link", { name: /^Follow-ups/ })).toHaveTextContent("1 due");
   });
 });
 

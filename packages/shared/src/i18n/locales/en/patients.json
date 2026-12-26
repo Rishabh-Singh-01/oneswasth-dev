@@ -21,7 +21,8 @@
   },
   "picker": {
     "label": "Patient",
-    "placeholder": "Search name or mobile, or register someone new"
+    "placeholder": "Search name or mobile, or register someone new",
+    "placeholderKnown": "Search name or mobile"
   },
   "list": {
     "title": "Registered patients",
@@ -147,7 +148,9 @@
       "lastVisit": "Last completed visit",
       "documents": "Documents",
       "nextFollowUp": "Next follow-up"
-    }
+    },
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due"
   },
   "corrections": {
     "alertTitle": "Correction suggested",

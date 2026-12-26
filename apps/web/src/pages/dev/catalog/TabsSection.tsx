@@ -13,7 +13,12 @@ export function TabsSection() {
         <TabItem href="#tabs" count={6}>
           {t("tabs.visits")}
         </TabItem>
-        <TabItem href="#tabs" count={1} countTone="warning" dirtyLabel={t("tabs.unsaved")}>
+        <TabItem
+          href="#tabs"
+          count={t("tabs.due")}
+          countTone="warning"
+          dirtyLabel={t("tabs.unsaved")}
+        >
           {t("tabs.documents")}
         </TabItem>
       </Tabs>

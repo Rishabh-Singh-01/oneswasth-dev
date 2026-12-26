@@ -60,6 +60,7 @@ export function PatientListPage() {
             onTextChange={setText}
             title={t(followUpDue ? "list.followUpDue" : "list.title")}
             followUpDue={followUpDue}
+            withFollowUp
             filter={
               <SegmentedControl
                 className="self-start"

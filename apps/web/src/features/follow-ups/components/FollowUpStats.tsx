@@ -9,7 +9,11 @@ export function FollowUpStats({ counts }: { counts: FollowUpCounts }) {
   return (
     <StatStrip
       label={t("stats.label")}
-      stats={shown.map((key) => ({ label: t(`stats.${key}`), value: counts[key] }))}
+      stats={shown.map((key) => ({
+        label: t(`stats.${key}`),
+        value: counts[key],
+        tone: key === "overdue" && counts.overdue > 0 ? "error" : undefined,
+      }))}
     />
   );
 }

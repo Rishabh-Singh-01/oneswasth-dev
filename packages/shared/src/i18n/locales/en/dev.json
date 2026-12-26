@@ -131,7 +131,8 @@
     "overview": "Overview",
     "visits": "Visits",
     "documents": "Documents",
-    "unsaved": "Unsaved changes"
+    "unsaved": "Unsaved changes",
+    "due": "1 due"
   },
   "dialog": {
     "title": "Dialog",
