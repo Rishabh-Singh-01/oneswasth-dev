@@ -55,10 +55,10 @@ describe("/queue/add", () => {
     await userEvent.selectOptions(dialog.getByLabelText(/^Doctor/), KULKARNI);
     await userEvent.type(dialog.getByLabelText(/^Reason for visit/), "Fever");
     await userEvent.click(dialog.getAllByRole("button", { name: "Add to queue" }).at(-1) as never);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/queue"));
     expect(
-      screen.getByText("Ramesh Patil added to the queue of Dr. Rajesh Kulkarni"),
+      await screen.findByText("Ramesh Patil added to the queue of Dr. Rajesh Kulkarni"),
     ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/queue");
     expect(created).toEqual([
       {
         id: expect.any(String),

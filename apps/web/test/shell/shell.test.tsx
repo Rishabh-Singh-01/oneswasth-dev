@@ -99,8 +99,9 @@ describe("role navigation", () => {
     expect(within(rail()).queryByRole("link", { name: "Clinic profile" })).toBeNull();
 
     await userEvent.click(within(rail()).getByRole("link", { name: "Clinic settings" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/setup"));
-    expect(within(rail()).getByRole("link", { name: "Clinic profile" })).toBeInTheDocument();
+    // The rail is drawn after the URL changes, so wait for the link and not only for the path.
+    expect(await within(rail()).findByRole("link", { name: "Clinic profile" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/setup");
     expect(within(rail()).queryByRole("link", { name: "My queue" })).toBeNull();
     expect(within(rail()).getByText("Setup")).toBeInTheDocument();
 
