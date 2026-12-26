@@ -41,6 +41,18 @@ type AuditAction =
   | "visit.reordered"
   | "visit.reassigned"
   | "doctor.availability_changed"
+  | "doctor.date_exception_added"
+  | "doctor.date_exception_cancelled"
+  | "appointment.booked"
+  | "appointment.rescheduled"
+  | "appointment.updated"
+  | "appointment.arrived"
+  | "appointment.completed"
+  | "appointment.cancelled"
+  | "appointment.no_show"
+  | "appointment.kept"
+  | "appointment.corrected"
+  | "appointment.flagged"
   | "clinic_day.closed"
   | "clinic_day.reopened";
 

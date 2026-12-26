@@ -1,66 +1,14 @@
-import { newId, type QueueBoard, type QueueVisit } from "@oneswasth/shared";
-import { useState } from "react";
+import type { QueueBoard, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { DialogForm } from "../../../components/DialogForm";
 import { Alert } from "../../../components/ui/alert";
 import { Button } from "../../../components/ui/button";
 import { DialogBody, DialogFooter } from "../../../components/ui/dialog";
-import { RadioCard, RadioCardGroup } from "../../../components/ui/radio-card";
-import { whenSaved } from "../../../lib/when-saved";
-import { useAddToQueue, useCreateVisit } from "../api";
-import { visitsOfPatient } from "../board";
-import { useVisitText } from "../use-visit-text";
-import { onlyDoctorId, toCreateVisit, type VisitDraft } from "../visit-draft";
+import { useVisitForm } from "../use-visit-form";
+import { AppointmentQuestion } from "./AppointmentQuestion";
 import { ClosedDayAlert } from "./ClosedDayAlert";
+import { EarlierVisitQuestion } from "./EarlierVisitQuestion";
 import { VisitFields } from "./VisitFields";
-
-type Ending = "completed" | "cancelled";
-const ENDINGS: readonly Ending[] = ["completed", "cancelled"];
-
-/** A visit left open on an earlier day: how did it end? */
-function EarlierVisitQuestion({
-  visit,
-  value,
-  onChange,
-  tried,
-}: {
-  visit: QueueVisit;
-  value: Ending | "";
-  onChange: (to: Ending) => void;
-  tried: boolean;
-}) {
-  const { t } = useTranslation("queue");
-  const text = useVisitText();
-  return (
-    <div>
-      <RadioCardGroup
-        stacked
-        legend={t("add.earlierTitle", { date: text.date(visit.clinicDate) })}
-        description={t("add.earlierHelp", {
-          number: text.number(visit),
-          status: t(`status.${visit.status}`),
-        })}
-      >
-        {ENDINGS.map((to) => (
-          <RadioCard
-            key={to}
-            name="earlier"
-            value={to}
-            checked={value === to}
-            onChange={() => onChange(to)}
-            title={t(`status.${to}`)}
-            description={t(`add.earlier.${to}`)}
-          />
-        ))}
-      </RadioCardGroup>
-      {tried && !value ? (
-        <p role="alert" className="mt-gutter-xs text-label-sm font-normal text-error">
-          {t("add.earlierRequired")}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 /** Adds a known patient to a queue. Someone who already arrived today keeps that visit. */
 export function AddToQueueForm({
@@ -75,40 +23,9 @@ export function AddToQueueForm({
   onCancel: () => void;
 }) {
   const { t } = useTranslation(["queue", "common"]);
-  // One id per opening of the dialog, so a retry does not add the patient twice.
-  const [id] = useState(newId);
-  const { arrived, inQueue, earlier } = visitsOfPatient(board, patientId);
-  const [draft, setDraft] = useState<VisitDraft>({
-    mode: "queue",
-    doctorId: arrived?.doctorId ?? onlyDoctorId(board),
-    reason: "",
-  });
-  const [ending, setEnding] = useState<Ending | "">("");
-  const [tried, setTried] = useState(false);
-  const create = useCreateVisit();
-  const add = useAddToQueue();
-  const pending = create.isPending || add.isPending;
-
-  const submit = () => {
-    const { mode, doctorId } = draft;
-    setTried(true);
-    if ((mode === "queue" && !doctorId) || (earlier && !ending)) {
-      return;
-    }
-    if (arrived) {
-      const body = { expectedVersion: arrived.version, doctorId };
-      whenSaved(add.mutateAsync({ visitId: arrived.id, body }), onDone);
-      return;
-    }
-    const resolve =
-      earlier && ending
-        ? { visitId: earlier.id, expectedVersion: earlier.version, to: ending }
-        : undefined;
-    whenSaved(create.mutateAsync(toCreateVisit(draft, { id, patientId }, resolve)), onDone);
-  };
-
-  // Not once it is sent: the board can already show the visit this form has just created.
-  if (inQueue && !(pending || create.isSuccess || add.isSuccess)) {
+  const form = useVisitForm(board, patientId, onDone);
+  const { inQueue, earlier, draft, tried } = form;
+  if (inQueue) {
     return (
       <>
         <DialogBody>
@@ -127,21 +44,31 @@ export function AddToQueueForm({
   }
   return (
     <DialogForm
-      action={{ isPending: pending, error: create.error ?? add.error }}
-      onSubmit={submit}
+      action={form.action}
+      onSubmit={form.submit}
       onCancel={onCancel}
       submitLabel={t(draft.mode === "queue" ? "queue:add.submit" : "queue:add.submitArrived")}
       disabled={Boolean(board.closure)}
       notice={board.closure ? <ClosedDayAlert closure={board.closure} canReopen /> : null}
     >
+      <AppointmentQuestion
+        appointments={form.expected}
+        value={form.cameFor}
+        onChange={form.choose}
+      />
       {earlier ? (
-        <EarlierVisitQuestion visit={earlier} value={ending} onChange={setEnding} tried={tried} />
+        <EarlierVisitQuestion
+          visit={earlier}
+          value={form.ending}
+          onChange={form.setEnding}
+          tried={tried}
+        />
       ) : null}
       <VisitFields
         board={board}
         draft={draft}
-        modes={arrived ? ["queue"] : ["queue", "arrived"]}
-        onChange={(change) => setDraft((d) => ({ ...d, ...change }))}
+        modes={form.arrived ? ["queue"] : ["queue", "arrived"]}
+        onChange={form.change}
         tried={tried}
       />
     </DialogForm>

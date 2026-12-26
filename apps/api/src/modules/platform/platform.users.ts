@@ -1,8 +1,10 @@
 import { isAllowedRoleSet, type Role } from "@oneswasth/shared";
 import { withAdminTx } from "../../db/with-admin-tx";
+import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { mapDbError } from "../../lib/db-errors";
 import { recordAudit } from "../audit";
-import { refreshSetupStatus } from "../clinic";
+import { refreshFlags } from "../calendar";
+import { clinicDateOf, refreshSetupStatus } from "../clinic";
 import { PlatformError, receptionistTaken } from "./platform.errors";
 import { needClinic, type PlatformCtx, resolveUser } from "./platform.lookup";
 import { createUser, type NewUser } from "./platform.provisioning";
@@ -21,6 +23,15 @@ async function followUp(step: () => Promise<void>, what: string): Promise<void> 
       `The database change was committed, but ${what} failed (${why}). Re-run the command to retry.`,
     );
   }
+}
+
+/**
+ * What follows in the clinic when someone starts or stops working there. The first step locks the
+ * clinic row, so no booking slips past the second.
+ */
+async function refreshClinic(tx: Tx, ctx: ClinicCtx): Promise<void> {
+  await refreshSetupStatus(tx, ctx);
+  await refreshFlags(tx, ctx, { today: await clinicDateOf(tx, ctx.clinicId) });
 }
 
 async function addRole(
@@ -55,7 +66,7 @@ async function addRole(
         before: { roles: active },
         after: { roles: next },
       });
-      await refreshSetupStatus(tx, ctx);
+      await refreshClinic(tx, ctx);
     });
   } catch (err) {
     throw mapDbError(err, {
@@ -118,7 +129,7 @@ async function deactivateUser(
         before: { status: "active" },
         after: { status: "deactivated" },
       });
-      await refreshSetupStatus(tx, ctx);
+      await refreshClinic(tx, ctx);
     });
   }
   await followUp(() => auth.updateUser(r.user.id, { banDuration: BAN_FOREVER }), "the sign-in ban");
@@ -144,7 +155,7 @@ async function reactivateUser(
           before: { status: "deactivated" },
           after: { status: "active" },
         });
-        await refreshSetupStatus(tx, ctx);
+        await refreshClinic(tx, ctx);
       });
     } catch (err) {
       throw mapDbError(err, {

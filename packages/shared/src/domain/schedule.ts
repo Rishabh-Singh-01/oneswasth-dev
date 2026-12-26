@@ -38,6 +38,10 @@ export const ClinicDate = z
   );
 export type ClinicDate = z.infer<typeof ClinicDate>;
 
+/** The calendar day `days` after `date` (before it, when negative). */
+export const addDays = (date: ClinicDate, days: number): ClinicDate =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
 export const MAX_BLOCKS_PER_DAY = 6;
 
 type Range = { weekday: number; start: string; end: string };

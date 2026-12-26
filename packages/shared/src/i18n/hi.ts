@@ -1,3 +1,4 @@
+import appointments from "./locales/hi/appointments.json";
 import auth from "./locales/hi/auth.json";
 import clinic from "./locales/hi/clinic.json";
 import common from "./locales/hi/common.json";
@@ -11,6 +12,7 @@ import visits from "./locales/hi/visits.json";
 
 /** Hindi texts: loaded only when Hindi is used. */
 export const hi = {
+  appointments,
   auth,
   clinic,
   common,

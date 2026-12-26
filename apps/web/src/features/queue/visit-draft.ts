@@ -5,6 +5,9 @@ import { takesPatients } from "./board";
 export type VisitMode = "queue" | "arrived" | "none";
 export type VisitDraft = { mode: VisitMode; doctorId: string; reason: string };
 
+/** How a visit left open on an earlier day ended. */
+export type Ending = "completed" | "cancelled";
+
 /** The choice when there is only one doctor to choose. */
 export function onlyDoctorId(board: QueueBoard | undefined): string {
   const taking = board?.doctors.filter(takesPatients) ?? [];
@@ -15,7 +18,7 @@ export function onlyDoctorId(board: QueueBoard | undefined): string {
 export function toCreateVisit(
   draft: VisitDraft,
   ids: { id: string; patientId: string },
-  resolveEarlier?: CreateVisitRequest["resolveEarlier"],
+  links: Pick<CreateVisitRequest, "resolveEarlier" | "appointment"> = {},
 ): CreateVisitRequest {
   const reason = draft.reason.trim();
   return {
@@ -23,6 +26,6 @@ export function toCreateVisit(
     addToQueue: draft.mode === "queue",
     ...(draft.doctorId ? { doctorId: draft.doctorId } : {}),
     ...(reason ? { reason } : {}),
-    ...(resolveEarlier ? { resolveEarlier } : {}),
+    ...links,
   };
 }

@@ -49,7 +49,7 @@ export function ConsultingBand({
           <span className="text-body-sm text-on-surface-variant tabular">
             {[
               text.facts(visit),
-              t(`type.${visit.type}`),
+              text.type(visit),
               t("consulting.started", { time: text.time(since) }),
             ].join(" · ")}
           </span>

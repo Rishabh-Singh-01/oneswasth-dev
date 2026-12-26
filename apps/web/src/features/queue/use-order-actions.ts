@@ -1,9 +1,9 @@
 import type { DoctorQueue, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { showToast } from "../../lib/toast";
+import { useRun } from "../../lib/use-run";
 import { useMoveVisit } from "./api";
 import { takesPatients } from "./board";
-import { useRun } from "./use-run";
 import type { Undo } from "./use-undo";
 
 /** The part of `useQueueActions` that changes where someone waits, not their status. */

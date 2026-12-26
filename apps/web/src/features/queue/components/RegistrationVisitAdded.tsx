@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useBoard } from "../api";
+import { queuePlaceOf } from "../board";
 import type { RegistrationVisit } from "../use-registration-visit";
 import { useVisitText } from "../use-visit-text";
 
@@ -16,8 +17,7 @@ export function RegistrationVisitAdded({ visit: { visit } }: { visit: Registrati
     return t("today.arrived", { number });
   }
   const doctor = visit.doctorName ?? "";
-  const queue = board?.doctors.find((d) => d.doctorId === visit.doctorId)?.waiting ?? [];
-  const rank = queue.findIndex((v) => v.id === visit.id) + 1;
+  const rank = queuePlaceOf(board, visit.id);
   return rank > 0
     ? t("today.addedAt", { doctor, rank, number })
     : t("today.added", { doctor, number });

@@ -263,6 +263,7 @@ describe("after activation", () => {
       weeklyBlocksKept: 6,
       waitingVisits: 0,
       consultingVisits: 0,
+      upcomingAppointments: 0,
     });
 
     expect((await api("owner", "POST", `/v1/doctors/${doctorId}/deactivate`)).statusCode).toBe(200);

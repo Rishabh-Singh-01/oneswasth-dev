@@ -15,7 +15,7 @@ import {
   useMyQueue,
   useVisitText,
 } from "../../features/queue";
-import { useDoctor } from "../../features/staff";
+import { LeaveView, useDoctor } from "../../features/staff";
 
 function WeeklySchedule({ doctorId }: { doctorId: string }) {
   const { t } = useTranslation("queue");
@@ -56,7 +56,13 @@ function WeeklySchedule({ doctorId }: { doctorId: string }) {
   );
 }
 
-/** The doctor's live availability, and the week the owner has set. */
+/** Their own leave, once the doctor is loaded: the card above says so if that fails. */
+function Leave({ doctorId }: { doctorId: string }) {
+  const { data } = useDoctor(doctorId);
+  return data ? <LeaveView doctor={data} /> : null;
+}
+
+/** The doctor's live availability, and the week and leave the owner has entered. */
 export function MyAvailabilityPage() {
   const { t } = useTranslation("queue");
   const mine = useMyQueue();
@@ -85,6 +91,7 @@ export function MyAvailabilityPage() {
               <StaleBanner query={mine} />
               <AvailabilityPanel availability={data.queue.availability} />
               <WeeklySchedule doctorId={data.queue.doctorId} />
+              <Leave doctorId={data.queue.doctorId} />
             </>
           )}
         </QueryState>

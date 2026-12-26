@@ -6,7 +6,7 @@ import { openAs, startInEnglish } from "../../app";
 import { mockApi, problem } from "../../msw/http";
 import { server } from "../../msw/server";
 import { DETAIL, LIKELY, RAMESH } from "../patients/helpers";
-import { board, CLOSURE, doctor, KULKARNI, MEERA, RECEPTION, visit } from "./helpers";
+import { board, CLOSURE, doctor, expected, KULKARNI, MEERA, RECEPTION, visit } from "./helpers";
 
 vi.mock("../../../src/lib/supabase", () => ({
   getSupabase: vi.fn(),
@@ -55,10 +55,10 @@ describe("/queue/add", () => {
     await userEvent.selectOptions(dialog.getByLabelText(/^Doctor/), KULKARNI);
     await userEvent.type(dialog.getByLabelText(/^Reason for visit/), "Fever");
     await userEvent.click(dialog.getAllByRole("button", { name: "Add to queue" }).at(-1) as never);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/queue"));
     expect(
-      screen.getByText("Ramesh Patil added to the queue of Dr. Rajesh Kulkarni"),
+      await screen.findByText("Ramesh Patil added to the queue of Dr. Rajesh Kulkarni"),
     ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/queue");
     expect(created).toEqual([
       {
         id: expect.any(String),
@@ -149,6 +149,87 @@ describe("/queue/add", () => {
     openAs("/queue/add", RECEPTION);
     expect(await screen.findByText("Waiting")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Use this patient/ })).toBeNull();
+  });
+});
+
+describe("someone who has an appointment today", () => {
+  const BOOKED = expected({ patientId: RAMESH.id });
+  const add = async (dialog: Awaited<ReturnType<typeof openDialog>>) =>
+    userEvent.click(dialog.getAllByRole("button", { name: "Add to queue" }).at(-1) as never);
+
+  it("yes, preselected with its doctor: the visit is linked to the appointment", async () => {
+    current = board({ expected: [BOOKED] });
+    openAs("/queue/add", RECEPTION);
+    const dialog = await openDialog();
+    expect(
+      dialog.getByText("Has an appointment at 10:45 am with Dr. Meera Deshmukh"),
+    ).toBeInTheDocument();
+    expect(dialog.getByRole("radio", { name: /^Yes/ })).toBeChecked();
+    expect(dialog.getByLabelText(/^Doctor/)).toHaveValue(MEERA);
+    await add(dialog);
+    await waitFor(() =>
+      expect(created[0]).toMatchObject({
+        doctorId: MEERA,
+        appointment: { id: BOOKED.id, expectedVersion: 3 },
+      }),
+    );
+  });
+
+  it("no, something else: a walk-in, and the appointment is left alone", async () => {
+    current = board({ expected: [BOOKED] });
+    openAs("/queue/add", RECEPTION);
+    const dialog = await openDialog();
+    await userEvent.click(dialog.getByRole("radio", { name: /^No, something else/ }));
+    await userEvent.selectOptions(dialog.getByLabelText(/^Doctor/), KULKARNI);
+    await add(dialog);
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(created[0]).toMatchObject({ doctorId: KULKARNI });
+    expect(created[0]?.appointment).toBeUndefined();
+  });
+
+  it("two appointments: asks which one, and takes that doctor", async () => {
+    const second = expected({
+      id: "00000000-0000-7000-8000-000000000702",
+      patientId: RAMESH.id,
+      doctorId: KULKARNI,
+      doctorName: "Dr. Rajesh Kulkarni",
+      startsAt: "2026-12-25T06:30:00.000Z",
+    });
+    current = board({ expected: [BOOKED, second] });
+    openAs("/queue/add", RECEPTION);
+    const dialog = await openDialog();
+    expect(dialog.getByText("Has 2 appointments today")).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("radio", { name: /12:00 pm with Dr. Rajesh Kulkarni/ }));
+    expect(dialog.getByLabelText(/^Doctor/)).toHaveValue(KULKARNI);
+    await add(dialog);
+    await waitFor(() => expect(created[0]?.appointment?.id).toBe(second.id));
+  });
+
+  it("does not ask about someone else's appointment", async () => {
+    current = board({ expected: [expected()] });
+    openAs("/queue/add", RECEPTION);
+    const dialog = await openDialog();
+    expect(dialog.queryByText("Did they come for it?")).toBeNull();
+  });
+});
+
+describe("registering someone for an appointment", () => {
+  const registered = { ...DETAIL, id: MEERA, fullName: "Tanvi Kale", patientNumber: 1058 };
+
+  it("suggests no visit today, and goes on to the booking", async () => {
+    server.use(
+      mockApi.post("/v1/patients/find-duplicates", () => ({ items: [] })),
+      mockApi.post("/v1/patients", () => registered),
+    );
+    openAs(`/patients/new?for=appointment&date=2026-12-28&doctor=${KULKARNI}`, RECEPTION);
+    await userEvent.type(await screen.findByLabelText(/^Full name/), "Tanvi Kale");
+    await click("Register patient");
+    const next = await screen.findByRole("link", { name: "Book appointment" });
+    expect(next).toHaveAttribute(
+      "href",
+      `/appointments?date=2026-12-28&doctor=${KULKARNI}&book=${registered.id}`,
+    );
+    expect(created).toEqual([]);
   });
 });
 

@@ -1,9 +1,9 @@
 import type { QueueVisit, VisitStatus } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { showToast } from "../../lib/toast";
+import { useRun } from "../../lib/use-run";
 import { useHasRole } from "../auth";
 import { useCorrectVisit, useMoveVisit, useReassign } from "./api";
-import { useRun } from "./use-run";
 
 type Origin = { doctorId: string; fullName: string };
 

@@ -1,11 +1,12 @@
 import { screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initI18n } from "../../src/i18n";
+import { initI18n, loadAppTexts } from "../../src/i18n";
 import { ComponentsPage } from "../../src/pages/dev/ComponentsPage";
 import { renderWithProviders } from "../render";
 
 beforeAll(async () => {
   await initI18n();
+  await loadAppTexts();
 });
 
 describe("ComponentsPage (design-system catalog)", () => {
@@ -26,6 +27,7 @@ describe("ComponentsPage (design-system catalog)", () => {
       "Dialog",
       "Layout",
       "Queue",
+      "Appointments",
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }

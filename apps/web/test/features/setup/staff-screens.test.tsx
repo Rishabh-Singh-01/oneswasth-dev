@@ -1,4 +1,4 @@
-import type { DoctorDetail, ReceptionistSummary } from "@oneswasth/shared";
+import type { DoctorDateException, DoctorDetail, ReceptionistSummary } from "@oneswasth/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,8 +73,15 @@ describe("/setup/doctors", () => {
 });
 
 describe("/setup/doctors/:doctorId", () => {
+  let leave: DoctorDateException[] = [];
+  beforeEach(() => {
+    leave = [];
+  });
   const serveDoctor = (doctor: () => DoctorDetail = () => DOCTOR) =>
-    server.use(mockApi.get("/v1/doctors/{doctorId}", () => doctor()));
+    server.use(
+      mockApi.get("/v1/doctors/{doctorId}", () => doctor()),
+      mockApi.get("/v1/doctors/{doctorId}/date-exceptions", () => ({ items: leave })),
+    );
 
   it("saves only the changed profile fields with the version", async () => {
     serveDoctor();
@@ -224,6 +231,64 @@ describe("/setup/doctors/:doctorId", () => {
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
   });
 
+  it("leave: adds a day off and an additional working day, and cancels one after a confirm", async () => {
+    serveDoctor();
+    const sent: unknown[] = [];
+    server.use(
+      mockApi.post("/v1/doctors/{doctorId}/date-exceptions", ({ body }) => {
+        sent.push(body);
+        leave = [...leave, body as DoctorDateException];
+        return body as DoctorDateException;
+      }),
+      mockApi.post("/v1/doctors/{doctorId}/date-exceptions/{exceptionId}/cancel", ({ request }) => {
+        const id = request.url.split("/").at(-2);
+        const [cancelled] = leave.filter((d) => d.id === id);
+        leave = leave.filter((d) => d.id !== id);
+        return cancelled as DoctorDateException;
+      }),
+    );
+    openAs(`/setup/doctors/${DOCTOR.id}?tab=schedule`);
+    expect(await screen.findByText("No leave or special days coming up")).toBeInTheDocument();
+    const add = async (date: string) => {
+      await userEvent.click(screen.getByRole("button", { name: "Add a day" }));
+      const dialog = within(await screen.findByRole("dialog"));
+      await userEvent.type(dialog.getByLabelText(/^Date/), date);
+      return dialog;
+    };
+    const off = await add("2027-01-04");
+    await userEvent.type(off.getByLabelText(/^Reason/), "Conference");
+    await userEvent.click(off.getByRole("button", { name: "Add day" }));
+    const day = within((await screen.findByText("4 Jan 2027 (Mon)")).closest("tr") as HTMLElement);
+    expect(day.getByText("On leave")).toBeInTheDocument();
+
+    // A Sunday, on which the week has nothing.
+    const extra = await add("2027-01-10");
+    await userEvent.click(extra.getByRole("radio", { name: "Other hours" }));
+    await userEvent.selectOptions(extra.getByLabelText("Works until"), "08:00");
+    await userEvent.click(extra.getByRole("button", { name: "Add day" }));
+    expect(extra.getByRole("alert")).toHaveTextContent("The end time must be after the start time");
+    await userEvent.selectOptions(extra.getByLabelText("Works until"), "13:00");
+    await userEvent.click(extra.getByRole("button", { name: "Add day" }));
+    expect(await screen.findByText("Additional working day")).toBeInTheDocument();
+    expect(screen.getByText("9:00 am – 1:00 pm")).toBeInTheDocument();
+    expect(sent).toEqual([
+      { id: expect.any(String), date: "2027-01-04", kind: "unavailable", note: "Conference" },
+      {
+        id: expect.any(String),
+        date: "2027-01-10",
+        kind: "modified_hours",
+        startsAt: "09:00",
+        endsAt: "13:00",
+      },
+    ]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel 4 Jan 2027 (Mon)" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Yes, cancel day" }),
+    );
+    await waitFor(() => expect(screen.queryByText("4 Jan 2027 (Mon)")).toBeNull());
+  });
+
   it("deactivate: reads the impact first, lists it, and confirms; the page then shows the new status", async () => {
     let doctor: DoctorDetail = DOCTOR;
     serveDoctor(() => doctor);
@@ -235,6 +300,7 @@ describe("/setup/doctors/:doctorId", () => {
         weeklyBlocksKept: 2,
         waitingVisits: 3,
         consultingVisits: 1,
+        upcomingAppointments: 18,
       })),
       mockApi.post("/v1/doctors/{doctorId}/deactivate", () => {
         doctor = { ...doctor, status: "deactivated" };
@@ -246,6 +312,11 @@ describe("/setup/doctors/:doctorId", () => {
     const dialog = await screen.findByRole("dialog");
     expect(
       await within(dialog).findByText(/Their weekly schedule \(2 blocks\) is kept/),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "Their 18 upcoming appointments are kept and flagged for reception.",
+      ),
     ).toBeInTheDocument();
     expect(within(dialog).getByText(/your own doctor role/)).toBeInTheDocument();
     expect(within(dialog).getByText(/goes back to setup incomplete/)).toBeInTheDocument();
@@ -271,6 +342,7 @@ describe("/setup/doctors/:doctorId", () => {
           weeklyBlocksKept: 0,
           waitingVisits: 0,
           consultingVisits: 0,
+          upcomingAppointments: 0,
         };
       }),
       mockApi.post("/v1/doctors/{doctorId}/reactivate", () => {

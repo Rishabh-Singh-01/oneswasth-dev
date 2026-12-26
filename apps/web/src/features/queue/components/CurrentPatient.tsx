@@ -36,7 +36,7 @@ export function CurrentPatient({
           <IdChip>{text.number(visit)}</IdChip>
           <span>
             {[
-              t(`queue:type.${visit.type}`),
+              text.type(visit),
               t("queue:consulting.started", { time: text.time(since) }),
               text.minutes(since, now),
             ].join(" · ")}

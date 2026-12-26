@@ -50,10 +50,15 @@ export function createFixtures() {
   async function seedClinic<K extends string>(opts: {
     subscription?: SubscriptionStatus;
     suspended?: boolean;
+    timezone?: string;
     users: Record<K, UserSpec>;
   }): Promise<FixtureClinic<K>> {
     const code = `f${run}-${++n}`;
-    const { id } = await platform.createClinic({ code, name: `Fixture ${code}` });
+    const { id } = await platform.createClinic({
+      code,
+      name: `Fixture ${code}`,
+      ...(opts.timezone ? { timezone: opts.timezone } : {}),
+    });
     seed.track("clinic", id);
     if ((opts.subscription ?? "active") === "active") {
       await platform.setSubscription({ clinicCode: code, status: "active", force: true });

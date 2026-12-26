@@ -1,17 +1,16 @@
 import type { DateException } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
-import { formatClinicDateWithDay, formatClinicWeekday } from "../../../lib/format";
+import { dayLabel } from "../../../components/special-days/special-day";
+import { formatClinicWeekday } from "../../../lib/format";
 import { useCancelDateException } from "../api";
 
 /** Confirm before a holiday or special day is cancelled. */
 export function CancelHolidayDialog({
   exception,
-  timezone,
   onClose,
 }: {
   exception: DateException | null;
-  timezone: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation("clinic");
@@ -35,8 +34,8 @@ export function CancelHolidayDialog({
       {exception ? (
         <p className="text-body-md">
           {t("holidays.cancelBody", {
-            date: formatClinicDateWithDay(exception.date, timezone),
-            weekday: formatClinicWeekday(exception.date, timezone, "long"),
+            date: dayLabel(exception.date),
+            weekday: formatClinicWeekday(exception.date, "UTC", "long"),
           })}
         </p>
       ) : null}

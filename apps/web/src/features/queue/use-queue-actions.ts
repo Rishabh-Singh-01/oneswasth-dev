@@ -2,9 +2,9 @@ import type { DoctorQueue, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { useOffline } from "../../lib/realtime";
 import { showToast } from "../../lib/toast";
+import { useRun } from "../../lib/use-run";
 import { useEndVisit, useStartConsulting } from "./api";
 import { useOrderActions } from "./use-order-actions";
-import { useRun } from "./use-run";
 import { useUndo } from "./use-undo";
 
 /**

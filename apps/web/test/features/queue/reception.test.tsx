@@ -10,6 +10,7 @@ import {
   board,
   CLOSURE,
   doctor,
+  expected,
   KAVITA,
   KULKARNI,
   MEERA,
@@ -362,9 +363,11 @@ describe("/queue", () => {
         return { ...CLOSURE, reopenedAt: "2026-12-25T05:01:00.000Z" };
       }),
     );
+    current = { ...current, expected: [expected()] };
     openAs("/queue", RECEPTION);
     await click("Close clinic day");
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("1 appointment not yet arrived")).toBeInTheDocument();
     expect(within(dialog).getByText("1 visit in consultation")).toBeInTheDocument();
     expect(within(dialog).getByText("3 visits waiting in queues")).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Close day" }));
@@ -380,6 +383,15 @@ describe("/queue", () => {
       { id: expect.any(String) },
       { closureId: CLOSURE.id },
     ]);
+  });
+});
+
+describe("a patient who came for an appointment", () => {
+  it("shows its time as the visit type", async () => {
+    const came = { type: "appointment" as const, appointmentAt: "2026-12-25T05:00:00.000Z" };
+    current = board({ doctors: [doctor({ waiting: [{ ...KAVITA, ...came }] })] });
+    openAs("/queue", RECEPTION);
+    expect(await screen.findByText("Appt · 10:30 am")).toBeInTheDocument();
   });
 });
 
@@ -418,10 +430,10 @@ describe("live updates", () => {
     await names();
     server.use(mockApi.get("/v1/queues/today", () => problem("internal_error", 500)));
     act(() => supabase.live.signal?.());
-    expect(await screen.findByText("The queue may be out of date")).toBeInTheDocument();
+    expect(await screen.findByText("This page may be out of date")).toBeInTheDocument();
     expect(await names()).toHaveLength(3);
     server.use(mockApi.get("/v1/queues/today", () => current));
     await click("Refresh queue");
-    await waitFor(() => expect(screen.queryByText("The queue may be out of date")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("This page may be out of date")).toBeNull());
   });
 });

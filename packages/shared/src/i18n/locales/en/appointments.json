@@ -1,0 +1,158 @@
+{
+  "title": "Appointments",
+  "meta": "Confirming arrival doesn't add to the queue",
+  "status": {
+    "scheduled": "Scheduled",
+    "arrived": "Arrived",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "no_show": "No-show"
+  },
+  "arrivedAt": "Arrived · {{time}}",
+  "visitCancelled": "Visit cancelled",
+  "inQueue": "In queue · #{{place}}",
+  "attention": {
+    "doctor_inactive": "Doctor deactivated",
+    "clinic_closed": "Clinic closed",
+    "doctor_on_leave": "Doctor on leave",
+    "doctor_absent": "Doctor absent",
+    "outside_schedule": "Outside schedule",
+    "overdue": "Not closed on its day",
+    "notice_one": "{{count}} appointment needs attention",
+    "notice_other": "{{count}} appointments need attention",
+    "noticeHelp": "The doctor or the clinic is not available at that time, or its day has passed. Nothing was cancelled.",
+    "noticeOne": "{{name}}, {{when}} with {{doctor}}: {{reason}}. Nothing was cancelled.",
+    "review": "Review",
+    "help": "Reschedule, keep or cancel each one. Nothing is changed for you."
+  },
+  "tabs": {
+    "label": "Appointments by status",
+    "scheduled": "Scheduled",
+    "arrived": "Arrived",
+    "completed": "Completed",
+    "closed": "Cancelled and no-show",
+    "attention": "Needs attention"
+  },
+  "day": {
+    "choose": "Choose a day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "todayDate": "Today · {{date}}"
+  },
+  "filter": {
+    "doctor": "Doctor",
+    "all": "All doctors"
+  },
+  "columns": {
+    "time": "Time",
+    "date": "Date and time",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "reason": "Reason",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "empty": {
+    "title": "Nothing here for this filter",
+    "body": "Try another day, tab or doctor.",
+    "attentionTitle": "Nothing needs attention",
+    "attentionBody": "Appointments affected by a change of schedule, a holiday or leave appear here."
+  },
+  "actions": {
+    "arrive": "Confirm arrival",
+    "reschedule": "Reschedule",
+    "keep": "Keep",
+    "rebook": "Rebook",
+    "noShow": "Mark no-show",
+    "cancel": "Cancel appointment",
+    "undoArrival": "Undo arrival",
+    "restore": "Put back to scheduled",
+    "openProfile": "Open profile",
+    "more": "More actions",
+    "named": "{{action}}: {{name}}"
+  },
+  "arrival": {
+    "title": "{{name}} has arrived",
+    "body": "Not in a queue yet. Add them when they are ready.",
+    "askTitle": "Confirm the arrival of {{name}}",
+    "askBody": "Their last visit has to be finished first."
+  },
+  "book": {
+    "button": "New appointment",
+    "title": "New appointment",
+    "help": "An expected arrival. It doesn't add anyone to the queue.",
+    "patient": "Patient",
+    "patientRequired": "Choose a patient.",
+    "change": "Change",
+    "doctor": "Doctor",
+    "chooseDoctor": "Choose a doctor",
+    "doctorRequired": "Choose a doctor.",
+    "date": "Date",
+    "dateOutside": "Choose a day from today up to {{date}}.",
+    "time": "Time",
+    "timeHelp": "Free slots in the schedule of {{doctor}}, {{minutes}} min each.",
+    "timeFirst": "Choose a doctor and a date to see the free slots.",
+    "timeRequired": "Choose a time.",
+    "timeGone": "{{time}} is no longer free. Choose another time.",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example, follow-up review",
+    "submit": "Book appointment"
+  },
+  "noSlots": {
+    "clinic_closed": "The clinic is closed on this day.",
+    "doctor_off": "The doctor doesn't work on this day.",
+    "doctor_absent": "The doctor is absent today.",
+    "full": "No free slot is left on this day."
+  },
+  "reschedule": {
+    "title": "Reschedule {{name}}",
+    "help": "Now: {{when}} with {{doctor}}.",
+    "submit": "Save changes",
+    "timeRequired": "Choose the new time.",
+    "nothing": "Choose a new time, or change the reason."
+  },
+  "cancel": {
+    "title": "Cancel the appointment of {{name}}?",
+    "help": "{{when}} with {{doctor}}. It stays in the history as cancelled.",
+    "helpArrived": "{{when}} with {{doctor}}. Their visit of today is cancelled too.",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example, called to cancel",
+    "keep": "Keep the appointment",
+    "confirm": "Cancel appointment"
+  },
+  "toast": {
+    "undo": "Undo",
+    "undone": "{{name}} is scheduled again",
+    "booked": "Appointment of {{name}} booked for {{when}}",
+    "rescheduled": "Appointment of {{name}} moved to {{when}}",
+    "saved": "Appointment of {{name}} saved",
+    "arrived": "{{name}} has arrived. Not in a queue yet",
+    "noShow": "{{name}} marked as no-show",
+    "cancelled": "Appointment of {{name}} cancelled",
+    "kept": "Appointment of {{name}} kept"
+  },
+  "mine": {
+    "title": "My appointments",
+    "meta": "Reception books appointments and confirms arrivals",
+    "viewOnly": "View only",
+    "tabs": {
+      "label": "Appointments by time",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "flagged_one": "{{count}} appointment is affected by a change of schedule, a holiday or leave",
+    "flagged_other": "{{count}} appointments are affected by a change of schedule, a holiday or leave",
+    "flaggedHelp": "Reception decides what happens next. Nothing was cancelled.",
+    "empty": {
+      "today": "No appointments today",
+      "upcoming": "No upcoming appointments",
+      "past": "No past appointments"
+    },
+    "emptyBody": "Appointments appear here as soon as reception books them.",
+    "showing": "Showing {{count}}",
+    "stale": "Refresh to see the latest appointments."
+  },
+  "stale": "Refresh before you change an appointment."
+}

@@ -15,6 +15,7 @@ const OPEN_ICON = {
   waiting: "groups",
   consulting: "stethoscope",
   arrived: "how_to_reg",
+  expected: "event_busy",
 } as const;
 
 /** Closes the clinic day. Open visits are named first, but never stop it. */
@@ -28,8 +29,11 @@ export function CloseDayButton({ board }: { board: QueueBoard }) {
     arrived: board.arrived.length,
     waiting: waitingCount(board),
     consulting: board.doctors.filter((d) => d.consulting).length,
+    expected: board.expected.length,
   };
-  const left = (["waiting", "consulting", "arrived"] as const).filter((key) => open[key] > 0);
+  const left = (["waiting", "consulting", "arrived", "expected"] as const).filter(
+    (key) => open[key] > 0,
+  );
   const onClose = () => {
     close.reset();
     setId(null);

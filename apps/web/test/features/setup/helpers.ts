@@ -57,6 +57,7 @@ export const DOCTOR: DoctorDetail = {
     { weekday: 1, startsAt: "10:00", endsAt: "14:00" },
     { weekday: 6, startsAt: "10:00", endsAt: "20:00" },
   ],
+  appointmentsNext7Days: 3,
   version: 5,
 };
 export const DOCTOR_SUMMARY: DoctorSummary = {

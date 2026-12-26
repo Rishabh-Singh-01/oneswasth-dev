@@ -10,6 +10,7 @@ import { createVerifier, supabaseAuthUrls } from "./lib/jwt";
 import { loggerOptions } from "./lib/logger";
 import { createAuthClient } from "./lib/supabase-auth";
 import { type AccountAuth, accountModule } from "./modules/account";
+import { appointmentsModule } from "./modules/appointments";
 import { clinicModule } from "./modules/clinic";
 import { patientsModule } from "./modules/patients";
 import { queueModule } from "./modules/queue";
@@ -78,6 +79,7 @@ export async function buildApp(env: ApiEnv, overrides: Overrides = {}) {
   await app.register(patientsModule);
   await app.register(queueModule);
   await app.register(visitsModule);
+  await app.register(appointmentsModule);
   await app.register(
     accountModule({
       auth:

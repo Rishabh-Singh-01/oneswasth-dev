@@ -29,10 +29,7 @@ export function DoctorStats({ doctor }: { doctor: DoctorDetail }) {
       stats={[
         { label: t("staff:doctor.stats.weeklyHours"), value: formatDuration(totalMinutes(rows)) },
         { label: t("staff:doctor.stats.days"), value: days.length, sub: daysText(days) },
-        {
-          label: t("staff:doctor.slot"),
-          value: t("staff:slotMinutes", { count: doctor.slotMinutes }),
-        },
+        { label: t("staff:doctor.stats.appointments"), value: doctor.appointmentsNext7Days },
         { label: t("staff:doctor.room"), value: doctor.room ?? t("clinic:notSet") },
       ]}
       progress={{

@@ -11,7 +11,8 @@
   },
   "type": {
     "walk_in": "Walk-in",
-    "appointment": "Appointment"
+    "appointment": "Appointment",
+    "appointmentAt": "Appt · {{time}}"
   },
   "availability": {
     "label": "Availability",
@@ -26,7 +27,7 @@
     "reconnecting": "Connecting…",
     "stale": "Last updated {{time}}",
     "offline": "Offline",
-    "staleTitle": "The queue may be out of date",
+    "staleTitle": "This page may be out of date",
     "staleBody": "Refresh before you reorder or reassign.",
     "refresh": "Refresh queue",
     "offlineTitle": "No internet connection",
@@ -46,7 +47,8 @@
     "seen": "Seen today",
     "average": "Average consultation",
     "list": "Today's list",
-    "delayed": "{{count}} delayed"
+    "delayed": "{{count}} delayed",
+    "next": "Next appointment"
   },
   "columns": {
     "rank": "#",
@@ -167,7 +169,9 @@
       "consulting_one": "{{count}} visit in consultation",
       "consulting_other": "{{count}} visits in consultation",
       "arrived_one": "{{count}} patient arrived, not in a queue",
-      "arrived_other": "{{count}} patients arrived, not in a queue"
+      "arrived_other": "{{count}} patients arrived, not in a queue",
+      "expected_one": "{{count}} appointment not yet arrived",
+      "expected_other": "{{count}} appointments not yet arrived"
     }
   },
   "add": {
@@ -203,7 +207,15 @@
       "completed": "The doctor saw them.",
       "cancelled": "They left without being seen."
     },
-    "earlierRequired": "Say how the earlier visit ended."
+    "earlierRequired": "Say how the earlier visit ended.",
+    "appointment": "Has an appointment at {{time}} with {{doctor}}",
+    "appointments": "Has {{count}} appointments today",
+    "cameForIt": "Did they come for it?",
+    "yes": "Yes, for the appointment",
+    "yesAt": "Yes, at {{time}} with {{doctor}}",
+    "yesHelp": "The appointment is marked as arrived.",
+    "no": "No, something else",
+    "noHelp": "A walk-in. The appointment stays scheduled."
   },
   "today": {
     "title": "Today's visit",
@@ -242,7 +254,7 @@
       "absent": "Not consulting today. No new patients."
     },
     "schedule": "Weekly schedule",
-    "scheduleHelp": "Set by the clinic owner.",
+    "scheduleHelp": "Set by the clinic owner. Changes flag affected appointments for reception; nothing is cancelled.",
     "viewOnly": "View only",
     "meta": "{{date}} · reception sees this when assigning patients",
     "updated": "Updated {{time}}"

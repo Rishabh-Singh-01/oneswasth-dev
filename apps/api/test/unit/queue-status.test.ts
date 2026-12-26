@@ -28,6 +28,7 @@ const visit = (over: Partial<VisitRow> = {}): VisitRow => ({
   patientId: newId(),
   doctorId: newId(),
   queueDayId: newId(),
+  appointmentId: null,
   visitType: "walk_in",
   status: "waiting",
   position: 3,

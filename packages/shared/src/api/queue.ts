@@ -22,6 +22,8 @@ export const QueueVisit = z.object({
   id: z.uuid(),
   visitNumber: z.number().int(),
   type: VisitType,
+  /** The time of the appointment the patient came for. */
+  appointmentAt: Instant.optional(),
   status: VisitStatus,
   clinicDate: ClinicDate,
   patient: VisitPatient,
@@ -93,6 +95,17 @@ const boardFields = {
   closure: ClinicDayClosure.optional(),
 };
 
+/** A patient who is expected today and has not arrived. */
+export const ExpectedAppointment = z.object({
+  id: z.uuid(),
+  patientId: z.uuid(),
+  doctorId: z.uuid(),
+  doctorName: z.string(),
+  startsAt: Instant,
+  version: Version,
+});
+export type ExpectedAppointment = z.infer<typeof ExpectedAppointment>;
+
 /** Everything reception's queue screen shows, in one read. */
 export const QueueBoard = z.object({
   ...boardFields,
@@ -103,6 +116,8 @@ export const QueueBoard = z.object({
   earlier: z.array(QueueVisit),
   /** Completed or cancelled today, latest first. */
   finished: z.array(QueueVisit),
+  /** Today's appointments that are still Scheduled, by time. */
+  expected: z.array(ExpectedAppointment),
 });
 export type QueueBoard = z.infer<typeof QueueBoard>;
 
@@ -111,11 +126,13 @@ export const MyQueueResponse = z.object({
   queue: DoctorQueue,
   /** Average length of today's completed consultations; missing when there are none. */
   averageConsultMin: z.number().int().min(0).optional(),
+  /** The next appointment today that has not arrived. */
+  nextAppointment: z.object({ startsAt: Instant, patientName: z.string() }).optional(),
 });
 export type MyQueueResponse = z.infer<typeof MyQueueResponse>;
 
 /** How a visit left open on an earlier day ended. */
-const ResolveEarlierVisit = z.strictObject({
+export const ResolveEarlierVisit = z.strictObject({
   visitId: z.uuid(),
   expectedVersion: Version,
   to: z.enum(["completed", "cancelled"]),
@@ -131,6 +148,8 @@ export const CreateVisitRequest = z
     addToQueue: z.boolean(),
     /** Needed when the patient still has an active visit from an earlier day. */
     resolveEarlier: ResolveEarlierVisit.optional(),
+    /** The patient came for this appointment of today: it becomes Arrived in the same step. */
+    appointment: z.strictObject({ id: z.uuid(), expectedVersion: Version }).optional(),
   })
   .refine((v) => !v.addToQueue || v.doctorId !== undefined, {
     path: ["doctorId"],

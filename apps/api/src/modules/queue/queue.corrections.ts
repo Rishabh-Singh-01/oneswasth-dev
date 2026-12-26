@@ -5,6 +5,7 @@ import {
   type QueueVisit,
   type VisitStatus,
 } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
@@ -15,7 +16,6 @@ import { selectLatestStatusEvent } from "./queue.events.repo";
 import { lockCounter, lockVisit, withQueueTx } from "./queue.locks";
 import { firstPosition, lastPosition } from "./queue.order";
 import * as repo from "./queue.repo";
-import { sendSignal } from "./queue.signal";
 import { applyStatus } from "./queue.status";
 
 /** Going back to an open status must not give the patient a second open visit. */

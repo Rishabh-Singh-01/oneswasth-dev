@@ -202,5 +202,17 @@
     "done": "Ravi Kumar is in consultation",
     "failed": "That was changed by someone else.",
     "aside": "Last visit · 12 Nov 2026"
+  },
+  "appointments": {
+    "title": "Appointments",
+    "day": "Day navigation",
+    "slots": "Slot picker",
+    "time": "Time",
+    "free": "Free slots in the schedule, 15 min each.",
+    "menu": "Row menu",
+    "more": "More actions",
+    "noShow": "Mark no-show",
+    "undo": "Undo arrival",
+    "cancel": "Cancel appointment"
   }
 }

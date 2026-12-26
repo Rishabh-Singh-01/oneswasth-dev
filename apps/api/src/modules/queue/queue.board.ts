@@ -1,11 +1,12 @@
 import type { MyQueueResponse, QueueBoard, QueueVisit } from "@oneswasth/shared";
 import { type ClinicCtx, type Tx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
+import { listExpected, nextExpected } from "../calendar";
 import { clinicDateOf } from "../clinic";
 import { ownDoctorIdOf } from "./queue.access";
 import { selectClosure } from "./queue.day.repo";
 import { selectDoctors } from "./queue.doctors.repo";
-import { toClosure, toDoctorQueue, toQueueVisit } from "./queue.mapper";
+import { toClosure, toDoctorQueue, toExpected, toQueueVisit } from "./queue.mapper";
 import * as repo from "./queue.repo";
 
 const MS_PER_MIN = 60_000;
@@ -25,11 +26,12 @@ export function getBoard(ctx: ClinicCtx): Promise<QueueBoard> {
   return withClinicTx(ctx, async (tx) => {
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
-    const [day, doctors, ofToday, earlier] = await Promise.all([
+    const [day, doctors, ofToday, earlier, expected] = await Promise.all([
       loadDay(tx, clinicId, today),
       selectDoctors(tx, clinicId, today),
       repo.selectVisitsOfDay(tx, clinicId, today),
       repo.selectOpenVisitsBefore(tx, clinicId, today),
+      listExpected(tx, clinicId, today),
     ]);
     const view = (v: repo.VisitView) => toQueueVisit(v, today);
     return {
@@ -45,6 +47,7 @@ export function getBoard(ctx: ClinicCtx): Promise<QueueBoard> {
         .filter((v) => v.status === "completed" || v.status === "cancelled")
         .map(view)
         .sort((a, b) => endedAt(b).localeCompare(endedAt(a))),
+      expected: expected.map(toExpected),
     };
   });
 }
@@ -68,16 +71,25 @@ export function getMyQueue(ctx: ClinicCtx): Promise<MyQueueResponse> {
     const { clinicId } = ctx;
     const today = await clinicDateOf(tx, clinicId);
     const own = foundOr404(await ownDoctorIdOf(tx, ctx));
-    const [day, doctors, visits] = await Promise.all([
+    const [day, doctors, visits, next] = await Promise.all([
       loadDay(tx, clinicId, today),
       selectDoctors(tx, clinicId, today, own),
       repo.selectVisitsOfDay(tx, clinicId, today, own),
+      nextExpected(tx, clinicId, own, today),
     ]);
     const average = averageConsultMin(visits);
     return {
       ...day,
       queue: toDoctorQueue(foundOr404(doctors[0]), visits, today),
       ...(average === undefined ? {} : { averageConsultMin: average }),
+      ...(next
+        ? {
+            nextAppointment: {
+              startsAt: next.startsAt.toISOString(),
+              patientName: next.patientName,
+            },
+          }
+        : {}),
     };
   });
 }

@@ -12,7 +12,8 @@ import { decodeCursor, pageOf } from "../../lib/cursor";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion, definedFields, hasChanges } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
-import { lockClinicForSetup, refreshSetupStatus } from "../clinic";
+import { countComing, refreshFlags } from "../calendar";
+import { clinicDateOf, lockClinicForSetup, refreshSetupStatus } from "../clinic";
 import { toBlock, toSummary } from "./staff.mapper";
 import * as repo from "./staff.repo";
 
@@ -31,14 +32,16 @@ export async function loadDoctorDetail(
   doctorId: string,
 ): Promise<DoctorDetail> {
   const doctor = foundOr404(await repo.selectDoctor(tx, clinicId, doctorId));
-  const [roles, blocks] = await Promise.all([
+  const [roles, blocks, appointmentsNext7Days] = await Promise.all([
     rolesByUser(tx, clinicId, [doctor.userId]),
     repo.selectActiveBlocks(tx, clinicId, doctorId),
+    countComing(tx, clinicId, doctorId, 7),
   ]);
   return {
     ...toSummary(doctor, roles.get(doctor.userId) ?? []),
     ...(doctor.registrationNumber ? { registrationNumber: doctor.registrationNumber } : {}),
     blocks: blocks.map(toBlock),
+    appointmentsNext7Days,
     version: doctor.version,
   };
 }
@@ -62,7 +65,7 @@ export function getDoctor(ctx: ClinicCtx, doctorId: string): Promise<DoctorDetai
 }
 
 /** Clinic lock, then the doctor's row; 404 for an id that is not a doctor of this clinic. */
-async function lockedDoctor(tx: Tx, ctx: ClinicCtx, doctorId: string) {
+export async function lockedDoctor(tx: Tx, ctx: ClinicCtx, doctorId: string) {
   await lockClinicForSetup(tx, ctx.clinicId);
   const doctor = foundOr404(await repo.lockDoctor(tx, ctx.clinicId, doctorId));
   return doctor;
@@ -133,6 +136,7 @@ export function updateDoctorSchedule(
       after: { weekly: body.blocks },
     });
     await refreshSetupStatus(tx, ctx);
+    await refreshFlags(tx, ctx, { today: await clinicDateOf(tx, ctx.clinicId), doctorId });
     return loadDoctorDetail(tx, ctx.clinicId, doctorId);
   });
 }

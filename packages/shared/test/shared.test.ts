@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { CursorQuery, cursorPage, newId, ProblemCode, Uuid } from "../src";
-import { en, namespaces } from "../src/i18n";
+import { en } from "../src/i18n";
 import { devResources } from "../src/i18n/dev";
+import { enApp } from "../src/i18n/en-app";
 import { hi } from "../src/i18n/hi";
+
+const texts = { ...en, ...enApp };
+const namespaces = Object.keys(texts) as (keyof typeof texts)[];
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -14,7 +18,7 @@ describe("i18n", () => {
   it("en and hi have identical key sets per namespace", () => {
     expect(Object.keys(hi).sort()).toEqual([...namespaces].sort());
     for (const ns of namespaces) {
-      expect(keys(hi[ns]).sort()).toEqual(keys(en[ns]).sort());
+      expect(keys(hi[ns]).sort()).toEqual(keys(texts[ns]).sort());
     }
     expect(keys(devResources.hi).sort()).toEqual(keys(devResources.en).sort());
   });

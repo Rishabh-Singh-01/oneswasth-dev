@@ -13,6 +13,9 @@ function ImpactList({ doctorId }: { doctorId: string }) {
         <ul className="flex list-disc flex-col gap-gutter-sm pl-gutter-xl text-body-md">
           <li>{t("deactivate.blocked")}</li>
           <li>{t("deactivate.kept", { count: i.weeklyBlocksKept })}</li>
+          {i.upcomingAppointments > 0 ? (
+            <li>{t("deactivate.appointments", { count: i.upcomingAppointments })}</li>
+          ) : null}
           {i.waitingVisits > 0 ? (
             <li className="font-label">{t("deactivate.waiting", { count: i.waitingVisits })}</li>
           ) : null}

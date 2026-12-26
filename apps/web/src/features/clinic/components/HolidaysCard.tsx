@@ -2,26 +2,19 @@ import type { DateException } from "@oneswasth/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
-import { Badge } from "../../../components/ui/badge";
+import { SpecialDaysTable } from "../../../components/special-days/SpecialDaysTable";
 import { Button } from "../../../components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../../components/ui/table";
-import { formatClinicDateWithDay, formatTimeOfDay } from "../../../lib/format";
 import { useDateExceptions } from "../api";
+import { useHolidayRows } from "../use-holidays";
 import { AddHolidayDialog } from "./AddHolidayDialog";
 import { CancelHolidayDialog } from "./CancelHolidayDialog";
 
 /** Upcoming holidays and special-hours days, with add and cancel. */
-export function HolidaysCard({ timezone }: { timezone: string }) {
+export function HolidaysCard() {
   const { t } = useTranslation("clinic");
   const query = useDateExceptions();
+  const rowsOf = useHolidayRows();
   const [adding, setAdding] = useState(false);
   const [cancelling, setCancelling] = useState<DateException | null>(null);
   return (
@@ -50,58 +43,23 @@ export function HolidaysCard({ timezone }: { timezone: string }) {
           ),
         }}
       >
-        {(page) => (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("holidays.date")}</TableHead>
-                <TableHead>{t("holidays.typeAndHours")}</TableHead>
-                <TableHead>{t("holidays.reason")}</TableHead>
-                <TableHead className="text-right">{t("holidays.action")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {page.items.map((d) => {
-                const date = formatClinicDateWithDay(d.date, timezone);
-                return (
-                  <TableRow key={d.id}>
-                    <TableCell className="whitespace-nowrap tabular">{date}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center gap-gutter-sm">
-                        <Badge variant={d.kind === "closed" ? "error" : "info"}>
-                          {t(`dateExceptionKinds.${d.kind}`)}
-                        </Badge>
-                        {d.opensAt && d.closesAt ? (
-                          <span className="text-mono-sm tabular">
-                            {`${formatTimeOfDay(d.opensAt)} – ${formatTimeOfDay(d.closesAt)}`}
-                          </span>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-body-sm text-on-surface-variant">{d.note}</TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        size="sm"
-                        variant="danger-ghost"
-                        aria-label={t("holidays.cancelDay", { date })}
-                        onClick={() => setCancelling(d)}
-                      >
-                        {t("holidays.cancel")}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+        {({ items }) => (
+          <SpecialDaysTable
+            days={rowsOf(items)}
+            heads={{
+              date: t("holidays.date"),
+              kind: t("holidays.typeAndHours"),
+              note: t("holidays.reason"),
+              action: t("holidays.action"),
+            }}
+            cancelLabel={t("holidays.cancel")}
+            cancelLabelFor={(date) => t("holidays.cancelDay", { date })}
+            onCancel={(id) => setCancelling(items.find((d) => d.id === id) ?? null)}
+          />
         )}
       </QueryState>
       <AddHolidayDialog open={adding} onOpenChange={setAdding} />
-      <CancelHolidayDialog
-        exception={cancelling}
-        timezone={timezone}
-        onClose={() => setCancelling(null)}
-      />
+      <CancelHolidayDialog exception={cancelling} onClose={() => setCancelling(null)} />
     </Card>
   );
 }

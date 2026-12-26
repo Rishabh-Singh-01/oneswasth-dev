@@ -8,9 +8,11 @@ import { type ClinicCtx, withClinicTx } from "../../db/with-clinic-tx";
 import { foundOr404 } from "../../lib/rows";
 import { actorOf, assertVersion } from "../../lib/service-utils";
 import { recordAudit } from "../audit";
+import { refreshFlags } from "../calendar";
 import { toHoursResponse } from "./clinic.mapper";
 import * as repo from "./clinic.repo";
 import { lockClinicForSetup, refreshSetupStatus } from "./clinic.setup";
+import { clinicDateOf } from "./clinic.today";
 
 export function getHours(ctx: ClinicCtx): Promise<ClinicHoursResponse> {
   return withClinicTx(ctx, async (tx) => {
@@ -54,6 +56,7 @@ export function updateHours(
       after: { weekly: body.weekly },
     });
     await refreshSetupStatus(tx, ctx);
+    await refreshFlags(tx, ctx, { today: await clinicDateOf(tx, ctx.clinicId) });
     return toHoursResponse(
       await repo.selectActiveHours(tx, ctx.clinicId),
       settings.hoursVersion + 1,

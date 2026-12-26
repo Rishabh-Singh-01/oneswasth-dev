@@ -4,6 +4,7 @@ import {
   type QueueVisit,
   type ReassignVisitRequest,
 } from "@oneswasth/shared";
+import { sendSignal } from "../../db/live-signal";
 import type { ClinicCtx, Tx } from "../../db/with-clinic-tx";
 import { AppError } from "../../lib/errors";
 import { foundOr404 } from "../../lib/rows";
@@ -17,7 +18,6 @@ import { selectDoctor } from "./queue.doctors.repo";
 import { insertQueueEvent } from "./queue.events.repo";
 import { ensureQueueDay, lockVisit, withQueueTx } from "./queue.locks";
 import * as repo from "./queue.repo";
-import { sendSignal } from "./queue.signal";
 
 /** The end of a queue: after everyone waiting. */
 export async function lastPosition(tx: Tx, clinicId: string, queueDayId: string): Promise<number> {

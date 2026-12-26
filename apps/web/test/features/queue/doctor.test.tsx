@@ -27,10 +27,17 @@ beforeEach(() => {
 
 describe("/my-queue", () => {
   it("puts the current patient first, then who is next", async () => {
-    current = { ...current, averageConsultMin: 12 };
+    current = {
+      ...current,
+      averageConsultMin: 12,
+      nextAppointment: { startsAt: "2026-12-25T05:30:00.000Z", patientName: "Deepak Sawant" },
+    };
     openAs("/my-queue", DOCTOR);
     const now = await screen.findByRole("region", { name: "Sunita Deshmukh" });
     expect(within(now).getByText("Fever for 3 days")).toBeInTheDocument();
+    const next = screen.getByText("Next appointment").closest("dl") as HTMLElement;
+    expect(next).toHaveTextContent("11:00 am");
+    expect(next).toHaveTextContent("Deepak Sawant");
     expect(within(now).getByText("40 yrs · Female · PAT-1001")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Waiting (2)" })).toBeInTheDocument();
     expect(screen.getByText("Available", { selector: "span" })).toBeInTheDocument();
@@ -89,7 +96,13 @@ describe("/my-availability", () => {
         slotMinutes: 15,
         weeklyBlockCount: 1,
         blocks: [{ weekday: 1, startsAt: "10:00", endsAt: "13:00" }],
+        appointmentsNext7Days: 0,
         version: 1,
+      })),
+      mockApi.get("/v1/doctors/{doctorId}/date-exceptions", () => ({
+        items: [
+          { id: MOHAN.id, date: "2027-01-04", kind: "unavailable" as const, note: "Conference" },
+        ],
       })),
       mockApi.get("/v1/clinic/hours", () => ({
         weekly: [{ weekday: 1, opensAt: "09:00", closesAt: "18:00" }],
@@ -110,6 +123,9 @@ describe("/my-availability", () => {
     openAs("/my-availability", DOCTOR);
     expect(await screen.findByRole("radio", { name: /^Available/ })).toBeChecked();
     expect(await screen.findByRole("button", { name: /Monday/ })).toBeInTheDocument();
+    expect(await screen.findByText("4 Jan 2027 (Mon) — Conference")).toBeInTheDocument();
+    expect(screen.getByText("On leave")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add a day" })).toBeNull();
     await userEvent.click(screen.getByRole("radio", { name: /^Delayed/ }));
     await waitFor(() => expect(screen.getByRole("radio", { name: /^Delayed/ })).toBeChecked());
     expect(screen.getByText("Updated 10:28 am")).toBeInTheDocument();

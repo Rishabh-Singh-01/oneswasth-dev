@@ -14,6 +14,7 @@ export function AddToQueueButton({
   usePatient = false,
   size = "sm",
   secondary = false,
+  main = false,
   showStatus = true,
   onAdded,
 }: {
@@ -23,6 +24,8 @@ export function AddToQueueButton({
   size?: "xs" | "sm";
   /** The page has another main action. */
   secondary?: boolean;
+  /** The one thing to do in a table row: solid, with an icon. */
+  main?: boolean;
   /** Off where the page already says that the patient is in a queue. */
   showStatus?: boolean;
   onAdded?: (visit: QueueVisit) => void;
@@ -40,8 +43,9 @@ export function AddToQueueButton({
   return (
     <>
       <Button
-        variant={size === "xs" ? "tonal" : strong}
+        variant={size === "xs" && !main ? "tonal" : strong}
         size={size}
+        {...(main ? { leadingIcon: "format_list_numbered" as const } : {})}
         disabled={offline}
         aria-label={`${label}: ${patient.fullName}`}
         onClick={() => setOpen(true)}

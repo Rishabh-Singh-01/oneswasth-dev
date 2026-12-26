@@ -6,3 +6,12 @@ export const setupKeys = {
   all: ["setup"] as const,
   status: () => [...setupKeys.all, "status"] as const,
 };
+
+/**
+ * An arrival or a finished consultation changes the queues and the appointments together, so a
+ * command on one of them reads both again.
+ */
+export const dayKeys = {
+  queue: ["queue"] as const,
+  appointments: ["appointments"] as const,
+};

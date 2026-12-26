@@ -223,6 +223,59 @@ const MATRIX: Row[] = [
     expect: receptionAndDoctor(404),
   },
   { method: "GET", url: "/v1/patients/recently-seen", expect: doctorOnly(200) },
+  // P6 appointments. Commands address an appointment that does not exist.
+  { method: "GET", url: "/v1/appointments", expect: receptionOnly(200) },
+  { method: "GET", url: "/v1/appointments/attention", expect: receptionOnly(200) },
+  { method: "GET", url: "/v1/appointments/mine", expect: doctorOnly(200) },
+  { method: "POST", url: "/v1/appointments", payload: {}, expect: receptionOnly(400) },
+  // Without `date`: 400 is past the role check.
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId/slots",
+    path: { doctorId: MISSING },
+    expect: receptionOnly(400),
+  },
+  {
+    method: "PATCH",
+    url: "/v1/appointments/:appointmentId",
+    path: { appointmentId: MISSING },
+    payload: { expectedVersion: 1, reason: null },
+    expect: receptionOnly(404),
+  },
+  ...(
+    [
+      ["arrive", { visitId: MISSING }],
+      ["cancel", {}],
+      ["no-show", {}],
+      ["keep", {}],
+      ["correct", { to: "scheduled" }],
+    ] as const
+  ).map(([name, body]) => ({
+    method: "POST" as const,
+    url: `/v1/appointments/:appointmentId/${name}`,
+    path: { appointmentId: MISSING },
+    payload: { expectedVersion: 1, ...body },
+    expect: receptionOnly(404),
+  })),
+  {
+    method: "GET",
+    url: "/v1/doctors/:doctorId/date-exceptions",
+    path: { doctorId: MISSING },
+    expect: everyone(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/date-exceptions",
+    path: { doctorId: MISSING },
+    payload: { id: MISSING, date: "2099-01-01", kind: "unavailable" },
+    expect: ownerOnly(404),
+  },
+  {
+    method: "POST",
+    url: "/v1/doctors/:doctorId/date-exceptions/:exceptionId/cancel",
+    path: { doctorId: MISSING, exceptionId: MISSING },
+    expect: ownerOnly(404),
+  },
   // Test-only routes that stand in for the real role-guarded routes of later phases.
   {
     method: "GET",
@@ -380,7 +433,8 @@ describe("role matrix while the clinic is not active", () => {
   it("every P2 route is a setup route open to the owner while the clinic is inactive", () => {
     const isSetup = (url: string) =>
       P2_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`)) &&
-      url !== "/v1/doctors/:doctorId/availability"; // P4: the queue, not setup
+      // P4 and P6: the queue and booking, not setup.
+      !["/v1/doctors/:doctorId/availability", "/v1/doctors/:doctorId/slots"].includes(url);
     const rows = MATRIX.filter((r) => isSetup(r.url));
     expect(rows.length).toBeGreaterThan(15);
     for (const row of rows) {

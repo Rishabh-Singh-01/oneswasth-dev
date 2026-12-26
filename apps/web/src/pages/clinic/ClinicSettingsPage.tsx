@@ -22,11 +22,10 @@ const isTab = (v: string | null): v is Tab => TABS.some((t) => t === v);
 
 function HoursTab() {
   const hours = useHours();
-  const clinic = useClinic();
   return (
     <>
       <QueryState query={hours}>{(h) => <WeeklyHoursView hours={h} />}</QueryState>
-      <QueryState query={clinic}>{(c) => <HolidaysView timezone={c.timezone} />}</QueryState>
+      <HolidaysView />
     </>
   );
 }

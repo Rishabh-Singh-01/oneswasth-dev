@@ -276,6 +276,7 @@ describe("deactivating and reactivating a doctor", () => {
         weeklyBlocksKept: 0,
         waitingVisits: 0,
         consultingVisits: 0,
+        upcomingAppointments: 0,
       },
     );
     const own = await memberId(c, "ownerDoctor", "doctor");

@@ -22,6 +22,7 @@ export const PROBLEMS: Record<ProblemCode, { status: number; title: string }> = 
   possible_duplicate: { status: 409, title: "Possible duplicate" },
   receptionist_already_active: { status: 409, title: "Receptionist already active" },
   date_exception_exists: { status: 409, title: "Date exception exists" },
+  slot_unavailable: { status: 409, title: "Slot unavailable" },
   rate_limited: { status: 429, title: "Too many requests" },
   service_unavailable: { status: 503, title: "Service unavailable" },
   internal_error: { status: 500, title: "Internal error" },

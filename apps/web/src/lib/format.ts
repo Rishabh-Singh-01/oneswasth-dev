@@ -48,6 +48,26 @@ export function formatClinicDateWithDay(
   return `${formatClinicDate(value, timeZone, lng)} (${formatClinicWeekday(value, timeZone, "short", lng)})`;
 }
 
+/** `Fri 18 Dec 2026`; without the year where it is clear, `Fri 18 Dec`. */
+export function formatClinicDay(
+  value: string,
+  timeZone: string,
+  { withYear = true }: { withYear?: boolean } = {},
+  lng?: string,
+): string {
+  const weekday = formatClinicWeekday(value, timeZone, "short", lng);
+  if (withYear) {
+    return `${weekday} ${formatClinicDate(value, timeZone, lng)}`;
+  }
+  const zone = CALENDAR_DAY.test(value) ? "UTC" : timeZone;
+  const day = new Intl.DateTimeFormat(localeOf(lng), {
+    day: "numeric",
+    month: "short",
+    timeZone: zone,
+  }).format(new Date(value));
+  return `${weekday} ${day}`;
+}
+
 /** `Friday, 18 Dec 2026`: the day a screen is about, in its command bar. */
 export function formatClinicLongDate(value: string | Date, timeZone: string, lng?: string): string {
   return `${formatClinicWeekday(value, timeZone, "long", lng)}, ${formatClinicDate(value, timeZone, lng)}`;

@@ -35,6 +35,7 @@ const A = {
 const B = { visit: newId(), patient: newId(), clinic: newId(), u1: newId(), m1: newId() };
 const mobile = (n: number) => `+919${run}${n}`;
 const queueDayA = newId();
+const appointmentA = newId();
 const auditA = newId();
 const auditB = newId();
 const auditPlatform = newId();
@@ -77,6 +78,12 @@ beforeAll(async () => {
     values (${A.m2}, ${A.clinic}, 'delayed', '2026-12-25', ${A.u1})`;
   await admin`insert into app.consultation_notes (id, clinic_id, visit_id, doctor_id, entry_number, body)
     values (${newId()}, ${A.clinic}, ${A.visit}, ${A.m2}, 1, 'Rest and fluids')`;
+  await admin`insert into app.doctor_date_exceptions (id, clinic_id, doctor_id, date, kind, created_by)
+    values (${newId()}, ${A.clinic}, ${A.m2}, '2030-01-01', 'unavailable', ${A.u1})`;
+  await admin`insert into app.appointments (id, clinic_id, patient_id, doctor_id, starts_at, slot_minutes, clinic_date, created_by)
+    values (${appointmentA}, ${A.clinic}, ${A.patient}, ${A.m2}, '2030-01-02T05:00:00Z', 10, '2030-01-02', ${A.u1})`;
+  await admin`insert into app.appointment_events (id, clinic_id, appointment_id, kind, to_status, actor_id)
+    values (${newId()}, ${A.clinic}, ${appointmentA}, 'status', 'scheduled', ${A.u1})`;
   await admin`insert into app.audit_events (id, clinic_id, actor_kind, action, entity_type, entity_id) values
     (${auditA}, ${A.clinic}, 'system', 't', 'clinic', ${A.clinic}),
     (${auditB}, ${B.clinic}, 'system', 't', 'clinic', ${B.clinic}),
@@ -102,6 +109,9 @@ const DOCTOR_TABLES: readonly string[] = [
   "doctor_schedule_blocks",
   "doctor_queue_days",
   "doctor_availability",
+  "doctor_date_exceptions",
+  "appointments",
+  "appointment_events",
 ];
 const tables = ["clinics", "users", "clinic_memberships", "audit_events"] as const;
 describe("no context", () => {
@@ -558,8 +568,76 @@ describe("tenant tables (P2 onwards)", () => {
     ).rejects.toThrow(/visits_one_consulting_per_queue_day/);
   });
 
-  it("visit history is append-only", async () => {
-    for (const t of ["visit_status_events", "visit_queue_events"]) {
+  it("appointments: patient, doctor and visit must be of the same clinic", async () => {
+    const book = (over: { clinic?: string; patient?: string; doctor?: string; at?: string }) =>
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.appointments (id, clinic_id, patient_id, doctor_id, starts_at, slot_minutes, clinic_date, created_by)
+          values (${newId()}, ${over.clinic ?? A.clinic}, ${over.patient ?? A.patient}, ${over.doctor ?? A.m2},
+            ${over.at ?? "2030-01-03T05:00:00Z"}, 10, '2030-01-03', ${A.u1})`,
+      );
+    await expect(book({ clinic: B.clinic })).rejects.toThrow(/row-level security/);
+    await expect(book({ patient: B.patient })).rejects.toThrow(/appointments_patient_fkey/);
+    await expect(book({ doctor: A.m1 })).rejects.toThrow(/appointments_doctor_fkey/); // not a doctor
+    await expect(book({ at: "2030-01-02T05:00:00Z" })).rejects.toThrow(
+      /appointments_doctor_id_starts_at_key/,
+    );
+    await expect(
+      as(
+        { clinic: B.clinic },
+        (tx) =>
+          tx`update app.visits set visit_type = 'appointment', appointment_id = ${appointmentA}`,
+      ),
+    ).rejects.toThrow(/visits_appointment_fkey/);
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.appointment_events (id, clinic_id, appointment_id, kind, cause_visit_id, actor_id)
+          values (${newId()}, ${A.clinic}, ${appointmentA}, 'status', ${B.visit}, ${A.u1})`,
+      ),
+    ).rejects.toThrow(/appointment_events_cause_visit_fkey/);
+  });
+
+  it("appointments: the status goes with its times, and a flag only with Scheduled", async () => {
+    const bad = (q: (tx: postgres.TransactionSql) => unknown, name: RegExp) =>
+      expect(as({ clinic: A.clinic }, async (tx) => q(tx))).rejects.toThrow(name);
+    await bad(
+      (tx) => tx`update app.appointments set status = 'arrived'`,
+      /appointments_status_check/,
+    );
+    await bad(
+      (tx) => tx`update app.appointments set status = 'cancelled', cancelled_at = now()`,
+      /appointments_status_check/,
+    );
+    await bad(
+      (tx) =>
+        tx`update app.appointments set status = 'no_show', no_show_at = now(), attention_reason = 'clinic_closed'`,
+      /appointments_attention_check/,
+    );
+    await bad(
+      (tx) => tx`update app.visits set visit_type = 'appointment'`,
+      /visits_appointment_check/,
+    );
+  });
+
+  it("a doctor has one active date exception per date", async () => {
+    await expect(
+      as(
+        { clinic: A.clinic },
+        (
+          tx,
+        ) => tx`insert into app.doctor_date_exceptions (id, clinic_id, doctor_id, date, kind, created_by)
+          values (${newId()}, ${A.clinic}, ${A.m2}, '2030-01-01', 'unavailable', ${A.u1})`,
+      ),
+    ).rejects.toThrow(/doctor_date_exceptions_doctor_id_date_key/);
+  });
+
+  it("visit and appointment history is append-only", async () => {
+    for (const t of ["visit_status_events", "visit_queue_events", "appointment_events"]) {
       await expect(
         as({ clinic: A.clinic }, (tx) => tx.unsafe(`update app.${t} set at = now()`)),
       ).rejects.toThrow(/permission denied/);

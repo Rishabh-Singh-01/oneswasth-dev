@@ -35,7 +35,7 @@ Basic security, backups and data integrity are required from day one.
 ## 4. Frozen invariants (do not change without treating it as a requirement change)
 
 1. **Patient, Appointment and Visit are three separate entities.** An appointment is an expected arrival, not a queue entry. A visit is the actual encounter.
-2. Appointment statuses: `Scheduled, Arrived, Completed, Cancelled, No-show`. Visit statuses: `Registered, Waiting, Consulting, Completed, Cancelled`. Nothing is automatic. No-show applies to appointments only.
+2. Appointment statuses: `Scheduled, Arrived, Completed, Cancelled, No-show`. Visit statuses: `Registered, Waiting, Consulting, Completed, Cancelled`. Nothing is automatic, except that an appointment completes with its visit and that marking the next patient Consulting completes the previous visit (7). No-show applies to appointments only.
 3. **Arrival confirmation and queue entry are separate events.** The receptionist decides when a patient enters the queue. QR check-in never bypasses this and is always optional.
 4. A visit starts as **Registered** (record exists, not yet in the active queue) and becomes **Waiting** only when the receptionist adds the patient to the doctor's queue. A patient can have only one active (Waiting or Consulting) visit per clinic.
 5. Queue: one queue per doctor, FCFS by default, manual up/down reorder (no drag-and-drop). Walk-ins and appointments share the queue with no automatic priority. Reorder and reassign are audited.
@@ -130,6 +130,12 @@ Precedence: the frozen Unified Workflow v1.0 and IA v1.0 outrank PRD wording and
     - Only the visit's doctor writes, during the consultation or any time after it.
     - Reception reads notes only in an opened visit. The visit history tells reception only that notes exist, and the API leaves the reason and the preview out.
     - "Last visit" is the newest visit in which a doctor saw the patient (consulting or completed).
+16. **Appointments (26 Dec 2026):**
+    - An appointment completes with its visit, and goes back with it if the visit is corrected. Arrived, Cancelled and No-show stay manual.
+    - Only free slots can be booked: inside the doctor's schedule and the clinic's hours, up to 180 days ahead. Anyone extra is a walk-in.
+    - Of the live availabilities only Absent flags appointments, those of today. A flagged one is rescheduled, kept or cancelled by reception.
+    - Adding a patient who has an appointment today asks whether they came for it.
+    - The owner enters a doctor's leave, one day at a time. Reception and the doctor see its effect.
 
 ## 10. Still open
 

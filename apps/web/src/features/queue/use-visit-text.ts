@@ -30,6 +30,11 @@ export function useVisitText() {
     facts: (v: QueueVisit) => join(ageGender(v, "short"), number(v)),
     patientFacts: (v: QueueVisit) =>
       join(ageGender(v, "full"), formatPatientNumber(v.patient.patientNumber)),
+    /** `Walk-in`, or `Appt · 10:30 am`. */
+    type: (v: QueueVisit) =>
+      v.appointmentAt
+        ? t("queue:type.appointmentAt", { time: time(v.appointmentAt) })
+        : t(`queue:type.${v.type}`),
     time,
     date,
     longDate,

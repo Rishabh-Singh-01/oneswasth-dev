@@ -1,14 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
-import { Badge } from "../../../components/ui/badge";
-import { Card, CardHeader, CardRow, CardTitle } from "../../../components/ui/card";
-import { formatClinicDateWithDay } from "../../../lib/format";
+import { SpecialDaysList } from "../../../components/special-days/SpecialDaysList";
+import { Card, CardHeader, CardTitle } from "../../../components/ui/card";
 import { useDateExceptions } from "../api";
+import { useHolidayRows } from "../use-holidays";
 
 /** Upcoming holidays and special days, read-only. */
-export function HolidaysView({ timezone }: { timezone: string }) {
+export function HolidaysView() {
   const { t } = useTranslation("clinic");
   const query = useDateExceptions();
+  const rowsOf = useHolidayRows();
   return (
     <Card>
       <CardHeader>
@@ -19,24 +20,7 @@ export function HolidaysView({ timezone }: { timezone: string }) {
         isEmpty={(d) => d.items.length === 0}
         empty={{ icon: "event_available", title: t("holidays.emptyTitle") }}
       >
-        {(page) => (
-          <ul>
-            {page.items.map((d) => (
-              <li key={d.id}>
-                <CardRow>
-                  <span className="text-mono-sm tabular">
-                    {[formatClinicDateWithDay(d.date, timezone), d.note]
-                      .filter(Boolean)
-                      .join(" — ")}
-                  </span>
-                  <Badge variant={d.kind === "closed" ? "error" : "info"}>
-                    {t(`dateExceptionKinds.${d.kind}`)}
-                  </Badge>
-                </CardRow>
-              </li>
-            ))}
-          </ul>
-        )}
+        {({ items }) => <SpecialDaysList days={rowsOf(items)} />}
       </QueryState>
     </Card>
   );

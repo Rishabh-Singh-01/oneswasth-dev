@@ -10,7 +10,7 @@ Clinic management SaaS. Monorepo: `packages/shared` (Zod contracts, i18n), `apps
 - `DATA_MODEL.md` — schema draft
 - `docs/design/DESIGN_SYSTEM.md` — UI design system, v3 Midnight (tokens, primitives, layout, screen map, deviations); wireframe reference is `Designs/wireframe_mvp_v3_midnight/` only (the `*_legacy/` folders are history, not a reference)
 - `docs/standards/` — coding standards, one file per area, numbered rules (`BE-`, `FE-`, `API-`, `TEST-`, `SEC-`, `PERF-`, `DOM-`, `GIT-`, `GEN-`); index in `docs/standards/README.md`
-- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`; the refactor before P6 is `PRE_P6_REFACTOR.md`, the speed pass `PRE_P6_PERFORMANCE.md`)
+- `docs/plans/` — per-phase plans (P1 is built: `P1_PLATFORM_CORE.md`, with implementation notes and deviations; P2's plan is `P2_CLINIC_SETUP.md`, P3's is `P3_PATIENTS.md`, P4's is `P4_QUEUE.md`, P5's is `P5_VISIT_DETAIL.md`, P6's is `P6_APPOINTMENTS.md`; the refactor before P6 is `PRE_P6_REFACTOR.md`, the speed pass `PRE_P6_PERFORMANCE.md`)
 - `docs/runbooks/ENVIRONMENTS.md` — staging/prod setup, env var matrix, poolers
 - Plans live in `docs/plans/`, runbooks in `docs/runbooks/`.
 
@@ -45,7 +45,7 @@ src/modules/<name>/
 src/db/schema/<name>.ts   # Drizzle tables (app schema), clinic_id + composite FKs
 test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 ```
-`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `queue` (visits, order, corrections, availability, clinic day; the example for a module with several topics), `visits` (visit detail, consultation notes, visit history; the queue keeps the commands that change a visit), `audit`, `platform` (support services, no routes) and `system`. Module dependencies go one way: `patients` → `visits` → `queue`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
+`patients` (P3) is the canonical example to copy: search, duplicate check, registration, edit and correction suggestions. The others are `account` (own profile, language, password), `clinic` (profile, settings, hours, holidays, setup status), `staff` (doctors, receptionists), `queue` (visits, order, corrections, availability, clinic day; the example for a module with several topics), `visits` (visit detail, consultation notes, visit history; the queue keeps the commands that change a visit), `calendar` (a doctor's day, free slots, flags, appointment status; no routes), `appointments` (booking, arrival, lists), `audit`, `platform` (support services, no routes) and `system`. Module dependencies go one way: `patients` → `visits` → `queue` → `calendar`, and `appointments` → `queue`, `calendar`; `clinic`, `staff` and `queue` never import `appointments`. Setup routes use `setupAccess(...)`; every setup mutation starts with `lockClinicForSetup` (lock order: clinic, settings, doctors).
 
 ## Hard rules
 
@@ -65,12 +65,13 @@ test/integration/<name>.int.test.ts  # incl. cross-tenant + role cases
 - A foreign clinic's ID returns 404, never 403.
 - Creates use a client-sent UUIDv7 with `ON CONFLICT (id) DO NOTHING`.
 - Concurrent edits send `expectedVersion`; mismatch → 409 `stale_version`.
-- Queue mutations take `FOR UPDATE` on `doctor_queue_days` through `queue.locks.ts` (lock order: `visit_counters`, queue days by id, visits) and end with the realtime signal, which carries ids only. The status of an existing visit changes only through `applyStatus` (`queue.status.ts`): row, history and audit together.
+- Queue mutations take `FOR UPDATE` on `doctor_queue_days` through `queue.locks.ts` (one lock order everywhere: clinic, `doctor_profiles`, `visit_counters`, queue days by id, visits, membership, appointments by id) and end with the realtime signal, which carries ids only. The status of an existing visit changes only through `applyStatus` (`queue.status.ts`): row, history and audit together; an appointment's only through `applyAppointmentStatus` (`calendar.status.ts`). `sendSignal` lives in `db/live-signal.ts`.
+- A change to hours, holidays, schedules, leave, Absent or a doctor's active state calls `refreshFlags` (`modules/calendar`) in the same transaction. It flags appointments and never cancels or moves them.
 - Errors use only `ProblemCode`s from `@oneswasth/shared`. Throw `new AppError(code, { detail })`: the status comes from the `PROBLEMS` catalog in `lib/errors.ts` (a new code needs a status and a title there).
 - JSON is camelCase; the DB is snake_case.
 - Dates follow ADR §8: `timestamptz` sent as ISO 8601 UTC, plus the server-computed `clinic_date`.
 - No PHI in logs or realtime payloads. Consultation notes are append-only (an amendment is a new row), and their text never leaves the API except to people of the clinic.
-- No hard-coded UI strings; use i18n (`en` + `hi` keys together). Biome `noJsxLiterals` enforces it in `apps/web/src`.
+- No hard-coded UI strings; use i18n (`en` + `hi` keys together). Texts of the signed-in screens load with the shell (`en-app.ts`, `loadAppTexts()`); a test that renders outside the shell awaits it. Biome `noJsxLiterals` enforces it in `apps/web/src`.
 - A Zod schema and its inferred type share one name, with no `Schema` suffix (`Problem`, `MeResponse`, `Uuid`).
 - The service worker never caches API responses.
 - No hard deletes; append-only tables have UPDATE/DELETE revoked. `app_worker` has no rights on `app` tables; a migration grants what a job needs.

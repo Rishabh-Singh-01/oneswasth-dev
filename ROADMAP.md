@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is built on `perf/pre-p6-speed`, waiting for its PR (plan: `docs/plans/PRE_P6_PERFORMANCE.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is merged (#17). **P6 (appointments) ✅ is built** on `feat/p6-appointments` (26 Dec 2026; plan: `docs/plans/P6_APPOINTMENTS.md`)
 > **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -210,7 +210,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ Speed pass (between the refactor and P6)
 
-**Detailed plan:** `docs/plans/PRE_P6_PERFORMANCE.md`. Branch `perf/pre-p6-speed`, waiting for its PR. No change to the API contract, the database or any workflow.
+**Detailed plan:** `docs/plans/PRE_P6_PERFORMANCE.md`. Merged as #17. No change to the API contract, the database or any workflow.
 
 - ✅ First load 4.5 MB → 0.47 MB: a font with only our icons, and only the parts of Supabase we use
 - ✅ Browsers remember CORS checks (2 hours) and built files (7 days)
@@ -218,16 +218,19 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ✅ CI budgets for fonts and total size; icon names and lazy pages are checked
 - ⬜ After the first cloud deploy: the speed checks in the runbook (§4)
 
-### ⬜ P6 — Appointments · 1.5 wk
+### ✅ P6 — Appointments · 1.5 wk
+
+**Detailed plan:** `docs/plans/P6_APPOINTMENTS.md` (branch `feat/p6-appointments`)
 
 **Goal:** expected arrivals that feed into the existing queue.
 
-- ⬜ Book, edit and cancel an appointment against the doctor's schedule
-- ⬜ Statuses: Scheduled, Arrived, Completed, Cancelled, No-show (all manual)
-- ⬜ **Confirm Arrival** creates a Registered visit. The patient joins the queue only when the receptionist adds them.
-- ⬜ Changes to a schedule or availability **flag** the affected appointments and never cancel them silently (the hook points are the clinic hours and doctor schedule services built in P2)
-- ⬜ **Doctor date exceptions** (leave, special days): moved here from P2, they only matter once appointments exist
-- ⬜ Screens: receptionist **Appointments** and doctor **My Appointments** (read-only)
+- ✅ Book, edit and cancel an appointment against the doctor's schedule
+- ✅ Statuses: Scheduled, Arrived, Completed, Cancelled, No-show. Manual, except that an appointment completes with its visit (decided 26 Dec 2026)
+- ✅ **Confirm Arrival** creates a Registered visit. The patient joins the queue only when the receptionist adds them.
+- ✅ Changes to a schedule or availability **flag** the affected appointments and never cancel them silently (the hook points are the clinic hours and doctor schedule services built in P2)
+- ✅ **Doctor date exceptions** (leave, special days): moved here from P2, they only matter once appointments exist
+- ✅ Walk-in check: adding a patient who has an appointment today asks whether they came for it
+- ✅ Screens: receptionist **Appointments** and doctor **My Appointments** (read-only)
 
 **Exit:** a mixed day of appointments and walk-ins works, with no automatic priority given to either.
 
@@ -301,6 +304,8 @@ _P2 run (20 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: 
 _P3 run (24 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§3/§8/§12, DATA_MODEL §3, PROJECT_SUMMARY §6, DESIGN_SYSTEM §7–9, FE-STATE-1, the runbook and CLAUDE.md were updated in the P3 branch._
 
 _P5 run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §9 and the module list, DATA_MODEL §1, §5, §6, §10, PROJECT_SUMMARY §4 and §9, DESIGN_SYSTEM §8–9 and CLAUDE.md were updated in the P5 branch._
+
+_P6 run (26 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@fontsource/*` 5→6, `@types/node` 24→26 and `typescript` 6→7 (major, deferred). Doc drift: ADR §1, §3, §5, §8, §9, DATA_MODEL §1, §2, §4, §5, §10, PROJECT_SUMMARY §4 and §9, DESIGN_SYSTEM §3, §6–9 and CLAUDE.md were updated in the P6 branch._
 
 _Pre-P4 refactor run (25 Dec 2026): knip clean; `pnpm audit --prod` found nothing; outdated: minor and patch bumps only (left to Dependabot), plus `@types/node` 24→26 and `typescript` 6→7 (major, still deferred). Doc drift: ADR §2/§12, the runbook, six standards files, DESIGN_SYSTEM §3 and CLAUDE.md were updated in the branch._
 

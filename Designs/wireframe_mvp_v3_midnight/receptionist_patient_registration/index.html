@@ -30,7 +30,7 @@
   body[data-match="likely"] .dup-panel .panel-head .ms { color: var(--warning); }
 </style>
 </head>
-<body data-role="reception" data-active="patients" data-state="form" data-match="weak">
+<body data-role="reception" data-active="patients" data-state="form" data-match="weak" data-from="patients">
 <div class="app">
   <aside id="rail"></aside>
   <div class="workspace">
@@ -38,7 +38,9 @@
     <header class="cmdbar">
       <div class="cmdbar-row">
         <div class="cmdbar-id">
-          <a href="../receptionist_patient_list/index.html" class="icon-btn sm bordered" aria-label="Back to patients"><span class="ms">arrow_back</span></a>
+          <a href="../receptionist_patient_list/index.html" class="icon-btn sm bordered" aria-label="Back to patients" data-when="from:patients"><span class="ms">arrow_back</span></a>
+          <!-- Opened from New appointment: goes back to it, suggests no visit today, and ends with Book appointment -->
+          <a href="../receptionist_appointments/index.html" class="icon-btn sm bordered" aria-label="Back to appointments" data-when="from:booking"><span class="ms">arrow_back</span></a>
           <h1 class="cmd-name">Register patient</h1>
           <span class="body-sm muted">Only the name is required · we check for existing patients as you type</span>
         </div>
@@ -54,7 +56,9 @@
         <div class="cmdbar-actions" data-when="state:saved">
           <span class="save-state" style="color:var(--on-success-container)"><span class="ms ico-16" style="color:var(--success)">check_circle</span>Registered</span>
           <button type="button" class="btn btn-secondary sm" onclick="location.reload()"><span class="ms">person_add</span>Register another</button>
-          <a href="../shared_patient_profile/index.html" class="btn btn-primary sm">Open profile<span class="ms">arrow_forward</span></a>
+          <a href="../shared_patient_profile/index.html" class="btn btn-primary sm" data-when="from:patients">Open profile<span class="ms">arrow_forward</span></a>
+          <a href="../shared_patient_profile/index.html" class="btn btn-secondary sm" data-when="from:booking">Open profile</a>
+          <a href="../receptionist_appointments/index.html" class="btn btn-primary sm" data-when="from:booking">Book appointment</a>
         </div>
       </div>
     </header>
@@ -70,9 +74,9 @@
         <span class="ms">check_circle</span>
         <div class="grow">
           <p class="alert-title">Ramesh Gaikwad is registered as PAT-1058</p>
-          <p class="body-sm mt-0.5">Added to Dr. Rajesh Kulkarni's queue at #5 (visit VIS-1048).</p>
+          <p class="body-sm mt-0.5" data-when="from:patients">Added to Dr. Rajesh Kulkarni's queue at #5 (visit VIS-1048).</p>
         </div>
-        <a href="../receptionist_queue/index.html" class="btn btn-secondary sm">View queue</a>
+        <a href="../receptionist_queue/index.html" class="btn btn-secondary sm" data-when="from:patients">View queue</a>
       </div>
 
       <form id="reg" class="flex flex-col gap-4" novalidate onsubmit="submitForm(event)">
@@ -235,6 +239,10 @@
   <button type="button" data-set="state:error" onclick="showErr(true)">Validation error</button>
   <button type="button" data-set="state:saving">Saving</button>
   <button type="button" data-set="state:saved">Saved</button>
+  <span class="sep"></span>
+  <span class="lbl">Opened from</span>
+  <button type="button" data-set="from:patients" onclick="pickVisit('queue')">Patients</button>
+  <button type="button" data-set="from:booking" onclick="pickVisit('none')">New appointment</button>
 </div>
 
 <script>
@@ -258,6 +266,7 @@
     arrived: ["Only note that they are here. Add them to a queue later.", "Register and record arrival"],
     none: ["Only register the patient.", "Register patient"],
   };
+  function pickVisit(v) { document.querySelector(`input[name=visit][value=${v}]`).checked = true; setVisit(v); }
   function setVisit(v) {
     document.querySelectorAll("[data-q]").forEach(e => e.hidden = v === "none");
     document.getElementById("doctor-req").hidden = v !== "queue";

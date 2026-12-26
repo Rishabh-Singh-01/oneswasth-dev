@@ -1,6 +1,8 @@
+import { DoctorDateExceptionKind } from "@oneswasth/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -9,10 +11,16 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { app } from "./app";
 import { clinicMemberships, clinics, users } from "./platform";
+
+export const doctorDateExceptionKind = app.enum(
+  "doctor_date_exception_kind",
+  DoctorDateExceptionKind.options as ["unavailable", "modified_hours"],
+);
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -82,5 +90,50 @@ export const doctorScheduleBlocks = app.table(
     index("doctor_schedule_blocks_active_idx")
       .on(t.clinicId, t.doctorId, t.weekday)
       .where(sql`${t.retiredAt} is null`),
+  ],
+);
+
+/** A doctor's day of leave (`unavailable`), or a day with other hours. Cancelled, never deleted. */
+export const doctorDateExceptions = app.table(
+  "doctor_date_exceptions",
+  {
+    id: uuid("id").primaryKey(),
+    clinicId: uuid("clinic_id")
+      .notNull()
+      .references(() => clinics.id),
+    doctorId: uuid("doctor_id").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    kind: doctorDateExceptionKind("kind").notNull(),
+    startsAt: time("starts_at"),
+    endsAt: time("ends_at"),
+    note: text("note"),
+    cancelledAt: ts("cancelled_at"),
+    cancelledBy: uuid("cancelled_by").references(() => users.id),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "doctor_date_exceptions_doctor_fkey",
+      columns: [t.clinicId, t.doctorId],
+      foreignColumns: [doctorProfiles.clinicId, doctorProfiles.id],
+    }),
+    check(
+      "doctor_date_exceptions_times_check",
+      sql`(${t.kind} = 'unavailable' and ${t.startsAt} is null and ${t.endsAt} is null)
+        or (${t.kind} = 'modified_hours' and ${t.startsAt} is not null and ${t.endsAt} is not null and ${t.startsAt} < ${t.endsAt})`,
+    ),
+    check("doctor_date_exceptions_note_check", sql`char_length(${t.note}) <= 200`),
+    check(
+      "doctor_date_exceptions_cancelled_check",
+      sql`(${t.cancelledAt} is null) = (${t.cancelledBy} is null)`,
+    ),
+    uniqueIndex("doctor_date_exceptions_doctor_id_date_key")
+      .on(t.clinicId, t.doctorId, t.date)
+      .where(sql`${t.cancelledAt} is null`),
+    index("doctor_date_exceptions_cursor_idx").on(t.clinicId, t.doctorId, t.date, t.id),
   ],
 );

@@ -44,11 +44,11 @@
     "room": "Room",
     "slot": "Appointment length",
     "scheduleTitle": "Weekly schedule",
-    "scheduleHelp": "Choose a day to edit it. Up to 6 blocks a day.",
+    "scheduleHelp": "Choose a day to edit it. Up to 6 blocks a day. Changes flag affected appointments for reception; nothing is cancelled.",
     "title": "Doctor",
     "profileHelp": "Shown to reception and on appointment lists.",
-    "outside_one": "{{count}} block is outside the clinic's opening hours. You can still save.",
-    "outside_other": "{{count}} blocks are outside the clinic's opening hours. You can still save.",
+    "outside_one": "{{count}} block is outside the clinic's opening hours. You can still save, but no one can be booked there.",
+    "outside_other": "{{count}} blocks are outside the clinic's opening hours. You can still save, but no one can be booked there.",
     "inactiveNote": "{{name}} is deactivated. Their profile and schedule are kept.",
     "tabs": {
       "label": "Doctor sections",
@@ -59,6 +59,7 @@
       "label": "Doctor facts",
       "weeklyHours": "Weekly hours",
       "days": "Days available",
+      "appointments": "Appointments, next 7 days",
       "complete": "Profile complete"
     }
   },
@@ -73,7 +74,9 @@
     "confirm": "Deactivate doctor",
     "waiting_one": "{{count}} patient is waiting in their queue today. Reception has to reassign them.",
     "waiting_other": "{{count}} patients are waiting in their queue today. Reception has to reassign them.",
-    "consulting": "A patient is in consultation with them now."
+    "consulting": "A patient is in consultation with them now.",
+    "appointments_one": "Their {{count}} upcoming appointment is kept and flagged for reception.",
+    "appointments_other": "Their {{count}} upcoming appointments are kept and flagged for reception."
   },
   "reactivate": {
     "button": "Reactivate",
@@ -103,5 +106,37 @@
   "staffList": {
     "title": "Clinic staff",
     "receptionist": "Receptionist"
+  },
+  "leave": {
+    "title": "Leave and special days",
+    "help": "Saved as soon as you add or cancel one. Affected appointments are flagged for reception; nothing is cancelled.",
+    "viewHelp": "Entered by the clinic owner.",
+    "viewOnly": "View only",
+    "add": "Add a day",
+    "emptyTitle": "No leave or special days coming up",
+    "emptyBody": "Add a day of leave, or a day with other working hours.",
+    "date": "Date",
+    "kind": "Day type",
+    "typeAndHours": "Type / hours",
+    "hours": "Working hours on this day (12-hour)",
+    "from": "Works from",
+    "to": "Works until",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. conference, evening clinic",
+    "action": "Action",
+    "cancel": "Cancel day",
+    "cancelDay": "Cancel {{date}}",
+    "addTitle": "Add leave or a special day for {{name}}",
+    "addHelp": "One day at a time. Saves immediately once added.",
+    "submit": "Add day",
+    "cancelTitle": "Cancel this day?",
+    "cancelBody": "The weekly schedule applies again on {{date}}.",
+    "cancelConfirm": "Yes, cancel day",
+    "keep": "Keep day",
+    "kinds": {
+      "unavailable": "On leave",
+      "modified_hours": "Other hours",
+      "additional": "Additional working day"
+    }
   }
 }

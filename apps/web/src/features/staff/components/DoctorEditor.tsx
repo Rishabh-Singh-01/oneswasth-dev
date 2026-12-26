@@ -15,6 +15,7 @@ import { DoctorProfilePanel } from "./DoctorProfilePanel";
 import { DoctorSchedulePanel } from "./DoctorSchedulePanel";
 import { DoctorStats } from "./DoctorStats";
 import { DoctorStatusDialog } from "./DoctorStatusDialog";
+import { LeaveCard } from "./LeaveCard";
 
 const FORM_ID = "doctor";
 
@@ -144,7 +145,10 @@ export function DoctorEditor({
           <DoctorProfilePanel form={draft.profile.form} />
         </form>
         <div hidden={tab !== "schedule"}>
-          <DoctorSchedulePanel schedule={draft.schedule} hours={hours} />
+          <div className="flex flex-col gap-gutter-lg">
+            <DoctorSchedulePanel schedule={draft.schedule} hours={hours} />
+            <LeaveCard doctor={doctor} />
+          </div>
         </div>
       </PageBody>
       <DoctorStatusDialog doctor={doctor} action={action} onClose={() => setAction(null)} />
