@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { QueryState } from "../../../components/QueryState";
 import { Dialog, DialogContent, DialogHeader } from "../../../components/ui/dialog";
 import { showToast } from "../../../lib/toast";
-import { useBoard } from "../api";
+import { useActiveFollowUps, useBoard } from "../api";
 import { AddToQueueForm } from "./AddToQueueForm";
 
 /** The patient a visit is for: any object with an id and a name. */
@@ -20,6 +20,9 @@ export function AddToQueueDialog({
 }) {
   const { t } = useTranslation(["queue", "common"]);
   const board = useBoard();
+  const followUps = useActiveFollowUps(patient.id);
+  // The question appears with the form, not under someone's cursor a moment later.
+  const ready = { ...board, isPending: board.isPending || followUps.isPending };
   const done = (visit: QueueVisit) => {
     const name = patient.fullName;
     showToast({
@@ -40,11 +43,12 @@ export function AddToQueueDialog({
           description={t("queue:add.help")}
           closeLabel={t("common:close")}
         />
-        <QueryState query={board} keepData>
+        <QueryState query={ready} keepData>
           {(loaded) => (
             <AddToQueueForm
               board={loaded}
               patientId={patient.id}
+              followUps={followUps.data?.items ?? []}
               onDone={done}
               onCancel={onClose}
             />

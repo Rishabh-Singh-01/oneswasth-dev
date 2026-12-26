@@ -17,6 +17,7 @@ import {
 import { VisitStatusBadge } from "../../../components/VisitStatusBadge";
 import { useClinicTime, useHasRole } from "../../auth";
 import { useVisitHistory } from "../api";
+import { useRecordsText } from "../use-records-text";
 import { NoteSummary } from "./NoteSummary";
 
 const NONE = "—";
@@ -24,6 +25,7 @@ const NONE = "—";
 function VisitRow({ visit, isDoctor }: { visit: PatientVisit; isDoctor: boolean }) {
   const { t } = useTranslation(["visits", "queue"]);
   const { date, time } = useClinicTime();
+  const records = useRecordsText();
   const number = formatVisitNumber(visit.visitNumber);
   const hasNotes = visit.noteCount > 0 ? t("visits:history.hasNotes") : NONE;
   return (
@@ -47,6 +49,7 @@ function VisitRow({ visit, isDoctor }: { visit: PatientVisit; isDoctor: boolean 
       <TableCell className="max-w-80">
         {isDoctor ? <NoteSummary visit={visit} /> : hasNotes}
       </TableCell>
+      <TableCell className="text-body-sm">{records(visit) || NONE}</TableCell>
       <TableCell className="text-right">
         <Button asChild variant="ghost" size="xs">
           <Link to={`/visits/${visit.id}`} aria-label={t("visits:history.openFor", { number })}>
@@ -89,6 +92,7 @@ export function VisitHistory({ patientId }: { patientId: string }) {
                 <TableHead>
                   {t(isDoctor ? "visits:history.summary" : "visits:history.notes")}
                 </TableHead>
+                <TableHead>{t("visits:history.records")}</TableHead>
                 <TableHead className="text-right">{t("patients:columns.actions")}</TableHead>
               </tr>
             </TableHeader>

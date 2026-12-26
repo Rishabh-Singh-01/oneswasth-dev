@@ -11,11 +11,14 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Icon } from "../../components/ui/icon";
 import { isSetupMode, logout } from "../../features/auth";
+import { useDueCount } from "../../features/follow-ups";
 import { useWaitingCount } from "../../features/queue";
 import { PROFILE_PATH, type Rail } from "./nav";
 
 /** The rail items that show how many patients wait. */
 const QUEUES = new Set(["queue", "myQueue"]);
+/** Those that show how many follow-ups are due. */
+const FOLLOW_UPS = new Set(["followUps", "myFollowUps"]);
 
 /**
  * The 256px navy rail: the clinic and current workspace, that workspace's navigation, then the user
@@ -34,6 +37,13 @@ export function LeftRail({
   const { t } = useTranslation(["nav", "profile"]);
   const { pathname } = useLocation();
   const waiting = useWaitingCount(me.roles, !isSetupMode(me));
+  const due = useDueCount(!isSetupMode(me) && me.roles.some((r) => r !== "owner"));
+  const countOf = (label: string) => {
+    if (QUEUES.has(label)) {
+      return waiting;
+    }
+    return FOLLOW_UPS.has(label) ? due : undefined;
+  };
   const role = t(`nav:workspaces.${rail.workspace}`);
   return (
     <SideNav
@@ -74,7 +84,8 @@ export function LeftRail({
               key={item.label}
               asChild
               icon={item.icon}
-              {...(QUEUES.has(item.label) && waiting ? { count: waiting } : {})}
+              // Zero is not worth a badge.
+              count={countOf(item.label) || undefined}
             >
               {item.also?.some((path) => matchPath({ path, end: false }, pathname)) ? (
                 <Link to={item.path} aria-current="page" onClick={onNavigate}>

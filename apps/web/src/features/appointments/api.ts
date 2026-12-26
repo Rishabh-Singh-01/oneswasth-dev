@@ -92,6 +92,7 @@ function useCommand<V, R>(mutationFn: (variables: V) => Promise<R>) {
       Promise.all([
         refreshAppointments(qc),
         qc.invalidateQueries({ queryKey: dayKeys.queue }), // an arrival is a visit too
+        qc.invalidateQueries({ queryKey: dayKeys.followUps }),
       ]),
   });
 }

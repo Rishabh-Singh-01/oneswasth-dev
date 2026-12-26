@@ -1,0 +1,146 @@
+{
+  "title": "Follow-ups",
+  "meta": "Reminders only: a follow-up doesn't book a slot",
+  "stale": "Refresh before you change a follow-up.",
+  "tabs": {
+    "label": "Follow-ups by status",
+    "due": "Due and overdue",
+    "upcoming": "Upcoming",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "stats": {
+    "label": "Follow-up summary",
+    "overdue": "Overdue",
+    "dueToday": "Due today",
+    "nextSevenDays": "Next 7 days",
+    "callsToMake": "Calls to make"
+  },
+  "filter": {
+    "doctor": "Doctor",
+    "all": "All doctors",
+    "unassigned": "Unassigned"
+  },
+  "columns": {
+    "due": "Due",
+    "patient": "Patient",
+    "instructions": "Instructions",
+    "reminder": "Reminder",
+    "actions": "Actions"
+  },
+  "due": {
+    "overdue": "Overdue",
+    "due_today": "Due today",
+    "upcoming": "Upcoming"
+  },
+  "status": {
+    "active": "Active",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "channel": {
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "phone": "Phone call",
+    "none": "No reminder"
+  },
+  "call": {
+    "title": "What came of the call?",
+    "reached": "Reached",
+    "no_answer": "No answer",
+    "wrong_number": "Wrong number",
+    "last": "{{outcome}} · {{date}}"
+  },
+  "row": {
+    "noInstructions": "No instructions",
+    "unassigned": "Unassigned",
+    "byHand": "marked completed by hand",
+    "reason": "Reason: {{reason}}",
+    "here": "In clinic today",
+    "booked": "Booked · {{when}}",
+    "from": "from <visit/>",
+    "completedBy": "completed by <visit/>"
+  },
+  "actions": {
+    "create": "Create follow-up",
+    "edit": "Edit",
+    "book": "Book appointment",
+    "logCall": "Log call",
+    "complete": "Mark completed",
+    "cancel": "Cancel follow-up",
+    "reopen": "Make active again",
+    "assignToMe": "Assign to me",
+    "openProfile": "Open profile",
+    "more": "More actions",
+    "named": "{{action}}: {{name}}"
+  },
+  "empty": {
+    "title": "Nothing here",
+    "body": "No follow-ups match this tab and doctor.",
+    "mineBody": "Follow-ups assigned to you appear here."
+  },
+  "note": "A follow-up completes on its own when the visit it leads to completes.",
+  "showing_one": "Showing {{count}} follow-up",
+  "showing_other": "Showing {{count}} follow-ups",
+  "form": {
+    "createTitle": "Create follow-up",
+    "editTitle": "Edit follow-up",
+    "help": "A reminder for the clinic. It doesn't book a slot.",
+    "for": "For {{name}}.",
+    "patient": "Patient",
+    "change": "Change",
+    "patientRequired": "Choose a patient.",
+    "dueDate": "Due date",
+    "dueDateRequired": "Choose a day from today up to {{date}}.",
+    "reminder": "Reminder",
+    "phoneManual": "Phone call (manual)",
+    "noMobile": "This patient has no mobile number yet.",
+    "doctor": "Doctor",
+    "nobody": "Nobody yet",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "For example, repeat fasting sugar and review",
+    "submit": "Save follow-up"
+  },
+  "cancel": {
+    "title": "Cancel the follow-up of {{name}}?",
+    "help": "Due {{date}}. It stays in the history as cancelled.",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example, moved to another city",
+    "keep": "Keep the follow-up",
+    "confirm": "Cancel follow-up"
+  },
+  "toast": {
+    "undo": "Undo",
+    "created": "Follow-up of {{name}} saved for {{date}}",
+    "saved": "Follow-up of {{name}} saved",
+    "completed": "Follow-up of {{name}} completed",
+    "cancelled": "Follow-up of {{name}} cancelled",
+    "reopened": "Follow-up of {{name}} is active again",
+    "assigned": "Follow-up of {{name}} is now yours",
+    "called": "Call to {{name}} noted: {{outcome}}"
+  },
+  "mine": {
+    "title": "My follow-ups",
+    "meta": "Only the ones assigned to you",
+    "stale": "Refresh to see the latest follow-ups."
+  },
+  "patient": {
+    "title": "Follow-ups",
+    "help": "Reminders only: a follow-up doesn't reserve an appointment slot.",
+    "emptyTitle": "No follow-ups yet",
+    "emptyBody": "Create one when this patient should come back."
+  },
+  "next": {
+    "title": "Next follow-up",
+    "none": "None planned",
+    "dueOn": "Due {{date}}",
+    "all": "View all follow-ups"
+  },
+  "visit": {
+    "title": "Follow-up",
+    "add": "Add",
+    "none": "No follow-up created in this visit.",
+    "note": "Reminder only; no slot is reserved.",
+    "manage": "Manage on patient profile"
+  }
+}

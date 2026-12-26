@@ -5,6 +5,7 @@ import {
   type CorrectVisitRequest,
   type CreateVisitRequest,
   canTransitionVisit,
+  FOLLOW_UPS_PER_VISIT_MAX,
   type MoveVisitRequest,
   type QueueBoard,
   type QueueVisit,
@@ -44,6 +45,27 @@ export function useAvailability(options: Enabled = {}) {
 }
 
 /**
+ * What a patient could have come back for. Only a help: without an answer they can be added all the
+ * same, so it is not asked for twice.
+ */
+export function useActiveFollowUps(patientId: string) {
+  return useQuery({
+    queryKey: queueKeys.followUpsOf(patientId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/v1/patients/{patientId}/follow-ups", {
+          params: {
+            path: { patientId },
+            query: { status: "active", limit: FOLLOW_UPS_PER_VISIT_MAX },
+          },
+          signal,
+        }),
+      ),
+    retry: false,
+  });
+}
+
+/**
  * Reads the queues again, except while a move is on its way: its order is already on screen, and
  * the move itself reads the queues when it is done.
  */
@@ -55,15 +77,19 @@ export function refreshQueues(qc: QueryClient): Promise<void> {
 
 /**
  * A command on the queue. The screen changes only once the API has said yes, and is read again
- * also after a refusal, which mostly means that a colleague was first. Appointments follow their
- * visit, so they are read again too.
+ * also after a refusal, which mostly means that a colleague was first. Appointments and follow-ups
+ * follow their visit, so they are read again too.
  */
 function useCommand<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
     onSettled: () =>
-      Promise.all([refreshQueues(qc), qc.invalidateQueries({ queryKey: dayKeys.appointments })]),
+      Promise.all([
+        refreshQueues(qc),
+        qc.invalidateQueries({ queryKey: dayKeys.appointments }),
+        qc.invalidateQueries({ queryKey: dayKeys.followUps }),
+      ]),
   });
 }
 

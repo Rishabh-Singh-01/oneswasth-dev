@@ -1,10 +1,11 @@
-import type { CreateVisitRequest, QueueBoard } from "@oneswasth/shared";
+import type { CreateVisitRequest, FollowUp, QueueBoard } from "@oneswasth/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openAs, startInEnglish } from "../../app";
 import { mockApi, problem } from "../../msw/http";
 import { server } from "../../msw/server";
+import { followUp, REVIEW, TODAY } from "../follow-ups/helpers";
 import { DETAIL, LIKELY, RAMESH } from "../patients/helpers";
 import { board, CLOSURE, doctor, expected, KULKARNI, MEERA, RECEPTION, visit } from "./helpers";
 
@@ -105,6 +106,70 @@ describe("/queue/add", () => {
         to: "completed",
       }),
     );
+  });
+
+  describe("a patient who was asked to come back", () => {
+    const serve = (items: FollowUp[]) =>
+      server.use(mockApi.get("/v1/patients/{patientId}/follow-ups", { items, clinicDate: TODAY }));
+    const add = async (dialog: Awaited<ReturnType<typeof openDialog>>) => {
+      await userEvent.selectOptions(dialog.getByLabelText(/^Doctor/), KULKARNI);
+      await userEvent.click(
+        dialog.getAllByRole("button", { name: "Add to queue" }).at(-1) as never,
+      );
+      await waitFor(() => expect(created).toHaveLength(1));
+    };
+    const LATER = followUp(8, {
+      dueDate: "2027-02-01",
+      dueState: "upcoming",
+      instructions: "Thyroid dose review",
+    });
+
+    it("one that is due is ticked, one for later is not", async () => {
+      serve([REVIEW, LATER]);
+      openAs("/queue/add", RECEPTION);
+      const dialog = await openDialog();
+      expect(await dialog.findByRole("checkbox", { name: /BP and fasting/ })).toBeChecked();
+      expect(dialog.getByRole("checkbox", { name: /Thyroid/ })).not.toBeChecked();
+      await userEvent.click(dialog.getByRole("checkbox", { name: /Thyroid/ }));
+      await add(dialog);
+      expect(created[0]?.followUps).toEqual([
+        { id: REVIEW.id, expectedVersion: 2 },
+        { id: LATER.id, expectedVersion: 2 },
+      ]);
+    });
+
+    it("sends nothing when they came for something else", async () => {
+      serve([REVIEW]);
+      openAs("/queue/add", RECEPTION);
+      const dialog = await openDialog();
+      await userEvent.click(await dialog.findByRole("checkbox", { name: /BP and fasting/ }));
+      await add(dialog);
+      expect(created[0]).not.toHaveProperty("followUps");
+    });
+
+    it("is not asked about one that was booked as the appointment they came for", async () => {
+      const appointment = expected({ patientId: RAMESH.id });
+      current = board({ expected: [appointment] });
+      const { id, startsAt } = appointment;
+      serve([{ ...REVIEW, appointment: { id, startsAt, status: "scheduled" } }]);
+      openAs("/queue/add", RECEPTION);
+      const dialog = await openDialog();
+      await userEvent.click(await dialog.findByRole("radio", { name: /^No, something else/ }));
+      expect(dialog.getByRole("checkbox", { name: /BP and fasting/ })).toBeInTheDocument();
+      await userEvent.click(dialog.getByRole("radio", { name: /^Yes/ }));
+      expect(dialog.queryByRole("checkbox")).toBeNull();
+    });
+
+    it("can still be added when the follow-ups cannot be read", async () => {
+      server.use(
+        mockApi.get("/v1/patients/{patientId}/follow-ups", () => problem("internal_error", 500)),
+      );
+      openAs("/queue/add", RECEPTION);
+      const dialog = await openDialog();
+      await dialog.findByLabelText(/^Doctor/);
+      await add(dialog);
+      expect(dialog.queryByRole("checkbox")).toBeNull();
+    });
   });
 
   it("a closed day blocks adding until it is reopened, right in the dialog", async () => {

@@ -1,4 +1,4 @@
-import type { QueueBoard, QueueVisit } from "@oneswasth/shared";
+import type { FollowUp, QueueBoard, QueueVisit } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { DialogForm } from "../../../components/DialogForm";
 import { Alert } from "../../../components/ui/alert";
@@ -8,22 +8,25 @@ import { useVisitForm } from "../use-visit-form";
 import { AppointmentQuestion } from "./AppointmentQuestion";
 import { ClosedDayAlert } from "./ClosedDayAlert";
 import { EarlierVisitQuestion } from "./EarlierVisitQuestion";
+import { FollowUpQuestion } from "./FollowUpQuestion";
 import { VisitFields } from "./VisitFields";
 
 /** Adds a known patient to a queue. Someone who already arrived today keeps that visit. */
 export function AddToQueueForm({
   board,
   patientId,
+  followUps,
   onDone,
   onCancel,
 }: {
   board: QueueBoard;
   patientId: string;
+  followUps: readonly FollowUp[];
   onDone: (visit: QueueVisit) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation(["queue", "common"]);
-  const form = useVisitForm(board, patientId, onDone);
+  const form = useVisitForm(board, patientId, followUps, onDone);
   const { inQueue, earlier, draft, tried } = form;
   if (inQueue) {
     return (
@@ -56,6 +59,7 @@ export function AddToQueueForm({
         value={form.cameFor}
         onChange={form.choose}
       />
+      <FollowUpQuestion {...form.followUpQuestion} />
       {earlier ? (
         <EarlierVisitQuestion
           visit={earlier}

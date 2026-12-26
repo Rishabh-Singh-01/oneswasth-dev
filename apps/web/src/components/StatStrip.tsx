@@ -7,7 +7,7 @@ type StatStripProps = {
   /** Names the group for assistive tech. */
   label: string;
   stats: readonly Stat[];
-  /** The last cell: how far something is. Without it the strip holds facts in words, set smaller. */
+  /** The last cell: how far something is. Without it, and unless every value is a number, the strip holds facts in words, set smaller. */
   progress?: { label: string; done: number; total: number };
 };
 
@@ -38,7 +38,8 @@ function Progress({ label, done, total }: NonNullable<StatStripProps["progress"]
 
 /** Key facts in one panel, split by hairlines: a row from `lg`, two columns below it. */
 export function StatStrip({ label, stats, progress }: StatStripProps) {
-  const valueClass = progress
+  const isNumbers = progress || stats.every((s) => typeof s.value === "number");
+  const valueClass = isNumbers
     ? "text-stat tabular"
     : "min-w-0 wrap-break-word font-title text-title-md tabular";
   return (

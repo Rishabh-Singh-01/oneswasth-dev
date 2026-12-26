@@ -12,15 +12,17 @@ import { Button } from "../../components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useClinicTime, useHasRole } from "../../features/auth";
-import { CompleteVisitButton, useVisitText } from "../../features/queue";
+import { useReminderChannel } from "../../features/clinic";
+import { followUpOptions, VisitFollowUpCard } from "../../features/follow-ups";
+import { CompleteVisitButton, useDoctorChoices, useVisitText } from "../../features/queue";
 import { NotesPanel, refreshVisits, useVisit, VisitFacts } from "../../features/visits";
 
-/** Prescriptions, reports and the follow-up (P7) keep their place until they exist. */
+/** Prescriptions and reports keep their place until they exist. */
 function Later() {
   const { t } = useTranslation(["visits", "nav"]);
   return (
-    <div className="flex flex-col gap-gutter-lg">
-      {(["prescriptions", "reports", "followUp"] as const).map((key) => (
+    <>
+      {(["prescriptions", "reports"] as const).map((key) => (
         <Card key={key}>
           <CardHeader>
             <CardTitle>{t(`visits:later.${key}`)}</CardTitle>
@@ -30,7 +32,7 @@ function Later() {
           </CardBody>
         </Card>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -43,6 +45,7 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
   const [amending, setAmending] = useState(false);
   const [saved, showSaved] = useSavedMessage();
   const { patient, canAddNote } = visit;
+  const followUps = followUpOptions(useDoctorChoices(), useReminderChannel());
   const facts = [text.ageGender(visit), `${date(visit.clinicDate)}, ${time(visit.registeredAt)}`];
   // While consulting, `canAddNote` says that this is the visit's doctor.
   const canComplete = visit.status === "consulting" && (isReception || canAddNote);
@@ -99,7 +102,20 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
             onAmendingChange={setAmending}
             onSaved={showSaved}
           />
-          <Later />
+          <div className="flex flex-col gap-gutter-lg">
+            <Later />
+            <VisitFollowUpCard
+              patient={patient}
+              visitId={visit.id}
+              doctor={
+                visit.doctorId
+                  ? { doctorId: visit.doctorId, fullName: visit.doctorName ?? "" }
+                  : undefined
+              }
+              canAdd={visit.status !== "cancelled"}
+              options={followUps}
+            />
+          </div>
         </div>
       </PageBody>
     </>

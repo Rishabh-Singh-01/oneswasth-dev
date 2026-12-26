@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { CommandBar } from "../../components/layout/CommandBar";
 import { PageBody } from "../../components/layout/PageBody";
 import { Badge } from "../../components/ui/badge";
+import { SegmentedControl } from "../../components/ui/segmented-control";
 import { TabItem, Tabs } from "../../components/ui/tabs";
 import {
   CorrectionsList,
@@ -20,7 +21,8 @@ const TABS = ["all", "corrections"] as const;
 export function PatientListPage() {
   const { t } = useTranslation("patients");
   const [text, setText] = useState("");
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const followUpDue = params.get("followUp") === "due";
   const tab = params.get("tab") === "corrections" ? "corrections" : "all";
   const count = usePatientCount().data?.count;
   const open = useOpenCorrections().data?.pages.reduce((n, p) => n + p.items.length, 0) ?? 0;
@@ -56,7 +58,22 @@ export function PatientListPage() {
           <PatientFinder
             text={text}
             onTextChange={setText}
-            title={t("list.title")}
+            title={t(followUpDue ? "list.followUpDue" : "list.title")}
+            followUpDue={followUpDue}
+            filter={
+              <SegmentedControl
+                className="self-start"
+                label={t("list.filter")}
+                options={[
+                  { value: "all", label: t("list.all") },
+                  { value: "due", label: t("list.followUpDue") },
+                ]}
+                value={followUpDue ? "due" : "all"}
+                onValueChange={(next) =>
+                  setParams(next === "due" ? { followUp: "due" } : {}, { replace: true })
+                }
+              />
+            }
             total={count}
             noMatchBody={t("list.noMatchReception")}
             register={<RegisterPatientLink typed={text} />}

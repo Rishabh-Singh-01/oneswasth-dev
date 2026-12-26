@@ -81,17 +81,19 @@ function Matches({
           )}
         </QueryState>
       </div>
-      <div className="flex justify-end border-t border-outline-variant p-gutter-sm">
-        {register(typed)}
-      </div>
+      {register ? (
+        <div className="flex justify-end border-t border-outline-variant p-gutter-sm">
+          {register(typed)}
+        </div>
+      ) : null}
     </section>
   );
 }
 
 type PatientPickerProps = {
   onPick: (patient: PatientListItem) => void;
-  /** The way to register someone new, with what was typed so far. */
-  register: (typed: string) => ReactNode;
+  /** The way to register someone new, with what was typed so far; left out where that makes no sense. */
+  register?: (typed: string) => ReactNode;
   error?: string | undefined;
 };
 

@@ -1,4 +1,4 @@
-import type { Appointment } from "@oneswasth/shared";
+import type { Appointment, FollowUpRef } from "@oneswasth/shared";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader } from "../../../components/ui/dialog";
 import { showToast } from "../../../lib/toast";
@@ -12,6 +12,8 @@ export type BookingStart = {
   doctorId: string;
   date: string;
   reason?: string | undefined;
+  /** The follow-up it is booked from; the patient is then fixed. */
+  followUp?: FollowUpRef | undefined;
 };
 
 /** A new appointment: the patient, doctor, day and time in one form. */
@@ -26,7 +28,8 @@ export function BookingDialog({
   doctors: readonly BookableDoctor[];
   /** Today at the clinic. */
   today: string;
-  findPatient: FindPatient;
+  /** Left out when the patient is fixed. */
+  findPatient?: FindPatient;
   onClose: () => void;
 }) {
   const { t } = useTranslation(["appointments", "common"]);

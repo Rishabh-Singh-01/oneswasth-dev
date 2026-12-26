@@ -1,4 +1,4 @@
-export { useClinic, useDateExceptions, useHours, useSetup } from "./api";
+export { useClinic, useDateExceptions, useHours, useReminderChannel, useSetup } from "./api";
 export { ActivationSupportDialog } from "./components/ActivationSupportDialog";
 export { ClinicProfileForm } from "./components/ClinicProfileForm";
 export { ClinicProfileView } from "./components/ClinicProfileView";

@@ -2,6 +2,7 @@ import type { PatientListItem, PatientSummary } from "@oneswasth/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { DueStateBadge } from "../../../components/DueStateBadge";
 import { Avatar } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import {
@@ -28,7 +29,7 @@ function PatientRow({
   const { t } = useTranslation("patients");
   const text = usePatientText();
   const to = `/patients/${patient.id}`;
-  const { lastVisit } = patient;
+  const { lastVisit, followUp } = patient;
   return (
     <TableRow>
       <TableCell>
@@ -52,6 +53,18 @@ function PatientRow({
           </>
         ) : (
           <span className="text-on-surface-variant">{t("list.notSeen")}</span>
+        )}
+      </TableCell>
+      <TableCell>
+        {followUp ? (
+          <>
+            <DueStateBadge state={followUp.dueState} />
+            <p className="mt-gutter-xs whitespace-nowrap text-body-sm text-on-surface-variant tabular">
+              {text.date(followUp.dueDate)}
+            </p>
+          </>
+        ) : (
+          NONE
         )}
       </TableCell>
       <TableCell>
@@ -85,6 +98,7 @@ export function PatientsTable({
           <TableHead>{t("columns.ageGender")}</TableHead>
           <TableHead>{t("columns.mobile")}</TableHead>
           <TableHead>{t("columns.lastVisit")}</TableHead>
+          <TableHead>{t("columns.followUp")}</TableHead>
           <TableHead className="text-right">{t("columns.actions")}</TableHead>
         </tr>
       </TableHeader>

@@ -20,16 +20,31 @@ type ResultsProps = {
   register?: ReactNode;
   /** An extra action on each patient, e.g. Add to queue. */
   action?: PatientAction;
+  /** Only patients with a due or overdue follow-up. */
+  followUpDue?: boolean;
 };
 
-function Results({ query, title, total, noMatchBody, register, action }: ResultsProps) {
+/** What to say when the list is empty: nobody found, nobody due, or nobody registered. */
+function useEmpty({ query, noMatchBody, register, followUpDue }: ResultsProps) {
   const { t } = useTranslation("patients");
-  const search = usePatientSearch(query);
+  if (query) {
+    return { title: t("list.noMatchTitle", { query }), body: noMatchBody, action: register };
+  }
+  return followUpDue
+    ? { title: t("list.nobodyDue"), body: t("list.nobodyDueBody") }
+    : { title: t("list.emptyTitle"), body: t("list.emptyBody"), action: register };
+}
+
+function Results(props: ResultsProps) {
+  const { query, title, total, noMatchBody, register, action, followUpDue = false } = props;
+  const { t } = useTranslation("patients");
+  const search = usePatientSearch(query, followUpDue);
+  const empty = useEmpty(props);
   const patients = search.data?.pages.flatMap((p) => p.items) ?? [];
   // "Did you mean": only sent when nobody matches.
   const similar = search.data?.pages[0]?.suggestions ?? [];
   const shown =
-    query || total === undefined
+    query || followUpDue || total === undefined
       ? t("list.showing", { count: patients.length })
       : t("list.showingOf", { shown: patients.length, total });
   const showing = search.data ? shown : null;
@@ -48,12 +63,7 @@ function Results({ query, title, total, noMatchBody, register, action }: Results
       <QueryState
         query={search}
         isEmpty={() => patients.length === 0 && similar.length === 0}
-        empty={{
-          icon: "person_search",
-          title: query ? t("list.noMatchTitle", { query }) : t("list.emptyTitle"),
-          body: query ? noMatchBody : t("list.emptyBody"),
-          action: register,
-        }}
+        empty={{ icon: "person_search", ...empty }}
       >
         {() => <PatientsTable patients={similar.length > 0 ? similar : patients} action={action} />}
       </QueryState>
@@ -76,12 +86,15 @@ export function PatientFinder({
   text,
   onTextChange,
   idle,
+  filter,
   ...results
 }: Omit<ResultsProps, "query"> & {
   text: string;
   onTextChange: (text: string) => void;
   /** Shown while nothing is typed, instead of all patients. */
   idle?: ReactNode;
+  /** Under the search box, e.g. a switch that narrows the list. */
+  filter?: ReactNode;
 }) {
   const { t } = useTranslation("patients");
   const query = useDebouncedValue(text.trim());
@@ -94,6 +107,7 @@ export function PatientFinder({
         value={text}
         onValueChange={onTextChange}
       />
+      {filter}
       {idle && !query ? idle : <Results query={query} {...results} />}
     </>
   );

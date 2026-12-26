@@ -301,7 +301,7 @@ describe("/setup/doctors/:doctorId", () => {
         waitingVisits: 3,
         consultingVisits: 1,
         upcomingAppointments: 18,
-        activeFollowUps: 0,
+        activeFollowUps: 2,
       })),
       mockApi.post("/v1/doctors/{doctorId}/deactivate", () => {
         doctor = { ...doctor, status: "deactivated" };
@@ -319,6 +319,7 @@ describe("/setup/doctors/:doctorId", () => {
         "Their 18 upcoming appointments are kept and flagged for reception.",
       ),
     ).toBeInTheDocument();
+    expect(within(dialog).getByText(/^2 active follow-ups stay assigned/)).toBeInTheDocument();
     expect(within(dialog).getByText(/your own doctor role/)).toBeInTheDocument();
     expect(within(dialog).getByText(/goes back to setup incomplete/)).toBeInTheDocument();
     expect(within(dialog).getByText(/3 patients are waiting in their queue/)).toBeInTheDocument();

@@ -1,7 +1,9 @@
 /** Search text and probes live only in memory: never in the URL or in storage (SEC-PHI-1). */
 export const patientKeys = {
   all: ["patients"] as const,
-  search: (query: string) => [...patientKeys.all, "search", query] as const,
+  searches: () => [...patientKeys.all, "search"] as const,
+  search: (query: string, followUpDue: boolean) =>
+    [...patientKeys.searches(), query, followUpDue] as const,
   recentlySeen: () => [...patientKeys.all, "recently-seen"] as const,
   count: () => [...patientKeys.all, "count"] as const,
   detail: (patientId: string) => [...patientKeys.all, "detail", patientId] as const,

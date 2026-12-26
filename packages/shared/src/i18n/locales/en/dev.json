@@ -86,7 +86,9 @@
     "channelHelp": "One choice; the checked card gets the primary border.",
     "whatsapp": "WhatsApp",
     "whatsappHelp": "Best for Indian patients",
-    "sms": "SMS"
+    "sms": "SMS",
+    "checkboxCards": "Checkbox cards",
+    "severalHelp": "Several choices together."
   },
   "cards": {
     "title": "Cards",

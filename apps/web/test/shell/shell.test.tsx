@@ -136,9 +136,20 @@ describe("role navigation", () => {
     expect(router.state.location.pathname).toBe("/setup");
   });
 
+  it("the rail counts the follow-ups that are due, and shows no zero", async () => {
+    server.use(mockApi.get("/v1/follow-ups/count", { due: 4 }));
+    signIn({ roles: ["receptionist"] });
+    renderApp("/");
+    const link = await within(await screen.findByRole("navigation")).findByRole("link", {
+      name: /Follow-ups\s*4/,
+    });
+    expect(link).toHaveAttribute("href", "/follow-ups");
+    expect(within(rail()).getByRole("link", { name: /Queue$/ })).toBeInTheDocument();
+  });
+
   it("a nav page that is not built yet shows the coming-soon message", async () => {
     signIn({ roles: ["receptionist"] });
-    renderApp("/follow-ups");
+    renderApp("/dashboard");
     expect(await screen.findByText("Available in a later release.")).toBeInTheDocument();
   });
 

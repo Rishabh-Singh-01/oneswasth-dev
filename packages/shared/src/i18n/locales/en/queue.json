@@ -215,7 +215,10 @@
     "yesAt": "Yes, at {{time}} with {{doctor}}",
     "yesHelp": "The appointment is marked as arrived.",
     "no": "No, something else",
-    "noHelp": "A walk-in. The appointment stays scheduled."
+    "noHelp": "A walk-in. The appointment stays scheduled.",
+    "followUp": "Did they come for a follow-up?",
+    "followUpHelp": "Tick what this visit answers. It completes with the visit.",
+    "followUpUntitled": "Follow-up"
   },
   "today": {
     "title": "Today's visit",
