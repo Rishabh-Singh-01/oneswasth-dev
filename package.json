@@ -38,7 +38,7 @@
     "dependency-cruiser": "18.9.1",
     "knip": "6.56.2",
     "supabase": "3.7.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vitest": "catalog:"
   }
 }
