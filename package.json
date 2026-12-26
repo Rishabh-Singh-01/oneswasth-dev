@@ -34,10 +34,10 @@
     "knip": "knip"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "dependency-cruiser": "18.9.1",
-    "knip": "6.56.2",
-    "supabase": "3.7.0",
+    "knip": "6.57.0",
+    "supabase": "3.8.0",
     "typescript": "6.0.3",
     "vitest": "catalog:"
   }
