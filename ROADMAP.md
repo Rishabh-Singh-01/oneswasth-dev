@@ -1,6 +1,6 @@
 # OneSwasth — MVP Roadmap
 
-> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is merged (#17). **P6 (appointments) ✅ is built** on `feat/p6-appointments` (26 Dec 2026; plan: `docs/plans/P6_APPOINTMENTS.md`)
+> **Current status:** P0 ✅ and **P1 ✅** (built locally and in CI; 19 Dec 2026). The cloud deploy (Railway, Cloudflare Pages, Supabase prod) is deferred to **near the end of the MVP, before P8 at the latest** (decided 25 Dec 2026). The v2 design system and the P1 screen rebuild are done and visually checked. **P2 (clinic setup) ✅ is merged. P3 (patients) ✅ is merged.** The refactor and hardening before P4 ✅ is merged (plan: `docs/plans/PRE_P4_REFACTOR.md`). **P4 (queue and visits) ✅ is merged** (#14). **P5 (visit detail and notes) ✅ is merged** (#15). The refactor and hardening before P6 ✅ is merged (#16). The speed pass before P6 ✅ is merged (#17). **P6 (appointments) ✅ is merged** (#21). **P7 (follow-ups and documents) 🟡 is planned** on `feat/p7-follow-ups-documents` (26 Dec 2026; plan: `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md`)
 > **Next milestone:** M3 Feature-complete MVP (M1 and M2 are met locally; both wait for the deploy)
 
 This is the high-level plan for taking OneSwasth from greenfield to a pilot-ready MVP. It says **what** gets built and **in what order**. It does not say **how**: each phase gets its own detailed plan when work on it starts.
@@ -220,7 +220,7 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 ### ✅ P6 — Appointments · 1.5 wk
 
-**Detailed plan:** `docs/plans/P6_APPOINTMENTS.md` (branch `feat/p6-appointments`)
+**Detailed plan:** `docs/plans/P6_APPOINTMENTS.md` (branch `feat/p6-appointments`, merged as #21)
 
 **Goal:** expected arrivals that feed into the existing queue.
 
@@ -234,7 +234,9 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 
 **Exit:** a mixed day of appointments and walk-ins works, with no automatic priority given to either.
 
-### ⬜ P7 — Follow-ups & documents · 2 wk
+### 🟡 P7 — Follow-ups & documents · 2 wk
+
+**Detailed plan:** `docs/plans/P7_FOLLOW_UPS_DOCUMENTS.md` (branch `feat/p7-follow-ups-documents`)
 
 **Goal:** close the loop after a visit, and attach paper records.
 
@@ -245,7 +247,9 @@ Also built: setup mode (an owner works in an inactive clinic), the owner's own n
 - ⬜ Documents: photo or file upload (phone camera through the browser) to a private bucket, with type and size validation and no DB record if the upload fails
 - ⬜ Types: Prescription / Medical Report / Other, with a document date and an upload date and the original file kept
 - ⬜ Short-lived signed URLs issued by the API after authorization
-- ⬜ Optional visit link (never auto-linked to today's visit), and doctor correction of that link with history kept
+- ⬜ Optional visit link (never auto-linked to today's visit), and correction of that link by reception or a doctor, with history kept
+- ⬜ Replace a file (a new version, the old one kept) and mark a document as entered in error; nothing is deleted (decided 26 Dec 2026)
+- ⬜ Add to queue asks whether the patient came for their follow-up; an appointment can be booked from one; phone calls are logged
 - ⬜ Documents tab on the Patient Profile, plus the Prescriptions and Medical Reports sections on Visit Detail
 
 **Exit (M3):** every in-scope workflow is usable end to end on staging.

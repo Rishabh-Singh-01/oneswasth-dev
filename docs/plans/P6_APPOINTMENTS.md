@@ -1,6 +1,6 @@
 # OneSwasth: P6 appointments plan
 
-> **Phase:** P6 Appointments · **Status:** ✅ built 26 Dec 2026, not merged yet. Results and differences are in the implementation notes at the end
+> **Phase:** P6 Appointments · **Status:** ✅ built 26 Dec 2026, merged (#21). Results and differences are in the implementation notes at the end
 > **Branch:** `feat/p6-appointments`, cut from `main` after #17. **All P6 work, starting with this plan, goes on this one branch**: at least one commit per work package, one PR at the end (squash merge). Push and open the PR only after asking the user.
 > **Saved as:** `docs/plans/P6_APPOINTMENTS.md` (the first commit on the branch).
 > **Sources of truth:** `PROJECT_SUMMARY.md` §4 (1–5, 9, 10, 16, 17), §7 · IA §4.4, §5.3, §6.4, §6.7, §11.2, §12 · Workflow §4.1, §5, §6.3, §8, §12, §13 · ADR §2, §3, §5, §8, §9 · `DATA_MODEL.md` §2, §4, §5 · `CLAUDE.md` · `docs/standards/*` · `docs/design/DESIGN_SYSTEM.md` · v3 wireframes `receptionist_appointments`, `doctor_my_appointments`, plus the appointment parts of `receptionist_dashboard` (close-day dialog), `receptionist_queue`, `doctor_my_queue` and `clinic_owner_doctor_detail`.
