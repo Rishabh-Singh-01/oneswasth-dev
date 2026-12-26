@@ -88,7 +88,10 @@
     "whatsappHelp": "भारतीय मरीज़ों के लिए सबसे अच्छा",
     "sms": "एसएमएस",
     "checkboxCards": "चेकबॉक्स कार्ड",
-    "severalHelp": "एक साथ कई विकल्प।"
+    "severalHelp": "एक साथ कई विकल्प।",
+    "fileDrop": "फ़ाइल ड्रॉप",
+    "fileDropTitle": "फ़ाइल यहाँ छोड़ें या चुनें",
+    "fileDropHelp": "JPG या PNG"
   },
   "cards": {
     "title": "Cards",

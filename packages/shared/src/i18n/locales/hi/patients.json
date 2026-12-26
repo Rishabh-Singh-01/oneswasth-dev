@@ -140,7 +140,14 @@
     "ageDob": "उम्र / जन्म तिथि",
     "ageWithDob": "{{age}} ({{dob}})",
     "registeredBy": "{{date}}, {{name}} द्वारा",
-    "notGiven": "नहीं बताया"
+    "notGiven": "नहीं बताया",
+    "stats": {
+      "label": "मरीज़ का सारांश",
+      "visits": "विज़िट",
+      "lastVisit": "पिछली पूरी हुई विज़िट",
+      "documents": "दस्तावेज़",
+      "nextFollowUp": "अगला फ़ॉलो-अप"
+    }
   },
   "corrections": {
     "alertTitle": "सुधार का सुझाव",

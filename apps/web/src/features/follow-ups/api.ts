@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api, unwrap } from "../../lib/api/client";
+import { dayKeys } from "../../lib/query-keys";
 import { followUpKeys, type PatientFollowUpFilter } from "./query-keys";
 
 const PAGE = 25;
@@ -80,7 +81,13 @@ export function usePatientFollowUps(patientId: string, filter: PatientFollowUpFi
 /** Read again also after a refusal, which mostly means that a colleague was first. */
 function useCommand<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn, onSettled: () => refreshFollowUps(qc) });
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: dayKeys.visits });
+      return refreshFollowUps(qc);
+    },
+  });
 }
 
 const at = (followUpId: string) => ({ params: { path: { followUpId } } });

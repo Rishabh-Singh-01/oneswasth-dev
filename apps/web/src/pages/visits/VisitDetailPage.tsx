@@ -9,30 +9,46 @@ import { PageBody } from "../../components/layout/PageBody";
 import { QueryState } from "../../components/QueryState";
 import { SavedState, useSavedMessage } from "../../components/SavedState";
 import { Button } from "../../components/ui/button";
-import { Card, CardBody, CardHeader, CardTitle } from "../../components/ui/card";
 import { VisitStatusBadge } from "../../components/VisitStatusBadge";
 import { useClinicTime, useHasRole } from "../../features/auth";
 import { useReminderChannel } from "../../features/clinic";
+import { VisitDocumentsCard } from "../../features/documents";
 import { followUpOptions, VisitFollowUpCard } from "../../features/follow-ups";
 import { CompleteVisitButton, useDoctorChoices, useVisitText } from "../../features/queue";
-import { NotesPanel, refreshVisits, useVisit, VisitFacts } from "../../features/visits";
+import {
+  NotesPanel,
+  refreshVisits,
+  useVisit,
+  useVisitChoices,
+  VisitFacts,
+} from "../../features/visits";
 
-/** Prescriptions and reports keep their place until they exist. */
-function Later() {
-  const { t } = useTranslation(["visits", "nav"]);
+/** What the visit left behind: prescriptions, reports and the follow-up. */
+function VisitRecords({ visit }: { visit: VisitDetail }) {
+  const { patient, doctorId, doctorName } = visit;
+  const options = useVisitChoices(patient.id);
+  const followUps = followUpOptions(useDoctorChoices(), useReminderChannel());
+  const canAdd = visit.status !== "cancelled";
   return (
-    <>
-      {(["prescriptions", "reports"] as const).map((key) => (
-        <Card key={key}>
-          <CardHeader>
-            <CardTitle>{t(`visits:later.${key}`)}</CardTitle>
-          </CardHeader>
-          <CardBody className="text-body-sm text-on-surface-variant">
-            {t("nav:comingSoon.title")}
-          </CardBody>
-        </Card>
+    <div className="flex flex-col gap-gutter-lg">
+      {(["prescription", "medical_report"] as const).map((kind) => (
+        <VisitDocumentsCard
+          key={kind}
+          kind={kind}
+          patient={patient}
+          visitId={visit.id}
+          canAdd={canAdd}
+          options={options}
+        />
       ))}
-    </>
+      <VisitFollowUpCard
+        patient={patient}
+        visitId={visit.id}
+        doctor={doctorId ? { doctorId, fullName: doctorName ?? "" } : undefined}
+        canAdd={canAdd}
+        options={followUps}
+      />
+    </div>
   );
 }
 
@@ -45,7 +61,6 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
   const [amending, setAmending] = useState(false);
   const [saved, showSaved] = useSavedMessage();
   const { patient, canAddNote } = visit;
-  const followUps = followUpOptions(useDoctorChoices(), useReminderChannel());
   const facts = [text.ageGender(visit), `${date(visit.clinicDate)}, ${time(visit.registeredAt)}`];
   // While consulting, `canAddNote` says that this is the visit's doctor.
   const canComplete = visit.status === "consulting" && (isReception || canAddNote);
@@ -102,20 +117,7 @@ function VisitView({ visit, receivedAt }: { visit: VisitDetail; receivedAt: numb
             onAmendingChange={setAmending}
             onSaved={showSaved}
           />
-          <div className="flex flex-col gap-gutter-lg">
-            <Later />
-            <VisitFollowUpCard
-              patient={patient}
-              visitId={visit.id}
-              doctor={
-                visit.doctorId
-                  ? { doctorId: visit.doctorId, fullName: visit.doctorName ?? "" }
-                  : undefined
-              }
-              canAdd={visit.status !== "cancelled"}
-              options={followUps}
-            />
-          </div>
+          <VisitRecords visit={visit} />
         </div>
       </PageBody>
     </>

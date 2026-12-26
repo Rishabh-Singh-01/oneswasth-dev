@@ -88,7 +88,10 @@
     "whatsappHelp": "Best for Indian patients",
     "sms": "SMS",
     "checkboxCards": "Checkbox cards",
-    "severalHelp": "Several choices together."
+    "severalHelp": "Several choices together.",
+    "fileDrop": "File drop",
+    "fileDropTitle": "Drop a file here or choose one",
+    "fileDropHelp": "JPG or PNG"
   },
   "cards": {
     "title": "Cards",

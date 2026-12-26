@@ -1,0 +1,145 @@
+{
+  "type": {
+    "prescription": "Prescription",
+    "medical_report": "Medical report",
+    "other": "Other"
+  },
+  "upload": "Upload document",
+  "add": "Add",
+  "addFor": {
+    "prescription": "Add prescription",
+    "medical_report": "Add medical report"
+  },
+  "patient": {
+    "title": "Documents",
+    "help": "Prescriptions and reports, newest first. The original file is always kept.",
+    "emptyTitle": "No documents yet",
+    "emptyBody": "Upload a prescription or a report to keep it with this patient."
+  },
+  "visit": {
+    "prescriptions": "Prescriptions",
+    "prescriptionsHelp": "Handwritten or scanned.",
+    "noPrescriptions": "No prescription in this visit yet.",
+    "reports": "Medical reports",
+    "reportsHelp": "Lab or diagnostic reports for this visit.",
+    "noReports": "No reports linked to this visit yet."
+  },
+  "row": {
+    "dated": "Document date {{date}}",
+    "undated": "Date unknown",
+    "uploaded": "uploaded {{date}} by {{name}}",
+    "notLinked": "Not linked to a visit",
+    "error": "Entered in error by {{name}}, {{date}}: {{reason}}",
+    "version": "Version {{number}}"
+  },
+  "actions": {
+    "preview": "Preview",
+    "download": "Download",
+    "correct": "Correct details",
+    "replace": "Replace file",
+    "markError": "Entered in error",
+    "restore": "Restore",
+    "more": "More actions",
+    "named": "{{action}}: {{title}}"
+  },
+  "errors": {
+    "show_one": "Show {{count}} entry made in error",
+    "show_other": "Show {{count}} entries made in error",
+    "hide": "Hide entries made in error"
+  },
+  "showing_one": "Showing {{count}} document",
+  "showing_other": "Showing {{count}} documents",
+  "drop": {
+    "many": "Drop photos or PDFs here, or <pick>choose files</pick>",
+    "one": "Drop a photo or PDF here, or <pick>choose a file</pick>",
+    "help": "JPG, PNG, WebP or PDF · up to 10 MB each",
+    "tooMany": "Only {{max}} files at a time. The others were left out.",
+    "required": "Choose a file."
+  },
+  "form": {
+    "title": "Upload document",
+    "help": "For {{name}}. Each file becomes its own document.",
+    "files": "Files",
+    "type": "Type",
+    "choose": "Choose a type",
+    "typeRequired": "Choose a type.",
+    "date": "Document date",
+    "dateHelp": "The date on the paper, not today's.",
+    "dateInvalid": "Choose a day up to today.",
+    "name": "Name",
+    "namePlaceholder": "For example, lipid panel",
+    "visit": "Visit",
+    "noVisit": "Not linked to a visit",
+    "visitOption": "{{number}} · {{date}}",
+    "submit_one": "Upload",
+    "submit_other": "Upload {{count}} files",
+    "retry_one": "Try {{count}} file again",
+    "retry_other": "Try {{count}} files again",
+    "remove": "Remove {{name}}"
+  },
+  "state": {
+    "ready": "Ready",
+    "waiting": "Waiting",
+    "working": "Uploading…",
+    "saved": "Saved"
+  },
+  "partly": {
+    "title_one": "{{count}} file was not saved",
+    "title_other": "{{count}} files were not saved",
+    "saved_one": "{{count}} file is saved.",
+    "saved_other": "{{count}} files are saved."
+  },
+  "stop": {
+    "title": "Stop uploading?",
+    "body": "Files that are already saved stay. The others are not uploaded.",
+    "keep": "Keep uploading",
+    "stop": "Stop"
+  },
+  "preview": {
+    "openPdf": "Open PDF",
+    "pdfHelp": "The PDF opens in a new tab.",
+    "versions": "Files",
+    "current": "Current file",
+    "view": "View",
+    "history": "History",
+    "inError": "This document was entered in error. Restore it to open the file.",
+    "corrected": "{{name}} corrected the details",
+    "replaced": "{{name}} replaced the file",
+    "marked_error": "{{name}} marked it as entered in error: {{reason}}",
+    "restored": "{{name}} restored it",
+    "change": "{{field}}: {{from}} → {{to}}",
+    "none": "none"
+  },
+  "correct": {
+    "title": "Correct details",
+    "help": "The file and the upload date stay as they are. The old details are kept in the history.",
+    "submit": "Save details"
+  },
+  "replace": {
+    "title": "Replace the file of {{title}}?",
+    "help": "Use this for a better photo of the same paper. The earlier file is kept.",
+    "submit": "Replace file"
+  },
+  "markError": {
+    "title": "Mark {{title}} as entered in error?",
+    "help": "It leaves the normal list and its file cannot be opened. Nothing is deleted, and it can be restored.",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example, belongs to another patient",
+    "reasonRequired": "Say what is wrong.",
+    "submit": "Mark as error"
+  },
+  "glance": {
+    "title": "Documents",
+    "text_one": "{{count}} on file · latest: {{title}}, {{date}}",
+    "text_other": "{{count}} on file · latest: {{title}}, {{date}}"
+  },
+  "toast": {
+    "undo": "Undo",
+    "uploaded_one": "Document saved",
+    "uploaded_other": "{{count}} documents saved",
+    "corrected": "{{title}} saved",
+    "replaced": "File of {{title}} replaced",
+    "markedError": "{{title}} marked as entered in error",
+    "restored": "{{title}} restored"
+  }
+}

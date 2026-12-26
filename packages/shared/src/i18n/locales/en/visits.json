@@ -43,10 +43,6 @@
     "stay": "Keep writing",
     "leave": "Leave"
   },
-  "later": {
-    "prescriptions": "Prescriptions",
-    "reports": "Medical reports"
-  },
   "history": {
     "title": "Visit history",
     "help": "Every visit at this clinic across doctors, newest first.",

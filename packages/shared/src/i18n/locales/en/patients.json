@@ -140,7 +140,14 @@
     "ageDob": "Age / date of birth",
     "ageWithDob": "{{age}} ({{dob}})",
     "registeredBy": "{{date}} by {{name}}",
-    "notGiven": "Not given"
+    "notGiven": "Not given",
+    "stats": {
+      "label": "Patient summary",
+      "visits": "Visits",
+      "lastVisit": "Last completed visit",
+      "documents": "Documents",
+      "nextFollowUp": "Next follow-up"
+    }
   },
   "corrections": {
     "alertTitle": "Correction suggested",

@@ -7,6 +7,7 @@ export {
 } from "./api";
 export { CreateFollowUpButton } from "./components/CreateFollowUpButton";
 export type { FindFollowUpPatient } from "./components/CreateFollowUpDialog";
+export { DueFollowUpGlance } from "./components/DueFollowUpGlance";
 export { FollowUpDoctorFilter } from "./components/FollowUpDoctorFilter";
 export { FollowUpNote } from "./components/FollowUpNote";
 export { FollowUpRows } from "./components/FollowUpRows";

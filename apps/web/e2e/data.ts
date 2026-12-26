@@ -9,7 +9,9 @@ export type E2eData = Record<
   | "notesDoctor"
   | "bookedOwner"
   | "bookedReception"
-  | "bookedDoctor",
+  | "bookedDoctor"
+  | "returningReception"
+  | "returningDoctor",
   Login
 >;
 
